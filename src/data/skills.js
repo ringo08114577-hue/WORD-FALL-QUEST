@@ -277,6 +277,49 @@ export const SKILL_DEFINITIONS = Object.freeze({
         hitCount: 1,
       },
     }),
+  "shadow-end-shade": defineSkill("shadow-end-shade", "終影", OTHER.shadow,
+    "現在の会心率が高いほど威力が上がる単発攻撃。会心の重撃が出ればさらに強力。", {
+      category: "attack", minWordLength: 7, maxWordLength: 8,
+      effect: {
+        type: "shadow-attack",
+        damageMultiplierByLevel: LEVELS([1.25, 1.35, 1.45, 1.6, 1.75]),
+        criticalMultiplierByLevel: LEVELS([2.3, 2.45, 2.6, 2.8, 3]),
+        heavyMultiplierByLevel: LEVELS([3.8, 4.1, 4.4, 4.8, 5.2]),
+        baseHeavyRateByLevel: LEVELS([0.25, 0.28, 0.31, 0.35, 0.4]),
+        damageBonusPerCriticalRatePointByLevel: LEVELS([0.005, 0.006, 0.007, 0.008, 0.01]),
+        hitCount: 1,
+      },
+    }),
+  "shadow-phantom-flurry": defineSkill("shadow-phantom-flurry", "幻影乱舞", OTHER.shadow,
+    "5連続攻撃。それぞれの一撃で会心を判定し、会心が出た攻撃だけ重撃を抽選する。", {
+      category: "attack", minWordLength: 7, maxWordLength: 8,
+      effect: {
+        type: "shadow-attack",
+        damageMultiplierByLevel: LEVELS([0.3, 0.32, 0.34, 0.37, 0.4]),
+        criticalMultiplierByLevel: LEVELS([1.8, 1.9, 2, 2.1, 2.2]),
+        heavyMultiplierByLevel: LEVELS([2.8, 3, 3.2, 3.4, 3.6]),
+        baseHeavyRateByLevel: LEVELS([0.06, 0.07, 0.08, 0.09, 0.1]),
+        hitCount: 5,
+      },
+    }),
+  "shadow-hunter-instinct": defineSkill("shadow-hunter-instinct", "狩人の本能", OTHER.shadow,
+    "パッシブ。ミスせず正解を続けるほど攻撃力が上昇する。ミスをすると連続分の強化はリセット。", {
+      category: "passive", passive: true, minWordLength: 5, maxWordLength: 6,
+      effect: {
+        type: "shadow-instinct-passive",
+        damageBonusPerCorrectWordByLevel: LEVELS([0.01, 0.015, 0.02, 0.025, 0.03]),
+        maxDamageBonus: 0.4,
+      },
+    }),
+  "shadow-floor-critical": defineSkill("shadow-floor-critical", "会心の残響", OTHER.shadow,
+    "パッシブ。この階層で会心が発生した回数に応じて攻撃力が上昇する。階層クリア・失敗で回数はリセット。", {
+      category: "passive", passive: true, minWordLength: 9, maxWordLength: 14,
+      effect: {
+        type: "shadow-floor-critical-passive",
+        damageBonusPerCriticalByLevel: LEVELS([0.01, 0.015, 0.02, 0.025, 0.03]),
+        maxDamageBonus: 1,
+      },
+    }),
   "shadow-mastery": defineSkill("shadow-mastery", "影の極意", OTHER.shadow,
     "パッシブ。会心の重撃が発生する確率を高める。", {
       category: "passive", passive: true, initiallyEquipped: true,
