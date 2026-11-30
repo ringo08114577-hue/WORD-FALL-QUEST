@@ -80,6 +80,10 @@ test("新ホームはギルド受付を最上部に置き、冒険エリアと�
   assert.match(html, /id="hpText"/);
   assert.match(html, /id="goldText"/);
   assert.match(html, /id="levelText"/);
+  assert.match(html, /id="expText"/);
+  assert.match(html, /id="expBar"/);
+  assert.match(html, /id="hpLine" role="progressbar"/);
+  assert.match(html, /id="expLine" role="progressbar"/);
   assert.match(html, /id="heroAvatar"/);
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /PREPARE YOURSELF/);
@@ -309,6 +313,10 @@ test("ホームと各施設の初期表示は新しい冒険者の能力値と�
   assert.match(home, /id="hpText">100 \/ 100</, "ホームの初期HP表示");
   assert.match(home, /id="levelText">LV\. 1</, "ホームの初期レベル表示");
   assert.match(home, /id="goldText">0 G</, "ホームの初期所持金表示");
+  assert.match(home, /id="expText">0 \/ 100 EXP</, "ホームの初期経験値表示");
+  assert.match(home, /経験値/);
+  assert.match(home, /state\.player\.experience/);
+  assert.match(home, /state\.player\.nextLevelXp/);
   for (const file of ["status.html", "skills.html", "shop.html", "crafting.html"]) {
     const html = read(file);
     assert.match(html, /HP 100 \/ 100/, file + " の初期HP表示");
