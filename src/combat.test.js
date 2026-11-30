@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { createGameStore, GAME_ACTION, GAME_PHASE } from "./game-state.js";
-import { createCombatController, resolveCombatEvent } from "./combat.js";
+import { createCombatController, resolveCombatEvent, calculateIncomingDamage } from "./combat.js";
 import { createEnemy } from "./enemies.js";
 import { ITEM_DEFINITIONS } from "./items.js";
 import { SKILL_DEFINITIONS } from "./skills.js";
@@ -270,6 +270,22 @@ test("防御力が敵の攻撃力以上でも最低1ダメージは受ける", (
   });
   assert.equal(result.damage, 1);
   assert.equal(store.getState().player.hp, 2);
+});
+
+test("新しい防御計算は防御力の二乗差を使い、敵攻撃力の20%を最低保証する", () => {
+  assert.equal(calculateIncomingDamage(200, 0), 200);
+  assert.equal(calculateIncomingDamage(200, 50), 195);
+  assert.equal(calculateIncomingDamage(200, 100), 176);
+  assert.equal(calculateIncomingDamage(200, 140), 150);
+  assert.equal(calculateIncomingDamage(200, 160), 130);
+  assert.equal(calculateIncomingDamage(200, 180), 104);
+  assert.equal(calculateIncomingDamage(200, 200), 63);
+  assert.equal(calculateIncomingDamage(200, 220), 40);
+});
+
+test("防御計算は不正な防御値を0として安全に処理する", () => {
+  assert.equal(calculateIncomingDamage(200, -10), 200);
+  assert.equal(calculateIncomingDamage(200, Number.NaN), 200);
 });
 
 
