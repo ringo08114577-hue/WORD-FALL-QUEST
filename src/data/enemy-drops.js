@@ -128,6 +128,26 @@ export const ENEMY_DROP_TABLES = Object.freeze({
     drop("guardian-root", 0.30),
     drop("forest-guardian-crystal", 0.05),
   ]),
+  "crystal-mantis": Object.freeze([
+    drop("crystal-mantis-shell", 0.60),
+    drop("crystal-mantis-sickle", 0.30),
+    drop("crystal-mantis-prism", 0.05),
+  ]),
+  "mist-serpent": Object.freeze([
+    drop("mist-serpent-scale", 0.60),
+    drop("mist-serpent-vapor-sac", 0.30),
+    drop("mist-serpent-orb", 0.05),
+  ]),
+  "root-tortoise": Object.freeze([
+    drop("root-tortoise-shell", 0.60),
+    drop("root-tortoise-root", 0.30),
+    drop("root-tortoise-core", 0.05),
+  ]),
+  "spirit-guardian": Object.freeze([
+    drop("spirit-guardian-cloth", 0.60),
+    drop("spirit-guardian-emblem", 0.30),
+    drop("spirit-guardian-soulstone", 0.05),
+  ]),
   "forest-overlord": Object.freeze([
     drop("forest-overlord-scale", 1),
     drop("forest-guardian-crystal", 0.25),
