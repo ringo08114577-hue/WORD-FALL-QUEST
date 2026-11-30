@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" role="img" aria-label="Thorn Queen">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152e2b"/><stop offset=".56" stop-color="#244f3c"/><stop offset="1" stop-color="#0b1d22"/></linearGradient>
+  <linearGradient id="creature" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6ad96"/><stop offset="1" stop-color="#8c4d6a"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#e6ad96" stop-opacity=".56"/><stop offset="1" stop-color="#e6ad96" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="560" height="560" rx="38" fill="url(#bg)"/>
+ <circle cx="280" cy="260" r="218" fill="url(#glow)"/>
+ <path d="M0 436 Q92 390 176 430 T350 428 T560 411 V560 H0Z" fill="#102a25" opacity=".82"/>
+ <g fill="#4f8a5b" opacity=".46"><path d="M28 425 Q50 290 98 236 Q82 341 108 425Z"/><path d="M462 430 Q480 305 530 245 Q511 345 535 430Z"/><path d="M65 470 Q82 390 120 350 Q106 410 130 470Z"/><path d="M420 475 Q441 390 482 356 Q466 422 490 475Z"/></g>
+ <g stroke="#8fc28c" stroke-width="5" opacity=".35" fill="none"><path d="M70 120 Q120 75 170 125"/><path d="M390 105 Q440 60 490 112"/><path d="M250 62 Q280 25 310 65"/></g>
+ <ellipse cx="280" cy="450" rx="190" ry="26" fill="#071611" opacity=".55"/>
+ <path d="M280 204 Q222 243 226 330 L190 431 L279 392 L367 431 L330 329 Q337 244 280 204Z" fill="url(#creature)" stroke="#603c59" stroke-width="10"/><path d="M220 245 Q157 234 125 174 Q195 173 230 212 M338 244 Q401 232 436 172 Q365 171 329 211" fill="none" stroke="#8d5a5c" stroke-width="18" stroke-linecap="round"/><path d="M218 203 L230 119 L263 170 L281 77 L300 170 L340 116 L345 206" fill="#c58a60" stroke="#654252" stroke-width="11" stroke-linejoin="round"/><path d="M231 283 L177 325 L154 297 L202 261 M329 282 L386 325 L411 297 L359 261" fill="none" stroke="#75485b" stroke-width="18" stroke-linecap="round"/><circle cx="260" cy="248" r="8" fill="#fbe9b0"/><circle cx="300" cy="248" r="8" fill="#fbe9b0"/><path d="M255 284 Q280 301 306 284" fill="none" stroke="#59374f" stroke-width="8"/>
+ <g fill="#e3f6c5" opacity=".65"><circle cx="112" cy="167" r="5"/><circle cx="464" cy="114" r="7"/><circle cx="375" cy="88" r="4"/><circle cx="166" cy="74" r="4"/></g>
+ <rect x="12" y="12" width="536" height="536" rx="30" fill="none" stroke="#e6ad96" stroke-opacity=".26" stroke-width="4"/>
+ </svg>
