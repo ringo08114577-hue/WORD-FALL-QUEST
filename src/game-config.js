@@ -19,9 +19,10 @@ export const GAME_CONFIG = Object.freeze({
     magicPowerPerLevel: 10,
   }),
   enemyScaling: Object.freeze({
-    // Floor 1 is the baseline. Each deeper floor compounds both stats.
-    hpMultiplierPerFloor: 1.35,
-    attackPowerMultiplierPerFloor: 1.25,
+    // Floor 1 is the baseline. Growth stays gradual so player progression
+    // and equipment can keep pace through the 15-floor Forest Ruins.
+    hpMultiplierPerFloor: 1.12,
+    attackPowerMultiplierPerFloor: 1.08,
     experiencePerFloor: 5,
   }),
   // Compatibility view for existing balance screens/tests. The source of
