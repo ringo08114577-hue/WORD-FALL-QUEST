@@ -489,7 +489,8 @@ test("苦手単語帳ページはその他メニューから開けて、答え�
   const html = read("weak-words.html");
   const script = read("src/weak-words-page.js");
   const shared = read("src/shared-layout.js");
-  assert.ok(html.includes("<h1>📖 苦手単語帳</h1>"));
+  assert.ok(html.includes('id="weakWordsHeadingIcon"'));
+  assert.ok(html.includes("苦手単語帳"));
   assert.ok(html.includes('id="weakWordList"'));
   assert.ok(script.includes("session.getWeakWords()"));
   assert.ok(script.includes('dataset.action = "reveal"'));
@@ -531,4 +532,24 @@ test("職業選択も同じ紙と深緑のテーマを使い、バトル画面�
   assert.ok(selection.includes('class="job-selection-page"'));
   assert.ok(selection.includes('href="./src/field-guide-theme.css"'));
   assert.ok(!read("battle.html").includes("field-guide-theme.css"));
+});
+
+
+test("標準絵文字ではなく、独自SVGアイコンを共通UIで使う", () => {
+  const icons = read("src/game-icons.js");
+  for (const key of ["home","adventure","inventory","status","skill","shop","forge","weak-words","settings","account","forest","ice","boss","potion"]) {
+    assert.ok(icons.includes(`  ${key}:`), key + " icon exists");
+  }
+  assert.ok(icons.includes("createGameIcon"));
+  assert.ok(icons.includes("mountGameIcons"));
+  const shared = read("src/shared-layout.js");
+  assert.match(shared, /createGameIcon/);
+  assert.doesNotMatch(shared, /🏡|🗺️|🎒|🧑‍🌾|✨|🛒|⚒️|⚔️|📖|⚙️|🔐/);
+  const facility = read("src/facility-page.js");
+  assert.match(facility, /createGameIcon\("potion"\)/);
+  const dungeonPage = read("src/dungeons-page.js");
+  assert.match(dungeonPage, /createGameIcon\("lock"\)/);
+  assert.match(dungeonPage, /createGameIcon\("crown"\)/);
+  assert.match(read("characters.html"), /currentCharacterIcon/);
+  assert.match(read("weak-words.html"), /weakWordsHeadingIcon/);
 });
