@@ -1135,3 +1135,59 @@ test("会心吸命は最大HPを超えて回復しない", () => {
   assert.equal(result.shadowHpHealed, 1);
   assert.equal(store.getState().player.hp, 100);
 });
+
+
+test("モルガル装備の追撃能力は単語攻撃の最終ダメージを強化する", () => {
+  function attackWithEquipment(itemId = null) {
+    const store = createTestStore({ playerMaxHp: 100, playerAttackPower: 20 });
+    store.dispatch({
+      type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+      skillIds: ["shadow-basic", null, null, null, null],
+      characterId: "shadow-blade",
+    });
+    if (itemId) {
+      store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId });
+      store.dispatch({ type: GAME_ACTION.PREPARE_EQUIPMENT, itemId });
+    }
+    store.dispatch({
+      type: GAME_ACTION.START_BATTLE,
+      enemy: { ...testSlime, maxHp: 1000 },
+    });
+    return resolveCombatEvent(store.getState(), {
+      type: "word-complete", skillId: "shadow-basic",
+      characterId: "shadow-blade", wordDifficulty: 1,
+    }, { random: () => 0.99 });
+  }
+  const normal = attackWithEquipment();
+  const equipped = attackWithEquipment("morgal-blade");
+  assert.ok(equipped.damage > normal.damage);
+});
+
+test("グランヴェルの守護盾は敵からの被ダメージを軽減する", () => {
+  function incomingDamage(itemId = null) {
+    const store = createTestStore({ playerMaxHp: 100, playerAttackPower: 20 });
+    if (itemId) {
+      store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId });
+      store.dispatch({ type: GAME_ACTION.PREPARE_EQUIPMENT, itemId });
+    }
+    store.dispatch({
+      type: GAME_ACTION.START_BATTLE,
+      enemy: { id: "test-brute", name: "試験用の敵", maxHp: 100, attackPower: 50 },
+    });
+    return resolveCombatEvent(store.getState(), { type: "wrong" }, { random: () => 0.99 }).damage;
+  }
+  assert.ok(incomingDamage("grandvel-shield") < incomingDamage());
+});
+
+test("ヴェルナの盾は確率で敵へ反撃する", () => {
+  const store = createTestStore({ playerMaxHp: 100, playerAttackPower: 20 });
+  store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId: "thorn-queen-aegis" });
+  store.dispatch({ type: GAME_ACTION.PREPARE_EQUIPMENT, itemId: "thorn-queen-aegis" });
+  store.dispatch({
+    type: GAME_ACTION.START_BATTLE,
+    enemy: { id: "test-brute", name: "試験用の敵", maxHp: 300, attackPower: 150 },
+  });
+  const result = resolveCombatEvent(store.getState(), { type: "wrong" }, { random: () => 0 });
+  assert.equal(result.extraActions[0].type, GAME_ACTION.DAMAGE_ENEMY);
+  assert.equal(result.extraActions[0].amount, 105);
+});
