@@ -555,3 +555,30 @@ test("標準絵文字ではなく、独自SVGアイコンを共通UIで使う", 
   assert.match(read("characters.html"), /currentCharacterIcon/);
   assert.match(read("weak-words.html"), /weakWordsHeadingIcon/);
 });
+
+
+test("各施設ページの施設ボタンはホームの施設メニューと同じ横並びデザインに統一する", () => {
+  const home = read("index.html");
+  const theme = read("src/field-guide-theme.css");
+  const shared = read("src/shared-layout.js");
+  assert.match(home, /<a class="drawer-link" href="\.\/shop\.html">/);
+  assert.match(home, /\.drawer-link\s*\{[\s\S]*?min-height:54px/);
+  assert.match(home, /\.drawer-icon\s*\{[\s\S]*?border-radius:50%/);
+  assert.match(shared, /className = "wfq-drawer-link"/);
+  const facilityTheme = theme.slice(theme.indexOf("Match the facility buttons on every town page"));
+  for (const rule of [
+    ".wfq-drawer-grid",
+    "grid-template-columns:repeat(2,minmax(0,1fr))",
+    ".wfq-drawer-link",
+    "min-height:54px",
+    "border-bottom:1px solid #cfc4ae",
+    ".wfq-drawer-icon",
+    "border-radius:50%",
+    ".wfq-drawer-copy strong",
+  ]) {
+    assert.ok(facilityTheme.includes(rule), rule);
+  }
+  for (const page of ["shop.html","crafting.html","inventory.html","skills.html","status.html","dungeons.html","characters.html","weak-words.html","settings.html","account.html"]) {
+    assert.ok(read(page).includes('href="./src/field-guide-theme.css"'), page + " uses the shared home-matching facility style");
+  }
+});
