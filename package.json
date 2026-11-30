@@ -1,10 +1,10 @@
 {
-  "name": "word-fall-quest",
+  "name": "word-quest-infinity",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test"
   },
-  "description": "WORD FALL QUEST game foundation"
+  "description": "WORD QUEST INFINITY English learning fantasy RPG"
 }
