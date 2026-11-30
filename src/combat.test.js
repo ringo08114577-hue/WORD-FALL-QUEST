@@ -1003,7 +1003,7 @@ test("幻影乱舞は5発それぞれで会心と重撃を判定する", () => {
   const rolls = [0, 0, 0.99, 0.99, 0.99, 0.99];
   let index = 0;
   const { controller, resource } = createShadowTestBattle({
-    skillIds: ["shadow-phantom-flurry", null, null, null, null],
+    skillIds: ["shadow-phantom-flurry"],
     random: () => rolls[index++] ?? 0.99,
   });
   const result = controller.handle({
@@ -1024,7 +1024,7 @@ test("幻影乱舞は5発それぞれで会心と重撃を判定する", () => {
 
 test("会心の残響はこの階層の累計会心数で次の攻撃を強化する", () => {
   const { controller, resource } = createShadowTestBattle({
-    skillIds: ["shadow-basic", null, null, null, "shadow-floor-critical"],
+    skillIds: ["shadow-basic", "shadow-floor-critical"],
     random: () => 0,
   });
   const first = controller.handle({
@@ -1049,7 +1049,7 @@ test("会心の残響はこの階層の累計会心数で次の攻撃を強化�
 
 test("狩人の本能は連続正解数に応じて通常攻撃の火力を上げる", () => {
   const { controller } = createShadowTestBattle({
-    skillIds: ["shadow-basic", null, null, null, "shadow-hunter-instinct"],
+    skillIds: ["shadow-basic", "shadow-hunter-instinct"],
     streak: 2,
     random: () => 0.99,
   });
@@ -1065,7 +1065,7 @@ test("狩人の本能は連続正解数に応じて通常攻撃の火力を上�
 
 test("終影は現在の会心率が高いほど通常威力も上昇する", () => {
   const { controller } = createShadowTestBattle({
-    skillIds: ["shadow-end-shade", null, null, null, null],
+    skillIds: ["shadow-end-shade"],
     streak: 5,
     random: () => 0.99,
   });
