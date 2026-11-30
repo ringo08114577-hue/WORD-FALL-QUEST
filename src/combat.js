@@ -22,7 +22,8 @@ import {
 import {
   createInitialShadowState, normalizeShadowState, getShadowCriticalRate,
   getShadowHeavyRate, registerShadowMistake, registerShadowWordComplete,
-  setShadowNextAttackBonus, consumeShadowNextAttackBonus,
+  registerShadowCriticalHits, getShadowStreakAttackBonus, getShadowFloorAttackBonus,
+  SHADOW_BASE_CRITICAL_RATE, setShadowNextAttackBonus, consumeShadowNextAttackBonus,
 } from "./shadow.js";
 
 export const COMBAT_EVENT = Object.freeze({
@@ -400,9 +401,11 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   let shadowCriticalRate = null;
   let shadowHeavyRate = null;
   let shadowHitResults = null;
+  let shadowAttackBonus = 0;
   if (isShadowBlade && skillEffect?.type === "shadow-attack") {
     const passiveId = gameState.equippedSkillIds.find((id) =>
-      SKILL_DEFINITIONS[id]?.effect?.type === "shadow-passive"
+      SKILL_DEFINITIONS[id]?.passive === true &&
+      SKILL_DEFINITIONS[id]?.characterId === "shadow-blade"
     );
     const passiveEffect = passiveId
       ? getSkillEffectForLevel(
@@ -420,6 +423,21 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       skillEffect.baseHeavyRate,
       passiveEffect?.heavyRateBonus ?? 0,
     );
+    const instinctBonus = passiveEffect?.type === "shadow-instinct-passive"
+      ? getShadowStreakAttackBonus(
+        shadowState, passiveEffect.damageBonusPerCorrectWord, passiveEffect.maxDamageBonus,
+      )
+      : 0;
+    const floorCriticalBonus = passiveEffect?.type === "shadow-floor-critical-passive"
+      ? getShadowFloorAttackBonus(
+        shadowState, passiveEffect.damageBonusPerCritical, passiveEffect.maxDamageBonus,
+      )
+      : 0;
+    const criticalRateBonus = Math.max(
+      0, shadowCriticalRate - SHADOW_BASE_CRITICAL_RATE,
+    ) * (skillEffect.damageBonusPerCriticalRatePoint ?? 0);
+    shadowAttackBonus = Math.min(2, instinctBonus + floorCriticalBonus + criticalRateBonus);
+    const shadowBaseDamageMultiplier = 1 + shadowAttackBonus;
     const hitCount = Math.max(1, Math.min(10, skillEffect.hitCount ?? 1));
     shadowHitResults = [];
     amount = 0;
@@ -431,12 +449,15 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
         : critical ? skillEffect.criticalMultiplier : 1;
       const hitDamage = Math.max(
         1,
-        Math.ceil(baseDamage * multiplier) - effectiveDamageReduction,
+        Math.ceil(baseDamage * shadowBaseDamageMultiplier * multiplier) - effectiveDamageReduction,
       );
       amount += hitDamage;
       shadowHitResults.push({ damage: hitDamage, critical, heavy });
     }
-    shadowAfterAttack = consumeShadowNextAttackBonus(shadowState);
+    shadowAfterAttack = registerShadowCriticalHits(
+      consumeShadowNextAttackBonus(shadowState),
+      shadowHitResults.filter((hit) => hit.critical).length,
+    );
   }
   if (isRegenKnight && regenDrainRatio > 0) {
     regenDrained = Math.max(1, Math.floor(amount * regenDrainRatio));
@@ -481,6 +502,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       shadowHitResults.length > 1 ? hitCountLabel(shadowHitResults.length) : "",
       "会心率 " + shadowCriticalRate + "%",
       "重撃率 " + Math.round(shadowHeavyRate * 100) + "%（会心時）",
+      shadowAttackBonus > 0
+        ? "蓄積火力 +" + Math.round(shadowAttackBonus * 100) + "%" : "",
+      "階層内の会心累計 " + (shadowAfterAttack?.floorCriticalHits ?? shadowState.floorCriticalHits) + "回",
     ].filter(Boolean).join(" · ")
     : "";
   return {
@@ -490,6 +514,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     ...(regenAfterAttack ? { regenState: regenAfterAttack, regenDrained, regenHpHealed, regenOverHpGained } : {}),
     ...(shadowAfterAttack ? {
       shadowState: shadowAfterAttack, shadowCriticalRate, shadowHeavyRate, shadowHitResults,
+      shadowAttackBonus,
     } : {}),
     action: {
       type: GAME_ACTION.DAMAGE_ENEMY,
