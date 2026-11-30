@@ -69,7 +69,7 @@ export function getReceptionistAdvice(context = {}) {
     greeting,
     dungeonId: targetId,
     dungeonName: target.name,
-    dungeonIcon: target.icon,
+    dungeonIcon: target.iconKey,
     detail,
     meta: "推奨 LV." + target.recommendedLevel + " · " +
       targetProgress.unlockedFloor + "/" + target.floorCount + "階まで解放",
