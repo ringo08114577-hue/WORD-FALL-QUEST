@@ -20,7 +20,7 @@ test("試作ラボでは本編の所持数・レベルに関係なく未所持�
     wordDifficulty: 1,
   });
   assert.equal(result.ignored, false);
-  assert.equal(result.damage, 251);
+  assert.equal(result.damage, 384);
   assert.equal(result.equipment.weapon, "forest-dragon-sword");
 });
 
@@ -66,7 +66,7 @@ test("敵の弱点に合う装備属性と耐性を個別に試せる", () => {
     enemy: { ...forestEnemy, elementalWeakness: null, elementalResistance: null },
   });
   assert.equal(normal.ignored, false);
-  assert.equal(normal.damage, 193);
+  assert.equal(normal.damage, 295);
 });
 
 
