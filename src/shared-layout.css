@@ -231,7 +231,7 @@ body {
   width:36px;
   height:36px;
   border:1px solid #cfc4ae;
-  border-radius:50%;
+  border-radius:999px;
   background:transparent;
   color:#4a594b;
   font-size:21px;
@@ -271,7 +271,7 @@ body {
   width:29px;
   height:29px;
   border:1px solid #b8aa8c;
-  border-radius:50%;
+  border-radius:999px;
   color:#826d43;
 }
 .wfq-drawer-icon .wfq-game-icon { width:26px; height:26px; }
