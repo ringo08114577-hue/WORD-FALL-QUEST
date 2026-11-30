@@ -674,3 +674,28 @@ body.job-selection-page .status { color:#836b40 !important; }
   background:#fffdf7 !important;
   color:#26392d !important;
 }
+
+/* Original WQFI field-guide icon set */
+.wfq-game-icon {
+  display:inline-block;
+  flex:0 0 auto;
+  width:1.42em;
+  height:1.42em;
+  vertical-align:-.28em;
+  overflow:visible;
+}
+.wfq-nav-icon .wfq-game-icon { width:25px; height:25px; vertical-align:middle; }
+.wfq-mobile-icon .wfq-game-icon { width:23px; height:23px; vertical-align:middle; }
+.wfq-drawer-icon .wfq-game-icon { width:32px; height:32px; vertical-align:middle; }
+.wfq-brand-mark .wfq-game-icon { width:29px; height:29px; vertical-align:middle; }
+.wfq-more-trigger > .wfq-game-icon { width:21px; height:21px; vertical-align:middle; }
+.wfq-npc-advice-title .wfq-game-icon { width:1.45em; height:1.45em; margin-right:3px; }
+.dungeon-icon .wfq-game-icon { width:31px; height:31px; }
+.floor-status .wfq-game-icon { width:17px; height:17px; vertical-align:-.25em; }
+.wfq-icon-label { display:inline-flex; align-items:center; gap:6px; }
+#characterPage .current-character-icon .wfq-game-icon { width:39px; height:39px; }
+#characterPage .character-art span .wfq-game-icon { width:58px; height:58px; }
+#weakWordsPage h1 { display:flex; align-items:center; gap:7px; }
+#weakWordsPage .weak-heading-icon .wfq-game-icon { width:1.15em; height:1.15em; vertical-align:middle; }
+#weakWordsPage .weak-summary-icon .wfq-game-icon { width:34px; height:34px; }
+#characterPage .character-art span { background:transparent; border:0; filter:none; }
