@@ -6,8 +6,9 @@ import {
   EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS, ITEM_DEFINITIONS,
 } from "./data/items.js";
 import { ELEMENT_IDS, isElementId } from "./elements.js";
+import { getEquipmentSpecialEffects } from "./equipment-abilities.js";
 
-export { EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS, ITEM_DEFINITIONS };
+export { EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS, ITEM_DEFINITIONS, getEquipmentSpecialEffects };
 
 export const ITEM_SHOP_PRICES = Object.freeze(
   Object.fromEntries(
