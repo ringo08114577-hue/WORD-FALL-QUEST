@@ -178,36 +178,106 @@ body {
 .wfq-content .topline .back[hidden],.wfq-content .topline .back-link[hidden],.wfq-content main > .back[hidden] { display:none !important; }
 .wfq-mobile-nav { display:none; }
 .wfq-drawer-layer[hidden] { display:none !important; }
-.wfq-drawer-layer { position:fixed; z-index:1300; inset:0; }
-.wfq-drawer-backdrop { position:absolute; inset:0; width:100%; height:100%; border:0; background:rgba(0,0,0,.68); cursor:pointer; backdrop-filter:blur(3px); }
+.wfq-drawer-layer {
+  position:fixed;
+  z-index:1300;
+  inset:0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  background:rgba(9,24,18,.52);
+}
+.wfq-drawer-backdrop {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+}
 .wfq-drawer {
-  position:absolute; left:250px; bottom:22px; width:min(380px,calc(100vw - 270px)); max-height:min(72vh,580px);
-  overflow:auto; padding:17px; border:1px solid #3b5961; border-radius:13px;
-  background:linear-gradient(145deg,#1b303d,#101d29); box-shadow:0 20px 60px rgba(0,0,0,.48);
+  position:relative;
+  width:min(100%,640px);
+  max-height:min(78vh,560px);
+  overflow:auto;
+  padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+  border-top:2px solid #a58754;
+  background:#f1ecdf;
+  color:#1e3028;
+  box-shadow:0 -15px 45px rgba(0,0,0,.22);
+  animation:wfq-drawer-in .2s ease-out;
 }
-.wfq-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.wfq-drawer-title { margin:0; color:#eef6f0; font-size:1rem; font-weight:900; }
-.wfq-drawer-close { width:34px; height:34px; border:1px solid #405761; border-radius:8px; background:#1d303b; color:#d2e1d9; font-size:1.2rem; }
-.wfq-drawer-description { margin:7px 0 12px; color:#9aadb3; font-size:.73rem; }
-.wfq-drawer-caption {
-  margin:12px 2px 7px;
-  color:#d4b777;
-  font-size:.64rem;
-  font-weight:900;
-  letter-spacing:.12em;
+@keyframes wfq-drawer-in {
+  from { transform:translateY(22px); opacity:.6; }
+  to { transform:translateY(0); opacity:1; }
 }
-.wfq-drawer-caption--other {
-  margin-top:15px;
-  padding-top:11px;
-  border-top:1px solid #304653;
+.wfq-drawer-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:4px;
 }
-.wfq-drawer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.wfq-drawer-link { display:flex; align-items:center; gap:9px; min-width:0; padding:11px; border:1px solid #344c58; border-radius:9px; background:#172936; color:#eaf2ed; text-decoration:none; }
-.wfq-drawer-link:hover,.wfq-drawer-link[aria-current="page"] { border-color:#579982; background:#1b423c; }
-.wfq-drawer-icon { font-size:1.25rem; }
+.wfq-drawer-title {
+  margin:0;
+  color:#253c2f;
+  font-family:Georgia,serif;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:.05em;
+}
+.wfq-drawer-close {
+  width:36px;
+  height:36px;
+  border:1px solid #cfc4ae;
+  border-radius:50%;
+  background:transparent;
+  color:#4a594b;
+  font-size:21px;
+  cursor:pointer;
+}
+.wfq-drawer-description {
+  margin:0 0 13px;
+  color:#788073;
+  font-size:10px;
+}
+.wfq-drawer-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  border-top:1px solid #cfc4ae;
+}
+.wfq-drawer-link {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  min-height:54px;
+  padding:9px 7px;
+  border:0;
+  border-bottom:1px solid #cfc4ae;
+  background:transparent;
+  color:#304536;
+  text-decoration:none;
+  transition:background .15s ease;
+}
+.wfq-drawer-link:nth-child(odd) { border-right:1px solid #cfc4ae; }
+.wfq-drawer-link:active { background:#e2dac6; }
+.wfq-drawer-link[aria-current="page"] { background:#e8e3d4; }
+.wfq-drawer-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 29px;
+  width:29px;
+  height:29px;
+  border:1px solid #b8aa8c;
+  border-radius:50%;
+  color:#826d43;
+}
+.wfq-drawer-icon .wfq-game-icon { width:26px; height:26px; }
 .wfq-drawer-copy { display:grid; gap:3px; min-width:0; }
-.wfq-drawer-copy strong { font-size:.76rem; }
-.wfq-drawer-copy small { color:#9aadb3; font-size:.63rem; line-height:1.35; }
+.wfq-drawer-copy strong { color:#304536; font-size:10px; }
+.wfq-drawer-copy small { color:#858777; font-size:8px; }
 
 /* Shared NPC dialogue header: the guide changes with the current facility. */
 .wfq-npc-stage {
@@ -274,10 +344,6 @@ body {
   .wfq-mobile-more { cursor:pointer; }
   .wfq-mobile-icon { font-size:1.05rem; }
   .wfq-mobile-label { font-size:.62rem; }
-  .wfq-drawer {
-    right:10px; bottom:calc(78px + env(safe-area-inset-bottom)); left:10px;
-    width:auto; max-height:min(65vh,520px); padding:15px;
-  }
 }
 @media(prefers-reduced-motion:reduce) {
   .wfq-nav-link,.wfq-content .facility-link,.wfq-content .dungeon-card,.wfq-content .floor-card { transition:none; }
