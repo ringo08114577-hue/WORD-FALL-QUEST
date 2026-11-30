@@ -42,8 +42,8 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "攻撃力と防御力が10、最大HPが60上がる。",
   }),
   "forest-dragon-seal": Object.freeze({
-    id: "forest-dragon-seal", name: "森竜の紋章", type: "material",
-    description: "はじまりの森を初めて制覇した証。今後の素材システムで使用予定。",
+    id: "forest-dragon-seal", name: "森域制覇の紋章", type: "material",
+    description: "はじまりの森15階を初めて制覇した証。",
   }),
   "ice-dragon-core": Object.freeze({
     id: "ice-dragon-core", name: "氷竜の結晶", type: "material",
