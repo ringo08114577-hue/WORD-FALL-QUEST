@@ -1668,7 +1668,11 @@
         const kind = hasHeavy ? "heavy" : hasCritical ? "critical" : "player-attack";
         const label = hasHeavy ? "会心の重撃！" : hasCritical ? "会心の一撃！" : "攻撃命中！";
         flashDamage("enemy");
-        showBattleEffect(kind, label + " -" + dealt + " HP");
+        showBattleEffect(
+          kind,
+          label + " -" + dealt + " HP" +
+            (result.shadowHpHealed > 0 ? " · 吸命 +" + result.shadowHpHealed + " HP" : ""),
+        );
         playBattleSe(kind === "heavy" || kind === "critical" ? kind : "player-attack");
       }
     }
