@@ -70,6 +70,12 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     icon: "❄️",
     art: "./assets/dungeons/frozen-cavern.svg",
     difficulty: "中級",
+    // Keep the existing five-floor cave difficulty while Forest Ruins uses
+    // the gentler 15-floor scaling from GAME_CONFIG.
+    enemyScaling: Object.freeze({
+      hpMultiplierPerFloor: 1.35,
+      attackPowerMultiplierPerFloor: 1.25,
+    }),
     recommendedLevel: 3,
     floorCount: 5,
     description: "氷狼や氷のゴーレムが守る洞窟。最深部には氷結のドラゴンが待つ。",
