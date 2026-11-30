@@ -439,9 +439,41 @@ button:focus-visible,a:focus-visible {
 }
 .talk-button span { font-size:15px; }
 .shortcuts {
-  padding:20px 18px 18px;
+  padding:18px 18px 16px;
 }
-.shortcuts .section-heading { margin-bottom:5px; }
+.shortcuts .section-heading { margin-bottom:7px; }
+.prep-overview {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 9px;
+  padding:8px 9px;
+  border:1px solid #d2c5aa;
+  border-radius:9px;
+  background:#e9e1cf;
+}
+.prep-check-label {
+  margin-right:2px;
+  color:#81765e;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:.1em;
+}
+.prep-check {
+  display:inline-flex;
+  align-items:center;
+  min-height:21px;
+  padding:3px 7px;
+  border:1px solid #d5c9b2;
+  border-radius:99px;
+  background:#f5f0e5;
+  color:#4c5c49;
+  font-size:8px;
+  font-weight:850;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
 .shortcut-list {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -756,21 +788,28 @@ body[data-load-error="true"] .load-error { display:block; }
         <h2 id="shortcutTitle">冒険の準備</h2>
         <small>PREPARE YOURSELF</small>
       </div>
+      <div class="prep-overview" aria-label="出発前チェック">
+        <span class="prep-check-label">CHECK</span>
+        <span class="prep-check" id="prepEquipmentCheck">装備 0/4</span>
+        <span class="prep-check" id="prepSkillCheck">通常 0/4</span>
+        <span class="prep-check" id="prepPassiveCheck">パッシブ 0/1</span>
+        <span class="prep-check" id="prepPotionCheck">回復薬 0個</span>
+      </div>
       <nav class="shortcut-list" aria-label="準備メニュー">
         <a class="shortcut" href="./inventory.html">
           <span class="shortcut-symbol" aria-hidden="true" data-game-icon="inventory"></span>
           <strong>装備・道具</strong>
-          <small>EQUIPMENT</small>
+          <small id="prepEquipmentSummary">装備と回復薬を確認</small>
         </a>
         <a class="shortcut" href="./characters.html">
           <span class="shortcut-symbol" aria-hidden="true" data-game-icon="character"></span>
           <strong>戦闘スタイル</strong>
-          <small>CHARACTER</small>
+          <small id="prepCharacterSummary">現在のスタイルを確認</small>
         </a>
         <a class="shortcut" href="./skills.html">
           <span class="shortcut-symbol" aria-hidden="true" data-game-icon="skill"></span>
           <strong>スキル工房</strong>
-          <small>SKILL</small>
+          <small id="prepSkillSummary">スキルの装備・強化</small>
         </a>
       </nav>
     </section>
@@ -825,6 +864,8 @@ body[data-load-error="true"] .load-error { display:block; }
 import { createAppSession } from "./src/app-session.js";
 import { setCharacterImage } from "./src/character-images.js";
 import { mountGameIcons } from "./src/game-icons.js";
+import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./src/items.js";
+import { PASSIVE_SKILL_EQUIP_SLOT_COUNT, SKILL_EQUIP_SLOT_COUNT } from "./src/skills.js";
 
 mountGameIcons();
 
@@ -870,6 +911,31 @@ try {
     const state = session.store.getState();
     const job = session.getSelectedJob();
     const character = session.getSelectedCharacter();
+
+    const equippedCount = EQUIPMENT_SLOTS.filter((slot) => Boolean(state.inventory.equipment?.[slot])).length;
+    const healingItemCount = Object.entries(state.inventory.items ?? {}).reduce((total, [itemId, quantity]) => {
+      const item = ITEM_DEFINITIONS[itemId];
+      return total + (item?.effect === "heal" && Number.isSafeInteger(quantity) ? Math.max(0, quantity) : 0);
+    }, 0);
+    const equippedSkills = state.equippedSkillIds ?? [];
+    const activeSkillCount = equippedSkills.slice(0, SKILL_EQUIP_SLOT_COUNT).filter(Boolean).length;
+    const passiveSkillCount = equippedSkills.slice(SKILL_EQUIP_SLOT_COUNT,
+      SKILL_EQUIP_SLOT_COUNT + PASSIVE_SKILL_EQUIP_SLOT_COUNT).filter(Boolean).length;
+
+    document.getElementById("prepEquipmentCheck").textContent =
+      "装備 " + equippedCount + "/" + EQUIPMENT_SLOTS.length;
+    document.getElementById("prepSkillCheck").textContent =
+      "通常 " + activeSkillCount + "/" + SKILL_EQUIP_SLOT_COUNT;
+    document.getElementById("prepPassiveCheck").textContent =
+      "パッシブ " + passiveSkillCount + "/" + PASSIVE_SKILL_EQUIP_SLOT_COUNT;
+    document.getElementById("prepPotionCheck").textContent = "回復薬 " + healingItemCount + "個";
+    document.getElementById("prepEquipmentSummary").textContent =
+      "装備 " + equippedCount + "/" + EQUIPMENT_SLOTS.length + " · 回復薬×" + healingItemCount;
+    document.getElementById("prepCharacterSummary").textContent =
+      character?.title ?? "現在のスタイルを確認";
+    document.getElementById("prepSkillSummary").textContent =
+      "通常 " + activeSkillCount + "/" + SKILL_EQUIP_SLOT_COUNT +
+      " · パッシブ " + passiveSkillCount + "/" + PASSIVE_SKILL_EQUIP_SLOT_COUNT;
 
     document.getElementById("playerName").textContent = "冒険者　LV." + state.player.level;
     document.getElementById("playerJob").textContent =
