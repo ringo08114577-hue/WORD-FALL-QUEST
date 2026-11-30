@@ -336,7 +336,7 @@ test("正誤判定SEはWeb Audioで鳴り、非対応環境でもゲームを止
 
 test("バトル画面は専用設定ページのレーン発光設定を読み込む", () => {
   assert.doesNotMatch(html, /id="laneFlashIntensity"/);
-  assert.match(html, /href="\.\/settings\.html">⚙ 設定<\/a>/);
+  assert.match(html, /href="\.\/settings\.html"><span data-game-icon="settings" aria-hidden="true"><\/span> 設定<\/a>/);
   assert.match(html, /wordFallQuestLaneFlashIntensity/);
   assert.match(html, /laneFlashIntensityOptions\.includes\(savedIntensity\)/);
   assert.match(html, /laneFocus"\)\.dataset\.flashIntensity = initialLaneFlashIntensity/);
