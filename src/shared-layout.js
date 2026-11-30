@@ -258,7 +258,7 @@ function setupSharedLayout() {
   brand.href = "./index.html";
   brand.append(el("span", "wfq-brand-mark", "🌿"));
   const brandText = el("span", "wfq-brand-copy");
-  brandText.append(el("strong", "", "WORD FALL QUEST"), el("small", "", "ADVENTURER'S HUB"));
+  brandText.append(el("strong", "", "WORD QUEST INFINITY"), el("small", "", "ADVENTURER'S HUB"));
   brand.append(brandText);
   sidebar.append(brand, el("div", "wfq-current-label", pageTitle), el("div", "wfq-nav-caption", "メインメニュー"));
 
