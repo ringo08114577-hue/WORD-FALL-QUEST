@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGameStore, GAME_ACTION, GAME_PHASE } from "./game-state.js";
 import { createCraftingController } from "./crafting.js";
+import { CRAFTING_RECIPES } from "./data/crafting-recipes.js";
+import { ITEM_DEFINITIONS } from "./items.js";
 
 function addMaterials(store, materials) {
   for (const [itemId, quantity] of Object.entries(materials)) {
@@ -79,4 +81,22 @@ test("リデューサーはレシピ外の装備生成や街以外での作成�
   assert.equal(store.dispatch({ type: GAME_ACTION.CRAFT_ITEM, itemId: "slime-buckler" }), battleState);
   assert.equal(store.getState().inventory.items["slime-buckler"], 0);
   assert.equal(store.getState().inventory.items["slime-gel"], 5);
+});
+
+
+test("新しいボス装備レシピは全素材が登録され、階層に応じた周回量を要求する", () => {
+  const bossRecipes = Object.values(CRAFTING_RECIPES).filter((recipe) =>
+    ["mixed", "boss-only"].includes(recipe.category),
+  );
+  assert.equal(bossRecipes.length, 15);
+  for (const recipe of bossRecipes) {
+    assert.ok(ITEM_DEFINITIONS[recipe.itemId]?.slot, recipe.itemId);
+    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
+      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", recipe.itemId + " -> " + materialId);
+      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
+    }
+  }
+  assert.equal(CRAFTING_RECIPES["grandvel-shield"].category, "mixed");
+  assert.equal(CRAFTING_RECIPES["forest-dragon-sword"].category, "boss-only");
+  assert.ok(CRAFTING_RECIPES["worldtree-guardian-charm"].materials["worldtree-heart"] >= 20);
 });
