@@ -115,7 +115,8 @@ test("enemy attack countdown shows a visible three-second warning and progress m
   assert.match(html, /id="enemyAttackMeterFill"/);
   assert.match(html, /getEnemyAttackWarningState\(attackElapsed, attackInterval\)/);
   assert.match(html, /attackClock\.isWarning/);
-  assert.match(html, /⚠ 攻撃予告！あと /);
+  assert.match(html, /createGameIcon\("warning"\)/);
+  assert.match(html, /攻撃予告！あと /);
   assert.match(html, /\.enemy-attack-timer\.warning/);
   assert.match(html, /\.enemy-attack-meter\.warning/);
 });
@@ -171,7 +172,7 @@ test("旧セーブが一時停止状態ならロード時に自動でバトル�
 
 test("英語バトルの所持品欄には所持している回復アイテムだけを表示する", () => {
   assert.match(html, /aria-label="回復アイテム"/);
-  assert.match(html, /<h2>🧪 回復アイテム<\/h2>/);
+  assert.match(html, /<h2><span data-game-icon="recovery" aria-hidden="true"><\/span> 回復アイテム<\/h2>/);
   assert.match(html, /import \{ getBattleRecoveryItems \} from "\.\/src\/battle-inventory\.js"/);
   assert.match(html, /const recoveryItems = getBattleRecoveryItems\(state\.inventory\)/);
   assert.match(html, /回復アイテムを持っていないよ。/);
