@@ -22,8 +22,8 @@ test("初期能力と成長・敵強化の既存バランスを維持する", ()
     attackPowerPerLevel: 10,
     magicPowerPerLevel: 10,
   });
-  assert.equal(GAME_CONFIG.enemyScaling.hpMultiplierPerFloor, 1.35);
-  assert.equal(GAME_CONFIG.enemyScaling.attackPowerMultiplierPerFloor, 1.25);
+  assert.equal(GAME_CONFIG.enemyScaling.hpMultiplierPerFloor, 1.12);
+  assert.equal(GAME_CONFIG.enemyScaling.attackPowerMultiplierPerFloor, 1.08);
   assert.equal(GAME_CONFIG.enemyScaling.experiencePerFloor, 5);
 });
 
