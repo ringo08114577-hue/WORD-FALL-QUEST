@@ -4,15 +4,15 @@
  */
 export const DEFAULT_CHARACTER_ID = "gou-swordsman";
 export const CHARACTERS = Object.freeze([
-  Object.freeze({ id:"gou-swordsman", name:"轟剣士", title:"蓄積・一撃必殺", icon:"⚔️", accent:"#d78356",
+  Object.freeze({ id:"gou-swordsman", name:"轟剣士", title:"蓄積・一撃必殺", icon:"gou-swordsman", accent:"#d78356",
     description:"轟気を何重にも蓄え、最後にすべてを解放して最大火力を叩き込む。",
     strength:"全キャラクター最高の瞬間火力。ボスのギミックを力で破壊する。",
     challenge:"準備中は道中の攻略が難しく、轟気を使うタイミングの判断が重要。" }),
-  Object.freeze({ id:"regen-knight", name:"再生騎士", title:"回復・持久戦", icon:"🛡️", accent:"#6bb89a",
+  Object.freeze({ id:"regen-knight", name:"再生騎士", title:"回復・持久戦", icon:"regen-knight", accent:"#6bb89a",
     description:"ドレイン攻撃でHPを回復し、あふれた生命力をオーバーHPに変えて戦う。長期戦で格上にも粘り強く勝てる。",
     strength:"高い耐久力と、蓄えたオーバーHPを活かした安定火力。",
     challenge:"高火力を出すにはオーバーHPの蓄積が必要。敵を倒すとオーバーHPは消える。" }),
-  Object.freeze({ id:"shadow-blade", name:"影刃", title:"会心・高速連撃", icon:"🗡️", accent:"#a88ae0",
+  Object.freeze({ id:"shadow-blade", name:"影刃", title:"会心・高速連撃", icon:"shadow-blade", accent:"#a88ae0",
     description:"短い英単語を素早く連続入力し、会心の一撃を重ねる。",
     strength:"高い会心率と連撃性能。会心で与えたダメージの5%を吸収して回復する。",
     challenge:"会心が安定しないと火力が伸びにくく、入力のテンポが重要。",
@@ -20,7 +20,7 @@ export const CHARACTERS = Object.freeze([
       id:"shadow-critical-heal", name:"会心吸命", healRatio:0.05,
       description:"会心・会心の重撃で与えたダメージの5%をHPとして吸収する。常時発動。",
     }) }),
-  Object.freeze({ id:"elemental-mage", name:"元素術師", title:"属性・魔法連鎖", icon:"🔮", accent:"#75a9dc",
+  Object.freeze({ id:"elemental-mage", name:"元素術師", title:"属性・魔法連鎖", icon:"elemental-mage", accent:"#75a9dc",
     description:"炎・雷・水・風・土の魔法を組み合わせ、属性の連鎖で攻める。",
     strength:"敵の属性に合わせて戦い方を変えられ、魔法の組み合わせが強力。",
     challenge:"魔力や属性の相性を考えてスキルを選ぶ必要がある。" }),
