@@ -64,6 +64,10 @@ function getEquipmentEffectText(item) {
   if (item.magicBonus) effects.push("魔力 +" + item.magicBonus);
   if (item.defenseBonus) effects.push("防御力 +" + item.defenseBonus);
   if (item.maxHpBonus) effects.push("最大HP +" + item.maxHpBonus);
+  if (item.equipmentRank) effects.push("装備ランク " + ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ"][item.equipmentRank]);
+  if (item.specialAbility) {
+    effects.push("特殊能力「" + item.specialAbility.name + "」：" + item.specialAbility.description);
+  }
   return effects.join(" · ");
 }
 
@@ -134,7 +138,9 @@ function renderCrafting(state) {
     button.dataset.craftItem = itemId;
     button.disabled = !canCraft;
     const description = item.description + " 効果：" + getEquipmentEffectText(item);
-    const footer = "必要素材：" + materialLines.join("・") +
+    const recipeType = recipe.category === "boss-only" ? "ボス素材限定" :
+      recipe.category === "mixed" ? "雑魚＋ボス素材" : "通常レシピ";
+    const footer = recipeType + " · 必要素材：" + materialLines.join("・") +
       " · " + recipe.gold + "G · 所持 " + (state.inventory.items[itemId] ?? 0);
     addCard(recipeGrid, item.name, description, footer, button);
   }
