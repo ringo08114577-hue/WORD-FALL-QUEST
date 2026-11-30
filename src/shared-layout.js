@@ -300,7 +300,7 @@ function setupSharedLayout() {
   moreMobile.setAttribute("aria-expanded", "false");
   moreMobile.setAttribute("aria-controls", "wfqFacilityDrawer");
   const mobileFacilityIcon = el("span", "wfq-mobile-icon");
-  mobileFacilityIcon.append(createGameIcon("forge"));
+  mobileFacilityIcon.append(createGameIcon("menu"));
   moreMobile.append(mobileFacilityIcon, el("span", "wfq-mobile-label", "施設"));
   if (mobileMenuActive) moreMobile.classList.add("is-active");
   mobileNav.append(moreMobile);
