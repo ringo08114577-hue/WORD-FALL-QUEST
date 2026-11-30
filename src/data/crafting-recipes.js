@@ -31,13 +31,83 @@ export const CRAFTING_RECIPES = Object.freeze({
     gold: 260,
   }),
   "forest-dragon-sword": Object.freeze({
-    itemId: "forest-dragon-sword",
-    materials: Object.freeze({ "forest-dragon-scale": 4, "forest-dragon-heart": 1 }),
-    gold: 420,
+    itemId: "forest-dragon-sword", category: "boss-only",
+    materials: Object.freeze({ "forest-dragon-scale": 14, "forest-dragon-heart": 4 }),
+    gold: 5200,
   }),
   "ice-dragon-armor": Object.freeze({
     itemId: "ice-dragon-armor",
     materials: Object.freeze({ "ice-dragon-scale": 4, "ice-dragon-heart": 1 }),
     gold: 480,
+  }),
+  "grandvel-shield": Object.freeze({
+    itemId: "grandvel-shield", category: "mixed",
+    materials: Object.freeze({ "grandvel-giant-horn": 8, "grandvel-guardian-fur": 4, "slime-gel": 15 }),
+    gold: 250,
+  }),
+  "morgal-blade": Object.freeze({
+    itemId: "morgal-blade", category: "mixed",
+    materials: Object.freeze({ "morgal-venom-fang": 10, "morgal-serpent-hide": 5, "poison-mushroom-cap": 20, "orc-fang": 8 }),
+    gold: 350,
+  }),
+  "loggar-armor": Object.freeze({
+    itemId: "loggar-armor", category: "mixed",
+    materials: Object.freeze({ "loggar-rotten-wood": 12, "loggar-roots": 6, "moss-stone": 20, "moss-golem-rock-arm": 8 }),
+    gold: 500,
+  }),
+  "volgrif-charm": Object.freeze({
+    itemId: "volgrif-charm", category: "mixed",
+    materials: Object.freeze({ "volgrif-thunder-feather": 12, "volgrif-great-claw": 8, "bat-wing": 20, "bat-silk": 8 }),
+    gold: 750,
+  }),
+  "elder-ent-robe": Object.freeze({
+    itemId: "elder-ent-robe", category: "mixed",
+    materials: Object.freeze({ "ancient-forest-bark": 18, "guardian-root": 10, "deep-forest-hide": 35, "thornwood-fragment": 20 }),
+    gold: 1500,
+  }),
+  "thorn-queen-aegis": Object.freeze({
+    itemId: "thorn-queen-aegis", category: "mixed",
+    materials: Object.freeze({ "ancient-forest-bark": 18, "guardian-root": 12, "forest-spider-thread": 30, "forest-spider-queen-silkball": 5 }),
+    gold: 1800,
+  }),
+  "crystal-mantis-blade": Object.freeze({
+    itemId: "crystal-mantis-blade", category: "mixed",
+    materials: Object.freeze({ "crystal-mantis-shell": 20, "crystal-mantis-sickle": 12, "crystal-mantis-prism": 3, "forest-spirit-crystal": 40, "thornwood-fragment": 30 }),
+    gold: 2400,
+  }),
+  "mist-serpent-charm": Object.freeze({
+    itemId: "mist-serpent-charm", category: "mixed",
+    materials: Object.freeze({ "mist-serpent-scale": 20, "mist-serpent-vapor-sac": 12, "mist-serpent-orb": 3, "forest-spirit-crystal": 35, "deep-forest-hide": 30 }),
+    gold: 2700,
+  }),
+  "moon-stag-talisman": Object.freeze({
+    itemId: "moon-stag-talisman", category: "mixed",
+    materials: Object.freeze({ "ancient-forest-bark": 28, "guardian-root": 18, "forest-guardian-crystal": 3, "deep-forest-hide": 50, "thornwood-fragment": 30 }),
+    gold: 6000,
+  }),
+  "shadow-wolf-edge": Object.freeze({
+    itemId: "shadow-wolf-edge", category: "mixed",
+    materials: Object.freeze({ "ancient-forest-bark": 28, "guardian-root": 18, "forest-guardian-crystal": 3, "deep-forest-hide": 60, "thornwood-fragment": 40 }),
+    gold: 8000,
+  }),
+  "root-tortoise-wall": Object.freeze({
+    itemId: "root-tortoise-wall", category: "mixed",
+    materials: Object.freeze({ "root-tortoise-shell": 30, "root-tortoise-root": 20, "root-tortoise-core": 3, "deep-forest-hide": 70, "moss-stone": 50 }),
+    gold: 9000,
+  }),
+  "spirit-guardian-armor": Object.freeze({
+    itemId: "spirit-guardian-armor", category: "mixed",
+    materials: Object.freeze({ "spirit-guardian-cloth": 30, "spirit-guardian-emblem": 22, "spirit-guardian-soulstone": 3, "forest-guardian-crystal": 50, "deep-forest-hide": 70 }),
+    gold: 12000,
+  }),
+  "forest-overlord-armor": Object.freeze({
+    itemId: "forest-overlord-armor", category: "boss-only",
+    materials: Object.freeze({ "forest-overlord-scale": 20, "forest-overlord-heart": 4 }),
+    gold: 12000,
+  }),
+  "worldtree-guardian-charm": Object.freeze({
+    itemId: "worldtree-guardian-charm", category: "boss-only",
+    materials: Object.freeze({ "worldtree-heart": 24, "worldtree-soul": 5 }),
+    gold: 30000,
   }),
 });
