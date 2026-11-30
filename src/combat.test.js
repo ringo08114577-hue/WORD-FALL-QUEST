@@ -272,7 +272,7 @@ test("防御力が敵の攻撃力以上でも最低1ダメージは受ける", (
   assert.equal(store.getState().player.hp, 2);
 });
 
-test("新しい防御計算は防御力の二乗差を使い、敵攻撃力の20%を最低保証する", () => {
+test("新しい防御計算は防御力の二乗差を使い、敵攻撃力の10%を最低保証する", () => {
   assert.equal(calculateIncomingDamage(200, 0), 200);
   assert.equal(calculateIncomingDamage(200, 50), 195);
   assert.equal(calculateIncomingDamage(200, 100), 176);
@@ -280,7 +280,7 @@ test("新しい防御計算は防御力の二乗差を使い、敵攻撃力の20
   assert.equal(calculateIncomingDamage(200, 160), 130);
   assert.equal(calculateIncomingDamage(200, 180), 104);
   assert.equal(calculateIncomingDamage(200, 200), 63);
-  assert.equal(calculateIncomingDamage(200, 220), 40);
+  assert.equal(calculateIncomingDamage(200, 220), 20);
 });
 
 test("防御計算は不正な防御値を0として安全に処理する", () => {
