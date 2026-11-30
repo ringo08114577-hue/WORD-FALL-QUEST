@@ -150,10 +150,12 @@ export const ENEMY_DROP_TABLES = Object.freeze({
   ]),
   "forest-overlord": Object.freeze([
     drop("forest-overlord-scale", 1),
+    drop("forest-overlord-heart", 0.15),
     drop("forest-guardian-crystal", 0.25),
   ]),
   "worldtree-guardian": Object.freeze([
     drop("worldtree-heart", 1),
+    drop("worldtree-soul", 0.10),
     drop("forest-guardian-crystal", 0.50),
   ]),
   "ice-wolf": Object.freeze([
