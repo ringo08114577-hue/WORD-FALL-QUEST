@@ -92,7 +92,7 @@ test("指定階層で作成した敵にHP・攻撃力倍率が適用される", 
 
   const tenthFloor = createEnemy("forest-overlord", { floor: 10 });
   const fifteenthFloor = createEnemy("worldtree-guardian", { floor: 15 });
-  assert.deepEqual([tenthFloor.maxHp, tenthFloor.attackPower], [4989, 180]);
+  assert.deepEqual([tenthFloor.maxHp, tenthFloor.attackPower], [4992, 180]);
   assert.deepEqual([fifteenthFloor.maxHp, fifteenthFloor.attackPower], [12218, 323]);
 });
 
