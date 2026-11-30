@@ -402,6 +402,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   let shadowHeavyRate = null;
   let shadowHitResults = null;
   let shadowAttackBonus = 0;
+  let shadowHpHealed = 0;
   if (isShadowBlade && skillEffect?.type === "shadow-attack") {
     const passiveId = gameState.equippedSkillIds.find((id) =>
       SKILL_DEFINITIONS[id]?.passive === true &&
@@ -454,6 +455,16 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       amount += hitDamage;
       shadowHitResults.push({ damage: hitDamage, critical, heavy });
     }
+    if (passiveEffect?.type === "shadow-critical-heal-passive") {
+      const criticalDamage = shadowHitResults
+        .filter((hit) => hit.critical)
+        .reduce((sum, hit) => sum + hit.damage, 0);
+      const missingHp = Math.max(0, gameState.player.maxHp - gameState.player.hp);
+      shadowHpHealed = Math.min(
+        missingHp,
+        Math.floor(criticalDamage * passiveEffect.healRatio),
+      );
+    }
     shadowAfterAttack = registerShadowCriticalHits(
       consumeShadowNextAttackBonus(shadowState),
       shadowHitResults.filter((hit) => hit.critical).length,
@@ -478,6 +489,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const extraActions = breaksBossGuard ? [{ type: GAME_ACTION.BREAK_ENEMY_GUARD }] : [];
   if (regenHpHealed > 0) {
     extraActions.push({ type: GAME_ACTION.HEAL_PLAYER, amount: regenHpHealed, skillId });
+  }
+  if (shadowHpHealed > 0) {
+    extraActions.push({ type: GAME_ACTION.HEAL_PLAYER, amount: shadowHpHealed, skillId });
   }
   const goukiNotes = [
     goukiSpent > 0 ? "轟気 -" + goukiSpent + " 個" : "",
@@ -505,6 +519,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       shadowAttackBonus > 0
         ? "蓄積火力 +" + Math.round(shadowAttackBonus * 100) + "%" : "",
       "階層内の会心累計 " + (shadowAfterAttack?.floorCriticalHits ?? shadowState.floorCriticalHits) + "回",
+      shadowHpHealed > 0 ? "会心吸命 +" + shadowHpHealed + " HP" : "",
     ].filter(Boolean).join(" · ")
     : "";
   return {
@@ -514,7 +529,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     ...(regenAfterAttack ? { regenState: regenAfterAttack, regenDrained, regenHpHealed, regenOverHpGained } : {}),
     ...(shadowAfterAttack ? {
       shadowState: shadowAfterAttack, shadowCriticalRate, shadowHeavyRate, shadowHitResults,
-      shadowAttackBonus,
+      shadowAttackBonus, shadowHpHealed,
     } : {}),
     action: {
       type: GAME_ACTION.DAMAGE_ENEMY,
