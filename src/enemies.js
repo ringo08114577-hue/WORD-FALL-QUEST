@@ -178,21 +178,26 @@ export function getEnemyAbilityEffects(enemy) {
   return effects;
 }
 
-export function createEnemy(enemyId, { floor = 1 } = {}) {
+export function createEnemy(enemyId, {
+  floor = 1, dungeonId = DEFAULT_DUNGEON_ID,
+} = {}) {
   const definition = Object.hasOwn(ENEMY_DEFINITIONS, enemyId)
     ? ENEMY_DEFINITIONS[enemyId]
     : null;
   if (!definition) throw new RangeError("登録されていない敵です: " + enemyId);
   validateFloor(floor);
+  const dungeon = getDungeon(dungeonId);
+  if (!dungeon) throw new RangeError("登録されていないダンジョンです: " + dungeonId);
+  const scaling = dungeon.enemyScaling ?? GAME_CONFIG.enemyScaling;
   const difficulty = floor - 1;
   const enemy = {
     id: definition.id,
     name: definition.name,
     maxHp: Math.round(
-      definition.maxHp * GAME_CONFIG.enemyScaling.hpMultiplierPerFloor ** difficulty,
+      definition.maxHp * scaling.hpMultiplierPerFloor ** difficulty,
     ),
     attackPower: Math.round(
-      definition.attackPower * GAME_CONFIG.enemyScaling.attackPowerMultiplierPerFloor ** difficulty,
+      definition.attackPower * scaling.attackPowerMultiplierPerFloor ** difficulty,
     ),
     experienceReward: definition.experienceReward +
       difficulty * GAME_CONFIG.enemyScaling.experiencePerFloor,
