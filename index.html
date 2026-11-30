@@ -471,7 +471,7 @@ button:focus-visible,a:focus-visible {
   color:#1f4a38;
   background:#e5e4d4;
 }
-.nav-link svg,.nav-button svg {
+.nav-link .wfq-game-icon,.nav-button .wfq-game-icon {
   width:19px;
   height:19px;
   fill:none;
@@ -676,17 +676,17 @@ body[data-load-error="true"] .load-error { display:block; }
       </div>
       <nav class="shortcut-list" aria-label="準備メニュー">
         <a class="shortcut" href="./inventory.html">
-          <span class="shortcut-symbol" aria-hidden="true">◇</span>
+          <span class="shortcut-symbol" aria-hidden="true" data-game-icon="inventory"></span>
           <strong>装備・道具</strong>
           <small>EQUIPMENT</small>
         </a>
         <a class="shortcut" href="./characters.html">
-          <span class="shortcut-symbol" aria-hidden="true">✧</span>
+          <span class="shortcut-symbol" aria-hidden="true" data-game-icon="character"></span>
           <strong>戦闘スタイル</strong>
           <small>CHARACTER</small>
         </a>
         <a class="shortcut" href="./skills.html">
-          <span class="shortcut-symbol" aria-hidden="true">⌘</span>
+          <span class="shortcut-symbol" aria-hidden="true" data-game-icon="skill"></span>
           <strong>スキル工房</strong>
           <small>SKILL</small>
         </a>
@@ -700,23 +700,23 @@ body[data-load-error="true"] .load-error { display:block; }
 
 <nav class="bottom-nav" aria-label="メインメニュー">
   <a class="nav-link" href="./index.html" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+    <span aria-hidden="true" data-game-icon="home"></span>
     <span>ホーム</span>
   </a>
   <a class="nav-link" href="./dungeons.html">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 6-2 4 2 6-2v16l-6 2-4-2-6 2z"/><path d="M10 3v16M14 5v16"/></svg>
+    <span aria-hidden="true" data-game-icon="adventure"></span>
     <span>冒険</span>
   </a>
   <a class="nav-link" href="./inventory.html">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>
+    <span aria-hidden="true" data-game-icon="inventory"></span>
     <span>装備</span>
   </a>
   <a class="nav-link" href="./status.html">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M12 2v2"/></svg>
+    <span aria-hidden="true" data-game-icon="status"></span>
     <span>能力</span>
   </a>
   <button class="nav-button" id="menuButton" type="button" aria-expanded="false" aria-controls="facilityDrawer">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span aria-hidden="true" data-game-icon="settings"></span>
     <span>施設</span>
   </button>
 </nav>
@@ -730,11 +730,11 @@ body[data-load-error="true"] .load-error { display:block; }
     </div>
     <p class="drawer-description">行きたい施設を選んでください。</p>
     <nav class="drawer-grid" aria-label="施設一覧">
-      <a class="drawer-link" href="./shop.html"><span class="drawer-icon">＋</span><span><strong>ショップ</strong><small>道具・武器を購入</small></span></a>
-      <a class="drawer-link" href="./crafting.html"><span class="drawer-icon">⚒</span><span><strong>鍛冶屋</strong><small>素材から装備を作成</small></span></a>
-      <a class="drawer-link" href="./weak-words.html"><span class="drawer-icon">文</span><span><strong>苦手単語帳</strong><small>間違えた単語を復習</small></span></a>
-      <a class="drawer-link" href="./settings.html"><span class="drawer-icon">⚙</span><span><strong>ゲーム設定</strong><small>操作・演出を調整</small></span></a>
-      <a class="drawer-link" href="./account.html"><span class="drawer-icon">◎</span><span><strong>アカウント</strong><small>セーブと連携を管理</small></span></a>
+      <a class="drawer-link" href="./shop.html"><span class="drawer-icon" data-game-icon="shop"></span><span><strong>ショップ</strong><small>道具・武器を購入</small></span></a>
+      <a class="drawer-link" href="./crafting.html"><span class="drawer-icon" data-game-icon="forge"></span><span><strong>鍛冶屋</strong><small>素材から装備を作成</small></span></a>
+      <a class="drawer-link" href="./weak-words.html"><span class="drawer-icon" data-game-icon="weak-words"></span><span><strong>苦手単語帳</strong><small>間違えた単語を復習</small></span></a>
+      <a class="drawer-link" href="./settings.html"><span class="drawer-icon" data-game-icon="settings"></span><span><strong>ゲーム設定</strong><small>操作・演出を調整</small></span></a>
+      <a class="drawer-link" href="./account.html"><span class="drawer-icon" data-game-icon="account"></span><span><strong>アカウント</strong><small>セーブと連携を管理</small></span></a>
     </nav>
   </section>
 </div>
@@ -742,6 +742,9 @@ body[data-load-error="true"] .load-error { display:block; }
 <script type="module">
 import { createAppSession } from "./src/app-session.js";
 import { setCharacterImage } from "./src/character-images.js";
+import { mountGameIcons } from "./src/game-icons.js";
+
+mountGameIcons();
 
 const talkLines = [
   "おかえりなさい！今日はどんな冒険に出かけますか？",
