@@ -53,6 +53,23 @@ function positivePower(value, fallback = 1) {
   return Number.isInteger(value) && value > 0 ? value : fallback;
 }
 
+/**
+ * Calculate incoming damage from enemy attack and player defense.
+ * Defense is first scaled to 95%, then the square-root curve is applied.
+ * Damage never falls below 20% of the enemy's effective attack power.
+ */
+export function calculateIncomingDamage(enemyAttackPower, defensePower) {
+  const attack = positivePower(enemyAttackPower);
+  const defense = Number.isFinite(defensePower) && defensePower >= 0
+    ? defensePower : 0;
+  const adjustedDefense = defense * 0.95;
+  const curveDamage = Math.sqrt(Math.max(
+    0,
+    attack * attack - adjustedDefense * adjustedDefense,
+  ));
+  return Math.ceil(Math.max(curveDamage, attack * 0.2));
+}
+
 function hitCountLabel(count) {
   return count + "連撃";
 }
@@ -107,10 +124,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     const battleDefenseBonus = gameState.battleEffects?.defenseHitsRemaining > 0
       ? gameState.battleEffects.defenseBonus : 0;
     const effectiveDefense = Math.max(0, defensePower - effects.defensePiercing) + battleDefenseBonus;
-    const minimumDamage = battleDefenseBonus > 0 ? 0 : 1;
-    const rawAmount = Math.max(
-      minimumDamage,
-      enemyPower + effects.counterAttackBonus - effectiveDefense,
+    const rawAmount = calculateIncomingDamage(
+      enemyPower + effects.counterAttackBonus,
+      effectiveDefense,
     );
     const incomingElement = gameState.enemy.attackElement ?? null;
     const incomingResistanceMultiplier = getElementalResistanceMultiplier(
