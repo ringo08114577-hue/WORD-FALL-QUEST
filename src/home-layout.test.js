@@ -538,7 +538,7 @@ test("職業選択も同じ紙と深緑のテーマを使い、バトル画面�
 test("標準絵文字ではなく、独自SVGアイコンを共通UIで使う", () => {
   const icons = read("src/game-icons.js");
   for (const key of ["home","adventure","inventory","status","skill","shop","forge","weak-words","settings","account","forest","ice","boss","potion"]) {
-    assert.ok(icons.includes(`  ${key}:`), key + " icon exists");
+    assert.ok(icons.includes(key === "weak-words" ? `  "weak-words":` : `  ${key}:`), key + " icon exists");
   }
   assert.ok(icons.includes("createGameIcon"));
   assert.ok(icons.includes("mountGameIcons"));
@@ -546,7 +546,8 @@ test("標準絵文字ではなく、独自SVGアイコンを共通UIで使う", 
   assert.match(shared, /createGameIcon/);
   assert.doesNotMatch(shared, /🏡|🗺️|🎒|🧑‍🌾|✨|🛒|⚒️|⚔️|📖|⚙️|🔐/);
   const facility = read("src/facility-page.js");
-  assert.match(facility, /createGameIcon\("potion"\)/);
+  assert.match(facility, /iconText\(category\.icon, category\.label/);
+  assert.match(facility, /icon: "potion"/);
   const dungeonPage = read("src/dungeons-page.js");
   assert.match(dungeonPage, /createGameIcon\("lock"\)/);
   assert.match(dungeonPage, /createGameIcon\("crown"\)/);
