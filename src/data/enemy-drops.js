@@ -78,6 +78,64 @@ export const ENEMY_DROP_TABLES = Object.freeze({
     drop("forest-dragon-scale", 1),
     drop("forest-dragon-heart", 0.25),
   ]),
+  "leaf-wolf": Object.freeze([
+    drop("deep-forest-hide", 0.60, 1, 2),
+    drop("thornwood-fragment", 0.30),
+    drop("forest-spirit-crystal", 0.05),
+  ]),
+  "thorn-boar": Object.freeze([
+    drop("deep-forest-hide", 0.60, 1, 2),
+    drop("thornwood-fragment", 0.30),
+    drop("forest-spirit-crystal", 0.05),
+  ]),
+  "amber-scorpion": Object.freeze([
+    drop("deep-forest-hide", 0.60, 1, 2),
+    drop("thornwood-fragment", 0.30),
+    drop("forest-spirit-crystal", 0.05),
+  ]),
+  "glow-fairy": Object.freeze([
+    drop("deep-forest-hide", 0.60, 1, 2),
+    drop("thornwood-fragment", 0.30),
+    drop("forest-spirit-crystal", 0.05),
+  ]),
+  "emerald-lizard": Object.freeze([
+    drop("deep-forest-hide", 0.60, 1, 2),
+    drop("thornwood-fragment", 0.30),
+    drop("forest-spirit-crystal", 0.05),
+  ]),
+  "black-panther": Object.freeze([
+    drop("deep-forest-hide", 0.60, 1, 2),
+    drop("thornwood-fragment", 0.30),
+    drop("forest-spirit-crystal", 0.05),
+  ]),
+  "elder-ent": Object.freeze([
+    drop("ancient-forest-bark", 0.60),
+    drop("guardian-root", 0.30),
+    drop("forest-guardian-crystal", 0.05),
+  ]),
+  "thorn-queen": Object.freeze([
+    drop("ancient-forest-bark", 0.60),
+    drop("guardian-root", 0.30),
+    drop("forest-guardian-crystal", 0.05),
+  ]),
+  "moon-stag": Object.freeze([
+    drop("ancient-forest-bark", 0.60),
+    drop("guardian-root", 0.30),
+    drop("forest-guardian-crystal", 0.05),
+  ]),
+  "shadow-wolf": Object.freeze([
+    drop("ancient-forest-bark", 0.60),
+    drop("guardian-root", 0.30),
+    drop("forest-guardian-crystal", 0.05),
+  ]),
+  "forest-overlord": Object.freeze([
+    drop("forest-overlord-scale", 1),
+    drop("forest-guardian-crystal", 0.25),
+  ]),
+  "worldtree-guardian": Object.freeze([
+    drop("worldtree-heart", 1),
+    drop("forest-guardian-crystal", 0.50),
+  ]),
   "ice-wolf": Object.freeze([
     drop("ice-wolf-fang", 0.75, 1, 2),
     drop("ice-wolf-fur", 0.20),
