@@ -68,7 +68,7 @@ test("各キャラクターの専用技は、そのキャラクターでのみ�
     store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100 } });
     const result = resolveCombatEvent(store.getState(), {
       type: "word-complete", skillId, characterId, wordDifficulty: 1,
-    });
+    }, { random: () => 0.99 });
     assert.equal(result.ignored, false, characterId);
     assert.equal(result.damage, 1, characterId);
   }
