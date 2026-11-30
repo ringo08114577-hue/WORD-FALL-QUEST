@@ -1,6 +1,7 @@
 import { createAppSession } from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
 import { sortWeakWordEntries } from "./weak-words.js";
+import { createGameIcon } from "./game-icons.js";
 
 const session = createAppSession();
 const $ = (id) => document.getElementById(id);
@@ -8,6 +9,8 @@ const list = $("weakWordList");
 const empty = $("weakWordEmpty");
 const feedback = $("weakWordFeedback");
 const definitions = new Map(WORD_CHALLENGES.map((challenge) => [challenge.id, challenge]));
+$("#weakWordsHeadingIcon").append(createGameIcon("weak-words"));
+$("#weakWordSummaryIcon").append(createGameIcon("book"));
 
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
