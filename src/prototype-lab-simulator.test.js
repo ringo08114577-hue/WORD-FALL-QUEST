@@ -87,8 +87,13 @@ test("試作ラボはプレイヤーレベルから本編と同じ攻撃力・�
 test("指定階層で作成した敵にHP・攻撃力倍率が適用される", () => {
   const firstFloor = createEnemy("forest-dragon", { floor: 1 });
   const fifthFloor = createEnemy("forest-dragon", { floor: 5 });
-  assert.deepEqual([firstFloor.maxHp, firstFloor.attackPower], [820, 46]);
-  assert.deepEqual([fifthFloor.maxHp, fifthFloor.attackPower], [2724, 112]);
+  assert.deepEqual([firstFloor.maxHp, firstFloor.attackPower], [820, 55]);
+  assert.deepEqual([fifthFloor.maxHp, fifthFloor.attackPower], [1290, 75]);
+
+  const tenthFloor = createEnemy("forest-overlord", { floor: 10 });
+  const fifteenthFloor = createEnemy("worldtree-guardian", { floor: 15 });
+  assert.deepEqual([tenthFloor.maxHp, tenthFloor.attackPower], [4989, 180]);
+  assert.deepEqual([fifteenthFloor.maxHp, fifteenthFloor.attackPower], [12218, 323]);
 });
 
 
