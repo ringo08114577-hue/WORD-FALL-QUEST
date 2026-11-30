@@ -55,7 +55,8 @@ test("再生騎士のドレイン・回復・オーバーHP技が専用スキル
   assert.equal(SKILL_DEFINITIONS["regen-vampiric-will"].passive, true);
   assert.deepEqual(getSkillsForCharacter("shadow-blade").map(([id]) => id), [
     "shadow-basic", "shadow-pierce", "shadow-flurry", "shadow-focus",
-    "shadow-finisher", "shadow-mastery",
+    "shadow-finisher", "shadow-end-shade", "shadow-phantom-flurry",
+    "shadow-hunter-instinct", "shadow-floor-critical", "shadow-mastery",
   ]);
   assert.deepEqual(getSkillsForCharacter("elemental-mage").map(([id]) => id), ["elemental-basic"]);
   assert.deepEqual(getSkillsForCharacter("unknown"), []);
@@ -155,12 +156,19 @@ test("技ごとの単語レベルは固定され、スキル強化では変化�
   assert.deepEqual(getSkillEffectForLevel("shadow-basic", 1), {
     type: "shadow-attack", damageMultiplier: 1, criticalMultiplier: 2,
     heavyMultiplier: 3, baseHeavyRate: 0.05, hitCount: 1,
+    damageBonusPerCriticalRatePoint: 0,
   });
   assert.equal(getSkillEffectForLevel("shadow-pierce", 1).criticalMultiplier, 2.2);
   assert.equal(getSkillEffectForLevel("shadow-flurry", 1).hitCount, 3);
   assert.equal(getSkillEffectForLevel("shadow-focus", 1).criticalRateBonus, 15);
   assert.equal(getSkillEffectForLevel("shadow-mastery", 1).heavyRateBonus, 0.02);
   assert.equal(getSkillEffectForLevel("shadow-finisher", 1).baseHeavyRate, 0.35);
+  assert.equal(getSkillEffectForLevel("shadow-end-shade", 1).damageBonusPerCriticalRatePoint, 0.005);
+  assert.equal(getSkillEffectForLevel("shadow-phantom-flurry", 1).hitCount, 5);
+  assert.equal(getSkillEffectForLevel("shadow-hunter-instinct", 1).damageBonusPerCorrectWord, 0.01);
+  assert.equal(getSkillEffectForLevel("shadow-floor-critical", 1).damageBonusPerCritical, 0.01);
+  assert.equal(SKILL_DEFINITIONS["shadow-hunter-instinct"].passive, true);
+  assert.equal(SKILL_DEFINITIONS["shadow-floor-critical"].passive, true);
 });
 
 test("すべての技に現在レベル・進化状態に対応した計算式が表示される", () => {
@@ -178,6 +186,10 @@ test("すべての技に現在レベル・進化状態に対応した計算式�
   assert.match(getSkillCalculationText("shadow-flurry", 1), /これを 3 回攻撃/);
   assert.match(getSkillCalculationText("shadow-mastery", 1), /重撃になる確率/);
   assert.match(getSkillCalculationText("shadow-basic", 5, true), /会心の代わりに発動/);
+  assert.match(getSkillCalculationText("shadow-end-shade", 1), /会心率が5%を超える分/);
+  assert.match(getSkillCalculationText("shadow-phantom-flurry", 1), /5 回攻撃/);
+  assert.match(getSkillCalculationText("shadow-hunter-instinct", 1), /連続正解1問につき/);
+  assert.match(getSkillCalculationText("shadow-floor-critical", 1), /この階層で会心が1回/);
 });
 
 test("スキルレベルの初期化・検証・旧データ補完が正しく動作する", () => {
