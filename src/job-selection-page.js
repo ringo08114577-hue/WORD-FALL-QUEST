@@ -1,5 +1,6 @@
 import { createAppSession } from "./app-session.js";
 import { JOBS } from "./jobs.js";
+import { createGameIcon } from "./game-icons.js";
 
 const session = createAppSession();
 const options = document.getElementById("jobOptions");
@@ -18,7 +19,7 @@ if (session.getSelectedJobId()) {
     const icon = document.createElement("div");
     icon.className = "job-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = job.icon;
+    icon.append(createGameIcon(job.icon));
 
     const copy = document.createElement("div");
     copy.className = "job-copy";
