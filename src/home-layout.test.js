@@ -346,7 +346,7 @@ test("ホームとステータスは共通ローダーで主人公画像を表�
   assert.match(home, /import \{ setCharacterImage \} from "\.\/src\/character-images\.js"/);
   assert.match(home, /setCharacterImage\(document\.getElementById\("heroAvatar"\), "hero"/);
   assert.match(statusScript, /import \{ setCharacterImage \} from "\.\/character-images\.js"/);
-  assert.match(statusScript, /setCharacterImage\(\$("heroAvatar"\), "hero"/);
+  assert.ok(statusScript.includes('setCharacterImage($("heroAvatar"), "hero"'));
   assert.match(imageLoader, /hero: Object\.freeze\(\{ image: "assets\/characters\/hero\.webp" \}\)/);
 });
 
