@@ -10,6 +10,7 @@ import {
   getSkillWordDifficultyRange, getSkillEffectForLevel, getSkillEffectLabel, getSkillCalculationText,
   getSkillEvolutionRecipe, getSkillDisplayName,
 } from "./skills.js";
+import { createGameIcon } from "./game-icons.js";
 
 const $ = (id) => document.getElementById(id);
 const session = createAppSession();
