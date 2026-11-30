@@ -31,13 +31,13 @@ const SYNERGIES = Object.freeze([
   Object.freeze({
     id: "earth-guardian",
     name: "大地の共鳴",
-    requires: Object.freeze(["grandvel", "root-tortoise"]),
+    requires: Object.freeze(["grandvel", "spirit-guardian"]),
     effects: Object.freeze({ damageReduction: 0.12 }),
   }),
   Object.freeze({
     id: "ancient-growth",
     name: "古樹の共鳴",
-    requires: Object.freeze(["loggar", "elder-ent"]),
+    requires: Object.freeze(["loggar", "moon-stag"]),
     effects: Object.freeze({ healBonus: 0.20, wordHealRatio: 0.02 }),
   }),
   Object.freeze({
@@ -48,8 +48,8 @@ const SYNERGIES = Object.freeze([
   }),
   Object.freeze({
     id: "verdant-wind",
-    name: "翠風の共鳴",
-    requires: Object.freeze(["crystal-mantis", "forest-dragon"]),
+    name: "翠霞の共鳴",
+    requires: Object.freeze(["crystal-mantis", "mist-serpent"]),
     effects: Object.freeze({ elementalDamageBonus: 0.15 }),
   }),
   Object.freeze({
