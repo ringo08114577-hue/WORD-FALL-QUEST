@@ -5,6 +5,7 @@
  * those events into HP actions, keeping game-state and word logic separate.
  */
 import { GAME_ACTION, GAME_PHASE } from "./game-state.js";
+import { getCharacterSpecialAbility } from "./characters.js";
 import { ENEMY_ABILITY_DEFINITIONS, getEnemyAbilityEffects } from "./enemies.js";
 import { SKILL_DEFINITIONS, getSkillEffectForLevel, getSkillDisplayName } from "./skills.js";
 import { WORD_DIFFICULTY_DEFINITIONS } from "./word-difficulty.js";
@@ -179,6 +180,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const isGouSwordsman = activeCharacterId === "gou-swordsman";
   const isRegenKnight = activeCharacterId === "regen-knight";
   const isShadowBlade = activeCharacterId === "shadow-blade";
+  const shadowSpecialAbility = isShadowBlade
+    ? getCharacterSpecialAbility(activeCharacterId)
+    : null;
   const goukiState = isGouSwordsman ? normalizeGoukiState(event.goukiState) : createInitialGoukiState();
   const regenState = isRegenKnight ? normalizeRegenState(event.regenState) : createInitialRegenState();
   const shadowState = isShadowBlade
@@ -455,14 +459,14 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       amount += hitDamage;
       shadowHitResults.push({ damage: hitDamage, critical, heavy });
     }
-    if (passiveEffect?.type === "shadow-critical-heal-passive") {
+    if (shadowSpecialAbility?.id === "shadow-critical-heal") {
       const criticalDamage = shadowHitResults
         .filter((hit) => hit.critical)
         .reduce((sum, hit) => sum + hit.damage, 0);
       const missingHp = Math.max(0, gameState.player.maxHp - gameState.player.hp);
       shadowHpHealed = Math.min(
         missingHp,
-        Math.floor(criticalDamage * passiveEffect.healRatio),
+        Math.floor(criticalDamage * shadowSpecialAbility.healRatio),
       );
     }
     shadowAfterAttack = registerShadowCriticalHits(
