@@ -159,7 +159,7 @@ export function comparePrototypeEnemies(options = {}) {
   }
 
   return Object.freeze(enemyIds.map((enemyId) => {
-    const enemy = createEnemy(enemyId, { floor });
+    const enemy = createEnemy(enemyId, { floor, dungeonId: options.dungeonId });
     const simulationOptions = {
       ...options,
       enemy,
