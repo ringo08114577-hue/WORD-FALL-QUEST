@@ -10,7 +10,7 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     id: "forest-ruins",
     theme: "forest",
     name: "はじまりの森",
-    icon: "🌲",
+    iconKey: "forest",
     art: "./assets/dungeons/forest-ruins.svg",
     difficulty: "初級",
     recommendedLevel: 1,
@@ -67,7 +67,7 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     id: "frozen-cavern",
     theme: "ice",
     name: "氷結の洞窟",
-    icon: "❄️",
+    iconKey: "ice",
     art: "./assets/dungeons/frozen-cavern.svg",
     difficulty: "中級",
     // Keep the existing five-floor cave difficulty while Forest Ruins uses
