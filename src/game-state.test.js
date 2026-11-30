@@ -1067,3 +1067,29 @@ test("通常敵にはボス専用のguard破壊を適用できない", () => {
   });
   assert.equal(gameReducer(state, { type: GAME_ACTION.BREAK_ENEMY_GUARD }), state);
 });
+
+
+test("新装備追加前のセーブデータも新素材を0個として読み込める", () => {
+  const current = createTestGameState();
+  const legacy = structuredClone(current);
+  delete legacy.inventory.items["morgal-blade"];
+  delete legacy.inventory.items["worldtree-soul"];
+  delete legacy.inventory.items["forest-overlord-heart"];
+  assert.equal(isValidSavedGameState(legacy), true);
+
+  const store = createGameStore();
+  assert.equal(store.restoreState(legacy), true);
+  assert.equal(store.getState().inventory.items["morgal-blade"], 0);
+  assert.equal(store.getState().inventory.items["worldtree-soul"], 0);
+  assert.equal(store.getState().inventory.items["forest-overlord-heart"], 0);
+});
+
+test("古樹再生系の装備は回復行動と回復薬を強化する", () => {
+  let state = createTestGameState({ playerMaxHp: 100 });
+  state = gameReducer(state, { type: GAME_ACTION.ADD_ITEM, itemId: "elder-ent-robe" });
+  state = gameReducer(state, { type: GAME_ACTION.PREPARE_EQUIPMENT, itemId: "elder-ent-robe" });
+  state = gameReducer(state, { type: GAME_ACTION.START_BATTLE, enemy: slime });
+  state = gameReducer(state, { type: GAME_ACTION.DAMAGE_PLAYER, amount: 50 });
+  state = gameReducer(state, { type: GAME_ACTION.HEAL_PLAYER, amount: 20 });
+  assert.equal(state.player.hp, 75);
+});
