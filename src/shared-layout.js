@@ -2,22 +2,23 @@ import { getReceptionistAdvice } from "./receptionist-advisor.js";
 import { getBlacksmithAdvice } from "./blacksmith-advisor.js";
 import { getMerchantAdvice } from "./merchant-advisor.js";
 import { isValidJobId } from "./jobs.js";
+import { createGameIcon } from "./game-icons.js";
 
 const NAV_ITEMS = Object.freeze([
-  { href: "./index.html", file: "index.html", icon: "🏡", label: "ホーム" },
-  { href: "./dungeons.html", file: "dungeons.html", icon: "🗺️", label: "冒険" },
-  { href: "./inventory.html", file: "inventory.html", icon: "🎒", label: "アイテム" },
-  { href: "./status.html", file: "status.html", icon: "🧑‍🌾", label: "能力" },
-  { href: "./skills.html", file: "skills.html", icon: "✨", label: "スキル工房" },
-  { href: "./shop.html", file: "shop.html", icon: "🛒", label: "ショップ" },
-  { href: "./crafting.html", file: "crafting.html", icon: "⚒️", label: "鍛冶屋" },
+  { href: "./index.html", file: "index.html", icon: "home", label: "ホーム" },
+  { href: "./dungeons.html", file: "dungeons.html", icon: "adventure", label: "冒険" },
+  { href: "./inventory.html", file: "inventory.html", icon: "inventory", label: "アイテム" },
+  { href: "./status.html", file: "status.html", icon: "status", label: "能力" },
+  { href: "./skills.html", file: "skills.html", icon: "skill", label: "スキル工房" },
+  { href: "./shop.html", file: "shop.html", icon: "shop", label: "ショップ" },
+  { href: "./crafting.html", file: "crafting.html", icon: "forge", label: "鍛冶屋" },
 ]);
 const MOBILE_NAV_ITEMS = Object.freeze(NAV_ITEMS.slice(0, 4));
 const FACILITY_ITEMS = Object.freeze([
-  { href: "./characters.html", file: "characters.html", icon: "⚔️", label: "キャラクター", note: "戦闘スタイルを選択" },
-  { href: "./skills.html", file: "skills.html", icon: "✨", label: "スキル工房", note: "スキルを強化" },
-  { href: "./shop.html", file: "shop.html", icon: "🛒", label: "ショップ", note: "武器や道具を購入" },
-  { href: "./crafting.html", file: "crafting.html", icon: "⚒️", label: "鍛冶屋", note: "素材から装備を作成" },
+  { href: "./characters.html", file: "characters.html", icon: "character", label: "キャラクター", note: "戦闘スタイルを選択" },
+  { href: "./skills.html", file: "skills.html", icon: "skill", label: "スキル工房", note: "スキルを強化" },
+  { href: "./shop.html", file: "shop.html", icon: "shop", label: "ショップ", note: "武器や道具を購入" },
+  { href: "./crafting.html", file: "crafting.html", icon: "forge", label: "鍛冶屋", note: "素材から装備を作成" },
 ]);
 
 const NPC_PAGES = Object.freeze({
@@ -79,9 +80,9 @@ const NPC_PAGES = Object.freeze({
 });
 
 const MORE_ITEMS = Object.freeze([
-  { href: "./weak-words.html", file: "weak-words.html", icon: "📖", label: "苦手単語帳", note: "間違えた英単語を復習" },
-  { href: "./settings.html", file: "settings.html", icon: "⚙️", label: "ゲーム設定", note: "操作や演出を調整" },
-  { href: "./account.html", file: "account.html", icon: "🔐", label: "アカウント", note: "セーブとログインを管理" },
+  { href: "./weak-words.html", file: "weak-words.html", icon: "weak-words", label: "苦手単語帳", note: "間違えた英単語を復習" },
+  { href: "./settings.html", file: "settings.html", icon: "settings", label: "ゲーム設定", note: "操作や演出を調整" },
+  { href: "./account.html", file: "account.html", icon: "account", label: "アカウント", note: "セーブとログインを管理" },
 ]);
 
 function el(tag, className, text) {
@@ -97,7 +98,9 @@ function navLink(item, current, className) {
   const link = el("a", className);
   link.href = item.href;
   if (item.file === current) link.setAttribute("aria-current", "page");
-  link.append(el("span", "wfq-nav-icon", item.icon), el("span", "wfq-nav-label", item.label));
+  const icon = el("span", "wfq-nav-icon");
+  icon.append(createGameIcon(item.icon));
+  link.append(icon, el("span", "wfq-nav-label", item.label));
   return link;
 }
 
@@ -161,9 +164,11 @@ function createNpcStage(current) {
           ? advice.status === "ready" ? "今すぐ作成できる装備" : "次に作るおすすめ装備"
           : "本日のおすすめ"
       ),
-      el("strong", "wfq-npc-advice-title",
-        isBlacksmith ? "⚒️ " + advice.itemName : advice.dungeonIcon + " " + advice.dungeonName
-      ),
+      (() => {
+        const title = el("strong", "wfq-npc-advice-title");
+        title.append(createGameIcon(isBlacksmith ? "forge" : advice.dungeonIcon), document.createTextNode(" " + (isBlacksmith ? advice.itemName : advice.dungeonName)));
+        return title;
+      })(),
       el("p", "wfq-npc-advice-detail", advice.detail),
       el("span", "wfq-npc-advice-meta", advice.meta)
     );
@@ -192,7 +197,11 @@ function createNpcStage(current) {
       const copy = el("div", "wfq-npc-advice-copy");
       copy.append(
         el("span", "wfq-npc-advice-label", advice.label),
-        el("strong", "wfq-npc-advice-title", "🛒 " + advice.itemName),
+        (() => {
+          const title = el("strong", "wfq-npc-advice-title");
+          title.append(createGameIcon("shop"), document.createTextNode(" " + advice.itemName));
+          return title;
+        })(),
         el("p", "wfq-npc-advice-detail", advice.detail),
         el("span", "wfq-npc-advice-meta", advice.meta)
       );
@@ -256,7 +265,9 @@ function setupSharedLayout() {
   const sidebar = el("aside", "wfq-sidebar");
   const brand = el("a", "wfq-brand");
   brand.href = "./index.html";
-  brand.append(el("span", "wfq-brand-mark", "🌿"));
+  const brandMark = el("span", "wfq-brand-mark");
+  brandMark.append(createGameIcon("leaf"));
+  brand.append(brandMark);
   const brandText = el("span", "wfq-brand-copy");
   brandText.append(el("strong", "", "WORD QUEST INFINITY"), el("small", "", "ADVENTURER'S HUB"));
   brand.append(brandText);
@@ -267,7 +278,8 @@ function setupSharedLayout() {
   for (const item of NAV_ITEMS) sideNav.append(navLink(item, current, "wfq-nav-link"));
   sidebar.append(sideNav, el("div", "wfq-nav-caption wfq-facility-caption", "その他メニュー"));
 
-  const moreSide = el("button", "wfq-more-trigger", "☷　その他の設定");
+  const moreSide = el("button", "wfq-more-trigger");
+  moreSide.append(createGameIcon("settings"), document.createTextNode("　その他の設定"));
   moreSide.type = "button";
   moreSide.setAttribute("aria-expanded", "false");
   moreSide.setAttribute("aria-controls", "wfqFacilityDrawer");
@@ -287,7 +299,9 @@ function setupSharedLayout() {
   moreMobile.setAttribute("aria-label", "施設メニューを開く");
   moreMobile.setAttribute("aria-expanded", "false");
   moreMobile.setAttribute("aria-controls", "wfqFacilityDrawer");
-  moreMobile.append(el("span", "wfq-mobile-icon", "⚒️"), el("span", "wfq-mobile-label", "施設"));
+  const mobileFacilityIcon = el("span", "wfq-mobile-icon");
+  mobileFacilityIcon.append(createGameIcon("forge"));
+  moreMobile.append(mobileFacilityIcon, el("span", "wfq-mobile-label", "施設"));
   if (mobileMenuActive) moreMobile.classList.add("is-active");
   mobileNav.append(moreMobile);
   document.body.append(mobileNav);
@@ -320,7 +334,9 @@ function setupSharedLayout() {
       const link = el("a", "wfq-drawer-link");
       link.href = item.href;
       if (item.file === current) link.setAttribute("aria-current", "page");
-      link.append(el("span", "wfq-drawer-icon", item.icon));
+      const icon = el("span", "wfq-drawer-icon");
+      icon.append(createGameIcon(item.icon));
+      link.append(icon);
       const copy = el("span", "wfq-drawer-copy");
       copy.append(el("strong", "", item.label), el("small", "", item.note ?? ""));
       link.append(copy);
