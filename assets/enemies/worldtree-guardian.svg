@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" role="img" aria-label="Worldtree Guardian Dragon">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152e2b"/><stop offset=".56" stop-color="#244f3c"/><stop offset="1" stop-color="#0b1d22"/></linearGradient>
+  <linearGradient id="creature" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9e49a"/><stop offset="1" stop-color="#2f6d59"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#b9e49a" stop-opacity=".56"/><stop offset="1" stop-color="#b9e49a" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="560" height="560" rx="38" fill="url(#bg)"/>
+ <circle cx="280" cy="260" r="218" fill="url(#glow)"/>
+ <path d="M0 436 Q92 390 176 430 T350 428 T560 411 V560 H0Z" fill="#102a25" opacity=".82"/>
+ <g fill="#4f8a5b" opacity=".46"><path d="M28 425 Q50 290 98 236 Q82 341 108 425Z"/><path d="M462 430 Q480 305 530 245 Q511 345 535 430Z"/><path d="M65 470 Q82 390 120 350 Q106 410 130 470Z"/><path d="M420 475 Q441 390 482 356 Q466 422 490 475Z"/></g>
+ <g stroke="#8fc28c" stroke-width="5" opacity=".35" fill="none"><path d="M70 120 Q120 75 170 125"/><path d="M390 105 Q440 60 490 112"/><path d="M250 62 Q280 25 310 65"/></g>
+ <ellipse cx="280" cy="450" rx="190" ry="26" fill="#071611" opacity=".55"/>
+ <path d="M170 330 Q223 245 331 275 L398 327 L364 390 L209 396Z" fill="url(#creature)" stroke="#315b47" stroke-width="12"/><path d="M358 302 Q397 224 463 222 L502 266 L465 320 L397 341Z" fill="url(#creature)" stroke="#315b47" stroke-width="11"/><path d="M427 235 L408 159 L447 213 L468 145 L479 245" fill="#a8d586" stroke="#315b47" stroke-width="11" stroke-linejoin="round"/><path d="M211 291 Q117 196 78 119 Q192 144 258 275Z" fill="#5c9b72" stroke="#315b47" stroke-width="13"/><path d="M326 287 Q394 176 484 129 Q458 246 375 321Z" fill="#5c9b72" stroke="#315b47" stroke-width="13"/><path d="M203 375 L162 453 L205 453 L247 388 M324 377 L315 453 L358 453 L367 379" fill="#3a785e" stroke="#315b47" stroke-width="10"/><path d="M177 353 Q92 414 45 382 Q72 338 140 331" fill="none" stroke="#6ca779" stroke-width="27" stroke-linecap="round"/><path d="M276 274 L297 244 L319 274" fill="none" stroke="#e0f4b4" stroke-width="12"/><circle cx="463" cy="268" r="10" fill="#fff0a6"/>
+ <g fill="#e3f6c5" opacity=".65"><circle cx="112" cy="167" r="5"/><circle cx="464" cy="114" r="7"/><circle cx="375" cy="88" r="4"/><circle cx="166" cy="74" r="4"/></g>
+ <rect x="12" y="12" width="536" height="536" rx="30" fill="none" stroke="#b9e49a" stroke-opacity=".26" stroke-width="4"/>
+ </svg>
