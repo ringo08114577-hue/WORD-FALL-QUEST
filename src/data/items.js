@@ -134,6 +134,54 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "forest-guardian-crystal", name: "深森の守護結晶", type: "material", sellPrice: 110,
     description: "深森の強敵に宿る、濃い緑色の希少な結晶。",
   }),
+  "crystal-mantis-shell": Object.freeze({
+    id: "crystal-mantis-shell", name: "翠晶蟲の甲殻", type: "material", sellPrice: 55,
+    description: "翠晶の鎌蟲を覆う、硬い結晶質の甲殻。",
+  }),
+  "crystal-mantis-sickle": Object.freeze({
+    id: "crystal-mantis-sickle", name: "翠晶蟲の鎌", type: "material", sellPrice: 75,
+    description: "翠晶の鎌蟲が持つ、鋭く輝く鎌。",
+  }),
+  "crystal-mantis-prism": Object.freeze({
+    id: "crystal-mantis-prism", name: "翠晶蟲の七色結晶", type: "material", sellPrice: 125,
+    description: "翠晶の鎌蟲からまれに手に入る希少な結晶。",
+  }),
+  "mist-serpent-scale": Object.freeze({
+    id: "mist-serpent-scale", name: "霞蛇の鱗", type: "material", sellPrice: 58,
+    description: "霞渡りの大蛇を覆う、水気を帯びた鱗。",
+  }),
+  "mist-serpent-vapor-sac": Object.freeze({
+    id: "mist-serpent-vapor-sac", name: "霞蛇の霧袋", type: "material", sellPrice: 78,
+    description: "濃い霧を生み出す器官。魔法装備の素材になる。",
+  }),
+  "mist-serpent-orb": Object.freeze({
+    id: "mist-serpent-orb", name: "霞蛇の水霊珠", type: "material", sellPrice: 130,
+    description: "霞渡りの大蛇からまれに手に入る水霊の珠。",
+  }),
+  "root-tortoise-shell": Object.freeze({
+    id: "root-tortoise-shell", name: "古亀の大甲羅", type: "material", sellPrice: 65,
+    description: "大地の古亀を守る、重厚な甲羅。",
+  }),
+  "root-tortoise-root": Object.freeze({
+    id: "root-tortoise-root", name: "古亀の樹根", type: "material", sellPrice: 85,
+    description: "世界樹の根と結びついた強靭な根。",
+  }),
+  "root-tortoise-core": Object.freeze({
+    id: "root-tortoise-core", name: "古亀の大地核", type: "material", sellPrice: 145,
+    description: "大地の古亀からまれに手に入る、大地の力を宿した核。",
+  }),
+  "spirit-guardian-cloth": Object.freeze({
+    id: "spirit-guardian-cloth", name: "森霊騎士の聖布", type: "material", sellPrice: 70,
+    description: "森霊の守護者がまとっていた、魔力を帯びた聖布。",
+  }),
+  "spirit-guardian-emblem": Object.freeze({
+    id: "spirit-guardian-emblem", name: "森霊騎士の紋章", type: "material", sellPrice: 95,
+    description: "森霊の守護者に授けられた、聖域の紋章。",
+  }),
+  "spirit-guardian-soulstone": Object.freeze({
+    id: "spirit-guardian-soulstone", name: "森霊騎士の魂石", type: "material", sellPrice: 160,
+    description: "森霊の守護者からまれに手に入る、精霊の魂石。",
+  }),
   "forest-overlord-scale": Object.freeze({
     id: "forest-overlord-scale", name: "覇竜の風鱗", type: "material", sellPrice: 180,
     description: "10階の大ボス、ヴァルドランから確定で手に入る風を帯びた鱗。",
