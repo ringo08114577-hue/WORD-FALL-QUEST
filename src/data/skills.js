@@ -320,14 +320,6 @@ export const SKILL_DEFINITIONS = Object.freeze({
         maxDamageBonus: 1,
       },
     }),
-  "shadow-critical-heal": defineSkill("shadow-critical-heal", "会心吸命", OTHER.shadow,
-    "パッシブ。会心で与えたダメージの一部をHPとして吸収する。会心の重撃も対象。", {
-      category: "passive", passive: true, minWordLength: 7, maxWordLength: 8,
-      effect: {
-        type: "shadow-critical-heal-passive",
-        healRatioByLevel: LEVELS([0.05, 0.075, 0.1, 0.125, 0.15]),
-      },
-    }),
   "shadow-mastery": defineSkill("shadow-mastery", "影の極意", OTHER.shadow,
     "パッシブ。会心の重撃が発生する確率を高める。", {
       category: "passive", passive: true, initiallyEquipped: true,
