@@ -80,6 +80,9 @@ test("新ホームはギルド受付を最上部に置き、冒険エリアと�
   assert.match(html, /id="hpText"/);
   assert.match(html, /id="goldText"/);
   assert.match(html, /id="levelText"/);
+  assert.match(html, /id="fieldStatusTitle">冒険者ステータス/);
+  assert.match(html, /class="field-overview"/);
+  assert.match(html, /class="field-meters"/);
   assert.match(html, /id="expText"/);
   assert.match(html, /id="expBar"/);
   assert.match(html, /id="hpLine" role="progressbar"/);
