@@ -73,7 +73,8 @@ function renderFloors() {
   for (let floor = 1; floor <= progress.maxFloors; floor += 1) {
     const unlocked = floor <= progress.unlockedFloor;
     const isSelected = floor === selectedFloor;
-    const isBoss = floor === progress.maxFloors;
+    const bossInterval = info.encounterPlan?.majorBossEveryFloors ?? progress.maxFloors;
+    const isBoss = floor === progress.maxFloors || floor % bossInterval === 0;
     const isCleared = unlocked && floor < progress.unlockedFloor;
     const stateClass = !unlocked ? "floor-card--locked" : isCleared ? "floor-card--cleared" : "floor-card--available";
     const classes = ["floor-card", stateClass, isBoss ? "floor-card--boss" : "", isSelected ? "selected" : ""]
