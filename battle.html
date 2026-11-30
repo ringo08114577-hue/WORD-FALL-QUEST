@@ -727,6 +727,7 @@
       setRegenState: (nextState) => { regenState = normalizeRegenState(nextState); },
       getShadowState: () => shadowState,
       setShadowState: (nextState) => { shadowState = normalizeShadowState(nextState); },
+      getFloorKey: () => dungeon.getProgress().floor,
     });
     const saveController = createSaveController({
       store,
