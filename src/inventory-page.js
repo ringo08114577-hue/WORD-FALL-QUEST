@@ -1,6 +1,6 @@
 import { createAppSession } from "./app-session.js";
 import { GAME_ACTION, GAME_PHASE } from "./game-state.js";
-import { ITEM_DEFINITIONS, EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS } from "./items.js";
+import { ITEM_DEFINITIONS, EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS, getEquipmentSpecialEffects } from "./items.js";
 import { DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 import { ENEMY_DEFINITIONS } from "./data/enemies.js";
 import { ENEMY_DROP_TABLES } from "./data/enemy-drops.js";
@@ -210,6 +210,21 @@ function renderEquipmentOverview(inventory) {
     }
     grid.append(card);
   }
+
+  const buildEffects = getEquipmentSpecialEffects(inventory.equipment);
+  const synergyCard = node("div", "equipment-slot-card " +
+    (buildEffects.activeSynergies.length > 0 ? "is-equipped" : "is-empty"));
+  synergyCard.append(node("span", "equipment-slot-label", "装備共鳴"));
+  if (buildEffects.activeSynergies.length > 0) {
+    synergyCard.append(node("strong", "equipment-slot-name", "発動中：" + buildEffects.activeSynergies.length + "種類"));
+    for (const synergy of buildEffects.activeSynergies) {
+      synergyCard.append(node("p", "equipment-slot-effect", synergy));
+    }
+  } else {
+    synergyCard.append(node("strong", "equipment-slot-name", "未発動"));
+    synergyCard.append(node("p", "equipment-slot-empty", "特定のボス装備を組み合わせると共鳴効果が発動するよ。"));
+  }
+  grid.append(synergyCard);
 }
 
 function updateCategoryCounts(inventory) {
