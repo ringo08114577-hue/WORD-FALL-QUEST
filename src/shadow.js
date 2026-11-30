@@ -13,6 +13,7 @@ export function createInitialShadowState() {
     consecutiveCorrectWords: 0,
     mistakeInCurrentWord: false,
     nextAttackCriticalBonus: 0,
+    floorCriticalHits: 0,
   };
 }
 
@@ -27,13 +28,17 @@ export function isValidShadowState(state) {
     typeof state.mistakeInCurrentWord === "boolean" &&
     Number.isInteger(state.nextAttackCriticalBonus) &&
     state.nextAttackCriticalBonus >= 0 &&
-    state.nextAttackCriticalBonus <= 50
+    state.nextAttackCriticalBonus <= 50 &&
+    (state.floorCriticalHits === undefined || (
+      Number.isInteger(state.floorCriticalHits) &&
+      state.floorCriticalHits >= 0 && state.floorCriticalHits <= 1000000
+    ))
   );
 }
 
 export function normalizeShadowState(state) {
   if (!isValidShadowState(state)) return createInitialShadowState();
-  return { ...state };
+  return { ...state, floorCriticalHits: state.floorCriticalHits ?? 0 };
 }
 
 export function getShadowCriticalRate(state) {
@@ -64,6 +69,31 @@ export function registerShadowWordComplete(state) {
       : Math.min(SHADOW_MAX_STREAK, normalized.consecutiveCorrectWords + 1),
     mistakeInCurrentWord: false,
   };
+}
+
+export function registerShadowCriticalHits(state, count) {
+  const normalized = normalizeShadowState(state);
+  if (!Number.isInteger(count) || count < 0) {
+    throw new RangeError("会心回数は0以上の整数にしてください。");
+  }
+  return {
+    ...normalized,
+    floorCriticalHits: Math.min(1000000, normalized.floorCriticalHits + count),
+  };
+}
+
+export function getShadowStreakAttackBonus(state, perCorrectWord, maxBonus = 0.4) {
+  const normalized = normalizeShadowState(state);
+  const perWord = Number.isFinite(perCorrectWord) ? Math.max(0, perCorrectWord) : 0;
+  const cap = Number.isFinite(maxBonus) ? Math.max(0, maxBonus) : 0.4;
+  return Number(Math.min(cap, normalized.consecutiveCorrectWords * perWord).toFixed(4));
+}
+
+export function getShadowFloorAttackBonus(state, perCritical, maxBonus = 1) {
+  const normalized = normalizeShadowState(state);
+  const perHit = Number.isFinite(perCritical) ? Math.max(0, perCritical) : 0;
+  const cap = Number.isFinite(maxBonus) ? Math.max(0, maxBonus) : 1;
+  return Number(Math.min(cap, normalized.floorCriticalHits * perHit).toFixed(4));
 }
 
 export function setShadowNextAttackBonus(state, bonus) {
