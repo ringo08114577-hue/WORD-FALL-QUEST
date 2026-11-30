@@ -15,7 +15,11 @@ export const CHARACTERS = Object.freeze([
   Object.freeze({ id:"shadow-blade", name:"影刃", title:"会心・高速連撃", icon:"🗡️", accent:"#a88ae0",
     description:"短い英単語を素早く連続入力し、会心の一撃を重ねる。",
     strength:"高い会心率と連撃性能。短い単語を得意とする。",
-    challenge:"会心が安定しないと火力が伸びにくく、入力のテンポが重要。" }),
+    challenge:"会心が安定しないと火力が伸びにくく、入力のテンポが重要。",
+    specialAbility:Object.freeze({
+      id:"shadow-critical-heal", name:"会心吸命", healRatio:0.05,
+      description:"会心・会心の重撃で与えたダメージの5%をHPとして吸収する。常時発動。",
+    }) }),
   Object.freeze({ id:"elemental-mage", name:"元素術師", title:"属性・魔法連鎖", icon:"🔮", accent:"#75a9dc",
     description:"炎・雷・水・風・土の魔法を組み合わせ、属性の連鎖で攻める。",
     strength:"敵の属性に合わせて戦い方を変えられ、魔法の組み合わせが強力。",
@@ -25,3 +29,6 @@ const CHARACTER_BY_ID=Object.freeze(Object.fromEntries(CHARACTERS.map((entry)=>[
 export function isValidCharacterId(value){return typeof value==="string"&&Object.hasOwn(CHARACTER_BY_ID,value);}
 export function normalizeCharacterId(value){return isValidCharacterId(value)?value:DEFAULT_CHARACTER_ID;}
 export function getCharacterDefinition(value){return CHARACTER_BY_ID[normalizeCharacterId(value)];}
+export function getCharacterSpecialAbility(value){
+  return getCharacterDefinition(value).specialAbility ?? null;
+}
