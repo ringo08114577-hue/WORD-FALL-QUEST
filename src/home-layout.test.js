@@ -564,7 +564,7 @@ test("各施設ページの施設ボタンはホームの施設メニューと�
   assert.match(home, /<a class="drawer-link" href="\.\/shop\.html">/);
   assert.match(home, /\.drawer-link\s*\{[\s\S]*?min-height:54px/);
   assert.match(home, /\.drawer-icon\s*\{[\s\S]*?border-radius:50%/);
-  assert.match(shared, /className = "wfq-drawer-link"/);
+  assert.ok(shared.includes('el("a", "wfq-drawer-link")'));
   const facilityTheme = theme.slice(theme.indexOf("Match the facility buttons on every town page"));
   for (const rule of [
     ".wfq-drawer-grid",
