@@ -1,4 +1,4 @@
-# WORD FALL QUEST
+# WORD QUEST INFINITY
 
 英単語バトルを中心にしたアクションRPG。ゲームの根幹システムを独立したモジュールに分け、順番に実装しています。
 
