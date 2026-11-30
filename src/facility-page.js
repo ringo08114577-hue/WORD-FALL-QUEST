@@ -25,11 +25,11 @@ const CRAFTING_CATEGORY_LABELS = Object.freeze({
   accessory: "アクセサリー",
 });
 const SHOP_CATEGORY_OPTIONS = Object.freeze([
-  { id: "weapon", label: "武器", icon: "⚔️", description: "攻撃力や魔力を高める武器" },
-  { id: "shield", label: "盾", icon: "🛡️", description: "敵の攻撃を防ぐ盾" },
-  { id: "armor", label: "鎧", icon: "🥋", description: "防御力や最大HPを高める鎧" },
-  { id: "accessory", label: "アクセサリー", icon: "💎", description: "能力を補強する装飾品" },
-  { id: "consumable", label: "道具", icon: "🧪", description: "冒険で使う回復アイテム" },
+  { id: "weapon", label: "武器", icon: "weapon", description: "攻撃力や魔力を高める武器" },
+  { id: "shield", label: "盾", icon: "shield", description: "敵の攻撃を防ぐ盾" },
+  { id: "armor", label: "鎧", icon: "armor", description: "防御力や最大HPを高める鎧" },
+  { id: "accessory", label: "アクセサリー", icon: "gem", description: "能力を補強する装飾品" },
+  { id: "consumable", label: "道具", icon: "potion", description: "冒険で使う回復アイテム" },
 ]);
 let selectedCraftSlot = null;
 let selectedShopCategory = null;
@@ -46,6 +46,12 @@ function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
   if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function iconText(iconName, text, tag = "span", className = "") {
+  const element = node(tag, className);
+  element.append(createGameIcon(iconName), document.createTextNode(" " + text));
   return element;
 }
 
@@ -171,7 +177,7 @@ function renderShop(state) {
       button.type = "button";
       button.dataset.shopCategory = category.id;
       const card = node("article", "offer-card");
-      card.append(node("strong", "offer-name", category.icon + " " + category.label));
+      card.append(iconText(category.icon, category.label, "strong", "offer-name"));
       card.append(node("p", "offer-description", category.description));
       card.append(node("p", "offer-meta", "商品 " + offers.length + "種類"));
       card.append(button);
@@ -193,7 +199,7 @@ function renderShop(state) {
   backButton.type = "button";
   backButton.dataset.shopBack = "true";
   categoryPanel.append(backButton);
-  categoryPanel.append(node("h2", "", category.icon + " " + category.label + "を購入"));
+  categoryPanel.append(iconText(category.icon, category.label + "を購入", "h2"));
   categoryPanel.append(node("p", "muted", "商品を選んで購入しよう。購入した装備はこの画面から装備できるよ。"));
   root.append(categoryPanel);
 
