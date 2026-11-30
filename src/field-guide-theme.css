@@ -610,22 +610,22 @@ body {
   background:#315b3e !important;
   color:#fff8e9 !important;
 }
-body:has(#jobOptions) {
+body.job-selection-page {
   background:
     radial-gradient(ellipse at 50% 0%,rgba(175,157,113,.12),transparent 34rem),
     #f1ecdf !important;
   color:#26392d !important;
 }
-body:has(#jobOptions) h1 { color:#243c2d !important; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif !important; }
-body:has(#jobOptions) .eyebrow { color:#71815d !important; }
-body:has(#jobOptions) .intro,body:has(#jobOptions) .note { color:#747a6b !important; }
-body:has(#jobOptions) .confirm {
+body.job-selection-page h1 { color:#243c2d !important; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif !important; }
+body.job-selection-page .eyebrow { color:#71815d !important; }
+body.job-selection-page .intro,body.job-selection-page .note { color:#747a6b !important; }
+body.job-selection-page .confirm {
   border:1px solid #355b3d !important;
   border-radius:3px !important;
   background:#2f5b3d !important;
   color:#fff8e9 !important;
 }
-body:has(#jobOptions) .status { color:#836b40 !important; }
+body.job-selection-page .status { color:#836b40 !important; }
 
 @media(prefers-reduced-motion:reduce) {
   .wfq-npc-stage.is-talking .wfq-npc-line,
