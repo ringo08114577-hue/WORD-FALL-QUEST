@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" role="img" aria-label="Amber Scorpion">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152e2b"/><stop offset=".56" stop-color="#244f3c"/><stop offset="1" stop-color="#0b1d22"/></linearGradient>
+  <linearGradient id="creature" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4c46a"/><stop offset="1" stop-color="#a95a2e"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#f4c46a" stop-opacity=".56"/><stop offset="1" stop-color="#f4c46a" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="560" height="560" rx="38" fill="url(#bg)"/>
+ <circle cx="280" cy="260" r="218" fill="url(#glow)"/>
+ <path d="M0 436 Q92 390 176 430 T350 428 T560 411 V560 H0Z" fill="#102a25" opacity=".82"/>
+ <g fill="#4f8a5b" opacity=".46"><path d="M28 425 Q50 290 98 236 Q82 341 108 425Z"/><path d="M462 430 Q480 305 530 245 Q511 345 535 430Z"/><path d="M65 470 Q82 390 120 350 Q106 410 130 470Z"/><path d="M420 475 Q441 390 482 356 Q466 422 490 475Z"/></g>
+ <g stroke="#8fc28c" stroke-width="5" opacity=".35" fill="none"><path d="M70 120 Q120 75 170 125"/><path d="M390 105 Q440 60 490 112"/><path d="M250 62 Q280 25 310 65"/></g>
+ <ellipse cx="280" cy="450" rx="190" ry="26" fill="#071611" opacity=".55"/>
+ <path d="M160 342 Q177 260 268 253 Q355 255 385 328 Q351 394 260 394 Q185 392 160 342Z" fill="url(#creature)"/><circle cx="137" cy="338" r="56" fill="#bd7b35" stroke="#593d2c" stroke-width="10"/><path d="M335 286 Q390 242 394 191 Q395 148 438 131 Q475 118 463 82" fill="none" stroke="#c9863c" stroke-width="27" stroke-linecap="round"/><path d="M448 107 Q498 52 488 26 Q460 39 443 72" fill="#f4c46a" stroke="#593d2c" stroke-width="9"/><path d="M155 300 L87 252 L63 268 L105 330 M159 371 L80 419 L55 402 L116 346 M352 303 L429 254 L458 274 L402 332 M346 372 L425 425 L452 406 L391 350" fill="#bd7b35" stroke="#593d2c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M215 277 L246 240 L275 278 L308 238 L338 282" fill="#f4d78b" stroke="#78452d" stroke-width="8"/><circle cx="125" cy="322" r="8" fill="#fff0b0"/>
+ <g fill="#e3f6c5" opacity=".65"><circle cx="112" cy="167" r="5"/><circle cx="464" cy="114" r="7"/><circle cx="375" cy="88" r="4"/><circle cx="166" cy="74" r="4"/></g>
+ <rect x="12" y="12" width="536" height="536" rx="30" fill="none" stroke="#f4c46a" stroke-opacity=".26" stroke-width="4"/>
+ </svg>
