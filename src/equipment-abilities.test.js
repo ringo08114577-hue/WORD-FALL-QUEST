@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getEquipmentSpecialEffects, EQUIPMENT_BUILD_SYNERGIES } from "./equipment-abilities.js";
+import { ITEM_DEFINITIONS } from "./items.js";
 
 test("中ボスと大ボスの装備は個別の特殊能力を持つ", () => {
   const effects = getEquipmentSpecialEffects({ weapon: "morgal-blade" });
@@ -24,10 +25,10 @@ test("条件付き能力はHPと連続正解数に応じて変化する", () => 
 test("対応する装備を同時に装備すると共鳴効果が発動する", () => {
   const effects = getEquipmentSpecialEffects({
     shield: "grandvel-shield",
-    armor: "root-tortoise-wall",
+    armor: "spirit-guardian-armor",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
-  assert.ok(effects.damageReduction >= 0.48);
+  assert.ok(effects.damageReduction >= 0.26);
   assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 5);
 });
 
@@ -42,4 +43,31 @@ test("全ての数値効果は安全な上限に制限される", () => {
   assert.ok(effects.counterChance <= 0.60);
   assert.ok(effects.evadeChance <= 0.60);
   assert.ok(effects.healMultiplier <= 2);
+});
+
+
+test("全ての装備共鳴は異なる装備枠の組み合わせで発動できる", () => {
+  const representativeItems = {
+    grandvel: "grandvel-shield",
+    morgal: "morgal-blade",
+    loggar: "loggar-armor",
+    volgrif: "volgrif-charm",
+    "elder-ent": "elder-ent-robe",
+    "thorn-queen": "thorn-queen-aegis",
+    "crystal-mantis": "crystal-mantis-blade",
+    "mist-serpent": "mist-serpent-charm",
+    "moon-stag": "moon-stag-talisman",
+    "shadow-wolf": "shadow-wolf-edge",
+    "root-tortoise": "root-tortoise-wall",
+    "spirit-guardian": "spirit-guardian-armor",
+    "forest-dragon": "forest-dragon-sword",
+    "forest-overlord": "forest-overlord-armor",
+    "worldtree-guardian": "worldtree-guardian-charm",
+  };
+  for (const synergy of EQUIPMENT_BUILD_SYNERGIES) {
+    const slots = synergy.requires.map((abilityId) =>
+      ITEM_DEFINITIONS[representativeItems[abilityId]].slot
+    );
+    assert.equal(new Set(slots).size, slots.length, synergy.name + " は同じ枠を要求している");
+  }
 });
