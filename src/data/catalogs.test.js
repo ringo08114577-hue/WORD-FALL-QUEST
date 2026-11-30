@@ -60,10 +60,13 @@ test("敵が参照する能力IDと能力の効果値が有効", () => {
 
 test("ダンジョンが参照する敵IDと報酬アイテムIDが存在する", () => {
   assert.ok(Object.hasOwn(DUNGEON_DEFINITIONS, DEFAULT_DUNGEON_ID));
+  assert.equal(DUNGEON_DEFINITIONS["forest-ruins"].floorCount, 15);
+  assert.equal(DUNGEON_DEFINITIONS["forest-ruins"].encounterPlan.majorBossEveryFloors, 5);
   for (const [id, dungeon] of Object.entries(DUNGEON_DEFINITIONS)) {
     assert.equal(dungeon.id, id);
-    assert.equal(dungeon.floorCount, 5);
-    assert.equal(dungeon.encounterSets.length, dungeon.floorCount);
+    assert.equal(dungeon.floorCount, id === "forest-ruins" ? 15 : 5);
+    // The five stored sets are retained for old save-format compatibility.
+    assert.equal(dungeon.encounterSets.length, Math.min(5, dungeon.floorCount));
     for (const set of dungeon.encounterSets) {
       assert.ok(set.length > 0);
       for (const enemyId of set) {
