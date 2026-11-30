@@ -134,7 +134,7 @@ export const ENEMY_DEFINITIONS = Object.freeze({
   }),
   "forest-dragon": Object.freeze({
     id: "forest-dragon", name: "森のドラゴン", rank: "boss",
-    maxHp: 820, attackPower: 46, experienceReward: 120,
+    maxHp: 820, attackPower: 55, experienceReward: 120,
     isBoss: true, attackElement: "wind",
     elementalWeakness: "fire", elementalResistance: "wind",
     abilities: ids("swift", "guard", "piercing"),
@@ -257,7 +257,7 @@ export const ENEMY_DEFINITIONS = Object.freeze({
   }),
   "forest-overlord": Object.freeze({
     id: "forest-overlord", name: "深森の覇竜 ヴァルドラン", rank: "boss",
-    maxHp: 950, attackPower: 58, experienceReward: 420,
+    maxHp: 1800, attackPower: 90, experienceReward: 420,
     isBoss: true, attackElement: "wind",
     elementalWeakness: "fire", elementalResistance: "wind",
     abilities: ids("swift", "guard", "piercing"),
@@ -266,7 +266,7 @@ export const ENEMY_DEFINITIONS = Object.freeze({
   }),
   "worldtree-guardian": Object.freeze({
     id: "worldtree-guardian", name: "世界樹の守護竜 アルセリア", rank: "boss",
-    maxHp: 1300, attackPower: 68, experienceReward: 650,
+    maxHp: 2500, attackPower: 110, experienceReward: 650,
     isBoss: true, attackElement: "earth",
     elementalWeakness: "fire", elementalResistance: "earth",
     abilities: ids("guard", "crushing", "piercing"),
