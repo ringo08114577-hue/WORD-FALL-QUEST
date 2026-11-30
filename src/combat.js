@@ -56,7 +56,7 @@ function positivePower(value, fallback = 1) {
 /**
  * Calculate incoming damage from enemy attack and player defense.
  * Defense is first scaled to 95%, then the square-root curve is applied.
- * Damage never falls below 20% of the enemy's effective attack power.
+ * Damage never falls below 10% of the enemy's effective attack power.
  */
 export function calculateIncomingDamage(enemyAttackPower, defensePower) {
   const attack = positivePower(enemyAttackPower);
@@ -67,7 +67,7 @@ export function calculateIncomingDamage(enemyAttackPower, defensePower) {
     0,
     attack * attack - adjustedDefense * adjustedDefense,
   ));
-  return Math.ceil(Math.max(curveDamage, attack * 0.2));
+  return Math.ceil(Math.max(curveDamage, attack * 0.1));
 }
 
 function hitCountLabel(count) {
