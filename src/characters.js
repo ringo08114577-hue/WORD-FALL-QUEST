@@ -14,7 +14,7 @@ export const CHARACTERS = Object.freeze([
     challenge:"高火力を出すにはオーバーHPの蓄積が必要。敵を倒すとオーバーHPは消える。" }),
   Object.freeze({ id:"shadow-blade", name:"影刃", title:"会心・高速連撃", icon:"🗡️", accent:"#a88ae0",
     description:"短い英単語を素早く連続入力し、会心の一撃を重ねる。",
-    strength:"高い会心率と連撃性能。短い単語を得意とする。",
+    strength:"高い会心率と連撃性能。会心で与えたダメージの5%を吸収して回復する。",
     challenge:"会心が安定しないと火力が伸びにくく、入力のテンポが重要。",
     specialAbility:Object.freeze({
       id:"shadow-critical-heal", name:"会心吸命", healRatio:0.05,
