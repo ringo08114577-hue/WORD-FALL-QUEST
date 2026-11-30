@@ -236,51 +236,98 @@ button:focus-visible,a:focus-visible {
   letter-spacing:.1em;
 }
 .field-strip {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(76px,.78fr);
+  margin:0 15px;
+  padding:10px 12px 11px;
+  border:1px solid #cfc4ae;
+  border-top:0;
+  border-radius:0 0 8px 8px;
+  background:#eee8d9;
+}
+.field-head {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:7px;
+}
+.field-head h2 {
   margin:0;
-  padding:0 15px;
-  border-bottom:1px solid var(--line);
-  background:#e9e2d1;
+  color:#26392e;
+  font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.04em;
 }
-.field-stat {
+.field-head small {
+  color:#8a876f;
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.14em;
+}
+.field-overview {
   display:grid;
-  align-content:center;
-  gap:5px;
-  min-width:0;
-  min-height:76px;
-  padding:9px 10px;
-  border-right:1px solid var(--line);
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:8px;
+  padding:7px 9px;
+  border-left:2px solid #b18b4e;
+  background:#e4ddcb;
 }
-.field-stat:first-child { padding-left:2px; }
-.field-stat:last-child { border-right:0; padding-right:2px; }
-.field-stat .label {
+.field-overview-item {
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+.field-overview-item + .field-overview-item {
+  padding-left:10px;
+  border-left:1px solid #cfc4ae;
+}
+.field-overview-item .label,
+.field-meter-heading .label {
   color:#7c806e;
   font-size:8px;
   font-weight:900;
-  letter-spacing:.16em;
+  letter-spacing:.13em;
 }
-.field-stat strong {
+.field-overview-item strong {
   color:#24382d;
   font-family:Georgia,serif;
-  font-size:15px;
+  font-size:18px;
   font-weight:700;
-  line-height:1.1;
+  line-height:1.05;
   white-space:nowrap;
   font-variant-numeric:tabular-nums;
 }
-.field-progress-copy {
-  color:#7c806e;
-  font-size:8px;
-  font-weight:750;
-  line-height:1;
+.field-overview-item--gold strong { font-size:16px; }
+.field-meters {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+}
+.field-meter {
+  display:grid;
+  gap:5px;
+  min-width:0;
+  padding-top:6px;
+  border-top:1px solid #cfc4ae;
+}
+.field-meter-heading {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:5px;
+}
+.field-meter-heading strong {
+  color:#344633;
+  font-family:Georgia,serif;
+  font-size:12px;
+  font-weight:700;
   white-space:nowrap;
   font-variant-numeric:tabular-nums;
 }
 .hp-line {
   display:block;
-  height:4px;
-  margin-top:1px;
+  height:5px;
   overflow:hidden;
   border-radius:99px;
   background:#c7c0ad;
@@ -294,7 +341,6 @@ button:focus-visible,a:focus-visible {
   transition:width .25s ease;
 }
 .exp-line span { background:#b18b4e; }
-.field-stat--gold strong { font-size:14px; }
 .section {
   padding:18px 18px 0;
 }
@@ -602,11 +648,13 @@ body[data-load-error="true"] .load-error { display:block; }
   .world-scene { min-height:270px; }
   .scene-copy { width:88%; padding:25px 15px 23px; }
   .scene-stamp { right:10px; width:55px; height:55px; }
-  .field-strip { grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(70px,.78fr); padding:0 12px; }
-  .field-stat { min-height:72px; padding:8px 7px; }
-  .field-stat strong { font-size:14px; }
-  .field-stat--gold strong { font-size:13px; }
-  .field-progress-copy { font-size:7px; }
+  .field-strip { margin-right:12px; margin-left:12px; padding:9px 9px 10px; }
+  .field-head h2 { font-size:12px; }
+  .field-overview { padding:6px 8px; }
+  .field-overview-item strong { font-size:17px; }
+  .field-overview-item--gold strong { font-size:15px; }
+  .field-meters { gap:8px; }
+  .field-meter-heading strong { font-size:11px; }
   .section,.shortcuts { padding-right:13px; padding-left:13px; }
   .journal-note { margin-right:13px; margin-left:13px; }
   .clerk-panel { grid-template-columns:90px minmax(0,1fr); }
@@ -670,21 +718,36 @@ body[data-load-error="true"] .load-error { display:block; }
       </div>
     </section>
 
-    <section class="field-strip" aria-label="冒険者ステータス">
-      <div class="field-stat field-stat--level">
-        <span class="label">LEVEL</span>
-        <strong id="levelText">LV. 1</strong>
-        <span class="field-progress-copy" id="expText">0 / 100 EXP</span>
-        <span class="hp-line exp-line" id="expLine" role="progressbar" aria-label="経験値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="expBar"></span></span>
+    <section class="field-strip" aria-labelledby="fieldStatusTitle">
+      <div class="field-head">
+        <h2 id="fieldStatusTitle">冒険者ステータス</h2>
+        <small>ADVENTURER STATUS</small>
       </div>
-      <div class="field-stat field-stat--hp">
-        <span class="label">HP</span>
-        <strong id="hpText">100 / 100</strong>
-        <span class="hp-line" id="hpLine" role="progressbar" aria-label="体力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="hpBar"></span></span>
+      <div class="field-overview">
+        <div class="field-overview-item">
+          <span class="label">LEVEL</span>
+          <strong id="levelText">LV. 1</strong>
+        </div>
+        <div class="field-overview-item field-overview-item--gold">
+          <span class="label">GOLD</span>
+          <strong id="goldText">0 G</strong>
+        </div>
       </div>
-      <div class="field-stat field-stat--gold">
-        <span class="label">GOLD</span>
-        <strong id="goldText">0 G</strong>
+      <div class="field-meters">
+        <div class="field-meter">
+          <div class="field-meter-heading">
+            <span class="label">HP</span>
+            <strong id="hpText">100 / 100</strong>
+          </div>
+          <span class="hp-line" id="hpLine" role="progressbar" aria-label="体力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="hpBar"></span></span>
+        </div>
+        <div class="field-meter">
+          <div class="field-meter-heading">
+            <span class="label">EXP</span>
+            <strong id="expText">0 / 100</strong>
+          </div>
+          <span class="hp-line exp-line" id="expLine" role="progressbar" aria-label="経験値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="expBar"></span></span>
+        </div>
       </div>
     </section>
 
