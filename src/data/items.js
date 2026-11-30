@@ -110,6 +110,38 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "forest-dragon-heart", name: "森のドラゴンの心核", type: "material", sellPrice: 85,
     description: "森のドラゴンからまれに手に入る、希少な素材。",
   }),
+  "deep-forest-hide": Object.freeze({
+    id: "deep-forest-hide", name: "深森の魔獣の皮", type: "material", sellPrice: 22,
+    description: "深森に棲む魔獣から採れる、魔力を帯びた丈夫な皮。",
+  }),
+  "thornwood-fragment": Object.freeze({
+    id: "thornwood-fragment", name: "茨樹の木片", type: "material", sellPrice: 28,
+    description: "深森の茨樹から採れる、硬くしなやかな木片。",
+  }),
+  "forest-spirit-crystal": Object.freeze({
+    id: "forest-spirit-crystal", name: "森霊の結晶", type: "material", sellPrice: 55,
+    description: "深森の魔物がまれに宿す、淡い緑色の結晶。",
+  }),
+  "ancient-forest-bark": Object.freeze({
+    id: "ancient-forest-bark", name: "古樹の樹皮", type: "material", sellPrice: 48,
+    description: "中ボス級の守護者から採れる、太古の樹皮。",
+  }),
+  "guardian-root": Object.freeze({
+    id: "guardian-root", name: "守護者の根", type: "material", sellPrice: 65,
+    description: "森の守護者の力が残る、強靭な根。",
+  }),
+  "forest-guardian-crystal": Object.freeze({
+    id: "forest-guardian-crystal", name: "深森の守護結晶", type: "material", sellPrice: 110,
+    description: "深森の強敵に宿る、濃い緑色の希少な結晶。",
+  }),
+  "forest-overlord-scale": Object.freeze({
+    id: "forest-overlord-scale", name: "覇竜の風鱗", type: "material", sellPrice: 180,
+    description: "10階の大ボス、ヴァルドランから確定で手に入る風を帯びた鱗。",
+  }),
+  "worldtree-heart": Object.freeze({
+    id: "worldtree-heart", name: "世界樹の心核", type: "material", sellPrice: 300,
+    description: "15階の大ボス、アルセリアから手に入る世界樹の力を宿した心核。",
+  }),
   "ice-wolf-fang": Object.freeze({
     id: "ice-wolf-fang", name: "氷狼の牙", type: "material", sellPrice: 14,
     description: "氷狼の鋭い牙。武器作りに使える。",
