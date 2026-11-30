@@ -673,20 +673,20 @@ test("旧バージョン4のセーブはダンジョン進行マップを追加�
 });
 
 
-test("初回制覇報酬の受取記録はセーブ・ロード後も保持され、周回で重複しない", () => {
+test("15階の初回制覇報酬はセーブ・ロード後も保持され、周回で重複しない", () => {
   const storage = memoryStorage();
   const first = setup(storage, {
     wordState: createWordBattleState(), spawnElapsed: 0,
   });
   first.dungeon.start();
 
-  for (let floor = 1; floor <= 5; floor += 1) {
+  for (let floor = 1; floor <= 15; floor += 1) {
     for (let enemy = 0; enemy < first.dungeon.getProgress().enemiesPerFloor; enemy += 1) {
       winEnemy(first.store);
       if (enemy < first.dungeon.getProgress().enemiesPerFloor - 1) first.dungeon.advance();
     }
     const reward = first.dungeon.claimFloorReward();
-    if (floor < 5) {
+    if (floor < 15) {
       assert.equal(reward.firstClearReward, null);
       first.dungeon.advance();
     } else {
@@ -705,7 +705,7 @@ test("初回制覇報酬の受取記録はセーブ・ロード後も保持さ�
 
   second.dungeon.exitToTown();
   second.store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
-  assert.equal(second.dungeon.selectFloor(5).selected, true);
+  assert.equal(second.dungeon.selectFloor(15).selected, true);
   second.dungeon.start();
   for (let enemy = 0; enemy < second.dungeon.getProgress().enemiesPerFloor; enemy += 1) {
     winEnemy(second.store);
