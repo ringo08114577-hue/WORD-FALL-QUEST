@@ -11,7 +11,7 @@ import { getDungeonFloorReward } from "./game-config.js";
 import { DEFAULT_DUNGEON_ID, DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 
 export const CURRENT_ENCOUNTER_SET_VERSION = 5;
-export const MAX_DUNGEON_FLOORS = 5;
+export const MAX_DUNGEON_FLOORS = 15;
 
 const dungeonIds = Object.keys(DUNGEON_DEFINITIONS);
 const isRecord = (value) => Boolean(value && typeof value === "object" && !Array.isArray(value));
