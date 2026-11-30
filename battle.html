@@ -428,8 +428,7 @@
       .back-link { font-size:.66rem; }
       .battle-nav-links { gap:7px; }
       .sound-toggle { width:30px; padding:4px; font-size:0; }
-      .sound-toggle[aria-pressed="true"]::before { content:"🔊"; font-size:.78rem; }
-      .sound-toggle[aria-pressed="false"]::before { content:"🔇"; font-size:.78rem; }
+      .sound-toggle::before { content:none; }
       h1 { margin:2px 0 0; font-size:1.35rem; }
       .subtitle { margin:0 0 5px; font-size:.72rem; line-height:1.25; }
       .panel { padding:7px 8px; margin:5px 0; border-radius:12px; }
@@ -499,8 +498,8 @@
     <div class="topline">
       <div class="eyebrow">WORD QUEST INFINITY · DEVELOPMENT BUILD</div>
       <div class="battle-nav-links">
-        <button class="sound-toggle" id="soundToggleButton" type="button" aria-pressed="true">🔊 効果音 ON</button>
-        <a class="back-link" href="./settings.html">⚙ 設定</a>
+        <button class="sound-toggle" id="soundToggleButton" type="button" aria-pressed="true"><span data-game-icon="sound" aria-hidden="true"></span><span>効果音 ON</span></button>
+        <a class="back-link" href="./settings.html"><span data-game-icon="settings" aria-hidden="true"></span> 設定</a>
         <a class="back-link" id="townBackLink" href="./index.html">街へ戻る</a>
       </div>
     </div>
@@ -523,7 +522,7 @@
 
         <section class="panel skill-panel" id="skillPanel" hidden aria-label="技を選択">
       <div class="panel-title">
-        <h2>⚔️ 次に使う技を選ぼう</h2>
+        <h2><span data-game-icon="character" aria-hidden="true"></span> 次に使う技を選ぼう</h2>
         <span class="phase">選択中は時間停止</span>
       </div>
       <div class="skill-options" id="skillOptions"></div>
@@ -545,7 +544,7 @@
         <div class="battle-effect" id="battleEffect" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="typing-panel">
-        <label class="typing-label" for="typingInput">👆 英字をタップ／⌨ 入力</label>
+        <label class="typing-label" for="typingInput"><span data-game-icon="player" aria-hidden="true"></span> 英字をタップ／<span data-game-icon="skill" aria-hidden="true"></span> 入力</label>
         <input
           class="typing-input"
           id="typingInput"
@@ -581,7 +580,7 @@
       <div class="progression" id="dungeonProgress">ダンジョン 1階 · 1 / 3体目</div>
       <div class="vitals">
         <div class="vital player-vital" id="playerVital">
-          <div class="vital-head"><span>🧙 プレイヤー</span><span class="hp-text" id="playerHp">HP 100 / 100</span></div>
+          <div class="vital-head"><span><span data-game-icon="player" aria-hidden="true"></span> プレイヤー</span><span class="hp-text" id="playerHp">HP 100 / 100</span></div>
           <div class="bar" id="playerHpBar" role="progressbar" aria-label="プレイヤーHP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="bar-fill" id="playerHpFill"></div></div>
           <div class="bar overhp-bar" id="playerOverHpBar" role="progressbar" aria-label="再生騎士のオーバーHP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar-fill overhp" id="playerOverHpFill"></div></div>
           <div class="progression regen-overhp-label" id="playerOverHpLabel" hidden>オーバーHP 0 / 100</div>
@@ -604,14 +603,14 @@
     </section>
     <section class="panel" aria-label="回復アイテム">
       <div class="panel-title">
-        <h2>🧪 回復アイテム</h2>
+        <h2><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム</h2>
         <strong class="inventory-value" id="equipmentSummary">ATK 20 · DEF 0</strong>
       </div>
       <div class="inventory-items" id="inventoryItems"></div>
     </section>
     <section class="panel" aria-label="バトルログ">
       <div class="panel-title">
-        <h2>📜 バトルログ</h2>
+        <h2><span data-game-icon="log" aria-hidden="true"></span> バトルログ</h2>
         <span class="phase">最新8件</span>
       </div>
       <div class="battle-log-list" id="battleLogList" aria-live="polite" aria-relevant="additions text">
@@ -626,6 +625,8 @@
 
   <script type="module">
     import { resolveTypedLetterSelection } from "./src/typing-selection.js";
+    import { createGameIcon, mountGameIcons } from "./src/game-icons.js";
+    mountGameIcons();
     import {
       createWordBattleState,
       getCurrentChallenge,
@@ -832,7 +833,10 @@
 
     function syncBattleSoundButton() {
       const button = $("soundToggleButton");
-      button.textContent = battleSoundEnabled ? "🔊 効果音 ON" : "🔇 効果音 OFF";
+      button.replaceChildren(
+        createGameIcon(battleSoundEnabled ? "sound" : "sound-off"),
+        document.createTextNode(battleSoundEnabled ? " 効果音 ON" : " 効果音 OFF"),
+      );
       button.setAttribute("aria-pressed", String(battleSoundEnabled));
       button.setAttribute("aria-label", battleSoundEnabled ? "効果音をオフにする" : "効果音をオンにする");
     }
@@ -994,7 +998,11 @@
     function renderStore(state) {
       renderActionLog(state);
       const dungeonProgress = dungeon.getProgress();
-      $("dungeonProgress").textContent = dungeon.getDungeonInfo().name + " · " + dungeonProgress.floor + "階 · " + dungeonProgress.enemyNumber + " / " + dungeonProgress.enemiesPerFloor + "体目 · 🪙 " + state.inventory.gold + "G";
+      $("dungeonProgress").replaceChildren(
+        document.createTextNode(dungeon.getDungeonInfo().name + " · " + dungeonProgress.floor + "階 · " + dungeonProgress.enemyNumber + " / " + dungeonProgress.enemiesPerFloor + "体目 · "),
+        createGameIcon("coin"),
+        document.createTextNode(" " + state.inventory.gold + "G"),
+      );
       $("phaseBadge").textContent = phaseLabels[state.phase] ?? state.phase;
       $("phaseBadge").dataset.phase = state.phase;
       $("playerHp").textContent = "HP " + state.player.hp + " / " + state.player.maxHp;
@@ -1102,9 +1110,10 @@
       } else {
         clearCharacterImage(enemyImage);
       }
-      $("enemyName").textContent = enemy
-        ? (enemy.isBoss ? "🐉 BOSS " : enemy.isMiniBoss ? "⚔ MINI BOSS " : "") + enemy.name
-        : "敵";
+      $("enemyName").replaceChildren();
+      if (enemy?.isBoss) $("enemyName").append(createGameIcon("boss"), document.createTextNode(" BOSS "));
+      else if (enemy?.isMiniBoss) $("enemyName").append(createGameIcon("mini-boss"), document.createTextNode(" MINI BOSS "));
+      $("enemyName").append(document.createTextNode(enemy?.name ?? "敵"));
       const enemyHp = enemy ? enemy.hp : 3;
       const enemyMaxHp = enemy ? enemy.maxHp : 3;
       $("enemyHp").textContent = "HP " + enemyHp + " / " + enemyMaxHp;
@@ -1112,12 +1121,14 @@
       const enemyAbilities = (enemy?.abilities ?? [])
         .map((abilityId) => ENEMY_ABILITY_DEFINITIONS[abilityId])
         .filter(Boolean);
-      $("enemyTraits").textContent = enemy
-        ? (enemy.isBoss ? "👑 大ボス · " : enemy.isMiniBoss ? "⚔ 中ボス · " : "") +
-          (enemyAbilities.length > 0
-            ? enemyAbilities.map((ability) => ability.name + "：" + ability.description).join(" / ")
-            : "特殊能力なし")
-        : "";
+      $("enemyTraits").replaceChildren();
+      if (enemy?.isBoss) $("enemyTraits").append(createGameIcon("crown"), document.createTextNode(" 大ボス · "));
+      else if (enemy?.isMiniBoss) $("enemyTraits").append(createGameIcon("mini-boss"), document.createTextNode(" 中ボス · "));
+      if (enemy) $("enemyTraits").append(document.createTextNode(
+        enemyAbilities.length > 0
+          ? enemyAbilities.map((ability) => ability.name + "：" + ability.description).join(" / ")
+          : "特殊能力なし"
+      ));
       $("enemyTraits").className = "enemy-traits" +
         (enemy?.isBoss ? " boss" : enemy?.isMiniBoss ? " mini-boss" : "");
 
@@ -1203,14 +1214,15 @@
       $("enemyAttackTimer").classList.toggle(
         "warning", attackClockRunning && attackClock.isWarning,
       );
-      $("enemyAttackTimer").textContent = !inBattle
-        ? "戦闘中に敵の時間攻撃が発生"
-        : !attackClockRunning
-            ? "技選択中 · 時間停止"
-          : attackClock.isWarning
-            ? "⚠ 攻撃予告！あと " + (attackClock.remainingMs / 1000).toFixed(1) + "秒"
-            : "次の攻撃まで " +
-              (attackClock.remainingMs / 1000).toFixed(1) + "秒";
+      if (!inBattle) $("enemyAttackTimer").textContent = "戦闘中に敵の時間攻撃が発生";
+      else if (!attackClockRunning) $("enemyAttackTimer").textContent = "技選択中 · 時間停止";
+      else if (attackClock.isWarning) {
+        $("enemyAttackTimer").replaceChildren(
+          createGameIcon("warning"),
+          document.createTextNode(" 攻撃予告！あと " + (attackClock.remainingMs / 1000).toFixed(1) + "秒"),
+        );
+      } else $("enemyAttackTimer").textContent = "次の攻撃まで " +
+        (attackClock.remainingMs / 1000).toFixed(1) + "秒";
 
       if (state.phase === GAME_PHASE.VICTORY) {
         const floorCleared = dungeonProgress.floorCleared;
