@@ -1,5 +1,6 @@
 import { ITEM_DEFINITIONS, ITEM_SHOP_PRICES, EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS, getEquipmentBonuses, createInitialInventory } from "./items.js";
 import { CRAFTING_RECIPES } from "./data/crafting-recipes.js";
+import { getEquipmentSpecialEffects } from "./equipment-abilities.js";
 import { ENEMY_ABILITY_DEFINITIONS } from "./enemies.js";
 import { GAME_CONFIG } from "./game-config.js";
 import { isElementId } from "./elements.js";
@@ -433,7 +434,11 @@ export function gameReducer(state, action) {
       const amount = normalizeAmount(action.amount);
       if (!isPositiveInteger(amount)) return state;
 
-      const hp = Math.min(state.player.maxHp, state.player.hp + amount);
+      const equipmentEffects = getEquipmentSpecialEffects(state.inventory?.equipment, {
+        hp: state.player.hp, maxHp: state.player.maxHp,
+      });
+      const boostedAmount = Math.ceil(amount * equipmentEffects.healMultiplier);
+      const hp = Math.min(state.player.maxHp, state.player.hp + boostedAmount);
       if (hp === state.player.hp) return state;
       return { ...state, player: { ...state.player, hp } };
     }
@@ -487,7 +492,10 @@ export function gameReducer(state, action) {
       if (!isPositiveInteger(quantity) || state.player.hp >= state.player.maxHp) {
         return state;
       }
-      const healAmount = item.healAmount;
+      const equipmentEffects = getEquipmentSpecialEffects(state.inventory?.equipment, {
+        hp: state.player.hp, maxHp: state.player.maxHp,
+      });
+      const healAmount = Math.ceil(item.healAmount * equipmentEffects.healMultiplier);
 
       const healedHp = Math.min(
         state.player.maxHp,
@@ -1029,10 +1037,6 @@ export function isValidSavedGameState(saved) {
   for (const key of Object.keys(items)) {
     if (!Object.hasOwn(ITEM_DEFINITIONS, key) || !isNonNegativeInteger(items[key])) return false;
   }
-  for (const key of Object.keys(ITEM_DEFINITIONS)) {
-    if (items[key] === undefined) return false;
-  }
-
   if (
     !isNonNegativeInteger(saved.battle.number) ||
     !isNonNegativeInteger(saved.stats.enemiesDefeated) ||
@@ -1115,7 +1119,7 @@ function copySavedGameState(saved) {
     } : null,
     inventory: {
       items: Object.fromEntries(Object.keys(ITEM_DEFINITIONS).map(
-        (key) => [key, saved.inventory.items[key]],
+        (key) => [key, saved.inventory.items[key] ?? 0],
       )),
       equipment: Object.fromEntries(EQUIPMENT_SLOTS.map((slot) => [
         slot,
