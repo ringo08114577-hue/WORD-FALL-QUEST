@@ -10,7 +10,7 @@ test("その他タブはアイテムをタップした時だけ売却操作を�
   assert.match(script, /data-other-item-toggle/);
   assert.match(script, /aria-expanded/);
   assert.match(script, /data-other-item-cancel/);
-  assert.match(script, /dataset\\.sellQuantity/);
+  assert.ok(script.includes("dataset.sellQuantity"));
   assert.match(script, /1個売る/);
   assert.match(script, /全部売る/);
   assert.match(script, /selectedOtherItemId = selectedOtherItemId === itemToggle\.dataset\.otherItemToggle/);
