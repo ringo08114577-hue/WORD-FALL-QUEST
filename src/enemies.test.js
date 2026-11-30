@@ -198,6 +198,15 @@ test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長�
 
 
 
+test("敵の階層倍率はダンジョン別で、氷結の洞窟の従来難易度を維持する", () => {
+  const forestBoss = createEnemy("forest-dragon", { floor: 5 });
+  const frozenBoss = createEnemy("ice-dragon", {
+    floor: 5, dungeonId: "frozen-cavern",
+  });
+  assert.deepEqual([forestBoss.maxHp, forestBoss.attackPower], [1290, 75]);
+  assert.deepEqual([frozenBoss.maxHp, frozenBoss.attackPower], [3322, 146]);
+});
+
 test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
   const expectedStats = {
     "plain-slime": [130, 15],
