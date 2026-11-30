@@ -1079,3 +1079,59 @@ test("終影は現在の会心率が高いほど通常威力も上昇する", ()
   assert.equal(result.shadowAttackBonus, 0.15);
   assert.equal(result.damage, 29);
 });
+
+
+test("会心吸命は会心と会心の重撃で与えたダメージの割合を回復する", () => {
+  const { store, controller } = createShadowTestBattle({
+    skillIds: ["shadow-basic", "shadow-critical-heal"],
+    random: () => 0,
+  });
+  store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 50 });
+  const result = controller.handle({
+    eventId: "shadow-critical-heal-heavy",
+    type: "word-complete",
+    skillId: "shadow-basic",
+    wordDifficulty: 1,
+  });
+  assert.equal(result.ignored, false);
+  assert.equal(result.shadowHitResults[0].critical, true);
+  assert.equal(result.shadowHitResults[0].heavy, true);
+  assert.equal(result.damage, 60);
+  assert.equal(result.shadowHpHealed, 3);
+  assert.equal(store.getState().player.hp, 53);
+  assert.match(result.message, /会心吸命 \+3 HP/);
+});
+
+test("会心が出なかった攻撃では会心吸命が発動しない", () => {
+  const { store, controller } = createShadowTestBattle({
+    skillIds: ["shadow-basic", "shadow-critical-heal"],
+    random: () => 0.99,
+  });
+  store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 50 });
+  const result = controller.handle({
+    eventId: "shadow-critical-heal-no-crit",
+    type: "word-complete",
+    skillId: "shadow-basic",
+    wordDifficulty: 1,
+  });
+  assert.equal(result.ignored, false);
+  assert.equal(result.shadowHpHealed, 0);
+  assert.equal(store.getState().player.hp, 50);
+  assert.doesNotMatch(result.message, /会心吸命/);
+});
+
+test("会心吸命は最大HPを超えて回復しない", () => {
+  const { store, controller } = createShadowTestBattle({
+    skillIds: ["shadow-basic", "shadow-critical-heal"],
+    random: () => 0,
+  });
+  store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 1 });
+  const result = controller.handle({
+    eventId: "shadow-critical-heal-cap",
+    type: "word-complete",
+    skillId: "shadow-basic",
+    wordDifficulty: 1,
+  });
+  assert.equal(result.shadowHpHealed, 1);
+  assert.equal(store.getState().player.hp, 100);
+});
