@@ -651,7 +651,7 @@
     import { createCombatController } from "./src/combat.js";
     import { ENEMY_ABILITY_DEFINITIONS } from "./src/enemies.js";
     import { setCharacterImage, clearCharacterImage } from "./src/character-images.js";
-    import { DEFAULT_CHARACTER_ID, isValidCharacterId, normalizeCharacterId } from "./src/characters.js";
+    import { DEFAULT_CHARACTER_ID, isValidCharacterId, normalizeCharacterId, getCharacterSpecialAbility } from "./src/characters.js";
     import { SKILL_DEFINITIONS, getSkillWordDifficultyRange, getSkillEffectForLevel, getSkillDisplayName,
       getSkillEffectLabel, createInitialCharacterSkillLoadouts, isValidCharacterSkillLoadouts,
       normalizeCharacterSkillLoadouts, normalizeEquippedSkillIds, isSkillAvailableForCharacter,
@@ -1074,10 +1074,15 @@
           : passiveEffect?.type === "shadow-floor-critical-passive"
             ? " · 蓄積火力 +" + Math.round(passiveAttackBonus * 100) + "%"
             : "";
+        const specialAbility = getCharacterSpecialAbility(selectedCharacterId);
+        const specialAbilityLabel = specialAbility
+          ? " · 特殊能力 " + specialAbility.name + "（会心ダメージの" +
+            Math.round(specialAbility.healRatio * 100) + "%回復・常時）"
+          : "";
         shadowStatus.textContent =
           "会心率 " + effectiveCriticalRate + "% · 連続正解 " +
           shadowState.consecutiveCorrectWords + "問 · 今階層会心 " +
-          shadowState.floorCriticalHits + "回" + passiveAttackLabel +
+          shadowState.floorCriticalHits + "回" + passiveAttackLabel + specialAbilityLabel +
           (shadowState.mistakeInCurrentWord ? " · 今の問題はミスあり" : "") +
           (heavyRate === null
             ? ""
