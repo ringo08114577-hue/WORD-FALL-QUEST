@@ -15,9 +15,7 @@ const NAV_ITEMS = Object.freeze([
 ]);
 const MOBILE_NAV_ITEMS = Object.freeze(NAV_ITEMS.slice(0, 4));
 const FACILITY_ITEMS = Object.freeze([
-  { href: "./characters.html", file: "characters.html", icon: "character", label: "キャラクター", note: "戦闘スタイルを選択" },
-  { href: "./skills.html", file: "skills.html", icon: "skill", label: "スキル工房", note: "スキルを強化" },
-  { href: "./shop.html", file: "shop.html", icon: "shop", label: "ショップ", note: "武器や道具を購入" },
+  { href: "./shop.html", file: "shop.html", icon: "shop", label: "ショップ", note: "道具・武器を購入" },
   { href: "./crafting.html", file: "crafting.html", icon: "forge", label: "鍛冶屋", note: "素材から装備を作成" },
 ]);
 
@@ -80,9 +78,9 @@ const NPC_PAGES = Object.freeze({
 });
 
 const MORE_ITEMS = Object.freeze([
-  { href: "./weak-words.html", file: "weak-words.html", icon: "weak-words", label: "苦手単語帳", note: "間違えた英単語を復習" },
-  { href: "./settings.html", file: "settings.html", icon: "settings", label: "ゲーム設定", note: "操作や演出を調整" },
-  { href: "./account.html", file: "account.html", icon: "account", label: "アカウント", note: "セーブとログインを管理" },
+  { href: "./weak-words.html", file: "weak-words.html", icon: "weak-words", label: "苦手単語帳", note: "間違えた単語を復習" },
+  { href: "./settings.html", file: "settings.html", icon: "settings", label: "ゲーム設定", note: "操作・演出を調整" },
+  { href: "./account.html", file: "account.html", icon: "account", label: "アカウント", note: "セーブと連携を管理" },
 ]);
 
 function el(tag, className, text) {
@@ -276,10 +274,10 @@ function setupSharedLayout() {
   const sideNav = el("nav", "wfq-side-nav");
   sideNav.setAttribute("aria-label", "メインメニュー");
   for (const item of NAV_ITEMS) sideNav.append(navLink(item, current, "wfq-nav-link"));
-  sidebar.append(sideNav, el("div", "wfq-nav-caption wfq-facility-caption", "その他メニュー"));
+  sidebar.append(sideNav, el("div", "wfq-nav-caption wfq-facility-caption", "街の施設"));
 
   const moreSide = el("button", "wfq-more-trigger");
-  moreSide.append(createGameIcon("settings"), document.createTextNode("　その他の設定"));
+  moreSide.append(createGameIcon("settings"), document.createTextNode("　街の施設"));
   moreSide.type = "button";
   moreSide.setAttribute("aria-expanded", "false");
   moreSide.setAttribute("aria-controls", "wfqFacilityDrawer");
@@ -325,7 +323,7 @@ function setupSharedLayout() {
   close.type = "button";
   close.setAttribute("aria-label", "閉じる");
   header.append(title, close);
-  drawer.append(header, el("p", "wfq-drawer-description", "施設や設定を選んでね。"));
+  drawer.append(header, el("p", "wfq-drawer-description", "行きたい施設を選んでください。"));
 
   const createDrawerNav = (items, label) => {
     const nav = el("nav", "wfq-drawer-grid");
@@ -345,10 +343,7 @@ function setupSharedLayout() {
     return nav;
   };
   drawer.append(
-    el("div", "wfq-drawer-caption", "施設メニュー"),
-    createDrawerNav(FACILITY_ITEMS, "施設メニュー"),
-    el("div", "wfq-drawer-caption wfq-drawer-caption--other", "その他"),
-    createDrawerNav(MORE_ITEMS, "その他のメニュー"),
+    createDrawerNav([...FACILITY_ITEMS, ...MORE_ITEMS], "施設一覧"),
   );
   layer.append(drawer);
   document.body.append(layer);
