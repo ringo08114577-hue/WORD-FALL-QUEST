@@ -699,3 +699,118 @@ body.job-selection-page .status { color:#836b40 !important; }
 #weakWordsPage .weak-heading-icon .wfq-game-icon { width:1.15em; height:1.15em; vertical-align:middle; }
 #weakWordsPage .weak-summary-icon .wfq-game-icon { width:34px; height:34px; }
 #characterPage .character-art span { background:transparent; border:0; filter:none; }
+
+
+/* Compact tap-to-select list for miscellaneous materials. */
+.wfq-content .inventory-grid.is-other-list {
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:6px !important;
+}
+.wfq-content .other-item-wrap {
+  display:grid;
+  min-width:0;
+  gap:4px;
+}
+.wfq-content .other-item-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-width:0;
+  min-height:45px;
+  padding:8px 10px;
+  border:1px solid #d1c5ad;
+  border-radius:4px;
+  background:linear-gradient(150deg,#fffdf7,#f0eadc);
+  color:#26392d;
+  text-align:left;
+  cursor:pointer;
+}
+.wfq-content .other-item-row[aria-expanded="true"] {
+  border-color:#82916b;
+  background:#e9eddf;
+}
+.wfq-content .other-item-row:focus-visible {
+  outline:2px solid #8b996d;
+  outline-offset:2px;
+}
+.wfq-content .other-item-name {
+  overflow:hidden;
+  color:#304435;
+  font-size:.78rem;
+  font-weight:850;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.wfq-content .other-item-count {
+  color:#6e7669;
+  font-size:.7rem;
+  font-weight:850;
+  white-space:nowrap;
+}
+.wfq-content .other-item-price {
+  color:#96713b;
+  font-size:.68rem;
+  font-weight:900;
+  white-space:nowrap;
+}
+.wfq-content .other-item-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  padding:7px 9px;
+  border:1px solid #d2c6ad;
+  border-radius:4px;
+  background:#f6f1e6;
+}
+.wfq-content .other-item-description {
+  flex-basis:100%;
+  margin:0;
+  color:#747a6b;
+  font-size:.67rem;
+  line-height:1.45;
+}
+.wfq-content .other-item-prompt {
+  margin-right:auto;
+  color:#304936;
+  font-size:.72rem;
+}
+.wfq-content .other-item-actions .sell-button,
+.wfq-content .other-item-cancel {
+  flex:0 1 auto;
+  min-width:0;
+  min-height:32px;
+  padding:6px 9px;
+  border:1px solid #bca77d;
+  border-radius:3px;
+  background:#eee6d5;
+  color:#5c583f;
+  font-size:.68rem;
+  font-weight:850;
+  cursor:pointer;
+}
+.wfq-content .other-item-actions .sell-button {
+  border-color:#8d7548;
+  background:#e9dfc8;
+  color:#654d2d;
+}
+.wfq-content .other-item-unavailable {
+  margin:0;
+  color:#777b6b;
+  font-size:.68rem;
+}
+@media(max-width:380px) {
+  .wfq-content .other-item-row {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px 8px;
+  }
+  .wfq-content .other-item-name { grid-column:1; }
+  .wfq-content .other-item-count { grid-column:2; grid-row:1; }
+  .wfq-content .other-item-price {
+    grid-column:1 / -1;
+    font-size:.64rem;
+    margin-top:-2px;
+  }
+}
