@@ -316,7 +316,7 @@ test("ホームと各施設の初期表示は新しい冒険者の能力値と�
   assert.match(home, /id="hpText">100 \/ 100</, "ホームの初期HP表示");
   assert.match(home, /id="levelText">LV\. 1</, "ホームの初期レベル表示");
   assert.match(home, /id="goldText">0 G</, "ホームの初期所持金表示");
-  assert.match(home, /id="expText">0 \/ 100 EXP</, "ホームの初期経験値表示");
+  assert.match(home, /id="expText">0 \/ 100</, "ホームの初期経験値表示");
   assert.match(home, /経験値/);
   assert.match(home, /state\.player\.experience/);
   assert.match(home, /state\.player\.nextLevelXp/);
