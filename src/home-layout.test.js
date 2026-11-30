@@ -521,8 +521,8 @@ test("通常の施設画面はフィールドガイドの共通テーマを読�
   const theme = read("src/field-guide-theme.css");
   assert.match(theme, /--wfq-page: #f1ecdf/);
   assert.match(theme, /--wfq-green-deep: #244a36/);
-  assert.match(theme, /\\.wfq-npc-stage[\\s\\S]*background:#e8e1d1/);
-  assert.match(theme, /\\.wfq-mobile-nav[\\s\\S]*background:rgba\\(246,242,231,\\.97\\)/);
+  assert.match(theme, /\.wfq-npc-stage[\s\S]*background:#e8e1d1/);
+  assert.match(theme, /\.wfq-mobile-nav[\s\S]*background:rgba\(246,242,231,\.97\)/);
   assert.match(theme, /fieldGuideFlashStrong/);
 });
 
