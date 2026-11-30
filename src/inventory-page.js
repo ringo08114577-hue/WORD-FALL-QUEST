@@ -16,6 +16,7 @@ const { store, saves } = session;
 const sellController = createSellController(store);
 
 let activeCategory = "weapon";
+let selectedOtherItemId = null;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -121,6 +122,71 @@ function createEquipmentComparison(item, inventory) {
   }
   container.append(values);
   return container;
+}
+
+function createOtherItemRow(item) {
+  const canSell = item.type === "material" &&
+    Number.isSafeInteger(item.sellPrice) && item.sellPrice > 0;
+  const row = node("article", "other-item-wrap");
+  const toggle = node("button", "other-item-row");
+  toggle.type = "button";
+  toggle.dataset.otherItemToggle = item.itemId;
+  toggle.setAttribute("aria-expanded", String(selectedOtherItemId === item.itemId));
+  toggle.append(node("span", "other-item-name", item.name));
+  toggle.append(node("span", "other-item-count", "× " + item.quantity));
+  toggle.append(node(
+    "span",
+    "other-item-price",
+    canSell ? item.sellPrice + " G / 個" : "売却不可",
+  ));
+  row.append(toggle);
+
+  if (selectedOtherItemId === item.itemId) {
+    const actions = node("section", "other-item-actions");
+    actions.setAttribute("aria-label", item.name + "の操作");
+    if (item.description) {
+      actions.append(node("p", "other-item-description", item.description));
+    }
+
+    if (canSell) {
+      actions.append(node("strong", "other-item-prompt", "売却する？"));
+      const sellOne = node("button", "sell-button",
+        "1個売る · +" + item.sellPrice + " G");
+      sellOne.type = "button";
+      sellOne.dataset.sellItem = item.itemId;
+      sellOne.dataset.sellQuantity = "1";
+      actions.append(sellOne);
+
+      if (item.quantity > 1) {
+        const allPrice = item.sellPrice * item.quantity;
+        const canSellAll = Number.isSafeInteger(allPrice);
+        const sellAll = node(
+          "button",
+          "sell-button",
+          canSellAll ? "全部売る · +" + allPrice + " G" : "全部売る（上限超過）",
+        );
+        sellAll.type = "button";
+        sellAll.dataset.sellItem = item.itemId;
+        sellAll.dataset.sellQuantity = "all";
+        sellAll.disabled = !canSellAll;
+        actions.append(sellAll);
+      }
+    } else {
+      actions.append(node(
+        "p",
+        "other-item-unavailable",
+        "このアイテムは売却できないよ。鍛冶屋などで使う可能性があるので保管しておこう。",
+      ));
+    }
+
+    const keepButton = node("button", "other-item-cancel", "売らない");
+    keepButton.type = "button";
+    keepButton.dataset.otherItemCancel = "true";
+    actions.append(keepButton);
+    row.append(actions);
+  }
+
+  return row;
 }
 
 function createItemCard(item, inventory) {
@@ -255,14 +321,22 @@ function render(state = store.getState()) {
   const noteByCategory = {
     weapon: "装備タブには、武器・盾・鎧・アクセサリーなどの装備品をまとめて表示するよ。",
     tool: "回復薬など、使うことができる道具を表示するよ。",
-    other: "敵のドロップ素材やダンジョンの報酬を確認できるよ。素材は鍛冶屋で装備作成にも使えるよ。売値のある素材はここから売却できるよ。",
+    other: "アイテムをタップすると、売却するか選べるよ。鍛冶素材に使うものは残しておこう。",
   };
   $("categoryNote").textContent = noteByCategory[activeCategory];
 
   const owned = getOwnedInventoryItems(state.inventory, activeCategory);
+  if (!owned.some((item) => item.itemId === selectedOtherItemId)) {
+    selectedOtherItemId = null;
+  }
   const grid = $("inventoryGrid");
+  grid.classList.toggle("is-other-list", activeCategory === "other");
   grid.replaceChildren();
-  for (const item of owned) grid.append(createItemCard(item, state.inventory));
+  for (const item of owned) {
+    grid.append(activeCategory === "other"
+      ? createOtherItemRow(item)
+      : createItemCard(item, state.inventory));
+  }
 
   const empty = $("emptyState");
   empty.hidden = owned.length > 0;
@@ -296,6 +370,22 @@ $("inventoryGrid").addEventListener("click", (event) => {
     return;
   }
 
+  const itemToggle = event.target.closest("button[data-other-item-toggle]");
+  if (itemToggle) {
+    selectedOtherItemId = selectedOtherItemId === itemToggle.dataset.otherItemToggle
+      ? null
+      : itemToggle.dataset.otherItemToggle;
+    render();
+    return;
+  }
+
+  const cancelButton = event.target.closest("button[data-other-item-cancel]");
+  if (cancelButton) {
+    selectedOtherItemId = null;
+    render();
+    return;
+  }
+
   const button = event.target.closest("button[data-sell-item]");
   if (!button || button.disabled) return;
 
@@ -304,13 +394,6 @@ $("inventoryGrid").addEventListener("click", (event) => {
   const currentQuantity = store.getState().inventory.items[itemId] ?? 0;
   const quantity = button.dataset.sellQuantity === "all" ? currentQuantity : 1;
   if (!item || quantity <= 0) return;
-
-  if (button.dataset.sellQuantity === "all" &&
-      typeof window.confirm === "function" &&
-      !window.confirm(item.name + "を" + quantity + "個、合計 " +
-        (item.sellPrice * quantity) + "Gで売却する？")) {
-    return;
-  }
 
   const result = sellController.sell(itemId, quantity);
   if (!result.sold) {
@@ -333,6 +416,7 @@ document.querySelector(".category-tabs").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-category]");
   if (!button || !INVENTORY_CATEGORIES.some(({ id }) => id === button.dataset.category)) return;
   activeCategory = button.dataset.category;
+  selectedOtherItemId = null;
   render();
 });
 
