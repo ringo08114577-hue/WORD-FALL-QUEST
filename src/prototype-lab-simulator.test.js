@@ -112,7 +112,7 @@ test("登録済みの全敵を指定階層で一括比較し、撃破回数と�
     (enemy.hitsToPlayerDefeat === null || enemy.hitsToPlayerDefeat >= 1)));
   const dragon = results.find((enemy) => enemy.id === "forest-dragon");
   assert.equal(dragon.maxHp, 820);
-  assert.equal(dragon.attackPower, 46);
+  assert.equal(dragon.attackPower, 55);
   assert.equal(dragon.rank, "boss");
   assert.equal(dragon.elementalWeakness, "fire");
   assert.ok(dragon.attacksToDefeat > 1);
@@ -127,8 +127,8 @@ test("敵一括比較は階層補正と指定した敵の絞り込みを反映�
     wordDifficulty: 2,
   });
   assert.equal(results.length, 2);
-  assert.equal(results[0].maxHp, Math.round(165 * 1.35 ** 4));
-  assert.equal(results[1].maxHp, 2724);
+  assert.equal(results[0].maxHp, Math.round(165 * 1.12 ** 4));
+  assert.equal(results[1].maxHp, 1290);
   assert.ok(results.every((enemy) => enemy.attacksToDefeat >= 1));
   assert.throws(() => comparePrototypeEnemies({ floor: 0 }), RangeError);
   assert.throws(() => comparePrototypeEnemies({ enemyIds: ["unknown"] }), RangeError);
