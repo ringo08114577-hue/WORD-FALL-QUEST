@@ -23,11 +23,12 @@ function clearCurrentFloor(store, dungeon) {
   return reward;
 }
 
-test("ダンジョンは5階構成で、最初の敵から開始する", () => {
+test("はじまりの森は15階構成で、最初の敵から開始する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
   const result = dungeon.start();
-  assert.equal(MAX_DUNGEON_FLOORS, 5);
+  assert.equal(MAX_DUNGEON_FLOORS, 15);
+  assert.equal(dungeon.getProgress().maxFloors, 15);
   assert.equal(result.started, true);
   assert.equal(result.floor, 1);
   assert.equal(store.getState().phase, GAME_PHASE.BATTLE);
@@ -140,11 +141,15 @@ test("各ダンジョンの解放階層は独立して保存される", () => {
   assert.equal(secondDungeon.getUnlockedFloor("frozen-cavern"), 1);
 });
 
-test("各階の5体目は中ボス、5階の5体目は森のドラゴン", () => {
+test("5・10・15階は大ボス、それ以外は中ボスが5体目に登場する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
-  const expectedFinal = ["grandvel", "morgal", "loggar", "volgrif", "forest-dragon"];
-  for (let floor = 1; floor <= 5; floor += 1) {
+  const expectedFinal = [
+    "grandvel", "morgal", "loggar", "volgrif", "forest-dragon",
+    "elder-ent", "thorn-queen", "elder-ent", "thorn-queen", "forest-overlord",
+    "moon-stag", "shadow-wolf", "moon-stag", "shadow-wolf", "worldtree-guardian",
+  ];
+  for (let floor = 1; floor <= 15; floor += 1) {
     if (floor === 1) dungeon.start();
     else assert.equal(dungeon.getProgress().floor, floor);
     const ids = [];
@@ -157,14 +162,15 @@ test("各階の5体目は中ボス、5階の5体目は森のドラゴン", () =>
     assert.equal(ids.length, 5);
     assert.equal(ids.at(-1), expectedFinal[floor - 1]);
     assert.equal(dungeon.getProgress().floorCleared, true);
-    if (floor < 5) {
+    if (floor % 5 !== 0) {
       assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "miniBoss");
+      assert.equal(store.getState().enemy.isMiniBoss, true);
     } else {
-      assert.equal(store.getState().enemy.id, "forest-dragon");
+      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "boss");
       assert.equal(store.getState().enemy.isBoss, true);
     }
     dungeon.claimFloorReward();
-    if (floor < 5) {
+    if (floor < 15) {
       assert.equal(dungeon.getUnlockedFloor(), floor + 1);
       dungeon.advance();
     }
@@ -272,14 +278,14 @@ test("無効なダンジョンや階層選択は拒否する", () => {
 });
 
 
-test("ダンジョン初回制覇時だけ特別素材と追加ゴールドを獲得し、周回では再配布されない", () => {
+test("はじまりの森15階を初回制覇した時だけ特別素材と追加ゴールドを獲得する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
   dungeon.start();
 
-  for (let floor = 1; floor <= 5; floor += 1) {
+  for (let floor = 1; floor <= 15; floor += 1) {
     const reward = clearCurrentFloor(store, dungeon);
-    if (floor < 5) {
+    if (floor < 15) {
       assert.equal(reward.firstClearReward, null);
       dungeon.advance();
     } else {
@@ -296,18 +302,18 @@ test("ダンジョン初回制覇時だけ特別素材と追加ゴールドを�
 
   assert.equal(dungeon.isDungeonCleared("forest-ruins"), true);
   assert.equal(store.getState().inventory.items["forest-dragon-seal"], 1);
-  assert.equal(store.getState().inventory.gold, 225);
+  assert.equal(store.getState().inventory.gold, 850);
 
   dungeon.exitToTown();
   store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
-  assert.equal(dungeon.selectFloor(5).selected, true);
+  assert.equal(dungeon.selectFloor(15).selected, true);
   dungeon.start();
   const repeatReward = clearCurrentFloor(store, dungeon);
 
   assert.equal(repeatReward.firstClearReward, null);
-  assert.equal(repeatReward.gold, 35);
+  assert.equal(repeatReward.gold, 85);
   assert.equal(store.getState().inventory.items["forest-dragon-seal"], 1);
-  assert.equal(store.getState().inventory.gold, 260);
+  assert.equal(store.getState().inventory.gold, 935);
 });
 
 test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得する", () => {
