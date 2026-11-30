@@ -14,8 +14,8 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     art: "./assets/dungeons/forest-ruins.svg",
     difficulty: "初級",
     recommendedLevel: 1,
-    floorCount: 5,
-    description: "8種類の森の魔物が出現する。各階の最後には中ボス、5階には森のドラゴンが待ち受ける。",
+    floorCount: 15,
+    description: "15階層に広がる深い森。5・10・15階には大ボス、それ以外の階には中ボスが待ち受ける。",
     legacyEncounterSet: Object.freeze(["slime", "bat", "goblin"]),
     legacyEncounterSetsV2: Object.freeze([
       Object.freeze(["slime", "bat", "goblin"]),
