@@ -1083,7 +1083,7 @@ test("終影は現在の会心率が高いほど通常威力も上昇する", ()
 
 test("会心吸命は会心と会心の重撃で与えたダメージの割合を回復する", () => {
   const { store, controller } = createShadowTestBattle({
-    skillIds: ["shadow-basic", "shadow-critical-heal"],
+    skillIds: ["shadow-basic"],
     random: () => 0,
   });
   store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 50 });
@@ -1104,7 +1104,7 @@ test("会心吸命は会心と会心の重撃で与えたダメージの割合�
 
 test("会心が出なかった攻撃では会心吸命が発動しない", () => {
   const { store, controller } = createShadowTestBattle({
-    skillIds: ["shadow-basic", "shadow-critical-heal"],
+    skillIds: ["shadow-basic"],
     random: () => 0.99,
   });
   store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 50 });
@@ -1122,7 +1122,7 @@ test("会心が出なかった攻撃では会心吸命が発動しない", () =>
 
 test("会心吸命は最大HPを超えて回復しない", () => {
   const { store, controller } = createShadowTestBattle({
-    skillIds: ["shadow-basic", "shadow-critical-heal"],
+    skillIds: ["shadow-basic"],
     random: () => 0,
   });
   store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 1 });
