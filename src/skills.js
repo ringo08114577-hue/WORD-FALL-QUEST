@@ -281,6 +281,10 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     damageBonusPerCritical: levelValue(effect.damageBonusPerCriticalByLevel, index),
     maxDamageBonus: effect.maxDamageBonus ?? 1,
   };
+  else if (effect.type === "shadow-critical-heal-passive") result = {
+    type: "shadow-critical-heal-passive",
+    healRatio: levelValue(effect.healRatioByLevel, index),
+  };
   else return null;
 
   if (!evolved) return result;
@@ -339,6 +343,9 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     damageBonusPerCritical: Number((result.damageBonusPerCritical + 0.005).toFixed(4)),
     maxDamageBonus: result.maxDamageBonus + 0.1,
   };
+  if (result.type === "shadow-critical-heal-passive") return {
+    ...result, healRatio: Math.min(0.3, Number((result.healRatio + 0.03).toFixed(3))),
+  };
   return result;
 }
 export function getSkillEffectLabel(effect) {
@@ -373,6 +380,8 @@ export function getSkillEffectLabel(effect) {
   if (effect.type === "shadow-floor-critical-passive") return "会心1回につき攻撃力 +" +
     Math.round(effect.damageBonusPerCritical * 100) + "%（最大 +" +
     Math.round(effect.maxDamageBonus * 100) + "%）";
+  if (effect.type === "shadow-critical-heal-passive") return "会心ダメージの " +
+    Math.round(effect.healRatio * 100) + "% をHP吸収";
   return "効果あり";
 }
 
@@ -459,6 +468,9 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
       return "この階層で会心が1回発生するたび攻撃力 +" +
         value(effect.damageBonusPerCritical * 100) + "%。最大 +" +
         value(effect.maxDamageBonus * 100) + "%。階層クリア・失敗で回数リセット。";
+    case "shadow-critical-heal-passive":
+      return "会心で与えたダメージの " + value(effect.healRatio * 100) +
+        "% をHP回復。会心の重撃も対象。HP上限まで回復する。";
     case "shadow-focus":
       return "次の攻撃の会心率を +" + effect.criticalRateBonus + "%（最大80%）。";
     case "shadow-passive":
