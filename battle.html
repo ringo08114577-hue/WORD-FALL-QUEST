@@ -627,7 +627,6 @@
   <script type="module">
     import { resolveTypedLetterSelection } from "./src/typing-selection.js";
     import { createGameIcon, mountGameIcons } from "./src/game-icons.js";
-    mountGameIcons();
     import {
       createWordBattleState,
       getCurrentChallenge,
@@ -673,6 +672,7 @@
       recordWeakWordMistake,
     } from "./src/weak-words.js";
 
+    mountGameIcons();
     const $ = (id) => document.getElementById(id);
 
     const playerImageElement = $("playerSprite");
