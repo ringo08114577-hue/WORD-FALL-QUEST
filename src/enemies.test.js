@@ -10,10 +10,12 @@ import {
   CHARACTER_IMAGE_CATALOG, DEFAULT_CHARACTER_IMAGE, getCharacterImagePath,
 } from "./character-images.js";
 
-test("森の雑魚8体・中ボス4体・大ボスがキャラクターカタログに登録されている", () => {
+test("森の通常敵14体・中ボス8体・大ボス3体がキャラクターカタログに登録されている", () => {
   const forestNormalIds = ["slime", "plain-slime", "goblin", "bat",
-    "poison-mushroom", "forest-spider", "orc", "moss-golem"];
-  const miniBossIds = ["grandvel", "morgal", "loggar", "volgrif"];
+    "poison-mushroom", "forest-spider", "orc", "moss-golem",
+    "leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"];
+  const miniBossIds = ["grandvel", "morgal", "loggar", "volgrif",
+    "elder-ent", "thorn-queen", "moon-stag", "shadow-wolf"];
   for (const id of forestNormalIds) {
     assert.equal(ENEMY_DEFINITIONS[id].rank, "normal", id);
     assert.equal(ENEMY_DEFINITIONS[id].encounter.type, "normal", id);
@@ -23,8 +25,10 @@ test("森の雑魚8体・中ボス4体・大ボスがキャラクターカタロ
     assert.equal(ENEMY_DEFINITIONS[id].isMiniBoss, true, id);
     assert.equal(ENEMY_DEFINITIONS[id].encounter.type, "miniBoss", id);
   }
-  assert.equal(ENEMY_DEFINITIONS["forest-dragon"].rank, "boss");
-  assert.equal(ENEMY_DEFINITIONS["forest-dragon"].isBoss, true);
+  for (const id of ["forest-dragon", "forest-overlord", "worldtree-guardian"]) {
+    assert.equal(ENEMY_DEFINITIONS[id].rank, "boss", id);
+    assert.equal(ENEMY_DEFINITIONS[id].isBoss, true, id);
+  }
   assert.equal(Object.isFrozen(ENEMY_DEFINITIONS), true);
   for (const id of Object.keys(ENEMY_DEFINITIONS)) {
     assert.ok(Object.hasOwn(CHARACTER_IMAGE_CATALOG, id), id + " の画像登録枠がありません");
@@ -56,6 +60,18 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     morgal: "assets/enemies/morgal.webp",
     loggar: "assets/enemies/loggar.webp",
     volgrif: "assets/enemies/volgrif.webp",
+    "leaf-wolf": "assets/enemies/leaf-wolf.svg",
+    "thorn-boar": "assets/enemies/thorn-boar.svg",
+    "amber-scorpion": "assets/enemies/amber-scorpion.svg",
+    "glow-fairy": "assets/enemies/glow-fairy.svg",
+    "emerald-lizard": "assets/enemies/emerald-lizard.svg",
+    "black-panther": "assets/enemies/black-panther.svg",
+    "elder-ent": "assets/enemies/elder-ent.svg",
+    "thorn-queen": "assets/enemies/thorn-queen.svg",
+    "moon-stag": "assets/enemies/moon-stag.svg",
+    "shadow-wolf": "assets/enemies/shadow-wolf.svg",
+    "forest-overlord": "assets/enemies/forest-overlord.svg",
+    "worldtree-guardian": "assets/enemies/worldtree-guardian.svg",
     "ice-golem": "assets/enemies/ice-golem.webp",
     "ice-dragon": "assets/enemies/ice-dragon.webp",
   };
@@ -71,7 +87,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.length, 17);
+  assert.equal(imageEntries.length, 29);
   for (const [id, definition] of imageEntries) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
@@ -92,17 +108,21 @@ test("共通カタログに登録した専用画像がすべて実在し、形�
   assert.match(readFileSync(placeholderPath, "utf8"), /<svg\s/);
 });
 
-test("各階は通常敵4体と中ボス、5階は通常敵4体と大ボスになる", () => {
-  for (let floor = 1; floor <= 5; floor += 1) {
+test("各階は通常敵4体と特別敵1体、5・10・15階は大ボスになる", () => {
+  const expectedSpecials = [
+    "grandvel", "morgal", "loggar", "volgrif", "forest-dragon",
+    "elder-ent", "thorn-queen", "elder-ent", "thorn-queen", "forest-overlord",
+    "moon-stag", "shadow-wolf", "moon-stag", "shadow-wolf", "worldtree-guardian",
+  ];
+  for (let floor = 1; floor <= 15; floor += 1) {
     const ids = getFloorEnemyIds(floor, "forest-ruins", { random: () => 0 });
     assert.equal(ids.length, 5);
     assert.equal(new Set(ids.slice(0, 4)).size, 4);
     assert.ok(ids.slice(0, 4).every((id) =>
       ENEMY_DEFINITIONS[id].encounter.type === "normal"));
     assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank,
-      floor === 5 ? "boss" : "miniBoss");
-    const expectedSpecial = ["grandvel", "morgal", "loggar", "volgrif", "forest-dragon"][floor - 1];
-    assert.equal(ids.at(-1), expectedSpecial);
+      floor % 5 === 0 ? "boss" : "miniBoss");
+    assert.equal(ids.at(-1), expectedSpecials[floor - 1]);
     assert.equal(isValidFloorEncounterIds(floor, "forest-ruins", ids), true);
   }
 });
@@ -124,7 +144,7 @@ test("氷結の洞窟の既存編成は専用中ボスが決まるまで維持�
   assert.deepEqual(getFloorEnemyIds(1, "frozen-cavern"), ["ice-wolf", "orc", "ice-golem"]);
   assert.deepEqual(getFloorEnemyIds(5, "frozen-cavern"), ["orc", "ice-golem", "ice-dragon"]);
   assert.throws(() => getFloorEnemyIds(0), TypeError);
-  assert.throws(() => getFloorEnemyIds(6), RangeError);
+  assert.throws(() => getFloorEnemyIds(16), RangeError);
 });
 
 test("敵の能力IDから戦闘効果を集計し、中ボスの属性も生成される", () => {
@@ -188,6 +208,18 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     loggar: [760, 30],
     volgrif: [470, 46],
     "forest-dragon": [820, 46],
+    "leaf-wolf": [320, 24],
+    "thorn-boar": [430, 27],
+    "amber-scorpion": [390, 32],
+    "glow-fairy": [280, 36],
+    "emerald-lizard": [480, 28],
+    "black-panther": [370, 39],
+    "elder-ent": [880, 40],
+    "thorn-queen": [760, 48],
+    "moon-stag": [1250, 55],
+    "shadow-wolf": [1100, 65],
+    "forest-overlord": [950, 58],
+    "worldtree-guardian": [1300, 68],
   };
   for (const [enemyId, [hp, attack]] of Object.entries(expectedStats)) {
     assert.equal(ENEMY_DEFINITIONS[enemyId].maxHp, hp, enemyId + " HP");
@@ -224,6 +256,18 @@ test("敵ごとの経験値は強さと役割に合わせて設定され、階�
     loggar: 90,
     volgrif: 85,
     "forest-dragon": 120,
+    "leaf-wolf": 55,
+    "thorn-boar": 60,
+    "amber-scorpion": 62,
+    "glow-fairy": 65,
+    "emerald-lizard": 68,
+    "black-panther": 72,
+    "elder-ent": 180,
+    "thorn-queen": 175,
+    "moon-stag": 280,
+    "shadow-wolf": 290,
+    "forest-overlord": 420,
+    "worldtree-guardian": 650,
     "ice-wolf": 50,
     "ice-golem": 70,
     "ice-dragon": 160,
@@ -235,7 +279,7 @@ test("敵ごとの経験値は強さと役割に合わせて設定され、階�
   }
 });
 
-test("はじまりの森を全階クリアした経験値はLV5〜LV6の範囲に収まる", () => {
+test("はじまりの森の序盤5階をクリアした経験値は従来の範囲を維持する", () => {
   let totalExperience = 0;
   const expectedFloorExperience = [200, 225, 280, 300, 360];
   for (let floor = 1; floor <= 5; floor += 1) {
