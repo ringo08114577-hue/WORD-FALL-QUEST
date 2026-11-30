@@ -507,3 +507,28 @@ test("キャラクター選択は施設メニューから開ける", () => {
   assert.match(script, /"characters\.html": \{/);
   assert.match(read("characters.html"), /キャラクターを選ぶ/);
 });
+
+
+test("通常の施設画面はフィールドガイドの共通テーマを読み込む", () => {
+  const pages = [
+    "shop.html","crafting.html","inventory.html","skills.html","status.html",
+    "characters.html","dungeons.html","weak-words.html","settings.html","account.html",
+  ];
+  for (const page of pages) {
+    const html = read(page);
+    assert.ok(html.includes('href="./src/field-guide-theme.css"'), page + " field guide theme");
+  }
+  const theme = read("src/field-guide-theme.css");
+  assert.match(theme, /--wfq-page: #f1ecdf/);
+  assert.match(theme, /--wfq-green-deep: #244a36/);
+  assert.match(theme, /\\.wfq-npc-stage[\\s\\S]*background:#e8e1d1/);
+  assert.match(theme, /\\.wfq-mobile-nav[\\s\\S]*background:rgba\\(246,242,231,\\.97\\)/);
+  assert.match(theme, /fieldGuideFlashStrong/);
+});
+
+test("職業選択も同じ紙と深緑のテーマを使い、バトル画面の配色は独立させる", () => {
+  const selection = read("job-selection.html");
+  assert.ok(selection.includes('class="job-selection-page"'));
+  assert.ok(selection.includes('href="./src/field-guide-theme.css"'));
+  assert.ok(!read("battle.html").includes("field-guide-theme.css"));
+});
