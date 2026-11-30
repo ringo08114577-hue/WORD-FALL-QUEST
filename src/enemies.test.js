@@ -10,12 +10,13 @@ import {
   CHARACTER_IMAGE_CATALOG, DEFAULT_CHARACTER_IMAGE, getCharacterImagePath,
 } from "./character-images.js";
 
-test("森の通常敵14体・中ボス8体・大ボス3体がキャラクターカタログに登録されている", () => {
+test("森の通常敵14体・中ボス12体・大ボス3体がキャラクターカタログに登録されている", () => {
   const forestNormalIds = ["slime", "plain-slime", "goblin", "bat",
     "poison-mushroom", "forest-spider", "orc", "moss-golem",
     "leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"];
   const miniBossIds = ["grandvel", "morgal", "loggar", "volgrif",
-    "elder-ent", "thorn-queen", "moon-stag", "shadow-wolf"];
+    "elder-ent", "thorn-queen", "moon-stag", "shadow-wolf",
+    "crystal-mantis", "mist-serpent", "root-tortoise", "spirit-guardian"];
   for (const id of forestNormalIds) {
     assert.equal(ENEMY_DEFINITIONS[id].rank, "normal", id);
     assert.equal(ENEMY_DEFINITIONS[id].encounter.type, "normal", id);
@@ -70,6 +71,10 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     "thorn-queen": "assets/enemies/thorn-queen.svg",
     "moon-stag": "assets/enemies/moon-stag.svg",
     "shadow-wolf": "assets/enemies/shadow-wolf.svg",
+    "crystal-mantis": "assets/enemies/crystal-mantis.svg",
+    "mist-serpent": "assets/enemies/mist-serpent.svg",
+    "root-tortoise": "assets/enemies/root-tortoise.svg",
+    "spirit-guardian": "assets/enemies/spirit-guardian.svg",
     "forest-overlord": "assets/enemies/forest-overlord.svg",
     "worldtree-guardian": "assets/enemies/worldtree-guardian.svg",
     "ice-golem": "assets/enemies/ice-golem.webp",
@@ -87,7 +92,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.length, 29);
+  assert.equal(imageEntries.length, 33);
   for (const [id, definition] of imageEntries) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
@@ -111,8 +116,8 @@ test("共通カタログに登録した専用画像がすべて実在し、形�
 test("各階は通常敵4体と特別敵1体、5・10・15階は大ボスになる", () => {
   const expectedSpecials = [
     "grandvel", "morgal", "loggar", "volgrif", "forest-dragon",
-    "elder-ent", "thorn-queen", "elder-ent", "thorn-queen", "forest-overlord",
-    "moon-stag", "shadow-wolf", "moon-stag", "shadow-wolf", "worldtree-guardian",
+    "elder-ent", "thorn-queen", "crystal-mantis", "mist-serpent", "forest-overlord",
+    "moon-stag", "shadow-wolf", "root-tortoise", "spirit-guardian", "worldtree-guardian",
   ];
   for (let floor = 1; floor <= 15; floor += 1) {
     const ids = getFloorEnemyIds(floor, "forest-ruins", { random: () => 0 });
@@ -218,6 +223,10 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     "thorn-queen": [760, 48],
     "moon-stag": [1250, 55],
     "shadow-wolf": [1100, 65],
+    "crystal-mantis": [980, 62],
+    "mist-serpent": [1080, 58],
+    "root-tortoise": [1520, 52],
+    "spirit-guardian": [1420, 72],
     "forest-overlord": [950, 58],
     "worldtree-guardian": [1300, 68],
   };
@@ -266,6 +275,10 @@ test("敵ごとの経験値は強さと役割に合わせて設定され、階�
     "thorn-queen": 175,
     "moon-stag": 280,
     "shadow-wolf": 290,
+    "crystal-mantis": 220,
+    "mist-serpent": 235,
+    "root-tortoise": 330,
+    "spirit-guardian": 360,
     "forest-overlord": 420,
     "worldtree-guardian": 650,
     "ice-wolf": 50,
