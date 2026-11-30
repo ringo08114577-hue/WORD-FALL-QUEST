@@ -387,13 +387,22 @@ test("PCメインメニューには7項目、スマホは4項目と施設ドロ�
   assert.match(script, /const NAV_ITEMS = Object\.freeze\(\[[\s\S]*?skills\.html[\s\S]*?shop\.html[\s\S]*?crafting\.html[\s\S]*?\]\)/);
   assert.match(script, /const MOBILE_NAV_ITEMS = Object\.freeze\(NAV_ITEMS\.slice\(0, 4\)\)/);
   assert.match(script, /const FACILITY_ITEMS = Object\.freeze\(\[/);
-  assert.match(script, /createDrawerNav\(FACILITY_ITEMS, "施設メニュー"\)/);
-  assert.match(script, /createDrawerNav\(MORE_ITEMS, "その他のメニュー"\)/);
+  assert.match(script, /createDrawerNav\(\[\.\.\.FACILITY_ITEMS, \.\.\.MORE_ITEMS\], "施設一覧"\)/);
+  assert.match(script, /label: "ショップ", note: "道具・武器を購入"/);
+  assert.match(script, /label: "鍛冶屋", note: "素材から装備を作成"/);
+  assert.match(script, /label: "苦手単語帳", note: "間違えた単語を復習"/);
+  assert.match(script, /label: "ゲーム設定", note: "操作・演出を調整"/);
+  assert.match(script, /label: "アカウント", note: "セーブと連携を管理"/);
+  assert.doesNotMatch(script, /wfq-drawer-caption/);
   assert.match(script, /aria-current/);
   assert.match(script, /aria-expanded/);
   assert.ok(script.includes('event.key === "Escape"'));
   assert.match(script, /wfqFacilityDrawer/);
   assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css, /align-items:flex-end/);
+  assert.match(css, /justify-content:center/);
+  assert.match(css, /border-top:2px solid #a58754/);
+  assert.match(css, /width:min\(100%,640px\)/);
   assert.match(css, /overflow-y:auto; overscroll-behavior:contain/);
 });
 
@@ -501,10 +510,11 @@ test("苦手単語帳ページはその他メニューから開けて、答え�
 });
 
 
-test("キャラクター選択は施設メニューから開ける", () => {
+test("キャラクター選択はホームの準備メニューから開け、街の施設には含めない", () => {
   const script = read("src/shared-layout.js");
-  assert.match(script, /href: "\.\/characters\.html", file: "characters\.html"/);
-  assert.match(script, /label: "キャラクター", note: "戦闘スタイルを選択"/);
+  const home = read("index.html");
+  assert.doesNotMatch(script, /label: "キャラクター", note: "戦闘スタイルを選択"/);
+  assert.match(home, /href="\.\/characters\.html"/);
   assert.match(script, /"characters\.html": \{/);
   assert.match(read("characters.html"), /キャラクターを選ぶ/);
 });
