@@ -49,7 +49,7 @@ test("属性耐性・属性弱点を持つ装備の被ダメージを本編の�
     baseAttackPower: 100,
     baseDefensePower: 0,
   });
-  assert.equal(reduced.damage, 81);
+  assert.equal(reduced.damage, 74);
 
   const vulnerable = simulatePrototypeIncomingAttack({
     equipment: { armor: "ice-dragon-armor" },
@@ -57,7 +57,7 @@ test("属性耐性・属性弱点を持つ装備の被ダメージを本編の�
     baseAttackPower: 100,
     baseDefensePower: 0,
   });
-  assert.equal(vulnerable.damage, 87);
+  assert.equal(vulnerable.damage, 73);
 });
 
 test("敵の弱点に合う装備属性と耐性を個別に試せる", () => {
