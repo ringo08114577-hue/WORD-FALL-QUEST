@@ -90,6 +90,13 @@ test("新ホームはギルド受付を最上部に置き、冒険エリアと�
   assert.match(html, /id="heroAvatar"/);
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /PREPARE YOURSELF/);
+  for (const id of ["prepEquipmentCheck", "prepSkillCheck", "prepPassiveCheck", "prepPotionCheck", "prepEquipmentSummary", "prepCharacterSummary", "prepSkillSummary"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /EQUIPMENT_SLOTS, ITEM_DEFINITIONS/);
+  assert.match(html, /PASSIVE_SKILL_EQUIP_SLOT_COUNT, SKILL_EQUIP_SLOT_COUNT/);
+  assert.match(html, /item\?\.effect === "heal"/);
+  assert.match(html, /equippedSkills\.slice\(0, SKILL_EQUIP_SLOT_COUNT\)/);
   assert.doesNotMatch(html, /home-choice-card|homePage/);
   assert.doesNotMatch(html, /shared-layout\.js|shared-layout\.css/);
   assert.match(html, /createAppSession/);
