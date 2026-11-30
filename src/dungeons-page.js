@@ -89,8 +89,9 @@ function renderFloors() {
       (isBoss && progress.dungeonCleared ? "👑 撃破済み" :
         isCleared ? "✓ クリア済み" : isBoss ? "ボス挑戦" : "挑戦可能");
     button.setAttribute("aria-label", info.name + " " + floor + "階" +
-      (isBoss ? "、最深部・ボス階層" : "") + "、" + statusText);
-    button.append(node("strong", "floor-name", isBoss ? floor + "階 · 最深部" : floor + "階"));
+      (isBoss ? (floor === progress.maxFloors ? "、最深部・大ボス階層" : "、大ボス階層") : "") + "、" + statusText);
+    button.append(node("strong", "floor-name",
+      isBoss ? (floor === progress.maxFloors ? floor + "階 · 最深部" : floor + "階 · 大ボス") : floor + "階"));
     button.append(node("span", "floor-status", statusText));
     if (isBoss) button.append(node("span", "boss-note", "BOSS"));
     root.append(button);
