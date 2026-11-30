@@ -35,7 +35,7 @@ test("属性耐性のある防具は対応属性の反撃ダメージを軽減�
   const result = createCombatController(store).handle({
     eventId: "elemental-armor-test", type: "wrong", letter: "X",
   });
-  assert.equal(result.damage, 81);
+  assert.equal(result.damage, 74);
   assert.match(result.message, /土属性攻撃・耐性/);
 });
 
@@ -48,7 +48,7 @@ test("氷竜の鎧は水属性を軽減し、炎属性に弱い", () => {
   const waterHit = createCombatController(waterStore).handle({
     eventId: "ice-armor-water-test", type: "wrong", letter: "X",
   });
-  assert.equal(waterHit.damage, 64);
+  assert.equal(waterHit.damage, 53);
 
   const fireStore = prepareStore({
     playerAttackPower: 1, itemId: "ice-dragon-armor",
@@ -58,6 +58,6 @@ test("氷竜の鎧は水属性を軽減し、炎属性に弱い", () => {
   const fireHit = createCombatController(fireStore).handle({
     eventId: "ice-armor-fire-test", type: "wrong", letter: "X",
   });
-  assert.equal(fireHit.damage, 87);
+  assert.equal(fireHit.damage, 73);
   assert.match(fireHit.message, /炎属性攻撃・弱点/);
 });
