@@ -1084,12 +1084,13 @@ test("新装備追加前のセーブデータも新素材を0個として読み�
   assert.equal(store.getState().inventory.items["forest-overlord-heart"], 0);
 });
 
-test("古樹再生系の装備は回復行動と回復薬を強化する", () => {
+test("古樹の生命を持つ装備は回復行動を25%強化する", () => {
   let state = createTestGameState({ playerMaxHp: 100 });
-  state = gameReducer(state, { type: GAME_ACTION.ADD_ITEM, itemId: "elder-ent-robe" });
-  state = gameReducer(state, { type: GAME_ACTION.PREPARE_EQUIPMENT, itemId: "elder-ent-robe" });
+  state = gameReducer(state, { type: GAME_ACTION.ADD_ITEM, itemId: "loggar-armor" });
+  state = gameReducer(state, { type: GAME_ACTION.PREPARE_EQUIPMENT, itemId: "loggar-armor" });
   state = gameReducer(state, { type: GAME_ACTION.START_BATTLE, enemy: slime });
   state = gameReducer(state, { type: GAME_ACTION.DAMAGE_PLAYER, amount: 50 });
+  const beforeHeal = state.player.hp;
   state = gameReducer(state, { type: GAME_ACTION.HEAL_PLAYER, amount: 20 });
-  assert.equal(state.player.hp, 75);
+  assert.equal(state.player.hp - beforeHeal, 25);
 });
