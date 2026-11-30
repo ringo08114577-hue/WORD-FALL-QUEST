@@ -10,6 +10,7 @@ import { ENEMY_ABILITY_DEFINITIONS, getEnemyAbilityEffects } from "./enemies.js"
 import { SKILL_DEFINITIONS, getSkillEffectForLevel, getSkillDisplayName } from "./skills.js";
 import { WORD_DIFFICULTY_DEFINITIONS } from "./word-difficulty.js";
 import { ITEM_DEFINITIONS, getEquipmentElementalBonuses, getElementalResistanceMultiplier } from "./items.js";
+import { getEquipmentSpecialEffects } from "./equipment-abilities.js";
 import { getElementLabel, getElementalMatchup } from "./elements.js";
 import { resolveEnemyDrops } from "./enemy-drops.js";
 import {
@@ -77,6 +78,11 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   if (!gameState.enemy) {
     return { ignored: true, reason: "enemy-missing" };
   }
+  const equipmentEffects = getEquipmentSpecialEffects(gameState.inventory?.equipment, {
+    wordStreak: event.equipmentWordStreak ?? 0,
+    hp: gameState.player?.hp,
+    maxHp: gameState.player?.maxHp,
+  });
 
   if (event.type === COMBAT_EVENT.CORRECT) {
     return {
@@ -110,7 +116,24 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     const incomingResistanceMultiplier = getElementalResistanceMultiplier(
       gameState.inventory?.equipment, incomingElement,
     );
-    const amount = rawAmount === 0 ? 0 : Math.max(1, Math.ceil(rawAmount * incomingResistanceMultiplier));
+    const isLowHp = gameState.player.maxHp > 0 &&
+      gameState.player.hp / gameState.player.maxHp <= 0.40;
+    const lowHpReduction = isLowHp ? equipmentEffects.lowHpDamageReduction : 0;
+    let amount = rawAmount === 0 ? 0 : Math.max(1, Math.ceil(
+      rawAmount * incomingResistanceMultiplier *
+      (1 - equipmentEffects.damageReduction) * (1 - lowHpReduction),
+    ));
+    let evaded = false;
+    if (amount > 0 && equipmentEffects.evadeChance > 0 &&
+        rollChance(random, equipmentEffects.evadeChance)) {
+      amount = Math.max(1, Math.ceil(amount * equipmentEffects.evadeDamageMultiplier));
+      evaded = true;
+    }
+    const countered = amount > 0 && equipmentEffects.counterChance > 0 &&
+      rollChance(random, equipmentEffects.counterChance);
+    const counterDamage = countered
+      ? Math.max(1, Math.ceil(enemyPower * equipmentEffects.counterDamageRatio))
+      : 0;
     const activeCharacterId = event.characterId ?? null;
     const isRegenKnight = activeCharacterId === "regen-knight";
     const regenState = isRegenKnight ? normalizeRegenState(event.regenState) : createInitialRegenState();
@@ -140,8 +163,16 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     const attackMessage = event.type === COMBAT_EVENT.TIMED_ATTACK
       ? gameState.enemy.name + "の時間攻撃！"
       : gameState.enemy.name + "の反撃" + abilityNote + "！「" + (event.letter || "?") + "」は違う文字。";
+    const incomingGearNotes = [
+      equipmentEffects.damageReduction > 0
+        ? "装備で被ダメージ軽減" : "",
+      lowHpReduction > 0 ? "瀕死時の守護" : "",
+      evaded ? "霞隠れ発動！" : "",
+      countered ? "茨の反撃！敵に" + counterDamage + "ダメージ" : "",
+    ].filter(Boolean).join(" · ");
     return {
       ignored:false,
+      ...(countered ? { extraActions: [{ type: GAME_ACTION.DAMAGE_ENEMY, amount: counterDamage }] } : {}),
       action: damageAction,
       ...(isRegenKnight ? { regenState: absorbed.state } : {}),
       damageTarget:"player", damage:amount,
@@ -149,7 +180,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
         ? gameState.enemy.name + "の攻撃を「鉄壁の構え」で完全に防いだ！ダメージ0。" + incomingElementNote
         : attackMessage + regenNote +
           (hpDamage > 0 ? " HP -" + hpDamage + "。" : " HPへのダメージは0！") +
-          piercingNote + incomingElementNote,
+          piercingNote + incomingElementNote + (incomingGearNotes ? " [" + incomingGearNotes + "]" : ""),
       tone: hpDamage > 0 ? "bad" : "good",
     };
   }
@@ -387,12 +418,19 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     : positivePower(gameState.player.attackPower)) * goukiMultiplier;
   const elementalMatchup = getElementalMatchup(attackElement, gameState.enemy);
   const elementalAttackBonus = attackElement ? equipmentElements.attackBonus[attackElement] ?? 0 : 0;
+  const equipmentElementBonus = attackElement
+    ? equipmentEffects.elementalDamageBonus +
+      (gameState.enemy.elementalWeakness === attackElement
+        ? equipmentEffects.weaknessDamageBonus : 0) +
+      (attackElement === "wind" ? equipmentEffects.windDamageBonus : 0)
+    : 0;
   const elementalAttackMultiplier = attackElement
-    ? (1 + elementalAttackBonus) * elementalMatchup.multiplier : 1;
+    ? (1 + elementalAttackBonus + equipmentElementBonus) * elementalMatchup.multiplier : 1;
   const baseDamage = Math.ceil(
     offensivePower *
     (skillEffect?.damageMultiplier ?? skill?.damageMultiplier ?? 1) *
     activeAttackMultiplier *
+    equipmentEffects.damageMultiplier *
     elementalAttackMultiplier *
     goukiAttackMultiplier *
     regenAttackMultiplier,
@@ -421,7 +459,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       : null;
     shadowCriticalRate = Math.min(
       80,
-      getShadowCriticalRate(shadowState) + shadowState.nextAttackCriticalBonus,
+      getShadowCriticalRate(shadowState) + shadowState.nextAttackCriticalBonus + equipmentEffects.criticalRateBonus,
     );
     shadowHeavyRate = getShadowHeavyRate(
       shadowCriticalRate,
@@ -450,8 +488,10 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       const critical = rollChance(random, shadowCriticalRate / 100);
       const heavy = critical && rollChance(random, shadowHeavyRate);
       const multiplier = heavy
-        ? skillEffect.heavyMultiplier
-        : critical ? skillEffect.criticalMultiplier : 1;
+        ? skillEffect.heavyMultiplier * (1 + equipmentEffects.criticalDamageBonus)
+        : critical
+          ? skillEffect.criticalMultiplier * (1 + equipmentEffects.criticalDamageBonus)
+          : 1;
       const hitDamage = Math.max(
         1,
         Math.ceil(baseDamage * shadowBaseDamageMultiplier * multiplier) - effectiveDamageReduction,
@@ -564,6 +604,7 @@ export function createCombatController(store, {
   setRegenState = null,
   getShadowState = null,
   setShadowState = null,
+  getFloorKey = null,
 } = {}) {
   if (
     !store ||
@@ -580,12 +621,15 @@ export function createCombatController(store, {
       (getRegenState !== null && typeof getRegenState !== "function") ||
       (setRegenState !== null && typeof setRegenState !== "function") ||
       (getShadowState !== null && typeof getShadowState !== "function") ||
-      (setShadowState !== null && typeof setShadowState !== "function")) {
+      (setShadowState !== null && typeof setShadowState !== "function") ||
+      (getFloorKey !== null && typeof getFloorKey !== "function")) {
     throw new TypeError("combat controllerには乱数関数が必要です。");
   }
 
   const processedEventIds = new Set();
   let localShadowState = createInitialShadowState();
+  let equipmentWordStreak = 0;
+  let previousFloorKey = null;
 
   return {
     handle(event) {
@@ -597,6 +641,15 @@ export function createCombatController(store, {
       }
 
       const previousState = store.getState();
+      const floorKey = typeof getFloorKey === "function" ? getFloorKey() : null;
+      if (floorKey !== null && floorKey !== undefined) {
+        if (previousFloorKey !== null && floorKey !== previousFloorKey) equipmentWordStreak = 0;
+        previousFloorKey = floorKey;
+      }
+      if (event.type === COMBAT_EVENT.WRONG) equipmentWordStreak = 0;
+      else if (event.type === COMBAT_EVENT.WORD_COMPLETE) {
+        equipmentWordStreak = Math.min(20, equipmentWordStreak + 1);
+      }
       const activeCharacterId = typeof getCharacterId === "function" ? getCharacterId() : null;
       let nextShadowState = activeCharacterId === "shadow-blade"
         ? normalizeShadowState(typeof getShadowState === "function"
@@ -610,6 +663,7 @@ export function createCombatController(store, {
       }
       const combatEvent = {
         ...event,
+        equipmentWordStreak,
         ...(activeCharacterId ? { characterId: activeCharacterId } : {}),
         ...(activeCharacterId === "gou-swordsman" && typeof getGoukiState === "function"
           ? { goukiState: getGoukiState() } : {}),
@@ -620,6 +674,16 @@ export function createCombatController(store, {
       const resolution = resolveCombatEvent(previousState, combatEvent, { random });
       if (resolution.ignored) return resolution;
 
+      const extraActions = [...(resolution.extraActions ?? [])];
+      if (event.type === COMBAT_EVENT.WORD_COMPLETE) {
+        const equipmentEffects = getEquipmentSpecialEffects(previousState.inventory?.equipment, {
+          wordStreak: equipmentWordStreak,
+          hp: previousState.player.hp,
+          maxHp: previousState.player.maxHp,
+        });
+        const wordHeal = Math.ceil(previousState.player.maxHp * equipmentEffects.wordHealRatio);
+        if (wordHeal > 0) extraActions.push({ type: GAME_ACTION.HEAL_PLAYER, amount: wordHeal });
+      }
       processedEventIds.add(event.eventId);
       if (resolution.goukiState && typeof setGoukiState === "function") {
         setGoukiState(resolution.goukiState);
@@ -631,7 +695,7 @@ export function createCombatController(store, {
         localShadowState = normalizeShadowState(resolution.shadowState ?? nextShadowState);
         if (typeof setShadowState === "function") setShadowState(localShadowState);
       }
-      for (const extraAction of resolution.extraActions ?? []) {
+      for (const extraAction of extraActions) {
         store.dispatch(extraAction);
       }
       if (resolution.action) {
@@ -639,6 +703,7 @@ export function createCombatController(store, {
       }
 
       let state = store.getState();
+      if (state.phase === GAME_PHASE.DEFEAT) equipmentWordStreak = 0;
       if (event.type === COMBAT_EVENT.WRONG) {
         store.dispatch({
           type: GAME_ACTION.LOG_EVENT,
