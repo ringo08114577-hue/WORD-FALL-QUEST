@@ -178,13 +178,13 @@ test("敵の能力一覧は個別生成され、呼び出し元の変更が定�
   assert.equal(ENEMY_ABILITY_DEFINITIONS.swift.name, "すばやい反撃");
 });
 
-test("階層補正はHPと攻撃力を階層ごとの倍率で大きく強化する", () => {
+test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長と釣り合う", () => {
   const expected = [
-    [820, 46],
-    [1107, 58],
-    [1494, 72],
-    [2018, 90],
-    [2724, 112],
+    [820, 55],
+    [918, 59],
+    [1029, 64],
+    [1152, 69],
+    [1290, 75],
   ];
   for (let floor = 1; floor <= 5; floor += 1) {
     const dragon = createEnemy("forest-dragon", { floor });
@@ -212,7 +212,7 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     morgal: [520, 40],
     loggar: [760, 30],
     volgrif: [470, 46],
-    "forest-dragon": [820, 46],
+    "forest-dragon": [820, 55],
     "leaf-wolf": [320, 24],
     "thorn-boar": [430, 27],
     "amber-scorpion": [390, 32],
@@ -227,8 +227,8 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     "mist-serpent": [1080, 58],
     "root-tortoise": [1520, 52],
     "spirit-guardian": [1420, 72],
-    "forest-overlord": [950, 58],
-    "worldtree-guardian": [1300, 68],
+    "forest-overlord": [1800, 90],
+    "worldtree-guardian": [2500, 110],
   };
   for (const [enemyId, [hp, attack]] of Object.entries(expectedStats)) {
     assert.equal(ENEMY_DEFINITIONS[enemyId].maxHp, hp, enemyId + " HP");
