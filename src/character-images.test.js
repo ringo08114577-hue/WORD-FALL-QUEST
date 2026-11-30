@@ -44,7 +44,7 @@ test("既存・追加キャラクターの専用画像パスが登録されて�
 test("登録済みのキャラクター画像は存在し、画像形式も正しい", () => {
   for (const [characterId, definition] of Object.entries(CHARACTER_IMAGE_CATALOG)) {
     if (!definition.image) continue;
-    assert.ok(definition.image.endsWith(".webp"), characterId + " は新しい画像セットのWebPを使用する");
+    assert.ok(/\.(webp|svg)$/.test(definition.image), characterId + " の画像形式はWebPまたはSVGである");
     const assetUrl = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(assetUrl), characterId + " の画像ファイルがありません");
 
