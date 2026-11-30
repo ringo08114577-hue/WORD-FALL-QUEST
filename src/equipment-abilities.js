@@ -1,3 +1,5 @@
+import { ITEM_DEFINITIONS as globalItemDefinitions } from "./data/items.js";
+
 /**
  * Boss equipment abilities and build synergies.
  *
@@ -77,9 +79,8 @@ export function getEquipmentSpecialEffects(equipment = {}, {
   }
 
   const abilityIds = new Set();
-  const { ITEM_DEFINITIONS } = globalItemDefinitions;
   for (const itemId of ids) {
-    const abilityId = ITEM_DEFINITIONS[itemId]?.specialAbility?.id;
+    const abilityId = globalItemDefinitions[itemId]?.specialAbility?.id;
     if (typeof abilityId === "string" && Object.hasOwn(ABILITY_EFFECTS, abilityId)) {
       abilityIds.add(abilityId);
     }
@@ -154,7 +155,6 @@ export function getEquipmentSpecialEffects(equipment = {}, {
 }
 
 // Keep the data import isolated from items.js to avoid a circular dependency.
-import { ITEM_DEFINITIONS as globalItemDefinitions } from "./data/items.js";
 
 export const EQUIPMENT_BUILD_SYNERGIES = SYNERGIES;
 export const EQUIPMENT_ABILITY_IDS = Object.freeze(Object.keys(ABILITY_EFFECTS));
