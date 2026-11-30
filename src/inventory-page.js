@@ -35,6 +35,15 @@ function getItemEffects(item) {
   if (Number.isSafeInteger(item.maxHpBonus) && item.maxHpBonus !== 0) {
     effects.push("最大HP +" + item.maxHpBonus);
   }
+  if (Number.isSafeInteger(item.magicBonus) && item.magicBonus !== 0) {
+    effects.push("魔力 +" + item.magicBonus);
+  }
+  if (item.equipmentRank) {
+    effects.push("装備ランク " + ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ"][item.equipmentRank]);
+  }
+  if (item.specialAbility) {
+    effects.push("特殊能力「" + item.specialAbility.name + "」：" + item.specialAbility.description);
+  }
   if (Number.isSafeInteger(item.healAmount) && item.healAmount > 0) {
     effects.push("HPを " + item.healAmount + " 回復");
   }
