@@ -146,8 +146,8 @@ test("5・10・15階は大ボス、それ以外は中ボスが5体目に登場�
   const dungeon = createTestDungeon(store);
   const expectedFinal = [
     "grandvel", "morgal", "loggar", "volgrif", "forest-dragon",
-    "elder-ent", "thorn-queen", "elder-ent", "thorn-queen", "forest-overlord",
-    "moon-stag", "shadow-wolf", "moon-stag", "shadow-wolf", "worldtree-guardian",
+    "elder-ent", "thorn-queen", "crystal-mantis", "mist-serpent", "forest-overlord",
+    "moon-stag", "shadow-wolf", "root-tortoise", "spirit-guardian", "worldtree-guardian",
   ];
   for (let floor = 1; floor <= 15; floor += 1) {
     if (floor === 1) dungeon.start();
