@@ -259,6 +259,9 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     heavyMultiplier: levelValue(effect.heavyMultiplierByLevel, index, 3),
     baseHeavyRate: levelValue(effect.baseHeavyRateByLevel, index),
     hitCount: effect.hitCount ?? 1,
+    damageBonusPerCriticalRatePoint: levelValue(
+      effect.damageBonusPerCriticalRatePointByLevel, index, 0,
+    ),
   };
   else if (effect.type === "shadow-focus") result = {
     type: "shadow-focus",
@@ -267,6 +270,16 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
   else if (effect.type === "shadow-passive") result = {
     type: "shadow-passive",
     heavyRateBonus: levelValue(effect.heavyRateBonusByLevel, index),
+  };
+  else if (effect.type === "shadow-instinct-passive") result = {
+    type: "shadow-instinct-passive",
+    damageBonusPerCorrectWord: levelValue(effect.damageBonusPerCorrectWordByLevel, index),
+    maxDamageBonus: effect.maxDamageBonus ?? 0.4,
+  };
+  else if (effect.type === "shadow-floor-critical-passive") result = {
+    type: "shadow-floor-critical-passive",
+    damageBonusPerCritical: levelValue(effect.damageBonusPerCriticalByLevel, index),
+    maxDamageBonus: effect.maxDamageBonus ?? 1,
   };
   else return null;
 
@@ -306,12 +319,25 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     criticalMultiplier: Number((result.criticalMultiplier + 0.2).toFixed(2)),
     heavyMultiplier: Number((result.heavyMultiplier + 0.3).toFixed(2)),
     baseHeavyRate: Math.min(0.95, Number((result.baseHeavyRate + 0.02).toFixed(2))),
+    damageBonusPerCriticalRatePoint: Number(
+      (result.damageBonusPerCriticalRatePoint + 0.001).toFixed(4),
+    ),
   };
   if (result.type === "shadow-focus") return {
     ...result, criticalRateBonus: result.criticalRateBonus + 5,
   };
   if (result.type === "shadow-passive") return {
     ...result, heavyRateBonus: Number((result.heavyRateBonus + 0.01).toFixed(2)),
+  };
+  if (result.type === "shadow-instinct-passive") return {
+    ...result,
+    damageBonusPerCorrectWord: Number((result.damageBonusPerCorrectWord + 0.005).toFixed(4)),
+    maxDamageBonus: result.maxDamageBonus + 0.05,
+  };
+  if (result.type === "shadow-floor-critical-passive") return {
+    ...result,
+    damageBonusPerCritical: Number((result.damageBonusPerCritical + 0.005).toFixed(4)),
+    maxDamageBonus: result.maxDamageBonus + 0.1,
   };
   return result;
 }
@@ -337,9 +363,16 @@ export function getSkillEffectLabel(effect) {
   if (effect.type === "regen-overhp-cap") return "オーバーHP上限 ×" + effect.capMultiplier;
   if (effect.type === "regen-drain-boost") return "ドレイン吸収率 +" + Math.round(effect.drainRatioBonus * 100) + "%";
   if (effect.type === "shadow-attack") return effect.hitCount + "連撃 · 会心 ×" +
-    effect.criticalMultiplier + " · 重撃 ×" + effect.heavyMultiplier;
+    effect.criticalMultiplier + " · 重撃 ×" + effect.heavyMultiplier +
+    (effect.damageBonusPerCriticalRatePoint > 0 ? " · 会心率に応じて威力上昇" : "");
   if (effect.type === "shadow-focus") return "次の攻撃の会心率 +" + effect.criticalRateBonus + "%";
   if (effect.type === "shadow-passive") return "会心後の重撃率 +" + Math.round(effect.heavyRateBonus * 100) + "%";
+  if (effect.type === "shadow-instinct-passive") return "連続正解1問につき攻撃力 +" +
+    Math.round(effect.damageBonusPerCorrectWord * 100) + "%（最大 +" +
+    Math.round(effect.maxDamageBonus * 100) + "%）";
+  if (effect.type === "shadow-floor-critical-passive") return "会心1回につき攻撃力 +" +
+    Math.round(effect.damageBonusPerCritical * 100) + "%（最大 +" +
+    Math.round(effect.maxDamageBonus * 100) + "%）";
   return "効果あり";
 }
 
@@ -413,7 +446,19 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
         " ／ 会心：" + value(effect.criticalMultiplier) + "倍 ／ 重撃：" +
         value(effect.heavyMultiplier) + "倍（会心の代わりに発動）" +
         (effect.hitCount > 1 ? "。これを " + effect.hitCount + " 回攻撃し、合計ダメージ。" : "。") +
-        " 会心時に一定確率で重撃になる。";
+        " 会心時に一定確率で重撃になる。" +
+        (effect.damageBonusPerCriticalRatePoint > 0
+          ? " 会心率が5%を超える分、1ポイントごとに威力 +" +
+            value(effect.damageBonusPerCriticalRatePoint * 100) + "%。"
+          : "");
+    case "shadow-instinct-passive":
+      return "連続正解1問につき攻撃力 +" +
+        value(effect.damageBonusPerCorrectWord * 100) + "%。最大 +" +
+        value(effect.maxDamageBonus * 100) + "%。ミスで連続分はリセット。";
+    case "shadow-floor-critical-passive":
+      return "この階層で会心が1回発生するたび攻撃力 +" +
+        value(effect.damageBonusPerCritical * 100) + "%。最大 +" +
+        value(effect.maxDamageBonus * 100) + "%。階層クリア・失敗で回数リセット。";
     case "shadow-focus":
       return "次の攻撃の会心率を +" + effect.criticalRateBonus + "%（最大80%）。";
     case "shadow-passive":
