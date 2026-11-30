@@ -53,6 +53,10 @@ export function createGameIcon(name, extraClass = "") {
   const key = Object.hasOwn(ICONS, name) ? name : "skill";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 40 40");
+  svg.setAttribute("width", "1.42em");
+  svg.setAttribute("height", "1.42em");
+  svg.style.display = "inline-block";
+  svg.style.verticalAlign = "-.28em";
   svg.setAttribute("class", ["wfq-game-icon", extraClass].filter(Boolean).join(" "));
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
