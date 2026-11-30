@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getEquipmentSpecialEffects, EQUIPMENT_BUILD_SYNERGIES } from "./equipment-abilities.js";
+
+test("中ボスと大ボスの装備は個別の特殊能力を持つ", () => {
+  const effects = getEquipmentSpecialEffects({ weapon: "morgal-blade" });
+  assert.ok(effects.abilityIds.includes("morgal"));
+  assert.equal(effects.damageMultiplier, 1.18);
+});
+
+test("条件付き能力はHPと連続正解数に応じて変化する", () => {
+  const lowHp = getEquipmentSpecialEffects(
+    { accessory: "moon-stag-talisman" }, { hp: 30, maxHp: 100 },
+  );
+  assert.ok(lowHp.damageMultiplier > 1);
+  assert.ok(lowHp.healMultiplier > 1);
+
+  const streak = getEquipmentSpecialEffects(
+    { weapon: "shadow-wolf-edge" }, { wordStreak: 5 },
+  );
+  assert.equal(streak.damageMultiplier, 1.2);
+});
+
+test("対応する装備を同時に装備すると共鳴効果が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    shield: "grandvel-shield",
+    armor: "root-tortoise-wall",
+  });
+  assert.ok(effects.activeSynergies.includes("大地の共鳴"));
+  assert.ok(effects.damageReduction >= 0.48);
+  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 5);
+});
+
+test("全ての数値効果は安全な上限に制限される", () => {
+  const effects = getEquipmentSpecialEffects({
+    weapon: "volgrif-charm",
+    shield: "thorn-queen-aegis",
+    armor: "worldtree-guardian-charm",
+    accessory: "mist-serpent-charm",
+  });
+  assert.ok(effects.damageReduction <= 0.65);
+  assert.ok(effects.counterChance <= 0.60);
+  assert.ok(effects.evadeChance <= 0.60);
+  assert.ok(effects.healMultiplier <= 2);
+});
