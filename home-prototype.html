@@ -618,6 +618,23 @@ body[data-load-error="true"] .load-error { display:block; }
   </header>
 
   <main>
+    <section class="section" aria-labelledby="guildTitle">
+      <div class="section-heading">
+        <h2 id="guildTitle">ギルド受付</h2>
+        <small>GUILD FRONT DESK</small>
+      </div>
+      <div class="clerk-panel">
+        <div class="clerk-portrait">
+          <img src="./assets/npcs/guild-receptionist.webp" alt="ギルド受付のリリア" loading="eager">
+        </div>
+        <div class="clerk-copy">
+          <div class="clerk-id"><strong>リリア</strong><span>冒険者ギルド受付</span></div>
+          <p class="clerk-line" id="clerkLine" aria-live="polite">おかえりなさい！今日はどんな冒険に出かけますか？</p>
+          <button class="talk-button" id="talkButton" type="button">話を聞く <span aria-hidden="true">›</span></button>
+        </div>
+      </div>
+    </section>
+
     <section class="world-scene" aria-labelledby="sceneTitle">
       <div class="scene-topline">THE FRONTIER · AREA 01</div>
       <div class="scene-copy">
@@ -649,23 +666,6 @@ body[data-load-error="true"] .load-error { display:block; }
         <span class="label">GOLD</span>
         <strong id="goldText">0 G</strong>
         <span class="label">YOUR WALLET</span>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="guildTitle">
-      <div class="section-heading">
-        <h2 id="guildTitle">ギルド受付</h2>
-        <small>GUILD FRONT DESK</small>
-      </div>
-      <div class="clerk-panel">
-        <div class="clerk-portrait">
-          <img src="./assets/npcs/guild-receptionist.webp" alt="ギルド受付のリリア" loading="eager">
-        </div>
-        <div class="clerk-copy">
-          <div class="clerk-id"><strong>リリア</strong><span>冒険者ギルド受付</span></div>
-          <p class="clerk-line" id="clerkLine" aria-live="polite">おかえりなさい！今日はどんな冒険に出かけますか？</p>
-          <button class="talk-button" id="talkButton" type="button">話を聞く <span aria-hidden="true">›</span></button>
-        </div>
       </div>
     </section>
 
