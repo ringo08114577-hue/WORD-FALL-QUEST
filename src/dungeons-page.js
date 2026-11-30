@@ -1,6 +1,7 @@
 import { createAppSession } from "./app-session.js";
 import { DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 import { GAME_PHASE } from "./game-state.js";
+import { createGameIcon } from "./game-icons.js";
 
 const $ = (id) => document.getElementById(id);
 const session = createAppSession();
@@ -43,7 +44,7 @@ function renderDungeons() {
 
     const heading = node("span", "dungeon-card-head");
     heading.append(
-      node("span", "dungeon-icon", info.icon ?? "🗺️"),
+      (() => { const icon = node("span", "dungeon-icon"); icon.append(createGameIcon(info.iconKey ?? "adventure")); return icon; })(),
       node("strong", "dungeon-name", info.name)
     );
 
@@ -85,19 +86,23 @@ function renderFloors() {
     button.dataset.floorState = !unlocked ? "locked" : isCleared ? "cleared" : "available";
     button.disabled = !unlocked || store.getState().phase !== GAME_PHASE.TITLE;
     button.setAttribute("aria-pressed", String(isSelected));
-    const statusText = !unlocked ? "🔒 未解放" :
-      (isBoss && progress.dungeonCleared ? "👑 撃破済み" :
-        isCleared ? "✓ クリア済み" : isBoss ? "ボス挑戦" : "挑戦可能");
+    const statusText = !unlocked ? "未解放" :
+      (isBoss && progress.dungeonCleared ? "撃破済み" :
+        isCleared ? "クリア済み" : isBoss ? "ボス挑戦" : "挑戦可能");
     button.setAttribute("aria-label", info.name + " " + floor + "階" +
       (isBoss ? (floor === progress.maxFloors ? "、最深部・大ボス階層" : "、大ボス階層") : "") + "、" + statusText);
     button.append(node("strong", "floor-name",
       isBoss ? (floor === progress.maxFloors ? floor + "階 · 最深部" : floor + "階 · 大ボス") : floor + "階"));
-    button.append(node("span", "floor-status", statusText));
+    const floorStatus = node("span", "floor-status");
+    if (!unlocked) floorStatus.append(createGameIcon("lock"));
+    else if (isBoss && progress.dungeonCleared) floorStatus.append(createGameIcon("crown"));
+    floorStatus.append(document.createTextNode(" " + statusText));
+    button.append(floorStatus);
     if (isBoss) button.append(node("span", "boss-note", "BOSS"));
     root.append(button);
   }
 
-  $("selectedDungeonName").textContent = info.icon + " " + info.name;
+  $("selectedDungeonName").replaceChildren(createGameIcon(info.iconKey ?? "adventure"), document.createTextNode(" " + info.name));
   $("selectedFloorLabel").textContent = selectedFloor + "階を選択中";
   $("adventureButton").href = "./battle.html";
   $("adventureButton").textContent = selectedFloor + "階から挑戦する →";
