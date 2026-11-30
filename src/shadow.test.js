@@ -9,6 +9,9 @@ import {
   normalizeShadowState,
   getShadowCriticalRate,
   getShadowHeavyRate,
+  getShadowStreakAttackBonus,
+  getShadowFloorAttackBonus,
+  registerShadowCriticalHits,
   registerShadowMistake,
   registerShadowWordComplete,
   setShadowNextAttackBonus,
@@ -70,4 +73,32 @@ test("不正なセーブデータは初期状態へ戻す", () => {
   assert.equal(isValidShadowState(createInitialShadowState()), true);
   assert.equal(isValidShadowState({ consecutiveCorrectWords: 99 }), false);
   assert.deepEqual(normalizeShadowState({ consecutiveCorrectWords: -1 }), createInitialShadowState());
+});
+
+test("会心が出た回数を階層単位で蓄積し、攻撃力ボーナスを計算する", () => {
+  let state = createInitialShadowState();
+  state = registerShadowCriticalHits(state, 3);
+  assert.equal(state.floorCriticalHits, 3);
+  assert.equal(getShadowFloorAttackBonus(state, 0.02, 1), 0.06);
+  state = registerShadowCriticalHits(state, 100);
+  assert.equal(state.floorCriticalHits, 103);
+  assert.equal(getShadowFloorAttackBonus(state, 0.02, 1), 1);
+});
+
+test("狩人の本能は連続正解数に応じて火力を上げ、上限を超えない", () => {
+  let state = createInitialShadowState();
+  state = registerShadowWordComplete(registerShadowWordComplete(state));
+  assert.equal(getShadowStreakAttackBonus(state, 0.03, 0.4), 0.06);
+  state = registerShadowMistake(state);
+  assert.equal(getShadowStreakAttackBonus(state, 0.03, 0.4), 0);
+});
+
+test("旧セーブの影刃状態には階層会心回数0を補完する", () => {
+  const legacy = {
+    consecutiveCorrectWords: 2,
+    mistakeInCurrentWord: false,
+    nextAttackCriticalBonus: 0,
+  };
+  assert.equal(isValidShadowState(legacy), true);
+  assert.equal(normalizeShadowState(legacy).floorCriticalHits, 0);
 });
