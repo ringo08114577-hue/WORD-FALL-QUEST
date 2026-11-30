@@ -661,6 +661,7 @@
     import {
       createInitialShadowState, isValidShadowState, normalizeShadowState,
       getShadowCriticalRate, getShadowHeavyRate,
+      getShadowStreakAttackBonus, getShadowFloorAttackBonus,
     } from "./src/shadow.js";
     import { getEnemyAttackWarningState } from "./src/attack-warning.js";
     import { getElementLabel } from "./src/elements.js";
@@ -776,7 +777,9 @@
           ? createInitialGoukiState()
           : normalizeGoukiState(extra.goukiState);
         regenState = normalizeRegenState(extra.regenState);
-        shadowState = normalizeShadowState(extra.shadowState);
+        shadowState = restoredGoukiRunEnded
+          ? createInitialShadowState()
+          : normalizeShadowState(extra.shadowState);
         const restoredSkillId = extra.selectedSkillId;
         const restoredSkillIsUsable = isSkillAvailableForCharacter(restoredSkillId, selectedCharacterId);
         selectedSkillId = restoredSkillIsUsable ? restoredSkillId : null;
@@ -1040,7 +1043,8 @@
           )
           : null;
         const passiveId = state.equippedSkillIds.find((id) =>
-          SKILL_DEFINITIONS[id]?.effect?.type === "shadow-passive"
+          SKILL_DEFINITIONS[id]?.passive === true &&
+          SKILL_DEFINITIONS[id]?.characterId === "shadow-blade"
         );
         const passiveEffect = passiveId
           ? getSkillEffectForLevel(
@@ -1056,12 +1060,27 @@
             passiveEffect?.heavyRateBonus ?? 0,
           )
           : null;
+        const passiveAttackBonus = passiveEffect?.type === "shadow-instinct-passive"
+          ? getShadowStreakAttackBonus(
+            shadowState, passiveEffect.damageBonusPerCorrectWord, passiveEffect.maxDamageBonus,
+          )
+          : passiveEffect?.type === "shadow-floor-critical-passive"
+            ? getShadowFloorAttackBonus(
+              shadowState, passiveEffect.damageBonusPerCritical, passiveEffect.maxDamageBonus,
+            )
+            : 0;
+        const passiveAttackLabel = passiveEffect?.type === "shadow-instinct-passive"
+          ? " · 狩人火力 +" + Math.round(passiveAttackBonus * 100) + "%"
+          : passiveEffect?.type === "shadow-floor-critical-passive"
+            ? " · 蓄積火力 +" + Math.round(passiveAttackBonus * 100) + "%"
+            : "";
         shadowStatus.textContent =
           "会心率 " + effectiveCriticalRate + "% · 連続正解 " +
-          shadowState.consecutiveCorrectWords + "問" +
+          shadowState.consecutiveCorrectWords + "問 · 今階層会心 " +
+          shadowState.floorCriticalHits + "回" + passiveAttackLabel +
           (shadowState.mistakeInCurrentWord ? " · 今の問題はミスあり" : "") +
           (heavyRate === null
-            ? " · 重撃率は攻撃技ごとに変化"
+            ? ""
             : " · 重撃率 " + Math.round(heavyRate * 100) + "%（会心時）");
       }
 
@@ -1329,6 +1348,12 @@
             previousPhase === GAME_PHASE.DEFEAT ||
             (previousPhase === GAME_PHASE.VICTORY && previousProgress.floorCleared))) {
         goukiState = createInitialGoukiState();
+      }
+      if (selectedCharacterId === "shadow-blade" &&
+          (previousPhase === GAME_PHASE.TITLE ||
+            previousPhase === GAME_PHASE.DEFEAT ||
+            (previousPhase === GAME_PHASE.VICTORY && previousProgress.floorCleared))) {
+        shadowState = createInitialShadowState();
       }
       combat.reset();
       if (previousPhase === GAME_PHASE.DEFEAT) {
@@ -1654,14 +1679,18 @@
         const result = combat.handle(event);
         if (result.ignored) continue;
 
-        // 轟気は同じ階層の敵との連戦中だけ保持し、階層クリア・敗北で0に戻す。
-        if (selectedCharacterId === "gou-swordsman") {
-          const phaseAfterEvent = store.getState().phase;
-          const progressAfterEvent = dungeon.getProgress();
-          if (phaseAfterEvent === GAME_PHASE.DEFEAT ||
-              (phaseAfterEvent === GAME_PHASE.VICTORY && progressAfterEvent.floorCleared)) {
-            goukiState = createInitialGoukiState();
-          }
+        // 轟気と影刃の会心回数は同じ階層の連戦中だけ保持し、階層クリア・敗北で0に戻す。
+        const phaseAfterEvent = store.getState().phase;
+        const progressAfterEvent = dungeon.getProgress();
+        if (selectedCharacterId === "gou-swordsman" &&
+            (phaseAfterEvent === GAME_PHASE.DEFEAT ||
+              (phaseAfterEvent === GAME_PHASE.VICTORY && progressAfterEvent.floorCleared))) {
+          goukiState = createInitialGoukiState();
+        }
+        if (selectedCharacterId === "shadow-blade" &&
+            (phaseAfterEvent === GAME_PHASE.DEFEAT ||
+              (phaseAfterEvent === GAME_PHASE.VICTORY && progressAfterEvent.floorCleared))) {
+          shadowState = createInitialShadowState();
         }
 
         if (event.type === "wrong") {
