@@ -375,7 +375,7 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
   assert.match(confirm, /picked\.event\.type === "wrong"[\s\S]*?recordWeakWordForCurrentChallenge\(challengeAtSelection\)/);
   assert.ok(confirm.indexOf("recordWeakWordForCurrentChallenge(challengeAtSelection)") < confirm.indexOf("handleWordEvents([picked.event])"));
 
-  const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge()");
+  const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge(");
   const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
   const helper = html.slice(helperStart, helperEnd);
   assert.ok(helper.includes("challenge = getCurrentChallenge(wordState)"));
