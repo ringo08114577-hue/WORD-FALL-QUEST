@@ -18,6 +18,7 @@ import {
   isValidSavedWordBattleState,
   restoreWordBattleState,
   selectChallengeForSkill,
+  getTarget1400RangeForFloor,
   spawnLaneWave,
   advanceLaneWave,
   canCollectCurrentLaneLetter,
@@ -37,6 +38,44 @@ test("単語データには日本語のお題と英単語が入っている", ()
     WORD_CHALLENGES.slice(0, 3).map((item) => [item.japanese, item.word]),
     [["りんご", "APPLE"], ["いぬ", "DOG"], ["ねこ", "CAT"]],
   );
+});
+
+test("階層ごとにTarget1400の番号範囲を切り替え、技の難易度レベルは維持する", () => {
+  const bands = [
+    { floors: [1, 5], min: 1, max: 400 },
+    { floors: [6, 10], min: 401, max: 900 },
+    { floors: [11, 15], min: 901, max: 1400 },
+  ];
+
+  for (const band of bands) {
+    for (const floor of band.floors) {
+      assert.deepEqual(getTarget1400RangeForFloor(floor), {
+        min: band.min,
+        max: band.max,
+      });
+    }
+    for (const [skillId, expectedLevel] of [
+      ["gou-slash", 1],
+      ["gou-overlord", 5],
+    ]) {
+      const selected = selectChallengeForSkill(createWordBattleState(), skillId, {
+        floor: band.floors[0],
+        random: () => 0.99,
+      });
+      const challenge = getCurrentChallenge(selected);
+      assert.ok(
+        challenge.targetNumber >= band.min && challenge.targetNumber <= band.max,
+        skillId + " / " + band.min + "-" + band.max,
+      );
+      assert.equal(challenge.difficulty, expectedLevel, skillId);
+    }
+  }
+
+  assert.equal(getTarget1400RangeForFloor(0), null);
+  assert.equal(getTarget1400RangeForFloor(16), null);
+  assert.throws(() => selectChallengeForSkill(createWordBattleState(), "gou-slash", {
+    floor: 16,
+  }), RangeError);
 });
 
 test("開始時は最初のお題と先頭文字が設定される", () => {
