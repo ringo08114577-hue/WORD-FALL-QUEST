@@ -189,15 +189,18 @@ export function createEnemy(enemyId, {
   const dungeon = getDungeon(dungeonId);
   if (!dungeon) throw new RangeError("登録されていないダンジョンです: " + dungeonId);
   const scaling = dungeon.enemyScaling ?? GAME_CONFIG.enemyScaling;
+  const beginnerScaling = floor === 1 ? dungeon.beginnerFloorScaling : null;
   const difficulty = floor - 1;
   const enemy = {
     id: definition.id,
     name: definition.name,
     maxHp: Math.round(
-      definition.maxHp * scaling.hpMultiplierPerFloor ** difficulty,
+      definition.maxHp * scaling.hpMultiplierPerFloor ** difficulty *
+      (beginnerScaling?.hpMultiplier ?? 1),
     ),
     attackPower: Math.round(
-      definition.attackPower * scaling.attackPowerMultiplierPerFloor ** difficulty,
+      definition.attackPower * scaling.attackPowerMultiplierPerFloor ** difficulty *
+      (beginnerScaling?.attackPowerMultiplier ?? 1),
     ),
     experienceReward: definition.experienceReward +
       difficulty * GAME_CONFIG.enemyScaling.experiencePerFloor,
