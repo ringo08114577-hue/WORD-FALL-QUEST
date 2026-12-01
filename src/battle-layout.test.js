@@ -361,28 +361,35 @@ test("英語バトル画面の主人公画像は全画面サイズで一回り�
 });
 
 
-test("バトルの選択ミスと表示外キー入力を苦手単語帳へ記録する", () => {
+test("選んだ文字の不正解はスマホ・キーボード共通で記録し、表示外キー入力は記録しない", () => {
   assert.ok(html.includes('from "./src/weak-words.js"'));
   assert.ok(html.includes("isValidWeakWordEntries"));
   assert.ok(html.includes("loadWeakWordEntries"));
   assert.ok(html.includes("saveWeakWordEntries"));
   assert.ok(html.includes("weakWords,"));
-  const handlerStart = html.indexOf("function handleWordEvents(events)");
-  const handlerEnd = html.indexOf('$("inventoryItems").addEventListener', handlerStart);
-  const handler = html.slice(handlerStart, handlerEnd > handlerStart ? handlerEnd : handlerStart + 2200);
-  assert.ok(handler.includes('event.type === "wrong"'));
-  assert.ok(handler.includes("recordWeakWordForCurrentChallenge()"));
+
+  const confirmStart = html.indexOf("function confirmLaneLetter()");
+  const confirmEnd = html.indexOf("function showJudgementFeedback", confirmStart);
+  const confirm = html.slice(confirmStart, confirmEnd);
+  assert.match(confirm, /picked\.event\.type === "wrong"[\s\S]*?recordWeakWordForCurrentChallenge\(\)/);
+  assert.ok(confirm.indexOf("recordWeakWordForCurrentChallenge()") < confirm.indexOf("handleWordEvents([picked.event])"));
+
   const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge()");
   const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
   const helper = html.slice(helperStart, helperEnd);
   assert.ok(helper.includes("getCurrentChallenge(wordState)"));
   assert.ok(helper.includes("saveWeakWordEntries(weakWords)"));
+
   const typingStart = html.indexOf("function typeSpellingLetter(rawLetter)");
   const typingEnd = html.indexOf("function showTypingMistake", typingStart);
   const typing = html.slice(typingStart, typingEnd);
-  assert.match(typing, /selection\.status === "not-choice"[\s\S]*?recordWeakWordForCurrentChallenge\(\)/);
-  assert.match(typing, /saveProgress\(\)/);
-  assert.match(typing, /tutorialBattle/);
+  assert.match(typing, /selection\.status === "not-choice" \|\| selection\.status === "disabled"/);
+  assert.doesNotMatch(typing, /recordWeakWordForCurrentChallenge|saveProgress/);
+
+  // Mobile letters are buttons; their tap goes through the same confirmation path.
+  assert.match(html, /\$\("lettersLayer"\)\.addEventListener\("click"[\s\S]*?typeSpellingLetter\(button\.dataset\.letterChoice\)/);
+  assert.match(html, /if \(picked\.event\.type === "wrong"\) recordWeakWordForCurrentChallenge\(\)/);
+  assert.doesNotMatch(html, /if \(event\.type === "wrong"\) \{\s*recordWeakWordForCurrentChallenge/);
 });
 
 test("勝利後は経験値・ゴールド・素材・回復アイテムを分けた獲得報酬を表示する", () => {
