@@ -617,25 +617,32 @@ test("各施設ページの施設ボタンは共通レイアウトの施設メ�
 });
 
 
-test("新規登録後は初回チュートリアルを表示し、設定から2種類を再確認できる", () => {
+test("実画面チュートリアルは施設を案内し、専用戦闘をセーブへ反映しない", () => {
   const registration = read("src/job-selection-page.js");
   const home = read("index.html");
   const settings = read("settings.html");
   const tutorial = read("tutorial.html");
   const tutorialPage = read("src/tutorial-page.js");
-  const content = read("src/tutorial-content.js");
+  const battle = read("battle.html");
 
   assert.match(registration, /session\.initialLoad\?\.reason === "save-not-found"/);
   assert.match(registration, /wordQuestInfinityTutorialPending/);
-  assert.match(home, /wordQuestInfinityTutorialPending/);
   assert.match(home, /tutorial\.html\?mode=welcome/);
-  assert.match(settings, /tutorial\.html\?topic=facility&amp;return=settings/);
-  assert.match(settings, /tutorial\.html\?topic=battle&amp;return=settings/);
-  assert.match(tutorial, /tutorial-page\.js/);
-  assert.match(tutorialPage, /TUTORIAL_CONTENT/);
-  assert.match(tutorialPage, /wordQuestInfinityTutorialPending/);
-  assert.equal(content.includes("街の施設はメニューから"), true);
-  assert.equal(content.includes("次の技と回復のタイミング"), true);
-  assert.equal(content.includes("5つのレーン"), true);
-  assert.equal(content.includes("宝箱"), true);
+  assert.match(home, /tutorialFrameMode/);
+  assert.match(home, /!tutorialFrameMode && window\.localStorage\.getItem/);
+  assert.match(settings, /tutorial\.html\?mode=facility&amp;return=settings/);
+  assert.match(settings, /tutorial\.html\?mode=battle&amp;return=settings/);
+  assert.match(tutorial, /iframe id="gameFrame"/);
+  assert.match(tutorial, /tutorialSpotlight/);
+  assert.match(tutorialPage, /wfq-drawer-link/);
+  assert.match(tutorialPage, /crafting\.html/);
+  assert.match(tutorialPage, /characters\.html/);
+  assert.match(tutorialPage, /dungeons\.html/);
+  assert.match(tutorialPage, /battle\.html\?tutorial=1/);
+  assert.match(battle, /tutorialBattle/);
+  assert.match(battle, /tutorial-training-slime/);
+  assert.match(battle, /small-potion/);
+  assert.match(battle, /tutorialBattle \? false : saveController\.save\(\)/);
+  assert.match(battle, /if \(!tutorialBattle\) attachAutoCloudSync/);
 });
+
