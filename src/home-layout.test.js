@@ -631,6 +631,7 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   for (const shortcut of ["inventory.html", "skills.html"]) {
     assert.ok(tutorialPage.includes('href="./' + shortcut + '"'), shortcut + " is visited from the home preparation shortcuts");
   }
+  assert.match(tutorialPage, /index\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /homeBackSelector/);
   assert.match(tutorialPage, /revealTutorialBackLinks/);
   assert.match(tutorialPage, /link\.hidden = false/);
