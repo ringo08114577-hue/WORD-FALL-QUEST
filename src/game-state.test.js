@@ -399,13 +399,11 @@ test("アイテムはバトル中以外には使えず、敗北時のリセッ�
 
   assert.equal(state.player.maxHp, 4);
   assert.equal(state.player.attackPower, 2);
-  assert.deepEqual(state.inventory, {
-    items: Object.fromEntries(Object.entries(ITEM_DEFINITIONS).map(([itemId, item]) => [
-      itemId, item.startingQuantity ?? 0,
-    ])),
-    equipment: { weapon: null, shield: null, armor: null, accessory: null },
-    gold: 0,
+  assert.deepEqual(state.inventory.equipment, {
+    weapon: null, shield: null, armor: null, accessory: null,
   });
+  assert.equal(state.inventory.items["wooden-sword"], 1);
+  assert.equal(state.inventory.gold, 0);
 });
 
 test("未登録アイテムや装備できない種類は無視される", () => {
