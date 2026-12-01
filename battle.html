@@ -743,7 +743,6 @@ html.wfq-booting::before,html.wfq-navigating::before {
       normalizeWeakWordEntries,
       recordWeakWordMistake,
       loadWeakWordEntries,
-      hasWeakWordStorage,
       saveWeakWordEntries,
     } from "./src/weak-words.js";
 
@@ -867,13 +866,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
           wordState = createWordBattleState();
           spawnElapsed = 0;
         }
-        // Treat the dedicated notebook as the source of truth once initialized.
-        // A stale battle snapshot (or cloud-restored snapshot) must not erase it.
-        const hasDedicatedWeakWords = hasWeakWordStorage();
-        weakWords = hasDedicatedWeakWords
-          ? loadWeakWordEntries()
-          : normalizeWeakWordEntries(extra.weakWords ?? []);
-        if (!hasDedicatedWeakWords) saveWeakWordEntries(weakWords);
+        // The snapshot carries this player's weak words in cloud saves.
+        // The separate localStorage key is shared across accounts, so it is
+        // only a fallback for legacy snapshots that do not contain this field.
+        weakWords = Array.isArray(extra.weakWords)
+          ? normalizeWeakWordEntries(extra.weakWords)
+          : loadWeakWordEntries();
+        saveWeakWordEntries(weakWords);
         enemyAttackCount = 0;
         if (wordState.phase === "active") {
           const savedLetters = wordState.letters;
