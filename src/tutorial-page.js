@@ -164,8 +164,8 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "account.html",
-    selector: homeBackSelector,
+    page: "account.html?tutorialFrame=1",
+    selector: "#accountTutorialContinue, #accountTutorialBack, " + homeBackSelector,
     title: "アカウントはセーブを守る場所",
     description: "ゲストデータの状態やGoogleアカウント連携、クラウドへの保存・復元を管理する画面だよ。端末を変えるときやデータを守りたいときに確認しよう。今回はログインや保存操作はしなくて大丈夫。",
     hint: "「ホームへ戻る」を押して、ホームへ戻ろう。",
@@ -627,12 +627,11 @@ window.addEventListener("resize", () => {
   const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
   if (step) updateSpotlight(step.selector);
 });
+// Only the battle tutorial needs state polling. Facility guidance updates on
+// page load, step changes, resize, and user scrolling to avoid mobile layout churn.
 window.setInterval(() => {
-  installFrameListeners();
-  pollBattleState();
-  const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
-  if (step) updateSpotlight(step.selector);
-}, 360);
+  if (phase === "battle") pollBattleState();
+}, 500);
 
 skipButton.textContent = returnToSettings ? "終了して設定へ戻る" : "スキップしてホームへ";
 if (mode === "battle") {
