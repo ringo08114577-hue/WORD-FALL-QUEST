@@ -316,8 +316,8 @@ function pollBattleState() {
 }
 
 function handleFrameClick(event) {
-  const target = event.target instanceof Element ? event.target : null;
-  if (!target) return;
+  const target = event.target;
+  if (!target || typeof target.closest !== "function") return;
   if (phase === "facility") {
     if (facilityIndex === 0 && target.closest(".wfq-mobile-more, .wfq-more-trigger")) {
       window.setTimeout(() => setFacilityStep(1), 120);
