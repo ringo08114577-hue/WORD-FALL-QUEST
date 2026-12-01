@@ -636,6 +636,10 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(tutorialPage, /index\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /homeBackSelector/);
   assert.match(tutorialPage, /pointArrow/);
+  assert.match(tutorialPage, /account\.html\?tutorialFrame=1/);
+  assert.match(tutorialPage, /accountTutorialContinue/);
+  assert.match(tutorialPage, /phase === "battle"\) pollBattleState/);
+  assert.doesNotMatch(tutorialPage, /phase === "facility" \? facilitySteps/);
   assert.match(tutorialPage, /Math\.atan2/);
   assert.doesNotMatch(tutorialPage, /scrollIntoView\s*\(/);
   assert.match(tutorialPage, /data-directional/);
@@ -647,6 +651,11 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(tutorialPage, /購入ボタンを押さなくて大丈夫/);
   assert.match(tutorialPage, /作成ボタンを押さず/);
   assert.match(tutorialPage, /今回はログインや保存操作はしなくて大丈夫/);
+  const account = read("account.html");
+  assert.match(account, /tutorialFrame/);
+  assert.match(account, /accountTutorialContinue/);
+  assert.match(account, /actionPanel\.hidden = true/);
+  assert.doesNotMatch(account, /^import \{ supabase/m);
   assert.match(tutorialPage, /スキル工房は技を整える場所/);
   assert.match(settings, /tutorial\.html\?mode=facility&amp;return=settings/);
   assert.match(settings, /tutorial\.html\?mode=battle&amp;return=settings/);
