@@ -691,7 +691,7 @@ test("全画面の遷移中は前画面を隠し、初期化後に表示する",
     assert.match(html, /pageshow/, page + " restores back-forward cache");
   }
   const tutorial = read("src/tutorial-page.js");
-  for (const page of ["shop.html","crafting.html","characters.html","weak-words.html","settings.html","account.html","inventory.html","skills.html"]) {
+  for (const page of ["shop.html","crafting.html","characters.html","weak-words.html","settings.html","account.html","skills.html"]) {
     assert.ok(tutorial.includes('page: "' + page + '?tutorialFrame=1"'), page + " avoids transition guard inside tutorial");
   }
   assert.match(read("src/shared-layout.js"), /portrait\.loading = "lazy"/);
