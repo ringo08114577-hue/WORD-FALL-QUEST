@@ -93,7 +93,8 @@ test("回復アイテムは通常敵10%・5%、中ボス20%・10%、大ボス30%
     { itemId: "large-potion", quantity: 1 },
   ]);
   assert.deepEqual(resolveEnemyDrops("forest-dragon",
-    sequence([0.99, 0.99, 0.29, 0.14]), { isBoss: true }), [
+    sequence([0.99, 0.99, 0.99, 0.29, 0.14]), { isBoss: true }), [
+    { itemId: "forest-dragon-scale", quantity: 1 },
     { itemId: "small-potion", quantity: 1 },
     { itemId: "large-potion", quantity: 1 },
   ]);
