@@ -216,20 +216,26 @@ test("battle status displays the selected dungeon name from the saved controller
 });
 
 
-test("敗北時と各階クリア後にホームへ戻るボタンを表示する", () => {
+test("ホームへ戻るボタンは階層報酬を受け取った後だけ表示・実行できる", () => {
   assert.match(html, /id="homeButton" hidden>ホームへ戻る/);
-  assert.match(html, /state\.phase === GAME_PHASE\.DEFEAT \|\|\s*\(state\.phase === GAME_PHASE\.VICTORY && dungeonProgress\.floorCleared\)/);
+  assert.ok(html.includes('dungeonProgress.floorCleared &&\n          dungeonProgress.rewardClaimed'));
   assert.match(html, /\$\("homeButton"\)\.addEventListener\("click", returnHome\)/);
-  assert.match(html, /function returnHome\(\)[\s\S]*?const canReturnHome = phase === GAME_PHASE\.DEFEAT \|\|\s*\(phase === GAME_PHASE\.VICTORY && progress\.floorCleared\)/);
-  assert.match(html, /if \(phase === GAME_PHASE\.VICTORY && !progress\.rewardClaimed\)[\s\S]*?dungeon\.claimFloorReward\(\)/);
+
+  const returnHomeStart = html.indexOf("function returnHome()");
+  const returnHomeEnd = html.indexOf("function startGame()", returnHomeStart);
+  const returnHome = html.slice(returnHomeStart, returnHomeEnd);
+  assert.ok(returnHome.includes("progress.floorCleared && progress.rewardClaimed"));
+  assert.doesNotMatch(returnHome, /claimFloorReward/);
+
+  assert.ok(html.includes('$("homeButton").hidden = !(\n          floorCleared && dungeonProgress.rewardClaimed\n        );'));
+  assert.match(html, /宝箱を開けて報酬を受け取ろう/);
   assert.match(html, /town\.returnToTown\(\);[\s\S]*?saveProgress\(\);[\s\S]*?window\.location\.assign\("\.\/index\.html"\)/);
-  assert.match(html, /\$\("startButton"\)\.hidden = dungeonProgress\.dungeonCleared/);
 });
 
 test("各階クリア時は階層クリア表示とホームへの案内を出す", () => {
   assert.match(html, /dungeonProgress\.floor \+ "階クリア！"/);
   assert.match(html, /「ホームへ戻る」を選ぼう/);
-  assert.match(html, /\$\("homeButton"\)\.hidden = !floorCleared/);
+  assert.ok(html.includes('$("homeButton").hidden = !(\n          floorCleared && dungeonProgress.rewardClaimed\n        );'));
 });
 
 test("敵撃破後は未制覇なら次の敵・宝箱・次階層へ進むボタンを表示する", () => {
