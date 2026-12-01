@@ -8,6 +8,7 @@ import {
   removeWeakWordEntry,
   sortWeakWordEntries,
   loadWeakWordEntries,
+  hasWeakWordStorage,
   saveWeakWordEntries,
   WEAK_WORDS_STORAGE_KEY,
 } from "./weak-words.js";
@@ -81,6 +82,14 @@ test("苦手単語帳は専用保存先へ保存し、別ページから読み�
   assert.equal(saveWeakWordEntries(entries, storage).saved, true);
   assert.deepEqual(loadWeakWordEntries(storage), entries);
   assert.deepEqual(JSON.parse(storage.getItem(WEAK_WORDS_STORAGE_KEY)), entries);
+});
+
+test("専用保存先に空リストが保存されている場合も有効な保存として判定する", () => {
+  const storage = memoryStorage();
+  assert.equal(hasWeakWordStorage(storage), false);
+  assert.equal(saveWeakWordEntries([], storage).saved, true);
+  assert.equal(hasWeakWordStorage(storage), true);
+  assert.deepEqual(loadWeakWordEntries(storage), []);
 });
 
 test("苦手単語帳の保存データが壊れていてもページを開ける", () => {
