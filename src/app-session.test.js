@@ -260,3 +260,22 @@ test("キャラクターごとのスキル装備は切り替え後も別々に�
   assert.deepEqual(restored.store.getState().equippedSkillIds, ["regen-drain-slash", "regen-life-breaker", "regen-prayer", "regen-aegis", "regen-eternal-vessel"]);
   assert.equal(restored.store.getState().skillLevels["regen-drain-slash"], 2);
 });
+
+
+test("通常セーブに苦手単語の項目がなくても専用保存先から復元する", () => {
+  const storage = memoryStorage();
+  const first = createAppSession({ storage });
+  first.recordWeakWordMistake({ id: "apple" }, 1234);
+  const snapshot = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
+  delete snapshot.extra.weakWords;
+  storage.setItem("word-fall-quest.save.v1", JSON.stringify(snapshot));
+
+  const restored = createAppSession({ storage });
+  assert.equal(restored.initialLoad.loaded, true);
+  assert.deepEqual(restored.getWeakWords(), [{
+    wordId: "apple",
+    mistakes: 1,
+    firstMissedAt: 1234,
+    lastMissedAt: 1234,
+  }]);
+});
