@@ -318,7 +318,7 @@ button:focus-visible,a:focus-visible {
 }
 .shortcut-list {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   border-top:1px solid var(--line);
   border-bottom:1px solid var(--line);
 }
@@ -492,11 +492,6 @@ body[data-load-error="true"] .load-error { display:block; }
           <strong>装備・道具</strong>
           <small id="prepEquipmentSummary">装備と回復薬を確認</small>
         </a>
-        <a class="shortcut" href="./characters.html">
-          <span class="shortcut-symbol" aria-hidden="true" data-game-icon="character"></span>
-          <strong>戦闘スタイル</strong>
-          <small id="prepCharacterSummary">現在のスタイルを確認</small>
-        </a>
         <a class="shortcut" href="./skills.html">
           <span class="shortcut-symbol" aria-hidden="true" data-game-icon="skill"></span>
           <strong>スキル工房</strong>
@@ -527,7 +522,6 @@ try {
 
     const townResult = session.returnToTown();
     const state = session.store.getState();
-    const character = session.getSelectedCharacter();
     window.WFQ_HOME_CONTEXT = {
       player: state.player,
       dungeonProgress: session.dungeon.getAllProgress(),
@@ -553,8 +547,6 @@ try {
     document.getElementById("prepPotionCheck").textContent = "回復薬 " + healingItemCount + "個";
     document.getElementById("prepEquipmentSummary").textContent =
       "装備 " + equippedCount + "/" + EQUIPMENT_SLOTS.length + " · 回復薬×" + healingItemCount;
-    document.getElementById("prepCharacterSummary").textContent =
-      character?.title ?? "現在のスタイルを確認";
     document.getElementById("prepSkillSummary").textContent =
       "通常 " + activeSkillCount + "/" + SKILL_EQUIP_SLOT_COUNT +
       " · パッシブ " + passiveSkillCount + "/" + PASSIVE_SKILL_EQUIP_SLOT_COUNT;
