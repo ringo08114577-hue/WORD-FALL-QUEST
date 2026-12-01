@@ -6,6 +6,7 @@ const returnUrl = returnToSettings ? "./settings.html" : "./index.html";
 
 const frame = document.getElementById("gameFrame");
 const spotlight = document.getElementById("tutorialSpotlight");
+const arrow = document.getElementById("tutorialArrow");
 const guide = document.getElementById("tutorialGuide");
 const chapter = document.getElementById("guideChapter");
 const count = document.getElementById("guideCount");
@@ -271,7 +272,6 @@ let facilityIndex = 0;
 let battleStage = "start";
 let boundDocument = null;
 let hpBeforeHeal = null;
-let lastSpotlightTarget = null;
 
 function safeStorage(action, key, value) {
   try {
@@ -324,31 +324,119 @@ function findVisibleTarget(selector) {
   }) ?? null;
 }
 
+function pointArrow(x, y, dx, dy) {
+  let length = Math.hypot(dx, dy);
+  if (length < 0.001) {
+    dx = 0;
+    dy = 1;
+    length = 1;
+  }
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+  arrow.style.left = x + "px";
+  arrow.style.top = y + "px";
+  arrow.style.transform = "translate(-50%, -50%) rotate(" + angle + "deg)";
+  arrow.style.display = "grid";
+}
+
 function updateSpotlight(selector) {
   const target = findVisibleTarget(selector);
   if (!target) {
     spotlight.style.display = "none";
-    lastSpotlightTarget = null;
+    arrow.style.display = "none";
     return;
   }
-  const rect = target.getBoundingClientRect();
-  const viewHeight = frame.contentWindow.innerHeight;
-  if (rect.top < 8 || rect.bottom > viewHeight - 8) {
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
-  }
+
   const frameRect = frame.getBoundingClientRect();
   const targetRect = target.getBoundingClientRect();
-  const left = Math.max(4, frameRect.left + targetRect.left - 6);
-  const top = Math.max(4, frameRect.top + targetRect.top - 6);
-  spotlight.style.left = left + "px";
-  spotlight.style.top = top + "px";
-  spotlight.style.width = Math.max(28, Math.min(targetRect.width + 12, window.innerWidth - left - 4)) + "px";
-  spotlight.style.height = Math.max(28, Math.min(targetRect.height + 12, window.innerHeight - top - 4)) + "px";
-  spotlight.style.display = "block";
-  guide.dataset.placement = targetRect.top > window.innerHeight * .52 ? "top" : "bottom";
-  lastSpotlightTarget = target;
-}
+  const viewWidth = frame.contentWindow.innerWidth;
+  const viewHeight = frame.contentWindow.innerHeight;
+  const visibleLeft = Math.max(0, targetRect.left);
+  const visibleTop = Math.max(0, targetRect.top);
+  const visibleRight = Math.min(viewWidth, targetRect.right);
+  const visibleBottom = Math.min(viewHeight, targetRect.bottom);
+  const isOnScreen = visibleRight > visibleLeft && visibleBottom > visibleTop;
 
+  if (isOnScreen) {
+    const screenLeft = frameRect.left + visibleLeft;
+    const screenTop = frameRect.top + visibleTop;
+    const screenRight = frameRect.left + visibleRight;
+    const screenBottom = frameRect.top + visibleBottom;
+    const left = Math.max(frameRect.left + 4, screenLeft - 6);
+    const top = Math.max(frameRect.top + 4, screenTop - 6);
+    const right = Math.min(frameRect.right - 4, screenRight + 6);
+    const bottom = Math.min(frameRect.bottom - 4, screenBottom + 6);
+
+    spotlight.style.left = left + "px";
+    spotlight.style.top = top + "px";
+    spotlight.style.width = Math.max(28, right - left) + "px";
+    spotlight.style.height = Math.max(28, bottom - top) + "px";
+    spotlight.style.borderRadius = "13px";
+    spotlight.style.background = "transparent";
+    spotlight.removeAttribute("data-directional");
+    spotlight.style.display = "block";
+
+    const targetX = frameRect.left + (visibleLeft + visibleRight) / 2;
+    const targetY = frameRect.top + (visibleTop + visibleBottom) / 2;
+    const guideRect = guide.getBoundingClientRect();
+    const guideX = guideRect.left + guideRect.width / 2;
+    const guideY = guideRect.top + guideRect.height / 2;
+    let dx = targetX - guideX;
+    let dy = targetY - guideY;
+    let distance = Math.hypot(dx, dy);
+    if (distance < 1) {
+      dx = 0;
+      dy = 1;
+      distance = 1;
+    }
+    const arrowOffset = Math.min(38, Math.max(24, distance * 0.14));
+    pointArrow(
+      targetX - dx / distance * arrowOffset,
+      targetY - dy / distance * arrowOffset,
+      dx,
+      dy,
+    );
+    guide.dataset.placement = targetY > window.innerHeight * 0.52 ? "top" : "bottom";
+    return;
+  }
+
+  // Never move the embedded page automatically. Show a small edge marker and
+  // an arrow pointing toward the target; the player can scroll to it manually.
+  const centerX = viewWidth / 2;
+  const centerY = viewHeight / 2;
+  let dx = (targetRect.left + targetRect.width / 2) - centerX;
+  let dy = (targetRect.top + targetRect.height / 2) - centerY;
+  if (Math.hypot(dx, dy) < 0.001) dy = 1;
+
+  const halfWidth = Math.max(12, viewWidth / 2 - 22);
+  const halfHeight = Math.max(12, viewHeight / 2 - 22);
+  const scaleX = Math.abs(dx) > 0.001 ? halfWidth / Math.abs(dx) : Infinity;
+  const scaleY = Math.abs(dy) > 0.001 ? halfHeight / Math.abs(dy) : Infinity;
+  const scale = Math.min(scaleX, scaleY);
+  const edgeX = centerX + dx * scale;
+  const edgeY = centerY + dy * scale;
+  const screenEdgeX = frameRect.left + edgeX;
+  const screenEdgeY = frameRect.top + edgeY;
+  const directionLength = Math.hypot(dx, dy);
+
+  spotlight.style.left = (screenEdgeX - 10) + "px";
+  spotlight.style.top = (screenEdgeY - 10) + "px";
+  spotlight.style.width = "20px";
+  spotlight.style.height = "20px";
+  spotlight.style.borderRadius = "50%";
+  spotlight.style.background = "rgba(255,224,155,.28)";
+  spotlight.dataset.directional = "true";
+  spotlight.style.display = "block";
+
+  const unitX = dx / directionLength;
+  const unitY = dy / directionLength;
+  pointArrow(
+    screenEdgeX - unitX * 28,
+    screenEdgeY - unitY * 28,
+    dx,
+    dy,
+  );
+  guide.dataset.placement = edgeY > viewHeight * 0.52 ? "top" : "bottom";
+}
 function renderGuide(config, chapterText, stepCount, stepTotal, selector) {
   chapter.textContent = chapterText;
   count.textContent = stepCount + " / " + stepTotal;
@@ -363,7 +451,7 @@ function renderGuide(config, chapterText, stepCount, stepTotal, selector) {
     (config.action === "complete" ? "完了してホームへ" : "次へ進む");
   skipButton.textContent = returnToSettings ? "終了して設定へ戻る" : "スキップしてホームへ";
   spotlight.style.display = "none";
-  lastSpotlightTarget = null;
+  arrow.style.display = "none";
   window.requestAnimationFrame(() => updateSpotlight(selector));
 }
 
@@ -543,14 +631,8 @@ window.setInterval(() => {
   installFrameListeners();
   pollBattleState();
   const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
-  if (step && lastSpotlightTarget?.isConnected) {
-    // Keep the focus frame aligned while the embedded game scrolls or reflows.
-    const rect = lastSpotlightTarget.getBoundingClientRect();
-    const frameRect = frame.getBoundingClientRect();
-    spotlight.style.left = Math.max(4, frameRect.left + rect.left - 6) + "px";
-    spotlight.style.top = Math.max(4, frameRect.top + rect.top - 6) + "px";
-  }
-}, 260);
+  if (step) updateSpotlight(step.selector);
+}, 360);
 
 skipButton.textContent = returnToSettings ? "終了して設定へ戻る" : "スキップしてホームへ";
 if (mode === "battle") {
