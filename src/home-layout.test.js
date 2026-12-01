@@ -615,3 +615,27 @@ test("各施設ページの施設ボタンは共通レイアウトの施設メ�
     assert.ok(read(page).includes('href="./src/field-guide-theme.css"'), page + " uses the shared facility menu style");
   }
 });
+
+
+test("新規登録後は初回チュートリアルを表示し、設定から2種類を再確認できる", () => {
+  const registration = read("src/job-selection-page.js");
+  const home = read("index.html");
+  const settings = read("settings.html");
+  const tutorial = read("tutorial.html");
+  const tutorialPage = read("src/tutorial-page.js");
+  const content = read("src/tutorial-content.js");
+
+  assert.match(registration, /session\.initialLoad\?\.reason === "save-not-found"/);
+  assert.match(registration, /wordQuestInfinityTutorialPending/);
+  assert.match(home, /wordQuestInfinityTutorialPending/);
+  assert.match(home, /tutorial\.html\?mode=welcome/);
+  assert.match(settings, /tutorial\.html\?topic=facility&amp;return=settings/);
+  assert.match(settings, /tutorial\.html\?topic=battle&amp;return=settings/);
+  assert.match(tutorial, /tutorial-page\.js/);
+  assert.match(tutorialPage, /TUTORIAL_CONTENT/);
+  assert.match(tutorialPage, /wordQuestInfinityTutorialPending/);
+  assert.equal(content.includes("施設編"), true);
+  assert.equal(content.includes("バトル編"), true);
+  assert.equal(content.includes("次の技を選ぶ"), true);
+  assert.equal(content.includes("宝箱"), true);
+});
