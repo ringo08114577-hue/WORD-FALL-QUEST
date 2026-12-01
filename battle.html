@@ -1011,7 +1011,7 @@
         for (const [itemId, item] of Object.entries(ITEM_DEFINITIONS)) {
           const prefix = item.name + " ×";
           if (!detail.startsWith(prefix)) continue;
-          const quantityMatch = detail.slice(prefix.length).match(/^(\\d+)を手に入れた！$/);
+          const quantityMatch = detail.slice(prefix.length).match(/^(\d+)を手に入れた！$/);
           if (!quantityMatch) continue;
           const quantity = Number(quantityMatch[1]);
           const current = totals.get(itemId);
@@ -1029,7 +1029,7 @@
         const message = typeof entry.message === "string" ? entry.message : "";
         const separator = message.lastIndexOf("：");
         if (separator < 0) return total;
-        const match = message.slice(separator + 1).match(/^(\\d+)Gを手に入れた！$/);
+        const match = message.slice(separator + 1).match(/^(\d+)Gを手に入れた！$/);
         return match ? total + Number(match[1]) : total;
       }, 0);
     }
