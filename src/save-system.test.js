@@ -914,7 +914,50 @@ test("バージョン8のセーブデータを進化未実装状態から安全�
   assert.deepEqual(second.store.getState().evolvedSkillIds, []);
   assert.equal(second.controller.save().saved, true);
   assert.equal(JSON.parse(storage.getItem(SAVE_STORAGE_KEY)).version, SAVE_VERSION);
-  assert.equal(SAVE_VERSION, 19);
+  assert.equal(SAVE_VERSION, 20);
+});
+
+test("既存プレイヤーへ初期装備を一度だけ配布し、現在の装備は置き換えない", () => {
+  const storage = memoryStorage();
+  const first = setup(storage, {
+    wordState: createWordBattleState(), spawnElapsed: 0,
+  });
+
+  first.store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 250 });
+  first.store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId: "iron-sword" });
+  first.store.dispatch({
+    type: GAME_ACTION.PREPARE_EQUIPMENT, itemId: "iron-sword",
+  });
+  first.store.dispatch({
+    type: GAME_ACTION.ADD_ITEM, itemId: "wooden-shield", quantity: 2,
+  });
+  assert.equal(first.controller.save().saved, true);
+
+  const legacy = JSON.parse(storage.getItem(SAVE_STORAGE_KEY));
+  legacy.version = 19;
+  storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(legacy));
+
+  const second = setup(storage, {
+    wordState: createWordBattleState(), spawnElapsed: 0,
+  });
+  assert.equal(second.controller.load().loaded, true);
+  const state = second.store.getState();
+  assert.equal(state.inventory.equipment.weapon, "iron-sword");
+  assert.equal(state.inventory.items["wooden-sword"], 1);
+  assert.equal(state.inventory.items["wooden-shield"], 2);
+  assert.equal(state.inventory.items["leather-armor"], 1);
+  assert.equal(state.inventory.gold, 250);
+
+  assert.equal(second.controller.save().saved, true);
+  assert.equal(JSON.parse(storage.getItem(SAVE_STORAGE_KEY)).version, 20);
+
+  const third = setup(storage, {
+    wordState: createWordBattleState(), spawnElapsed: 0,
+  });
+  assert.equal(third.controller.load().loaded, true);
+  assert.equal(third.store.getState().inventory.items["wooden-sword"], 1);
+  assert.equal(third.store.getState().inventory.items["wooden-shield"], 2);
+  assert.equal(third.store.getState().inventory.items["leather-armor"], 1);
 });
 
 test("進化済みスキルと素材消費後の状態をセーブ・ロードで保持する", () => {
