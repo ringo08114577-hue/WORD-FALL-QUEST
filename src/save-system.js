@@ -224,7 +224,9 @@ function migrateSnapshot(snapshot) {
       const dungeonId = Object.hasOwn(DUNGEON_DEFINITIONS, dungeonState?.dungeonId)
         ? dungeonState.dungeonId
         : DEFAULT_DUNGEON_ID;
-      const freshEnemy = createEnemy(gameState.enemy.id, { floor, dungeonId });
+      const freshEnemy = createEnemy(gameState.enemy.id, {
+        floor, dungeonId, beginnerMode: true,
+      });
       const oldEnemyMaxHp = Number.isSafeInteger(gameState.enemy.maxHp) && gameState.enemy.maxHp > 0
         ? gameState.enemy.maxHp
         : freshEnemy.maxHp;
