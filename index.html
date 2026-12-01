@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17392d">
+<meta name="theme-color" content="#f1ecdf">
 <meta name="description" content="WORD QUEST INFINITY 冒険者ギルドホーム">
 <title>WORD QUEST INFINITY | 冒険者ホーム</title>
 <style>
@@ -696,44 +696,65 @@ body[data-load-error="true"] .load-error { display:block; }
   *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
 }
 </style>
+<link rel="stylesheet" href="./src/shared-layout.css">
+<link rel="stylesheet" href="./src/field-guide-theme.css">
+<style>
+/* Home uses the same page frame as every other town screen. */
+.wfq-content > #homePage {
+  width:min(100%,1080px); margin:0 auto; display:grid;
+  grid-template-columns:minmax(0,1.04fr) minmax(320px,.96fr);
+  align-items:start; gap:14px;
+}
+.wfq-content > #homePage .world-scene {
+  grid-column:1 / -1; min-height:290px; margin:0;
+  border:1px solid #bbaa8d;
+}
+.wfq-content > #homePage .field-strip,
+.wfq-content > #homePage .shortcuts {
+  min-width:0; margin:0; padding:15px;
+  border:1px solid #d1c5ad; border-radius:4px;
+  background:#fbf8ef; box-shadow:0 4px 13px rgba(57,49,32,.06);
+}
+.wfq-content > #homePage .field-strip { align-self:stretch; }
+.wfq-content > #homePage .field-overview { border-left-color:#8d946c; }
+.wfq-content > #homePage .journal-note {
+  grid-column:1 / -1; min-width:0; margin:0; padding:11px 14px;
+  border:1px solid #d1c5ad; background:#f7f2e7;
+}
+.wfq-content > #homePage .load-error { grid-column:1 / -1; margin:0; }
+.wfq-content > #homePage .section-heading h2,
+.wfq-content > #homePage .field-head h2,
+.wfq-content > #homePage .field-overview-item strong,
+.wfq-content > #homePage .field-meter-heading strong { color:#304936; }
+.wfq-content > #homePage .field-head small,
+.wfq-content > #homePage .section-heading small { color:#8a826a; }
+.wfq-content > #homePage .hp-line { background:#ddd6c5; }
+.wfq-content > #homePage .hp-line span { background:#71885a; }
+.wfq-content > #homePage .exp-line span { background:#b18b4e; }
+.wfq-content > #homePage .prep-overview { border-color:#d2c5aa; background:#e9e1cf; }
+.wfq-content > #homePage .prep-check { border-color:#d5c9b2; background:#f5f0e5; color:#4c5c49; }
+.wfq-content > #homePage .shortcut-list { border-color:#d1c5ad; }
+.wfq-content > #homePage .shortcut { border-color:#d1c5ad; color:#334638; }
+.wfq-content > #homePage .shortcut:focus-visible { outline:2px solid #8b996d; outline-offset:-2px; }
+.wfq-content > #homePage .shortcut strong { color:#304435; }
+.wfq-content > #homePage .shortcut small { color:#747a6b; }
+@media(max-width:1100px) {
+  .wfq-content > #homePage { grid-template-columns:minmax(0,1fr); }
+  .wfq-content > #homePage .world-scene,
+  .wfq-content > #homePage .journal-note,
+  .wfq-content > #homePage .load-error { grid-column:1; }
+}
+@media(max-width:820px) {
+  .wfq-content > #homePage { gap:10px; }
+  .wfq-content > #homePage .world-scene { min-height:270px; }
+  .wfq-content > #homePage .field-strip,
+  .wfq-content > #homePage .shortcuts { padding:12px; }
+  .wfq-content > #homePage .journal-note { padding:10px 11px; }
+}
+</style>
 </head>
 <body>
-<div class="page-shell">
-  <header class="topbar">
-    <a class="brand" href="./index.html" aria-label="ホーム">
-      <span class="brand-mark">W</span>
-      <span class="brand-copy">
-        <strong>WORD QUEST</strong>
-        <small>INFINITY · GUILD</small>
-      </span>
-    </a>
-    <div class="profile" aria-label="冒険者情報">
-      <span class="profile-avatar"><img id="heroAvatar" alt="" hidden></span>
-      <span class="profile-copy">
-        <strong id="playerName">冒険者　LV.1</strong>
-        <small id="playerJob">職業を読み込み中</small>
-      </span>
-    </div>
-  </header>
-
-  <main>
-    <section class="section" aria-labelledby="guildTitle">
-      <div class="section-heading">
-        <h2 id="guildTitle">ギルド受付</h2>
-        <small>GUILD FRONT DESK</small>
-      </div>
-      <div class="clerk-panel">
-        <div class="clerk-portrait">
-          <img src="./assets/npcs/guild-receptionist.webp" alt="ギルド受付のリリア" loading="eager">
-        </div>
-        <div class="clerk-copy">
-          <div class="clerk-id"><strong>リリア</strong><span>冒険者ギルド受付</span></div>
-          <p class="clerk-line" id="clerkLine" aria-live="polite">おかえりなさい！今日はどんな冒険に出かけますか？</p>
-          <button class="talk-button" id="talkButton" type="button">話を聞く <span aria-hidden="true">›</span></button>
-        </div>
-      </div>
-    </section>
-
+<main id="homePage">
     <section class="world-scene" aria-labelledby="sceneTitle">
       <div class="scene-topline">THE FRONTIER · AREA 01</div>
       <div class="scene-copy">
@@ -817,87 +838,14 @@ body[data-load-error="true"] .load-error { display:block; }
     <p class="journal-note"><b>FIELD NOTE 01</b><span id="townMessage">準備が整ったら、次の階層へ。英単語を力に変えて進もう。</span></p>
     <p class="load-error" role="status">セーブデータを読み込めませんでした。通常のホーム画面から確認してください。</p>
   </main>
-</div>
-
-<nav class="bottom-nav" aria-label="メインメニュー">
-  <a class="nav-link" href="./index.html" aria-current="page">
-    <span aria-hidden="true" data-game-icon="home"></span>
-    <span>ホーム</span>
-  </a>
-  <a class="nav-link" href="./dungeons.html">
-    <span aria-hidden="true" data-game-icon="adventure"></span>
-    <span>冒険</span>
-  </a>
-  <a class="nav-link" href="./inventory.html">
-    <span aria-hidden="true" data-game-icon="inventory"></span>
-    <span>装備</span>
-  </a>
-  <a class="nav-link" href="./status.html">
-    <span aria-hidden="true" data-game-icon="status"></span>
-    <span>能力</span>
-  </a>
-  <button class="nav-button" id="menuButton" type="button" aria-expanded="false" aria-controls="facilityDrawer">
-    <span aria-hidden="true" data-game-icon="menu"></span>
-    <span>施設</span>
-  </button>
-</nav>
-
-<div class="drawer-layer" id="drawerLayer" hidden>
-  <button class="drawer-backdrop" id="drawerBackdrop" type="button" aria-label="メニューを閉じる"></button>
-  <section class="drawer" id="facilityDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    <div class="drawer-head">
-      <h2 id="drawerTitle">街の施設</h2>
-      <button class="drawer-close" id="drawerClose" type="button" aria-label="閉じる">×</button>
-    </div>
-    <p class="drawer-description">行きたい施設を選んでください。</p>
-    <nav class="drawer-grid" aria-label="施設一覧">
-      <a class="drawer-link" href="./shop.html"><span class="drawer-icon" data-game-icon="shop"></span><span><strong>ショップ</strong><small>道具・武器を購入</small></span></a>
-      <a class="drawer-link" href="./crafting.html"><span class="drawer-icon" data-game-icon="forge"></span><span><strong>鍛冶屋</strong><small>素材から装備を作成</small></span></a>
-      <a class="drawer-link" href="./weak-words.html"><span class="drawer-icon" data-game-icon="weak-words"></span><span><strong>苦手単語帳</strong><small>間違えた単語を復習</small></span></a>
-      <a class="drawer-link" href="./settings.html"><span class="drawer-icon" data-game-icon="settings"></span><span><strong>ゲーム設定</strong><small>操作・演出を調整</small></span></a>
-      <a class="drawer-link" href="./account.html"><span class="drawer-icon" data-game-icon="account"></span><span><strong>アカウント</strong><small>セーブと連携を管理</small></span></a>
-    </nav>
-  </section>
-</div>
 
 <script type="module">
 import { createAppSession } from "./src/app-session.js";
-import { setCharacterImage } from "./src/character-images.js";
 import { mountGameIcons } from "./src/game-icons.js";
 import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./src/items.js";
 import { PASSIVE_SKILL_EQUIP_SLOT_COUNT, SKILL_EQUIP_SLOT_COUNT } from "./src/skills.js";
 
 mountGameIcons();
-
-const talkLines = [
-  "おかえりなさい！今日はどんな冒険に出かけますか？",
-  "森の奥では、見慣れない魔物が目撃されています。準備は念入りに！",
-  "装備やスキルの確認も忘れずに。今日の冒険も応援しています！"
-];
-let talkIndex = 0;
-const talkButton = document.getElementById("talkButton");
-talkButton.addEventListener("click", () => {
-  talkIndex = (talkIndex + 1) % talkLines.length;
-  document.getElementById("clerkLine").textContent = talkLines[talkIndex];
-});
-
-const layer = document.getElementById("drawerLayer");
-const menuButton = document.getElementById("menuButton");
-const closeButton = document.getElementById("drawerClose");
-const backdrop = document.getElementById("drawerBackdrop");
-function setDrawerOpen(open) {
-  layer.hidden = !open;
-  menuButton.setAttribute("aria-expanded", String(open));
-  document.body.style.overflow = open ? "hidden" : "";
-  if (open) closeButton.focus();
-  else menuButton.focus();
-}
-menuButton.addEventListener("click", () => setDrawerOpen(layer.hidden));
-closeButton.addEventListener("click", () => setDrawerOpen(false));
-backdrop.addEventListener("click", () => setDrawerOpen(false));
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !layer.hidden) setDrawerOpen(false);
-});
 
 try {
   const session = createAppSession();
@@ -909,8 +857,12 @@ try {
 
     const townResult = session.returnToTown();
     const state = session.store.getState();
-    const job = session.getSelectedJob();
     const character = session.getSelectedCharacter();
+    window.WFQ_HOME_CONTEXT = {
+      player: state.player,
+      dungeonProgress: session.dungeon.getAllProgress(),
+    };
+    window.dispatchEvent(new Event("wfq:home-context-updated"));
 
     const equippedCount = EQUIPMENT_SLOTS.filter((slot) => Boolean(state.inventory.equipment?.[slot])).length;
     const healingItemCount = Object.entries(state.inventory.items ?? {}).reduce((total, [itemId, quantity]) => {
@@ -937,9 +889,6 @@ try {
       "通常 " + activeSkillCount + "/" + SKILL_EQUIP_SLOT_COUNT +
       " · パッシブ " + passiveSkillCount + "/" + PASSIVE_SKILL_EQUIP_SLOT_COUNT;
 
-    document.getElementById("playerName").textContent = "冒険者　LV." + state.player.level;
-    document.getElementById("playerJob").textContent =
-      (job?.name ?? "冒険者") + " · " + (character?.name ?? "戦闘スタイル");
     document.getElementById("levelText").textContent = "LV. " + state.player.level;
     document.getElementById("hpText").textContent =
       state.player.hp.toLocaleString("ja-JP") + " / " + state.player.maxHp.toLocaleString("ja-JP");
@@ -965,10 +914,6 @@ try {
     expLine.setAttribute("aria-valuemax", String(requiredXp));
     expLine.setAttribute("aria-valuenow", String(currentXp));
     document.getElementById("expBar").style.width = expRatio + "%";
-    setCharacterImage(document.getElementById("heroAvatar"), "hero", {
-      alt: "主人公",
-      baseUrl: document.baseURI,
-    });
     if (townResult.restoredHp > 0) {
       document.getElementById("townMessage").textContent =
         "町に戻ったのでHPが全回復したよ。準備を整えて、次の冒険へ。";
@@ -983,5 +928,6 @@ try {
   document.body.dataset.loadError = "true";
 }
 </script>
+<script type="module" src="./src/shared-layout.js"></script>
 </body>
 </html>
