@@ -130,8 +130,10 @@ function createNpcStage(current) {
   const portrait = document.createElement("img");
   portrait.src = npc.portrait;
   portrait.alt = npc.name;
-  portrait.loading = "eager";
+  // Portraits are decorative and should not delay the first usable screen.
+  portrait.loading = "lazy";
   portrait.decoding = "async";
+  portrait.fetchPriority = "low";
   portraitFrame.append(portrait);
 
   const dialogue = el("div", "wfq-npc-dialogue");
