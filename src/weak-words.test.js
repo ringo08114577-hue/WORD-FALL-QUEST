@@ -7,6 +7,9 @@ import {
   recordWeakWordMistake,
   removeWeakWordEntry,
   sortWeakWordEntries,
+  loadWeakWordEntries,
+  saveWeakWordEntries,
+  WEAK_WORDS_STORAGE_KEY,
 } from "./weak-words.js";
 
 const apple = WORD_CHALLENGES.find((word) => word.id === "apple");
@@ -61,4 +64,27 @@ test("未知の単語・重複・不正な回数や日時を保存データと�
 
 test("存在しない単語を追加しようとするとエラーになる", () => {
   assert.throws(() => recordWeakWordMistake([], { id: "unknown" }, 1), RangeError);
+});
+
+
+function memoryStorage() {
+  const values = new Map();
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+  };
+}
+
+test("苦手単語帳は専用保存先へ保存し、別ページから読み戻せる", () => {
+  const storage = memoryStorage();
+  const entries = recordWeakWordMistake([], apple, 1234);
+  assert.equal(saveWeakWordEntries(entries, storage).saved, true);
+  assert.deepEqual(loadWeakWordEntries(storage), entries);
+  assert.deepEqual(JSON.parse(storage.getItem(WEAK_WORDS_STORAGE_KEY)), entries);
+});
+
+test("苦手単語帳の保存データが壊れていてもページを開ける", () => {
+  const storage = memoryStorage();
+  storage.setItem(WEAK_WORDS_STORAGE_KEY, "{broken");
+  assert.deepEqual(loadWeakWordEntries(storage), []);
 });
