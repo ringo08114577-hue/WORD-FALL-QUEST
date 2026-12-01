@@ -179,7 +179,7 @@ export function getEnemyAbilityEffects(enemy) {
 }
 
 export function createEnemy(enemyId, {
-  floor = 1, dungeonId = DEFAULT_DUNGEON_ID,
+  floor = 1, dungeonId = DEFAULT_DUNGEON_ID, beginnerMode = false,
 } = {}) {
   const definition = Object.hasOwn(ENEMY_DEFINITIONS, enemyId)
     ? ENEMY_DEFINITIONS[enemyId]
@@ -189,7 +189,8 @@ export function createEnemy(enemyId, {
   const dungeon = getDungeon(dungeonId);
   if (!dungeon) throw new RangeError("登録されていないダンジョンです: " + dungeonId);
   const scaling = dungeon.enemyScaling ?? GAME_CONFIG.enemyScaling;
-  const beginnerScaling = floor === 1 ? dungeon.beginnerFloorScaling : null;
+  const beginnerScaling = beginnerMode === true && floor === 1
+    ? dungeon.beginnerFloorScaling : null;
   const difficulty = floor - 1;
   const enemy = {
     id: definition.id,
