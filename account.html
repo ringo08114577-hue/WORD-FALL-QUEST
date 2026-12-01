@@ -1,5 +1,42 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f2e7"><title>アカウント | WORD QUEST INFINITY</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const embeddedTutorial = params.get("tutorialFrame") === "1" || params.get("tutorial") === "1";
+  root.classList.add("wfq-booting");
+  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove("wfq-booting", "wfq-navigating");
+  }));
+  document.addEventListener("DOMContentLoaded", reveal, { once: true });
+  window.addEventListener("pageshow", reveal);
+  window.addEventListener("pagehide", () => root.classList.add("wfq-navigating"));
+  if (!embeddedTutorial) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const link = origin?.closest("a[href]");
+      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      let destination;
+      try { destination = new URL(link.href, location.href); } catch { return; }
+      if (destination.origin !== location.origin) return;
+      const current = new URL(location.href);
+      if (destination.pathname === current.pathname && destination.search === current.search) return;
+      root.classList.add("wfq-navigating");
+    }, true);
+  }
+})();
+</script>
+<style id="wfq-page-transition-guard">
+html.wfq-booting,html.wfq-navigating { background:#f1ecdf !important; }
+html.wfq-booting body,html.wfq-navigating body { visibility:hidden !important; }
+html.wfq-booting::before,html.wfq-navigating::before {
+  content:""; position:fixed; inset:0; z-index:2147483647;
+  background:#f1ecdf; pointer-events:none;
+}
+</style>
+<meta name="theme-color" content="#f6f2e7"><title>アカウント | WORD QUEST INFINITY</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,"Noto Sans JP",sans-serif;background:#0b1220;color:#eef4ff}*{box-sizing:border-box}body{margin:0;padding:18px 12px 30px;background:radial-gradient(circle at 50% 0%,rgba(56,117,201,.23),transparent 34rem),#0b1220}main{width:min(100%,620px);margin:auto}.back{color:#bfdbfe;text-decoration:none;font-size:.85rem;font-weight:800}.panel{margin-top:16px;padding:18px;border:1px solid #29384f;border-radius:16px;background:rgba(18,29,47,.96)}h1{font-size:1.6rem;margin:12px 0 5px}.muted{color:#9eacc2;font-size:.84rem;line-height:1.6}.status{margin:16px 0;padding:12px;border-radius:12px;background:#111d30;border:1px solid #314662;line-height:1.6}.status strong{display:block}.actions{display:grid;gap:10px;margin-top:16px}button{min-height:48px;padding:12px;border-radius:11px;border:1px solid #3b82f6;background:#2563eb;color:white;font-size:.9rem;font-weight:850}button.secondary{background:#22334c;border-color:#49617f}button:disabled{opacity:.5}.message{min-height:2.5em;margin-top:12px;color:#86efac;font-size:.82rem;white-space:pre-wrap}.warning{margin-top:18px;padding:12px;border-radius:10px;background:#332817;color:#f8d9a0;font-size:.78rem;line-height:1.55}
 .tutorial-return{display:block;width:100%;margin-top:16px;padding:14px 16px;border:1px solid #a88c57;border-radius:10px;background:linear-gradient(180deg,#3c7752,#28583b);color:#fff7df;text-align:center;text-decoration:none;font-size:.92rem;font-weight:900;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
