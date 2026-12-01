@@ -178,7 +178,16 @@ function createNpcStage(current) {
     return card;
   };
 
-  if (homeAdvice) stage.append(createAdviceCard(homeAdvice, false));
+  if (homeAdvice) {
+    const card = createAdviceCard(homeAdvice, false);
+    stage.append(card);
+    window.addEventListener("wfq:home-context-updated", () => {
+      const updated = getReceptionistAdvice(window.WFQ_HOME_CONTEXT ?? {});
+      if (lineIndex === 0) line.textContent = "「" + updated.greeting + "」";
+      lines[0] = updated.greeting;
+      card.replaceWith(createAdviceCard(updated, false));
+    });
+  }
   if (blacksmithAdvice) {
     const card = createAdviceCard(blacksmithAdvice, true);
     stage.append(card);
