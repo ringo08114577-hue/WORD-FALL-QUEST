@@ -66,14 +66,14 @@ test("アイテム欄の素材カードには1個売却とまとめ売却の操�
   assert.match(script, /saves\.save\(\)/);
 });
 
-test("ホームは共通NPC案内の下に冒険エリア・ステータス・準備メニューを配置する", () => {
+test("ホームは共通NPC案内の下に冒険エリア・ステータスを配置し、準備メニューは置かない", () => {
   const html = read("index.html");
   const shared = read("src/shared-layout.js");
   const scene = html.indexOf('class="world-scene"');
   const stats = html.indexOf('class="field-strip"');
-  const shortcuts = html.indexOf('class="shortcuts"');
   assert.match(html, /<main id="homePage">/);
-  assert.ok(scene >= 0 && scene < stats && stats < shortcuts);
+  assert.ok(scene >= 0 && scene < stats);
+  assert.doesNotMatch(html, /class="shortcuts"|冒険の準備|PREPARE YOURSELF|装備・道具/);
   assert.match(shared, /"index\.html": \{[\s\S]*?guild-receptionist\.webp/);
   assert.match(shared, /wfq:home-context-updated/);
   assert.match(html, /id="hpText"/);
@@ -87,14 +87,6 @@ test("ホームは共通NPC案内の下に冒険エリア・ステータス・�
   assert.match(html, /id="hpLine" role="progressbar"/);
   assert.match(html, /id="expLine" role="progressbar"/);
   assert.match(html, /冒険へ出発する/);
-  assert.match(html, /PREPARE YOURSELF/);
-  for (const id of ["prepEquipmentCheck", "prepSkillCheck", "prepPassiveCheck", "prepPotionCheck", "prepEquipmentSummary", "prepSkillSummary"]) {
-    assert.match(html, new RegExp('id="' + id + '"'));
-  }
-  assert.match(html, /EQUIPMENT_SLOTS, ITEM_DEFINITIONS/);
-  assert.match(html, /PASSIVE_SKILL_EQUIP_SLOT_COUNT, SKILL_EQUIP_SLOT_COUNT/);
-  assert.match(html, /item\?\.effect === "heal"/);
-  assert.match(html, /equippedSkills\.slice\(0, SKILL_EQUIP_SLOT_COUNT\)/);
   assert.match(html, /createAppSession/);
   assert.match(html, /session\.returnToTown\(\)/);
   assert.doesNotMatch(html, /guildTitle|talkButton|clerk-panel/);
@@ -104,19 +96,19 @@ test("ホームは共通NPC案内の下に冒険エリア・ステータス・�
 test("ホームは他ページと同じ共通ナビゲーションを使う", () => {
   const html = read("index.html");
   const shared = read("src/shared-layout.js");
-  for (const route of ["dungeons.html", "inventory.html", "skills.html"]) {
+  for (const route of ["dungeons.html", "inventory.html"]) {
     assert.ok(html.includes('href="./' + route + '"'), route + " home shortcut");
   }
   assert.match(html, /冒険へ出発する/);
-  assert.match(html, /装備・道具/);
-  assert.match(html, /スキル工房/);
   assert.match(html, /shared-layout\.css/);
   assert.match(html, /field-guide-theme\.css/);
   assert.match(html, /shared-layout\.js/);
-  for (const route of ["dungeons.html", "status.html", "skills.html", "shop.html", "crafting.html"]) {
+  for (const route of ["dungeons.html", "status.html", "shop.html", "crafting.html"]) {
     assert.ok(shared.includes('file: "' + route + '"'), route + " shared navigation");
   }
   assert.ok(shared.includes('file: "characters.html"'), "battle style is a facility item");
+  assert.ok(shared.includes('file: "skills.html"'), "skill workshop is a facility item");
+  assert.match(shared, /label: "スキル工房", note: "技の装備・強化・進化"/);
   assert.ok(shared.includes('label: "戦闘スタイル"'), "battle style has a clear facility label");
   for (const route of ["weak-words.html", "settings.html", "account.html"]) {
     assert.ok(shared.includes('file: "' + route + '"'), route + " shared facility menu");
