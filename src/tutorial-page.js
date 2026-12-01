@@ -451,12 +451,19 @@ function handleFrameClick(event) {
   const target = event.target;
   if (!target || typeof target.closest !== "function" || phase !== "facility") return;
   const step = facilitySteps[facilityIndex];
-  if (!step || step.action !== "tap") return;
-  if (!target.closest(step.selector)) return;
+  const isExpectedTarget = step?.action === "tap" && target.closest(step.selector);
 
-  // Keep the guide in control of the route: let the page finish its own click
-  // handlers (for example, closing the facility drawer), then load the next
-  // real page or highlight the next control.
+  // Facility pages are view-only during the tour. Block purchases, crafting,
+  // equipment changes, account actions, and other controls unless they are
+  // the single highlighted navigation target for this step.
+  if (!isExpectedTarget) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+
+  // Let the page finish its own click handlers (for example, closing the
+  // facility drawer), then load the next real page or highlight the next control.
   const nextIndex = facilityIndex + 1;
   const isLink = Boolean(target.closest("a[href]"));
   if (isLink) event.preventDefault();
