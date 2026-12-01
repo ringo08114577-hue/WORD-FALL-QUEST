@@ -361,18 +361,28 @@ test("英語バトル画面の主人公画像は全画面サイズで一回り�
 });
 
 
-test("正しい選択を間違えた単語だけ苦手単語帳に保存し、単なるタイプミスは記録しない", () => {
+test("バトルの選択ミスと表示外キー入力を苦手単語帳へ記録する", () => {
   assert.ok(html.includes('from "./src/weak-words.js"'));
   assert.ok(html.includes("isValidWeakWordEntries"));
+  assert.ok(html.includes("loadWeakWordEntries"));
+  assert.ok(html.includes("saveWeakWordEntries"));
   assert.ok(html.includes("weakWords,"));
   const handlerStart = html.indexOf("function handleWordEvents(events)");
   const handlerEnd = html.indexOf('$("inventoryItems").addEventListener', handlerStart);
-  const handler = html.slice(handlerStart, handlerEnd > handlerStart ? handlerEnd : handlerStart + 1800);
+  const handler = html.slice(handlerStart, handlerEnd > handlerStart ? handlerEnd : handlerStart + 2200);
   assert.ok(handler.includes('event.type === "wrong"'));
-  assert.ok(handler.includes("recordWeakWordMistake(weakWords, getCurrentChallenge(wordState))"));
+  assert.ok(handler.includes("recordWeakWordForCurrentChallenge()"));
+  const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge()");
+  const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
+  const helper = html.slice(helperStart, helperEnd);
+  assert.ok(helper.includes("getCurrentChallenge(wordState)"));
+  assert.ok(helper.includes("saveWeakWordEntries(weakWords)"));
   const typingStart = html.indexOf("function typeSpellingLetter(rawLetter)");
   const typingEnd = html.indexOf("function showTypingMistake", typingStart);
-  assert.doesNotMatch(html.slice(typingStart, typingEnd), /recordWeakWordMistake/);
+  const typing = html.slice(typingStart, typingEnd);
+  assert.match(typing, /selection\.status === "not-choice"[\s\S]*?recordWeakWordForCurrentChallenge\(\)/);
+  assert.match(typing, /saveProgress\(\)/);
+  assert.match(typing, /tutorialBattle/);
 });
 
 test("勝利後は経験値・ゴールド・素材・回復アイテムを分けた獲得報酬を表示する", () => {
