@@ -468,11 +468,17 @@ test("敵を倒すと素材が一度だけ所持品に追加され、戦闘メ�
     { itemId: "slime-gel", quantity: 1 },
     { itemId: "green-slime-moss-mucus", quantity: 1 },
     { itemId: "slime-core", quantity: 1 },
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
   ]);
   assert.equal(store.getState().inventory.items["slime-gel"], 1);
   assert.equal(store.getState().inventory.items["green-slime-moss-mucus"], 1);
   assert.equal(store.getState().inventory.items["slime-core"], 1);
+  assert.equal(store.getState().inventory.items["small-potion"], 3);
+  assert.equal(store.getState().inventory.items["large-potion"], 1);
   assert.match(result.message, /グリーンスライムのゼリー ×1/);
+  assert.match(result.message, /回復薬 ×1/);
+  assert.match(result.message, /大きな回復薬 ×1/);
   assert.ok(store.getState().actionLog.some((entry) =>
     entry.message.includes("グリーンスライムのドロップ") &&
     entry.message.includes(ITEM_DEFINITIONS["slime-gel"].name)));
@@ -495,7 +501,7 @@ test("ドロップ抽選に外れた敵は素材を追加しない", () => {
 
   assert.deepEqual(result.drops, []);
   assert.equal(store.getState().inventory.items["slime-gel"], 0);
-  assert.doesNotMatch(result.message, /素材ドロップ/);
+  assert.doesNotMatch(result.message, /ドロップ！/);
 });
 
 
