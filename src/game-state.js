@@ -204,7 +204,7 @@ function equipItem(state, action, requiredSlot = null) {
       ...state.player,
       maxHp,
       hp: state.phase === GAME_PHASE.DEFEAT
-        ? Math.max(0, Math.min(maxHp, maxHp - missingHp))
+        ? 0
         : Math.max(1, Math.min(maxHp, maxHp - missingHp)),
       attackPower: state.player.baseAttackPower + bonuses.attackBonus,
       magicPower: state.player.baseMagicPower + bonuses.magicBonus,
