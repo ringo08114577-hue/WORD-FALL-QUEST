@@ -17,6 +17,7 @@ const MOBILE_NAV_ITEMS = Object.freeze(NAV_ITEMS.slice(0, 4));
 const FACILITY_ITEMS = Object.freeze([
   { href: "./shop.html", file: "shop.html", icon: "shop", label: "ショップ", note: "道具・武器を購入" },
   { href: "./crafting.html", file: "crafting.html", icon: "forge", label: "鍛冶屋", note: "素材から装備を作成" },
+  { href: "./characters.html", file: "characters.html", icon: "character", label: "戦闘スタイル", note: "戦い方を切り替える" },
 ]);
 
 const NPC_PAGES = Object.freeze({
