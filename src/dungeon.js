@@ -360,7 +360,11 @@ export function createDungeonController(
       }
       if (savedGameState.phase === GAME_PHASE.TITLE || !savedGameState.enemy) return false;
 
-      const expected = createEnemy(ids[data.enemyIndex], { floor: data.floor });
+      const expected = createEnemy(ids[data.enemyIndex], {
+        floor: data.floor,
+        dungeonId: savedDungeonId,
+        beginnerMode: version === CURRENT_ENCOUNTER_SET_VERSION,
+      });
       const actual = savedGameState.enemy;
       if (actual.id !== expected.id || actual.maxHp !== expected.maxHp ||
           actual.attackPower !== expected.attackPower ||
