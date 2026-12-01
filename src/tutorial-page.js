@@ -17,66 +17,198 @@ const progressFill = document.getElementById("guideProgressFill");
 const continueButton = document.getElementById("continueTutorial");
 const skipButton = document.getElementById("skipTutorial");
 
+const homeBackSelector = [
+  '.topline .back[href="./index.html"]',
+  '.topline .back-link[href="./index.html"]',
+  'main > .back[href="./index.html"]',
+  '.back-home[href="./index.html"]',
+  '.character-footer a[href="./index.html"]',
+].join(", ");
+
 const facilitySteps = [
   {
     page: "index.html",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
-    title: "街の施設を開こう",
-    description: "ホーム画面の「施設」ボタンを押すと、ショップや鍛冶屋、戦闘スタイルなどの施設一覧が開くよ。",
-    hint: "光っている「施設」ボタンを実際にタップしてね。",
+    title: "街の施設メニューを開こう",
+    description: "ホーム画面の「施設」を押すと、街で利用できる施設の一覧が開くよ。施設を使いたいときは、まずここから行き先を選ぼう。",
+    hint: "光っている「施設」を実際にタップして、一覧を開いてね。",
     action: "tap",
   },
   {
     page: "index.html",
     selector: '.wfq-drawer-link[href="./shop.html"]',
-    title: "ショップへ移動してみよう",
-    description: "施設一覧には、冒険に必要な道具を買えるショップがあるよ。まずはショップを開いてみよう。",
+    title: "ショップへ行ってみよう",
+    description: "施設一覧から「ショップ」を選ぶと、お店の画面へ移動できるよ。まずは場所を覚えておこう。",
     hint: "施設一覧の「ショップ」をタップしてね。",
     action: "tap",
   },
   {
     page: "shop.html",
-    selector: "#facilityContent",
-    title: "ショップで道具を準備",
-    description: "ここでは回復薬や装備を購入できるよ。アイテムの種類を切り替えて、必要なものを選ぶ仕組みになっているんだ。",
-    hint: "今回は購入しなくて大丈夫。画面を確認したら次へ進もう。",
-    action: "next",
-    nextPage: "crafting.html",
+    selector: homeBackSelector,
+    title: "ショップは道具や装備を買う場所",
+    description: "回復薬などの道具や、武器・盾・防具をゴールドで購入できる場所だよ。品ぞろえを見て、冒険前に必要なものを準備するときに使おう。今回は購入ボタンを押さなくて大丈夫。",
+    hint: "光っている「ホームへ戻る」を押して、ホームへ戻ろう。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: ".wfq-mobile-more, .wfq-more-trigger",
+    title: "次は鍛冶屋へ",
+    description: "ホームに戻ったら、もう一度「施設」を開こう。今度は素材から装備を作る鍛冶屋へ行ってみるよ。",
+    hint: "「施設」をタップして一覧を開いてね。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: '.wfq-drawer-link[href="./crafting.html"]',
+    title: "鍛冶屋を選ぼう",
+    description: "鍛冶屋も同じ施設一覧から行けるよ。素材を集めたあとに、ここで装備を作るんだ。",
+    hint: "「鍛冶屋」をタップしてね。",
+    action: "tap",
   },
   {
     page: "crafting.html",
-    selector: "#facilityContent",
-    title: "鍛冶屋で装備を作成",
-    description: "魔物から集めた素材とゴールドを使って装備を作れるよ。強い装備ほど、珍しい素材が必要になるんだ。",
-    hint: "レシピや必要素材を確認してみよう。",
-    action: "next",
-    nextPage: "characters.html",
+    selector: homeBackSelector,
+    title: "鍛冶屋は素材から装備を作る場所",
+    description: "ダンジョンで集めた魔物の素材とゴールドを使い、武器や防具などを作成できるよ。レシピで必要素材を確かめて、足りない分を冒険で集めよう。今回は作成ボタンを押さず、画面を見るだけでOK。",
+    hint: "「ホームへ戻る」を押して、次の施設を見に行こう。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: ".wfq-mobile-more, .wfq-more-trigger",
+    title: "戦闘スタイルの場所を確認",
+    description: "ホームへ戻ったら「施設」を開こう。キャラクターの戦い方を切り替える場所も、この一覧にあるよ。",
+    hint: "「施設」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: '.wfq-drawer-link[href="./characters.html"]',
+    title: "戦闘スタイルを選ぼう",
+    description: "「戦闘スタイル」を選ぶと、キャラクター一覧の画面へ移動するよ。",
+    hint: "「戦闘スタイル」をタップしてね。",
+    action: "tap",
   },
   {
     page: "characters.html",
-    selector: "#characterGrid",
-    title: "戦闘スタイルを選ぶ",
-    description: "ここでキャラクターを切り替えられるよ。スタイルごとに得意な戦い方や専用スキルが違うんだ。",
-    hint: "チュートリアル中は変更しなくてOK。カードを見てみよう。",
-    action: "next",
-    nextPage: "dungeons.html",
+    selector: homeBackSelector,
+    title: "戦闘スタイルは戦い方を選ぶ場所",
+    description: "キャラクターごとに得意な戦い方や専用スキルが違うよ。冒険前に自分のスタイルを選び、必要なら町に戻って変更しよう。今回はキャラクターを切り替えなくて大丈夫。",
+    hint: "「ホームへ戻る」を押して、ホームへ戻ろう。",
+    action: "tap",
   },
   {
-    page: "dungeons.html",
-    selector: "#dungeonPage .dungeon-grid",
-    title: "冒険するダンジョンを選択",
-    description: "ダンジョンごとに出現する魔物や素材が異なるよ。挑戦する場所と階層を選んで冒険に出発するんだ。",
-    hint: "ここでは選択しなくて大丈夫。次へ進もう。",
-    action: "next",
-    nextPage: "index.html?tutorialFrame=1",
+    page: "index.html",
+    selector: ".wfq-mobile-more, .wfq-more-trigger",
+    title: "苦手単語帳も施設一覧から",
+    description: "もう一度「施設」を開こう。バトルで間違えた英単語を復習する場所も用意されているよ。",
+    hint: "「施設」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: '.wfq-drawer-link[href="./weak-words.html"]',
+    title: "苦手単語帳を選ぼう",
+    description: "施設一覧の「苦手単語帳」を押すと、復習ページへ移動できるよ。",
+    hint: "「苦手単語帳」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "weak-words.html",
+    selector: homeBackSelector,
+    title: "苦手単語帳は復習する場所",
+    description: "バトルで間違えた単語がここに記録されるよ。意味や正解を確認して覚え直し、覚えた単語はリストから卒業させられるんだ。英語の力を伸ばしたいときに活用しよう。",
+    hint: "「ホームへ戻る」を押して、次の施設へ進もう。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: ".wfq-mobile-more, .wfq-more-trigger",
+    title: "ゲーム設定の場所を確認",
+    description: "次は「施設」を開いて、遊びやすさを調整するゲーム設定へ行ってみよう。",
+    hint: "「施設」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: '.wfq-drawer-link[href="./settings.html"]',
+    title: "ゲーム設定を選ぼう",
+    description: "施設一覧の「ゲーム設定」から、演出やチュートリアルの設定を確認できるよ。",
+    hint: "「ゲーム設定」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "settings.html",
+    selector: homeBackSelector,
+    title: "ゲーム設定は遊び方を調整する場所",
+    description: "タップ時の光り方などの演出を自分に合わせて変更できるよ。このページから施設編・バトル編のチュートリアルをいつでも見直せるんだ。今回は設定を変えずに戻ろう。",
+    hint: "「ホームへ戻る」を押して、ホームへ戻ろう。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: ".wfq-mobile-more, .wfq-more-trigger",
+    title: "最後にアカウントの場所",
+    description: "施設一覧にはアカウント管理もあるよ。最後に場所だけ確認しよう。",
+    hint: "「施設」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: '.wfq-drawer-link[href="./account.html"]',
+    title: "アカウントを選ぼう",
+    description: "「アカウント」から、ゲストプレイやGoogle連携、クラウドセーブの状態を確認できるよ。",
+    hint: "「アカウント」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "account.html",
+    selector: homeBackSelector,
+    title: "アカウントはセーブを守る場所",
+    description: "ゲストデータの状態やGoogleアカウント連携、クラウドへの保存・復元を管理する画面だよ。端末を変えるときやデータを守りたいときに確認しよう。今回はログインや保存操作はしなくて大丈夫。",
+    hint: "「ホームへ戻る」を押して、ホームへ戻ろう。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: 'a.shortcut[href="./inventory.html"]',
+    title: "装備・道具はホームからも開ける",
+    description: "「冒険の準備」にある「装備・道具」から、アイテム画面へ直接移動できるよ。施設メニューとは別の、ホームのショートカットも覚えておこう。",
+    hint: "「装備・道具」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "inventory.html",
+    selector: homeBackSelector,
+    title: "装備・道具は持ち物を管理する場所",
+    description: "持っている武器・防具・回復薬・素材を種類ごとに確認できるよ。装備の付け替えや道具の確認、素材の売却もここから行うんだ。今回はアイテムを使ったり、売ったりせずに戻ろう。",
+    hint: "「ホームへ戻る」を押して、最後の案内へ進もう。",
+    action: "tap",
+  },
+  {
+    page: "index.html",
+    selector: 'a.shortcut[href="./skills.html"]',
+    title: "スキル工房もホームから開ける",
+    description: "「冒険の準備」にある「スキル工房」から、技の管理画面へ移動できるよ。",
+    hint: "「スキル工房」をタップしてね。",
+    action: "tap",
+  },
+  {
+    page: "skills.html",
+    selector: homeBackSelector,
+    title: "スキル工房は技を整える場所",
+    description: "バトルで使う通常スキルやパッシブスキルを装備したり、ゴールドや素材を使って強化・進化させたりできるよ。キャラクターごとの技もここで確認しよう。今回は変更せずに戻ろう。",
+    hint: "「ホームへ戻る」を押して、ホームへ戻ろう。",
+    action: "tap",
   },
   {
     page: "index.html",
     selector: ".world-scene",
     title: "施設編クリア！",
-    description: "ホームでは冒険の準備や現在のステータスを確認できるよ。施設で装備や技を整えたら、ここから冒険へ出発しよう。",
-    hint: "基本の施設案内はここまで。次は実際のバトルを体験しよう。",
-    action: "next",
+    description: "これで街の施設と、ホームから直接開く準備メニューの場所が分かったね。施設では買う・作る・変更することができるけれど、チュートリアルでは場所と役割を覚えるだけで十分だよ。",
+    hint: "次は訓練用の戦闘で、実際のバトルを体験しよう。",
+    action: "complete",
     nextLabel: "バトル編へ",
     nextAction: "battle",
   },
@@ -317,12 +449,32 @@ function pollBattleState() {
 
 function handleFrameClick(event) {
   const target = event.target;
-  if (!target || typeof target.closest !== "function") return;
-  if (phase === "facility") {
-    if (facilityIndex === 0 && target.closest(".wfq-mobile-more, .wfq-more-trigger")) {
-      window.setTimeout(() => setFacilityStep(1), 120);
-    }
-    return;
+  if (!target || typeof target.closest !== "function" || phase !== "facility") return;
+  const step = facilitySteps[facilityIndex];
+  if (!step || step.action !== "tap") return;
+  if (!target.closest(step.selector)) return;
+
+  // Keep the guide in control of the route: let the page finish its own click
+  // handlers (for example, closing the facility drawer), then load the next
+  // real page or highlight the next control.
+  const nextIndex = facilityIndex + 1;
+  const isLink = Boolean(target.closest("a[href]"));
+  if (isLink) event.preventDefault();
+  window.setTimeout(() => setFacilityStep(nextIndex), 0);
+}
+
+function revealTutorialBackLinks() {
+  const doc = frameDocument();
+  if (!doc) return;
+  const selector = [
+    '.topline .back[href="./index.html"]',
+    '.topline .back-link[href="./index.html"]',
+    'main > .back[href="./index.html"]',
+    '.back-home[href="./index.html"]',
+    '.character-footer a[href="./index.html"]',
+  ].join(", ");
+  for (const link of doc.querySelectorAll(selector)) {
+    link.hidden = false;
   }
 }
 
@@ -342,9 +494,7 @@ function installFrameListeners() {
 function handleContinue() {
   if (phase === "facility") {
     const step = facilitySteps[facilityIndex];
-    if (step.nextPage) {
-      setFacilityStep(facilityIndex + 1);
-    } else if (step.nextAction === "battle" && welcomeMode) {
+    if (step?.nextAction === "battle" && welcomeMode) {
       startBattleTutorial();
     } else {
       finishTutorial();
@@ -356,13 +506,19 @@ function handleContinue() {
 
 frame.addEventListener("load", () => {
   boundDocument = null;
+  if (phase === "facility") revealTutorialBackLinks();
   installFrameListeners();
-  if (phase === "facility" && facilityIndex === 1 && framePage() === "shop.html") {
-    setFacilityStep(2);
-  } else {
-    const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
-    if (step) window.setTimeout(() => updateSpotlight(step.selector), 120);
+
+  const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
+  if (step) {
+    const expectedPage = phase === "facility" ? step.page : "battle.html";
+    if (framePage() !== expectedPage) {
+      frame.src = "./" + expectedPage;
+      return;
+    }
+    window.setTimeout(() => updateSpotlight(step.selector), 120);
   }
+
   if (phase === "battle") {
     const doc = frameDocument();
     const nav = doc?.querySelector(".battle-nav-links");
