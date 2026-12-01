@@ -1,5 +1,42 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f2e7"><title>WORD QUEST INFINITY | ショップ</title><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const embeddedTutorial = params.get("tutorialFrame") === "1" || params.get("tutorial") === "1";
+  root.classList.add("wfq-booting");
+  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove("wfq-booting", "wfq-navigating");
+  }));
+  document.addEventListener("DOMContentLoaded", reveal, { once: true });
+  window.addEventListener("pageshow", reveal);
+  window.addEventListener("pagehide", () => root.classList.add("wfq-navigating"));
+  if (!embeddedTutorial) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const link = origin?.closest("a[href]");
+      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      let destination;
+      try { destination = new URL(link.href, location.href); } catch { return; }
+      if (destination.origin !== location.origin) return;
+      const current = new URL(location.href);
+      if (destination.pathname === current.pathname && destination.search === current.search) return;
+      root.classList.add("wfq-navigating");
+    }, true);
+  }
+})();
+</script>
+<style id="wfq-page-transition-guard">
+html.wfq-booting,html.wfq-navigating { background:#f1ecdf !important; }
+html.wfq-booting body,html.wfq-navigating body { visibility:hidden !important; }
+html.wfq-booting::before,html.wfq-navigating::before {
+  content:""; position:fixed; inset:0; z-index:2147483647;
+  background:#f1ecdf; pointer-events:none;
+}
+</style>
+<meta name="theme-color" content="#f6f2e7"><title>WORD QUEST INFINITY | ショップ</title><style>
     :root{color-scheme:dark;font-family:Inter,"Noto Sans JP",system-ui,sans-serif;background:#0b1220;color:#eef4ff}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px 10px 28px;background:radial-gradient(circle at 50% 0%,rgba(56,117,201,.23),transparent 38rem),#0b1220}
     main{width:min(100%,900px);margin:0 auto}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
