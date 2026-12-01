@@ -8,6 +8,7 @@
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
   const embeddedTutorial = params.get("tutorialFrame") === "1" || params.get("tutorial") === "1";
+  if (embeddedTutorial) return;
   root.classList.add("wfq-booting");
   const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     root.classList.remove("wfq-booting", "wfq-navigating");
