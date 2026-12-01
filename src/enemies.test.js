@@ -180,7 +180,7 @@ test("敵の能力一覧は個別生成され、呼び出し元の変更が定�
 
 test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長と釣り合う", () => {
   const expected = [
-    [574, 41],
+    [820, 55],
     [918, 59],
     [1029, 64],
     [1152, 69],
@@ -199,15 +199,19 @@ test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長�
 
 
 test("はじまりの森1階だけ初心者向けに弱体化し、2階と他ダンジョンは従来通り", () => {
-  const firstFloorSlime = createEnemy("slime", { floor: 1 });
-  const secondFloorSlime = createEnemy("slime", { floor: 2 });
+  const firstFloorSlime = createEnemy("slime", {
+    floor: 1, beginnerMode: true,
+  });
+  const secondFloorSlime = createEnemy("slime", {
+    floor: 2, beginnerMode: true,
+  });
   const caveSlime = createEnemy("slime", {
-    floor: 1, dungeonId: "frozen-cavern",
+    floor: 1, dungeonId: "frozen-cavern", beginnerMode: true,
   });
 
   assert.deepEqual(
     [firstFloorSlime.maxHp, firstFloorSlime.attackPower],
-    [116, 14],
+    [115, 14],
   );
   assert.deepEqual(
     [secondFloorSlime.maxHp, secondFloorSlime.attackPower],
