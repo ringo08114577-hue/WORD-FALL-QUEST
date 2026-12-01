@@ -634,8 +634,8 @@ test("新規登録後は初回チュートリアルを表示し、設定から2�
   assert.match(tutorial, /tutorial-page\.js/);
   assert.match(tutorialPage, /TUTORIAL_CONTENT/);
   assert.match(tutorialPage, /wordQuestInfinityTutorialPending/);
-  assert.equal(content.includes("施設編"), true);
-  assert.equal(content.includes("バトル編"), true);
-  assert.equal(content.includes("次の技を選ぶ"), true);
+  assert.equal(content.includes("街の施設はメニューから"), true);
+  assert.equal(content.includes("次の技と回復のタイミング"), true);
+  assert.equal(content.includes("5つのレーン"), true);
   assert.equal(content.includes("宝箱"), true);
 });
