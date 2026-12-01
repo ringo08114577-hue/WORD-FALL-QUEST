@@ -741,7 +741,7 @@
     const TICK_MS = 100;
     const SPAWN_INTERVAL_MS = 900;
     const WAVE_RESPAWN_INTERVAL_MS = 250;
-    const ENEMY_ATTACK_INTERVAL_MS = tutorialBattle ? 30000 : 9000;
+    const ENEMY_ATTACK_INTERVAL_MS = 9000;
     const BOSS_ATTACK_INTERVAL_MS = 7000;
 
     let wordState = createWordBattleState();
@@ -844,7 +844,8 @@
         }
       },
     });
-    const initialSave = tutorialBattle ? { loaded: false, reason: "tutorial-mode" } : saveController.load();
+    if (tutorialBattle) saveController.load = () => ({ loaded: false, reason: "tutorial-mode" });
+    const initialSave = saveController.load();
     // Resume battles saved by older versions while the pause feature existed.
     const resumedLegacyPause = initialSave.loaded &&
       store.getState().phase === GAME_PHASE.PAUSED;
@@ -1580,6 +1581,7 @@
     }
 
     function getEnemyAttackInterval(state = store.getState()) {
+      if (tutorialBattle) return 30000;
       return state.enemy?.isBoss ? BOSS_ATTACK_INTERVAL_MS : ENEMY_ATTACK_INTERVAL_MS;
     }
 
