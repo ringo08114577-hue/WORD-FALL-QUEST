@@ -38,6 +38,7 @@ test("通常敵の素材抽選は従来どおりで、回復アイテムは別�
   ]);
   assert.deepEqual(resolveEnemyDrops("poison-mushroom", () => 0).map((entry) => entry.itemId), [
     "poison-mushroom-cap", "poison-mushroom-mycelium", "poison-mushroom-toxic-spore",
+    "small-potion", "large-potion",
   ]);
 });
 
