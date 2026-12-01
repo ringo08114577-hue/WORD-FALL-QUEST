@@ -271,6 +271,8 @@ let phase = mode === "battle" ? "battle" : "facility";
 let facilityIndex = 0;
 let battleStage = "start";
 let boundDocument = null;
+let frameMutationObserver = null;
+let spotlightUpdateQueued = false;
 let hpBeforeHeal = null;
 
 function safeStorage(action, key, value) {
@@ -322,6 +324,16 @@ function findVisibleTarget(selector) {
     return style.display !== "none" && style.visibility !== "hidden" &&
       rect.width > 0 && rect.height > 0;
   }) ?? null;
+}
+
+function scheduleSpotlightUpdate() {
+  if (spotlightUpdateQueued) return;
+  spotlightUpdateQueued = true;
+  window.requestAnimationFrame(() => {
+    spotlightUpdateQueued = false;
+    const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
+    if (step) updateSpotlight(step.selector);
+  });
 }
 
 function pointArrow(x, y, dx, dy) {
@@ -446,9 +458,12 @@ function renderGuide(config, chapterText, stepCount, stepTotal, selector) {
   const percent = Math.round(stepCount / stepTotal * 100);
   progressFill.style.width = percent + "%";
   progress.setAttribute("aria-valuenow", String(percent));
-  continueButton.hidden = config.action !== "next" && config.action !== "complete";
+  continueButton.hidden = config.action !== "next" && config.action !== "complete" &&
+    !(phase === "facility" && config.action === "tap");
   continueButton.textContent = config.nextLabel ||
-    (config.action === "complete" ? "完了してホームへ" : "次へ進む");
+    (phase === "facility" && config.action === "tap"
+      ? "操作できないときは次へ"
+      : config.action === "complete" ? "完了してホームへ" : "次へ進む");
   skipButton.textContent = returnToSettings ? "終了して設定へ戻る" : "スキップしてホームへ";
   spotlight.style.display = "none";
   arrow.style.display = "none";
@@ -470,6 +485,7 @@ function setFacilityStep(index) {
     frame.src = "./" + step.page;
   } else {
     window.setTimeout(() => updateSpotlight(step.selector), 120);
+    window.setTimeout(() => updateSpotlight(step.selector), 520);
   }
 }
 
@@ -536,28 +552,34 @@ function pollBattleState() {
 }
 
 function handleFrameClick(event) {
-  const target = event.target;
-  if (!target || typeof target.closest !== "function" || phase !== "facility") return;
-  const step = facilitySteps[facilityIndex];
-  const isExpectedTarget = step?.action === "tap" && target.closest(step.selector);
+  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+  const target = path.find((node) => node && typeof node.closest === "function") ??
+    (event.target && typeof event.target.closest === "function" ? event.target : null);
+  if (!target || phase !== "facility") return;
 
-  // Facility pages are view-only during the tour. Block purchases, crafting,
-  // equipment changes, account actions, and other controls unless they are
-  // the single highlighted navigation target for this step.
-  if (!isExpectedTarget) {
+  const step = facilitySteps[facilityIndex];
+  let expectedTarget = null;
+  if (step?.action === "tap") {
+    try {
+      expectedTarget = target.closest(step.selector);
+    } catch {
+      expectedTarget = null;
+    }
+  }
+
+  // Keep the page safe during the tour, but do not depend on the highlight
+  // being visible for the escape button in the guide to remain usable.
+  if (!expectedTarget) {
     event.preventDefault();
     event.stopImmediatePropagation();
     return;
   }
 
-  // Let the page finish its own click handlers (for example, closing the
-  // facility drawer), then load the next real page or highlight the next control.
   const nextIndex = facilityIndex + 1;
   const isLink = Boolean(target.closest("a[href]"));
   if (isLink) event.preventDefault();
   window.setTimeout(() => setFacilityStep(nextIndex), 0);
 }
-
 function revealTutorialBackLinks() {
   const doc = frameDocument();
   if (!doc) return;
@@ -576,20 +598,29 @@ function revealTutorialBackLinks() {
 function installFrameListeners() {
   const doc = frameDocument();
   if (!doc || doc === boundDocument) return;
+  frameMutationObserver?.disconnect();
   boundDocument = doc;
   doc.addEventListener("click", handleFrameClick, true);
-  doc.addEventListener("scroll", () => {
-    window.requestAnimationFrame(() => {
-      const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
-      if (step) updateSpotlight(step.selector);
+  doc.addEventListener("scroll", scheduleSpotlightUpdate, true);
+  frame.contentWindow.addEventListener("resize", scheduleSpotlightUpdate, { passive: true });
+
+  if (doc.documentElement && frame.contentWindow.MutationObserver) {
+    frameMutationObserver = new frame.contentWindow.MutationObserver(scheduleSpotlightUpdate);
+    frameMutationObserver.observe(doc.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden", "aria-hidden", "aria-expanded"],
     });
-  }, true);
+  }
 }
 
 function handleContinue() {
   if (phase === "facility") {
     const step = facilitySteps[facilityIndex];
-    if (step?.nextAction === "battle" && welcomeMode) {
+    if (step?.action === "tap") {
+      setFacilityStep(facilityIndex + 1);
+    } else if (step?.nextAction === "battle" && welcomeMode) {
       startBattleTutorial();
     } else {
       finishTutorial();
