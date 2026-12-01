@@ -188,14 +188,13 @@ test("苦手単語帳は古いセーブデータに苦手単語の項目がな�
 });
 
 
-test("新しい苦手単語リストは古いセーブの空リストで上書きされない", () => {
+test("アカウント別セーブの苦手単語は古い共有ブラウザーキャッシュより優先する", () => {
   const storage = memoryStorage();
   const first = createAppSession({ storage });
   first.recordWeakWordMistake({ id: "apple" }, 1234);
 
-  const snapshot = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
-  snapshot.extra.weakWords = [];
-  storage.setItem("word-fall-quest.save.v1", JSON.stringify(snapshot));
+  // Simulate another account's stale, empty dedicated cache on the same device.
+  storage.setItem("word-quest-infinity.weak-words.v1", "[]");
 
   const restored = createAppSession({ storage });
   assert.equal(restored.initialLoad.loaded, true);
