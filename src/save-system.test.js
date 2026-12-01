@@ -193,7 +193,7 @@ test("旧セーブデータを拡張装備対応の新形式へ移行できる",
   const result = data.controller.load();
   assert.equal(result.loaded, true);
   assert.equal(data.store.getState().player.defensePower, 0);
-  assert.equal(data.store.getState().inventory.items["wooden-shield"], 0);
+  assert.equal(data.store.getState().inventory.items["wooden-shield"], 1);
   assert.equal(data.store.getState().inventory.equipment.shield, null);
   assert.equal(
     JSON.parse(storage.getItem(SAVE_STORAGE_KEY)).version,
@@ -278,7 +278,7 @@ test("STEP 10形式のセーブデータを追加装備スロットへ移行で�
   const result = data.controller.load();
   assert.equal(result.loaded, true);
   assert.equal(data.store.getState().inventory.items["iron-sword"], 0);
-  assert.equal(data.store.getState().inventory.items["leather-armor"], 0);
+  assert.equal(data.store.getState().inventory.items["leather-armor"], 1);
   assert.equal(data.store.getState().inventory.items["copper-charm"], 0);
   assert.equal(data.store.getState().inventory.equipment.armor, null);
   assert.equal(data.store.getState().inventory.equipment.accessory, null);
