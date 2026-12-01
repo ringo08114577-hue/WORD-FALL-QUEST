@@ -38,6 +38,28 @@
     .battle-status > .panel-title h2 { font-size:.82rem; }
     .battle-status .message { margin:3px 0 5px; font-size:.76rem; }
     .battle-status .progression { margin:2px 0 5px; }
+    .reward-summary {
+      padding:10px; margin:6px 0;
+      border-color:rgba(74,150,117,.48);
+      background:linear-gradient(145deg,rgba(20,48,42,.96),rgba(18,29,47,.96));
+    }
+    .reward-summary[hidden] { display:none; }
+    .reward-summary .panel-title { margin-bottom:7px; }
+    .reward-summary .panel-title h2 { font-size:.86rem; }
+    .reward-summary-caption { color:#9ed9ba; font-size:.64rem; font-weight:800; }
+    .reward-summary-metrics { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .reward-summary-metric {
+      display:flex; flex-direction:column; gap:2px; min-width:0;
+      padding:7px 8px; border:1px solid rgba(134,196,164,.17);
+      border-radius:9px; background:rgba(9,25,25,.5);
+    }
+    .reward-summary-metric span { color:#9eb6b1; font-size:.61rem; font-weight:800; letter-spacing:.08em; }
+    .reward-summary-metric strong { color:#dcfce7; font-size:.92rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .reward-summary-groups { display:grid; gap:5px; margin-top:8px; }
+    .reward-summary-group { display:grid; grid-template-columns:72px minmax(0,1fr); gap:7px; padding-top:5px; border-top:1px solid rgba(134,196,164,.13); }
+    .reward-summary-label { color:#9eb6b1; font-size:.66rem; font-weight:850; }
+    .reward-summary-value { min-width:0; color:#e2e8f0; font-size:.68rem; line-height:1.4; overflow-wrap:anywhere; }
+    .reward-summary-help { margin:7px 0 0; color:#91a4be; font-size:.62rem; line-height:1.35; }
     .question-panel { padding:8px 10px; margin:5px 0; }
     h2 { margin:0; font-size:.95rem; }
     .phase {
@@ -602,6 +624,18 @@
         </div>
       </div>
     </section>
+    <section class="panel reward-summary" id="rewardSummary" aria-label="獲得報酬" aria-live="polite" hidden>
+      <div class="panel-title">
+        <h2><span data-game-icon="reward" aria-hidden="true"></span> 獲得報酬</h2>
+        <span class="reward-summary-caption" id="rewardSummaryCaption">今回の討伐報酬</span>
+      </div>
+      <div class="reward-summary-metrics">
+        <div class="reward-summary-metric"><span>EXPERIENCE</span><strong id="rewardExperience">EXP +0</strong></div>
+        <div class="reward-summary-metric"><span>GOLD</span><strong id="rewardGold">なし</strong></div>
+      </div>
+      <div class="reward-summary-groups" id="rewardSummaryGroups"></div>
+      <p class="reward-summary-help" id="rewardSummaryHelp"></p>
+    </section>
     <section class="panel" aria-label="回復アイテム">
       <div class="panel-title">
         <h2><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム</h2>
@@ -954,6 +988,121 @@
       system: "記録",
     };
 
+    function getRewardEntriesSinceCurrentEncounter(state) {
+      let encounterStartIndex = -1;
+      for (let index = state.actionLog.length - 1; index >= 0; index -= 1) {
+        const entry = state.actionLog[index];
+        if (entry.category === "battle" && entry.message.includes("に遭遇した！")) {
+          encounterStartIndex = index;
+          break;
+        }
+      }
+      return state.actionLog.slice(encounterStartIndex >= 0 ? encounterStartIndex + 1 : 0)
+        .filter((entry) => entry.category === "reward");
+    }
+
+    function getRewardItemDetails(entries) {
+      const totals = new Map();
+      for (const entry of entries) {
+        const message = typeof entry.message === "string" ? entry.message : "";
+        const separator = message.lastIndexOf("：");
+        if (separator < 0) continue;
+        const detail = message.slice(separator + 1);
+        for (const [itemId, item] of Object.entries(ITEM_DEFINITIONS)) {
+          const prefix = item.name + " ×";
+          if (!detail.startsWith(prefix)) continue;
+          const quantityMatch = detail.slice(prefix.length).match(/^(\\d+)を手に入れた！$/);
+          if (!quantityMatch) continue;
+          const quantity = Number(quantityMatch[1]);
+          const current = totals.get(itemId);
+          totals.set(itemId, {
+            itemId, item, quantity: (current?.quantity ?? 0) + quantity,
+          });
+          break;
+        }
+      }
+      return [...totals.values()];
+    }
+
+    function getRewardGold(entries) {
+      return entries.reduce((total, entry) => {
+        const message = typeof entry.message === "string" ? entry.message : "";
+        const separator = message.lastIndexOf("：");
+        if (separator < 0) return total;
+        const match = message.slice(separator + 1).match(/^(\\d+)Gを手に入れた！$/);
+        return match ? total + Number(match[1]) : total;
+      }, 0);
+    }
+
+    function renderRewardGroup(root, label, items) {
+      const row = document.createElement("div");
+      row.className = "reward-summary-group";
+      const heading = document.createElement("span");
+      heading.className = "reward-summary-label";
+      heading.textContent = label;
+      const value = document.createElement("span");
+      value.className = "reward-summary-value";
+      value.textContent = items.length > 0
+        ? items.map(({ item, quantity }) => item.name + " ×" + quantity).join("、")
+        : "なし";
+      row.append(heading, value);
+      root.append(row);
+    }
+
+    function renderRewardSummary(state, dungeonProgress) {
+      const root = $("rewardSummary");
+      const visible = state.phase === GAME_PHASE.VICTORY;
+      root.hidden = !visible;
+      if (!visible) return;
+
+      const rewardEntries = getRewardEntriesSinceCurrentEncounter(state);
+      const enemyDropEntries = rewardEntries.filter((entry) =>
+        entry.message.startsWith((state.enemy?.name ?? "") + "のドロップ："),
+      );
+      const chestRewardEntries = rewardEntries.filter((entry) =>
+        entry.message.startsWith("宝箱から：") ||
+        entry.message.startsWith("初回制覇報酬："),
+      );
+      const enemyItems = getRewardItemDetails(enemyDropEntries);
+      const chestItems = dungeonProgress.rewardClaimed
+        ? getRewardItemDetails(chestRewardEntries)
+        : [];
+      const allItems = [...enemyItems, ...chestItems].reduce((totals, drop) => {
+        const current = totals.get(drop.itemId);
+        totals.set(drop.itemId, {
+          ...drop, quantity: (current?.quantity ?? 0) + drop.quantity,
+        });
+        return totals;
+      }, new Map());
+
+      const items = [...allItems.values()];
+      const materials = items.filter(({ item }) => item.type === "material");
+      const recoveryItems = items.filter(({ item }) => item.effect === "heal");
+      const otherItems = items.filter(({ item }) =>
+        item.type !== "material" && item.effect !== "heal",
+      );
+      const gold = dungeonProgress.rewardClaimed ? getRewardGold(chestRewardEntries) : 0;
+
+      $("rewardSummaryCaption").textContent = dungeonProgress.floorCleared
+        ? (dungeonProgress.rewardClaimed ? dungeonProgress.floor + "階クリア" : dungeonProgress.floor + "階 · 宝箱待ち")
+        : (state.enemy?.name ?? "敵") + "の討伐報酬";
+      $("rewardExperience").textContent =
+        "EXP +" + new Intl.NumberFormat("ja-JP").format(state.enemy?.experienceReward ?? 0);
+      $("rewardGold").textContent = dungeonProgress.rewardClaimed
+        ? "+" + new Intl.NumberFormat("ja-JP").format(gold) + " G"
+        : dungeonProgress.floorCleared ? "宝箱待ち" : "なし";
+
+      const groups = $("rewardSummaryGroups");
+      groups.replaceChildren();
+      renderRewardGroup(groups, "素材", materials);
+      renderRewardGroup(groups, "回復アイテム", recoveryItems);
+      renderRewardGroup(groups, "その他", otherItems);
+      $("rewardSummaryHelp").textContent =
+        dungeonProgress.floorCleared && !dungeonProgress.rewardClaimed
+          ? "宝箱を開けると、ゴールドと追加アイテムもここに加わるよ。"
+          : "今回手に入れたアイテムを種類別にまとめているよ。";
+    }
+
     function renderActionLog(state) {
       if (state.actionLog === lastRenderedActionLog) return;
       lastRenderedActionLog = state.actionLog;
@@ -999,6 +1148,7 @@
     function renderStore(state) {
       renderActionLog(state);
       const dungeonProgress = dungeon.getProgress();
+      renderRewardSummary(state, dungeonProgress);
       $("dungeonProgress").replaceChildren(
         document.createTextNode(dungeon.getDungeonInfo().name + " · " + dungeonProgress.floor + "階 · " + dungeonProgress.enemyNumber + " / " + dungeonProgress.enemiesPerFloor + "体目 · "),
         createGameIcon("coin"),
