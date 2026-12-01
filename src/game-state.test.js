@@ -458,19 +458,19 @@ test("宝箱報酬で登録済みアイテムとゴールドを追加できる",
 });
 
 
-test("回復薬は最大HPに関係なく固定量だけHPを回復する", () => {
+test("回復薬25・大きな回復薬50は最大HPに関係なく固定量だけ回復する", () => {
   let state = createInitialGameState({ playerMaxHp: 500, playerAttackPower: 20 });
   state = gameReducer(state, { type: GAME_ACTION.START_BATTLE, enemy: slime });
 
   state = gameReducer(state, { type: GAME_ACTION.DAMAGE_PLAYER, amount: 100 });
   state = gameReducer(state, { type: GAME_ACTION.USE_ITEM, itemId: "small-potion" });
-  assert.equal(state.player.hp, 420); // 回復薬は常に20回復
+  assert.equal(state.player.hp, 425); // 回復薬は常に25回復
   assert.equal(state.inventory.items["small-potion"], 1);
 
   state = gameReducer(state, { type: GAME_ACTION.ADD_ITEM, itemId: "large-potion" });
   state = gameReducer(state, { type: GAME_ACTION.DAMAGE_PLAYER, amount: 300 });
   state = gameReducer(state, { type: GAME_ACTION.USE_ITEM, itemId: "large-potion" });
-  assert.equal(state.player.hp, 160); // 大きな回復薬は常に40回復
+  assert.equal(state.player.hp, 175); // 大きな回復薬は常に50回復
   assert.equal(state.inventory.items["large-potion"], 0);
   assert.equal(ITEM_DEFINITIONS["small-potion"].healPercent, undefined);
   assert.equal(ITEM_DEFINITIONS["large-potion"].healPercent, undefined);
@@ -498,7 +498,7 @@ test("敵を倒した直後の次戦準備中は回復薬を使え、許可な�
     allowBetweenBattles: true,
   });
   assert.equal(state.phase, GAME_PHASE.VICTORY);
-  assert.equal(state.player.hp, 40);
+  assert.equal(state.player.hp, 45);
   assert.equal(state.inventory.items["small-potion"], 1);
 });
 
