@@ -844,7 +844,10 @@
         }
       },
     });
-    if (tutorialBattle) saveController.load = () => ({ loaded: false, reason: "tutorial-mode" });
+    if (tutorialBattle) {
+      saveController.load = () => ({ loaded: false, reason: "tutorial-mode" });
+      saveController.save = () => false;
+    }
     const initialSave = saveController.load();
     // Resume battles saved by older versions while the pause feature existed.
     const resumedLegacyPause = initialSave.loaded &&
@@ -1486,7 +1489,7 @@
     }
 
     function saveProgress() {
-      return tutorialBattle ? false : saveController.save();
+      return saveController.save();
     }
 
     function returnHome() {
