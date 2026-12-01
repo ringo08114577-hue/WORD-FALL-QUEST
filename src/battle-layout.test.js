@@ -389,7 +389,7 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
 
   // Mobile letters are buttons; their tap goes through the same confirmation path.
   assert.match(html, /\$\("lettersLayer"\)\.addEventListener\("click"[\s\S]*?typeSpellingLetter\(button\.dataset\.letterChoice\)/);
-  assert.match(html, /if \(picked\.event\.type === "wrong"\) recordWeakWordForCurrentChallenge\(\)/);
+  assert.match(html, /if \(picked\.event\.type === "wrong"\) recordWeakWordForCurrentChallenge\(challengeAtSelection\)/);
   assert.doesNotMatch(html, /if \(event\.type === "wrong"\) \{\s*recordWeakWordForCurrentChallenge/);
 });
 
