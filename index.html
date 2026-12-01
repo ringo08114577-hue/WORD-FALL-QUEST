@@ -297,14 +297,12 @@ button:focus-visible,a:focus-visible {
 .section {
   padding:18px 18px 0;
 }
-.section-heading {
   display:flex;
   align-items:baseline;
   justify-content:space-between;
   gap:10px;
   margin-bottom:11px;
 }
-.section-heading h2 {
   margin:0;
   color:#26392e;
   font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif;
@@ -312,17 +310,13 @@ button:focus-visible,a:focus-visible {
   font-weight:700;
   letter-spacing:.04em;
 }
-.section-heading small {
   color:#8a876f;
   font-size:8px;
   font-weight:900;
   letter-spacing:.16em;
 }
-.shortcuts {
   padding:18px 18px 16px;
 }
-.shortcuts .section-heading { margin-bottom:7px; }
-.prep-overview {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
@@ -333,14 +327,12 @@ button:focus-visible,a:focus-visible {
   border-radius:9px;
   background:#e9e1cf;
 }
-.prep-check-label {
   margin-right:2px;
   color:#81765e;
   font-size:8px;
   font-weight:950;
   letter-spacing:.1em;
 }
-.prep-check {
   display:inline-flex;
   align-items:center;
   min-height:21px;
@@ -354,13 +346,11 @@ button:focus-visible,a:focus-visible {
   white-space:nowrap;
   font-variant-numeric:tabular-nums;
 }
-.shortcut-list {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   border-top:1px solid var(--line);
   border-bottom:1px solid var(--line);
 }
-.shortcut {
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -377,10 +367,7 @@ button:focus-visible,a:focus-visible {
   text-align:center;
   transition:background .15s ease;
 }
-.shortcut:last-child { border-right:0; }
-.shortcut:active { background:#e2dac6; }
 .wfq-game-icon { display:inline-block; width:1.42em; height:1.42em; overflow:visible; vertical-align:-.28em; }
-.shortcut-symbol .wfq-game-icon { width:26px; height:26px; vertical-align:middle; }
 .load-error {
   display:none;
   margin:10px 18px;
@@ -397,7 +384,6 @@ body[data-load-error="true"] .load-error { display:block; }
   .field-overview-item--gold strong { font-size:15px; }
   .field-meters { gap:8px; }
   .field-meter-heading strong { font-size:11px; }
-  .shortcuts { padding-right:13px; padding-left:13px; }
   .journal-note { margin-right:13px; margin-left:13px; }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -410,7 +396,7 @@ body[data-load-error="true"] .load-error { display:block; }
 /* Home uses the same page frame as every other town screen. */
 .wfq-content > #homePage {
   width:min(100%,1080px); margin:0 auto; display:grid;
-  grid-template-columns:minmax(0,1.04fr) minmax(320px,.96fr);
+  grid-template-columns:minmax(0,1fr);
   align-items:start; gap:14px;
 }
 .wfq-content > #homePage .world-scene {
@@ -418,7 +404,6 @@ body[data-load-error="true"] .load-error { display:block; }
   border:1px solid #bbaa8d;
 }
 .wfq-content > #homePage .field-strip,
-.wfq-content > #homePage .shortcuts {
   min-width:0; margin:0; padding:15px;
   border:1px solid #d1c5ad; border-radius:4px;
   background:#fbf8ef; box-shadow:0 4px 13px rgba(57,49,32,.06);
@@ -430,22 +415,13 @@ body[data-load-error="true"] .load-error { display:block; }
   border:1px solid #d1c5ad; background:#f7f2e7;
 }
 .wfq-content > #homePage .load-error { grid-column:1 / -1; margin:0; }
-.wfq-content > #homePage .section-heading h2,
 .wfq-content > #homePage .field-head h2,
 .wfq-content > #homePage .field-overview-item strong,
 .wfq-content > #homePage .field-meter-heading strong { color:#304936; }
 .wfq-content > #homePage .field-head small,
-.wfq-content > #homePage .section-heading small { color:#8a826a; }
 .wfq-content > #homePage .hp-line { background:#ddd6c5; }
 .wfq-content > #homePage .hp-line span { background:#71885a; }
 .wfq-content > #homePage .exp-line span { background:#b18b4e; }
-.wfq-content > #homePage .prep-overview { border-color:#d2c5aa; background:#e9e1cf; }
-.wfq-content > #homePage .prep-check { border-color:#d5c9b2; background:#f5f0e5; color:#4c5c49; }
-.wfq-content > #homePage .shortcut-list { border-color:#d1c5ad; }
-.wfq-content > #homePage .shortcut { border-color:#d1c5ad; color:#334638; }
-.wfq-content > #homePage .shortcut:focus-visible { outline:2px solid #8b996d; outline-offset:-2px; }
-.wfq-content > #homePage .shortcut strong { color:#304435; }
-.wfq-content > #homePage .shortcut small { color:#747a6b; }
 @media(max-width:1100px) {
   .wfq-content > #homePage { grid-template-columns:minmax(0,1fr); }
   .wfq-content > #homePage .world-scene,
@@ -456,7 +432,6 @@ body[data-load-error="true"] .load-error { display:block; }
   .wfq-content > #homePage { gap:10px; }
   .wfq-content > #homePage .world-scene { min-height:270px; }
   .wfq-content > #homePage .field-strip,
-  .wfq-content > #homePage .shortcuts { padding:12px; }
   .wfq-content > #homePage .journal-note { padding:10px 11px; }
 }
 </style>
