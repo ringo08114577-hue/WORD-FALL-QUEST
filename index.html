@@ -520,8 +520,9 @@ try {
       return;
     }
 
+    const tutorialFrameMode = new URLSearchParams(window.location.search).get("tutorialFrame") === "1";
     try {
-      if (window.localStorage.getItem("wordQuestInfinityTutorialPending") === "1") {
+      if (!tutorialFrameMode && window.localStorage.getItem("wordQuestInfinityTutorialPending") === "1") {
         window.location.replace("./tutorial.html?mode=welcome");
         return;
       }
@@ -529,7 +530,7 @@ try {
       // Continue to the home screen if browser storage is unavailable.
     }
 
-    const townResult = session.returnToTown();
+    if (!tutorialFrameMode) session.returnToTown();
     const state = session.store.getState();
     window.WFQ_HOME_CONTEXT = {
       player: state.player,
