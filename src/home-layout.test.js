@@ -393,13 +393,16 @@ test("ホームと通常ページは同じ共通レイアウトを読み込む",
   assert.ok(css.includes("grid-template-columns:232px minmax(0,1fr)"));
 });
 
-test("PCメインメニューには7項目、スマホは4項目と施設ドロワーを表示する", () => {
+test("PCメインメニューは6項目、スマホは4項目で、スキル工房は施設ドロワーに置く", () => {
   const script = read("src/shared-layout.js");
   const css = read("src/shared-layout.css");
   for (const file of ["index.html","dungeons.html","inventory.html","status.html","skills.html","shop.html","crafting.html"]) {
     assert.ok(script.includes(file), file + " main navigation");
   }
-  assert.match(script, /const NAV_ITEMS = Object\.freeze\(\[[\s\S]*?skills\.html[\s\S]*?shop\.html[\s\S]*?crafting\.html[\s\S]*?\]\)/);
+  const primaryItems = script.match(/const NAV_ITEMS = Object\.freeze\(\[([\s\S]*?)\]\);/)[1];
+  const facilityItems = script.match(/const FACILITY_ITEMS = Object\.freeze\(\[([\s\S]*?)\]\);/)[1];
+  assert.doesNotMatch(primaryItems, /skills\.html/);
+  assert.match(facilityItems, /skills\.html[\s\S]*?スキル工房/);
   assert.match(script, /const MOBILE_NAV_ITEMS = Object\.freeze\(NAV_ITEMS\.slice\(0, 4\)\)/);
   assert.match(script, /const FACILITY_ITEMS = Object\.freeze\(\[/);
   assert.match(script, /createDrawerNav\(\[\.\.\.FACILITY_ITEMS, \.\.\.MORE_ITEMS\], "施設一覧"\)/);
