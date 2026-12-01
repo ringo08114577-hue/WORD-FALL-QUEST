@@ -17,7 +17,6 @@ import {
   recordWeakWordMistake as addWeakWordMistake,
   removeWeakWordEntry,
   loadWeakWordEntries,
-  hasWeakWordStorage,
   saveWeakWordEntries,
 } from "./weak-words.js";
 
@@ -83,13 +82,13 @@ export function createAppSession({ storage } = {}) {
     },
     validateExtraData: isValidExtraData,
     restoreExtraData: (value) => {
-      // The dedicated notebook is authoritative once it exists, including
-      // an intentionally empty list after the player marks every word mastered.
-      // This prevents an older snapshot from overwriting newer review data.
-      const hasDedicatedWeakWords = hasWeakWordStorage(storage);
-      const weakWords = hasDedicatedWeakWords
-        ? loadWeakWordEntries(storage)
-        : normalizeWeakWordEntries(value.weakWords ?? []);
+      // The save snapshot belongs to the active cloud account, while the
+      // dedicated browser key is shared across accounts on this device.
+      // Prefer the account-scoped snapshot whenever it contains weak-word data;
+      // use the dedicated key only for legacy snapshots that predate this field.
+      const weakWords = Array.isArray(value.weakWords)
+        ? normalizeWeakWordEntries(value.weakWords)
+        : loadWeakWordEntries(storage);
       extraData = Object.keys(value).length === 0
         ? {
           ...createDefaultExtraData(),
