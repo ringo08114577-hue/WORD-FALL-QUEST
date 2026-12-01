@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1720">
+  <title>WORD QUEST INFINITY | チュートリアル</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter,"Noto Sans JP",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      background:#0b1720; color:#edf4ee;
+    }
+    * { box-sizing:border-box; }
+    body {
+      min-height:100vh; margin:0; padding:18px 13px calc(24px + env(safe-area-inset-bottom));
+      display:grid; place-items:center;
+      background:
+        radial-gradient(ellipse at 50% 0%,rgba(72,137,103,.22),transparent 35rem),
+        linear-gradient(160deg,#10232b,#0b1720 68%);
+    }
+    button,a { font:inherit; -webkit-tap-highlight-color:transparent; }
+    button:focus-visible,a:focus-visible { outline:3px solid #e6c77d; outline-offset:3px; }
+    .tutorial-main { width:min(100%,720px); margin:auto; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
+    .eyebrow { color:#8bd4aa; font-size:.65rem; font-weight:950; letter-spacing:.17em; }
+    .exit-link { color:#c8d8cf; font-size:.72rem; font-weight:850; text-decoration:none; }
+    .intro { margin-bottom:17px; }
+    .kicker { color:#d7ba77; font-size:.7rem; font-weight:900; letter-spacing:.12em; }
+    h1 { margin:7px 0 5px; color:#f3f4e9; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:clamp(1.6rem,5vw,2.2rem); letter-spacing:.035em; }
+    .subtitle { margin:0; color:#a9bbb7; font-size:.82rem; line-height:1.65; }
+    .tutorial-card {
+      min-height:310px; padding:clamp(20px,5vw,32px);
+      border:1px solid #456456; border-radius:17px;
+      background:linear-gradient(145deg,rgba(26,54,51,.97),rgba(16,34,40,.99));
+      box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.055);
+    }
+    .card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .chapter-label {
+      display:inline-flex; align-items:center; min-height:27px; padding:5px 10px;
+      border:1px solid #68856b; border-radius:99px; background:#1d4538;
+      color:#c9ead1; font-size:.68rem; font-weight:900;
+    }
+    .step-counter { color:#b6c7bd; font-size:.72rem; font-weight:850; font-variant-numeric:tabular-nums; }
+    .topic-label { margin:23px 0 8px; color:#e2c989; font-size:.72rem; font-weight:850; letter-spacing:.09em; }
+    .tutorial-card h2 { margin:0 0 14px; color:#f5f4e9; font-size:clamp(1.28rem,4vw,1.7rem); line-height:1.45; }
+    .description { margin:0; color:#d4e0d8; font-size:.94rem; line-height:2; }
+    .tip {
+      margin:22px 0 0; padding:13px 15px; border-left:3px solid #d2af64;
+      background:rgba(8,20,25,.42); color:#d9d0b3; font-size:.78rem; line-height:1.75;
+    }
+    .progress-track { height:5px; margin:16px 2px 19px; overflow:hidden; border-radius:99px; background:#233b3d; }
+    .progress-fill { width:10%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#70bd91,#dec078); transition:width .2s ease; }
+    .button-row { display:grid; grid-template-columns:auto 1fr auto; gap:9px; align-items:center; }
+    .action-button {
+      min-height:47px; padding:10px 17px; border:1px solid #536c62; border-radius:10px;
+      background:#1b3038; color:#eaf3eb; font-size:.78rem; font-weight:900; cursor:pointer;
+    }
+    .action-button:disabled { opacity:.38; cursor:default; }
+    .action-button.primary { border-color:#8abc91; background:linear-gradient(180deg,#37895e,#236a4c); color:#f3fff5; }
+    .skip-button {
+      display:block; margin:16px auto 0; padding:8px 12px; border:0; background:transparent;
+      color:#9bb1a8; font-size:.7rem; font-weight:800; text-decoration:underline; cursor:pointer;
+    }
+    .footnote { margin:20px 0 0; color:#647e79; font-size:.64rem; line-height:1.5; text-align:center; }
+    @media(max-width:480px) {
+      body { padding:12px 10px calc(17px + env(safe-area-inset-bottom)); }
+      .topline { margin-bottom:16px; }
+      .tutorial-card { min-height:360px; padding:20px 17px; }
+      .topic-label { margin-top:19px; }
+      .description { font-size:.88rem; line-height:1.9; }
+      .tip { margin-top:18px; }
+      .button-row { grid-template-columns:1fr 1.4fr; }
+      .button-row .previous { grid-column:1; }
+      .button-row .next { grid-column:2; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="tutorial-main">
+    <div class="topline">
+      <div class="eyebrow">WORD QUEST INFINITY · ADVENTURER GUIDE</div>
+      <a class="exit-link" id="exitLink" href="./index.html">ホームへ</a>
+    </div>
+    <header class="intro">
+      <div class="kicker">WELCOME, ADVENTURER</div>
+      <h1>冒険者ガイド</h1>
+      <p class="subtitle" id="tutorialSubtitle">施設の使い方とバトルの基本を、順番に確認しよう。</p>
+    </header>
+
+    <section class="tutorial-card" aria-labelledby="stepTitle">
+      <div class="card-top">
+        <span class="chapter-label" id="chapterLabel">施設編</span>
+        <span class="step-counter" id="stepCounter">1 / 10</span>
+      </div>
+      <p class="topic-label" id="topicLabel">施設の使い方</p>
+      <h2 id="stepTitle">街の施設はメニューから</h2>
+      <p class="description" id="stepDescription"></p>
+      <p class="tip" id="stepTip"></p>
+    </section>
+
+    <div class="progress-track" role="progressbar" aria-label="チュートリアルの進行" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="button-row">
+      <button class="action-button previous" id="previousButton" type="button" disabled>戻る</button>
+      <button class="action-button primary next" id="nextButton" type="button">次へ進む</button>
+    </div>
+    <button class="skip-button" id="skipButton" type="button">スキップしてホームへ</button>
+    <p class="footnote">チュートリアルはゲーム設定からいつでも見直せます。</p>
+  </main>
+  <script type="module" src="./src/tutorial-page.js"></script>
+</body>
+</html>
