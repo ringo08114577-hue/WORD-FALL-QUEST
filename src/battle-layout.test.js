@@ -371,13 +371,14 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
   const confirmStart = html.indexOf("function confirmLaneLetter()");
   const confirmEnd = html.indexOf("function showJudgementFeedback", confirmStart);
   const confirm = html.slice(confirmStart, confirmEnd);
-  assert.match(confirm, /picked\.event\.type === "wrong"[\s\S]*?recordWeakWordForCurrentChallenge\(\)/);
-  assert.ok(confirm.indexOf("recordWeakWordForCurrentChallenge()") < confirm.indexOf("handleWordEvents([picked.event])"));
+  assert.match(confirm, /const challengeAtSelection = getCurrentChallenge\(wordState\)/);
+  assert.match(confirm, /picked\.event\.type === "wrong"[\s\S]*?recordWeakWordForCurrentChallenge\(challengeAtSelection\)/);
+  assert.ok(confirm.indexOf("recordWeakWordForCurrentChallenge(challengeAtSelection)") < confirm.indexOf("handleWordEvents([picked.event])"));
 
   const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge()");
   const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
   const helper = html.slice(helperStart, helperEnd);
-  assert.ok(helper.includes("getCurrentChallenge(wordState)"));
+  assert.ok(helper.includes("challenge = getCurrentChallenge(wordState)"));
   assert.ok(helper.includes("saveWeakWordEntries(weakWords)"));
 
   const typingStart = html.indexOf("function typeSpellingLetter(rawLetter)");
