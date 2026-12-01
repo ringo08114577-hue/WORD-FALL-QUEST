@@ -258,6 +258,61 @@ function addPlayerExperience(player, amount, inventory) {
   };
 }
 
+const STARTER_EQUIPMENT = Object.freeze({
+  weapon: "wooden-sword",
+  shield: "wooden-shield",
+  armor: "leather-armor",
+});
+
+/** Equip the basic adventurer set and recalculate derived player stats. */
+function applyStarterEquipment(state) {
+  const equipment = {
+    ...state.inventory.equipment,
+    ...STARTER_EQUIPMENT,
+  };
+  const items = { ...state.inventory.items };
+  for (const itemId of Object.values(STARTER_EQUIPMENT)) {
+    items[itemId] = Math.max(0, (items[itemId] ?? 0) - 1);
+  }
+
+  const bonuses = getEquipmentBonuses(equipment);
+  const baseMaxHp = state.player.baseMaxHp ?? state.player.maxHp;
+  const baseAttackPower = state.player.baseAttackPower ?? state.player.attackPower;
+  const baseMagicPower = state.player.baseMagicPower ?? state.player.magicPower;
+  const baseDefensePower = state.player.baseDefensePower ?? 0;
+  const maxHp = baseMaxHp + bonuses.maxHpBonus;
+  const missingHp = Math.max(0, state.player.maxHp - state.player.hp);
+
+  return {
+    ...state,
+    player: {
+      ...state.player,
+      maxHp,
+      hp: state.phase === GAME_PHASE.DEFEAT
+        ? Math.max(0, Math.min(maxHp, maxHp - missingHp))
+        : Math.max(1, Math.min(maxHp, maxHp - missingHp)),
+      attackPower: baseAttackPower + bonuses.attackBonus,
+      magicPower: baseMagicPower + bonuses.magicBonus,
+      defensePower: baseDefensePower + bonuses.defenseBonus,
+    },
+    inventory: {
+      ...state.inventory,
+      items,
+      equipment,
+    },
+  };
+}
+
+/** Older untouched level-one saves receive the same kit once when loaded. */
+function shouldGrantStarterEquipment(state) {
+  return state?.player?.level === 1 &&
+    state.player.experience === 0 &&
+    state.stats?.enemiesDefeated === 0 &&
+    state.player.baseMaxHp === GAME_CONFIG.player.startingMaxHp &&
+    state.player.baseAttackPower === GAME_CONFIG.player.startingAttackPower &&
+    EQUIPMENT_SLOTS.every((slot) => !state.inventory?.equipment?.[slot]);
+}
+
 /**
  * Create a fresh game state.
  * New adventurers start at HP 100 and attack 20; levels and gear add growth.
@@ -266,13 +321,14 @@ export function createInitialGameState({
   playerMaxHp = GAME_CONFIG.player.startingMaxHp,
   playerAttackPower = GAME_CONFIG.player.startingAttackPower,
   playerMagicPower = GAME_CONFIG.player.startingMagicPower,
+  starterEquipment = false,
 } = {}) {
   if (!isPositiveInteger(playerMaxHp) || !isPositiveInteger(playerAttackPower) ||
       !isPositiveInteger(playerMagicPower)) {
     throw new TypeError("playerMaxHp・playerAttackPower・playerMagicPowerは正の整数にしてください。");
   }
 
-  return {
+  const state = {
     phase: GAME_PHASE.TITLE,
     pausedFrom: null,
     player: {
@@ -310,6 +366,7 @@ export function createInitialGameState({
     actionLog: [],
     lastBattleResult: null,
   };
+  return starterEquipment ? applyStarterEquipment(state) : state;
 }
 
 /**
@@ -762,6 +819,7 @@ export function gameReducer(state, action) {
         playerMaxHp: state.player.startingMaxHp ?? state.player.baseMaxHp ?? state.player.maxHp,
         playerAttackPower: state.player.startingAttackPower ?? state.player.baseAttackPower ?? state.player.attackPower,
         playerMagicPower: state.player.startingMagicPower ?? state.player.baseMagicPower ?? state.player.magicPower,
+        starterEquipment: true,
       });
 
     default:
@@ -1146,6 +1204,7 @@ function copySavedGameState(saved) {
  * Subscribers are notified only when the state actually changes.
  */
 export function createGameStore(options = {}) {
+  const starterEquipment = options.starterEquipment === true;
   let state = deepFreeze(createInitialGameState(options));
   const listeners = new Set();
 
@@ -1160,7 +1219,12 @@ export function createGameStore(options = {}) {
 
     restoreState(savedState) {
       if (!isValidSavedGameState(savedState)) return false;
-      state = deepFreeze(copySavedGameState(savedState));
+      const restored = copySavedGameState(savedState);
+      state = deepFreeze(
+        starterEquipment && shouldGrantStarterEquipment(restored)
+          ? applyStarterEquipment(restored)
+          : restored,
+      );
       for (const listener of listeners) listener(state, null);
       return true;
     },
