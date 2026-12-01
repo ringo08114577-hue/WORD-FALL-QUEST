@@ -10,7 +10,7 @@ import { createEnemy } from "./enemies.js";
 import { CURRENT_ENCOUNTER_SET_VERSION } from "./dungeon.js";
 
 export const SAVE_STORAGE_KEY = "word-fall-quest.save.v1";
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 function isRecord(value) {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
@@ -27,7 +27,7 @@ function createInitialDungeonProgress() {
 }
 
 function migrateSnapshot(snapshot) {
-  if (!isRecord(snapshot) || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, SAVE_VERSION].includes(snapshot.version)) return null;
+  if (!isRecord(snapshot) || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, SAVE_VERSION].includes(snapshot.version)) return null;
   let migrated = snapshot;
 
   if (migrated.version === 1) {
@@ -452,6 +452,36 @@ function migrateSnapshot(snapshot) {
 
   if (migrated.version === 18) {
     migrated = { ...migrated, version: 19 };
+  }
+
+  // One-time thank-you gift for players who already had a save before the
+  // starter kit was introduced. Existing equipped gear is never replaced.
+  if (migrated.version === 19) {
+    const gameState = migrated.gameState;
+    if (!isRecord(gameState) || !isRecord(gameState.inventory) ||
+        !isRecord(gameState.inventory.items) || !isRecord(gameState.inventory.equipment)) return null;
+
+    const items = { ...gameState.inventory.items };
+    const equipment = gameState.inventory.equipment;
+    const starterGift = [
+      ["wooden-sword", "weapon"],
+      ["wooden-shield", "shield"],
+      ["leather-armor", "armor"],
+    ];
+    for (const [itemId, slot] of starterGift) {
+      const alreadyOwned = equipment[slot] === itemId ||
+        (Number.isSafeInteger(items[itemId]) && items[itemId] > 0);
+      if (!alreadyOwned) items[itemId] = (items[itemId] ?? 0) + 1;
+    }
+
+    migrated = {
+      ...migrated,
+      version: 20,
+      gameState: {
+        ...gameState,
+        inventory: { ...gameState.inventory, items },
+      },
+    };
   }
 
   if (migrated.version === SAVE_VERSION) {
