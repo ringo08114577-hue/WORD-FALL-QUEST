@@ -27,7 +27,7 @@ const homeBackSelector = [
 
 const facilitySteps = [
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
     title: "街の施設メニューを開こう",
     description: "ホーム画面の「施設」を押すと、街で利用できる施設の一覧が開くよ。施設を使いたいときは、まずここから行き先を選ぼう。",
@@ -35,7 +35,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: '.wfq-drawer-link[href="./shop.html"]',
     title: "ショップへ行ってみよう",
     description: "施設一覧から「ショップ」を選ぶと、お店の画面へ移動できるよ。まずは場所を覚えておこう。",
@@ -51,7 +51,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
     title: "次は鍛冶屋へ",
     description: "ホームに戻ったら、もう一度「施設」を開こう。今度は素材から装備を作る鍛冶屋へ行ってみるよ。",
@@ -59,7 +59,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: '.wfq-drawer-link[href="./crafting.html"]',
     title: "鍛冶屋を選ぼう",
     description: "鍛冶屋も同じ施設一覧から行けるよ。素材を集めたあとに、ここで装備を作るんだ。",
@@ -75,7 +75,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
     title: "戦闘スタイルの場所を確認",
     description: "ホームへ戻ったら「施設」を開こう。キャラクターの戦い方を切り替える場所も、この一覧にあるよ。",
@@ -83,7 +83,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: '.wfq-drawer-link[href="./characters.html"]',
     title: "戦闘スタイルを選ぼう",
     description: "「戦闘スタイル」を選ぶと、キャラクター一覧の画面へ移動するよ。",
@@ -99,7 +99,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
     title: "苦手単語帳も施設一覧から",
     description: "もう一度「施設」を開こう。バトルで間違えた英単語を復習する場所も用意されているよ。",
@@ -107,7 +107,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: '.wfq-drawer-link[href="./weak-words.html"]',
     title: "苦手単語帳を選ぼう",
     description: "施設一覧の「苦手単語帳」を押すと、復習ページへ移動できるよ。",
@@ -123,7 +123,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
     title: "ゲーム設定の場所を確認",
     description: "次は「施設」を開いて、遊びやすさを調整するゲーム設定へ行ってみよう。",
@@ -131,7 +131,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: '.wfq-drawer-link[href="./settings.html"]',
     title: "ゲーム設定を選ぼう",
     description: "施設一覧の「ゲーム設定」から、演出やチュートリアルの設定を確認できるよ。",
@@ -147,7 +147,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".wfq-mobile-more, .wfq-more-trigger",
     title: "最後にアカウントの場所",
     description: "施設一覧にはアカウント管理もあるよ。最後に場所だけ確認しよう。",
@@ -155,7 +155,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: '.wfq-drawer-link[href="./account.html"]',
     title: "アカウントを選ぼう",
     description: "「アカウント」から、ゲストプレイやGoogle連携、クラウドセーブの状態を確認できるよ。",
@@ -171,7 +171,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: 'a.shortcut[href="./inventory.html"]',
     title: "装備・道具はホームからも開ける",
     description: "「冒険の準備」にある「装備・道具」から、アイテム画面へ直接移動できるよ。施設メニューとは別の、ホームのショートカットも覚えておこう。",
@@ -187,7 +187,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: 'a.shortcut[href="./skills.html"]',
     title: "スキル工房もホームから開ける",
     description: "「冒険の準備」にある「スキル工房」から、技の管理画面へ移動できるよ。",
@@ -203,7 +203,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "index.html",
+    page: "index.html?tutorialFrame=1",
     selector: ".world-scene",
     title: "施設編クリア！",
     description: "これで街の施設と、ホームから直接開く準備メニューの場所が分かったね。施設では買う・作る・変更することができるけれど、チュートリアルでは場所と役割を覚えるだけで十分だよ。",
@@ -518,7 +518,7 @@ frame.addEventListener("load", () => {
 
   const step = phase === "facility" ? facilitySteps[facilityIndex] : battleSteps[battleStage];
   if (step) {
-    const expectedPage = phase === "facility" ? step.page : "battle.html";
+    const expectedPage = phase === "facility" ? step.page.split("?")[0] : "battle.html";
     if (framePage() !== expectedPage) {
       frame.src = "./" + expectedPage;
       return;
