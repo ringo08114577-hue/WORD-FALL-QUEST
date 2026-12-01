@@ -44,7 +44,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "shop.html",
+    page: "shop.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "ショップは道具や装備を買う場所",
     description: "回復薬などの道具や、武器・盾・防具をゴールドで購入できる場所だよ。品ぞろえを見て、冒険前に必要なものを準備するときに使おう。今回は購入ボタンを押さなくて大丈夫。",
@@ -68,7 +68,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "crafting.html",
+    page: "crafting.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "鍛冶屋は素材から装備を作る場所",
     description: "ダンジョンで集めた魔物の素材とゴールドを使い、武器や防具などを作成できるよ。レシピで必要素材を確かめて、足りない分を冒険で集めよう。今回は作成ボタンを押さず、画面を見るだけでOK。",
@@ -92,7 +92,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "characters.html",
+    page: "characters.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "戦闘スタイルは戦い方を選ぶ場所",
     description: "キャラクターごとに得意な戦い方や専用スキルが違うよ。冒険前に自分のスタイルを選び、必要なら町に戻って変更しよう。今回はキャラクターを切り替えなくて大丈夫。",
@@ -116,7 +116,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "weak-words.html",
+    page: "weak-words.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "苦手単語帳は復習する場所",
     description: "バトルで間違えた単語がここに記録されるよ。意味や正解を確認して覚え直し、覚えた単語はリストから卒業させられるんだ。英語の力を伸ばしたいときに活用しよう。",
@@ -140,7 +140,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "settings.html",
+    page: "settings.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "ゲーム設定は遊び方を調整する場所",
     description: "タップ時の光り方などの演出を自分に合わせて変更できるよ。このページから施設編・バトル編のチュートリアルをいつでも見直せるんだ。今回は設定を変えずに戻ろう。",
@@ -180,7 +180,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "inventory.html",
+    page: "inventory.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "装備・道具は持ち物を管理する場所",
     description: "持っている武器・防具・回復薬・素材を種類ごとに確認できるよ。装備の付け替えや道具の確認、素材の売却もここから行うんだ。今回はアイテムを使ったり、売ったりせずに戻ろう。",
@@ -196,7 +196,7 @@ const facilitySteps = [
     action: "tap",
   },
   {
-    page: "skills.html",
+    page: "skills.html?tutorialFrame=1",
     selector: homeBackSelector,
     title: "スキル工房は技を整える場所",
     description: "バトルで使う通常スキルやパッシブスキルを装備したり、ゴールドや素材を使って強化・進化させたりできるよ。キャラクターごとの技もここで確認しよう。今回は変更せずに戻ろう。",
