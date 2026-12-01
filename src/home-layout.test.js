@@ -96,9 +96,8 @@ test("ホームは共通NPC案内の下に冒険エリア・ステータスを�
 test("ホームは他ページと同じ共通ナビゲーションを使う", () => {
   const html = read("index.html");
   const shared = read("src/shared-layout.js");
-  for (const route of ["dungeons.html", "inventory.html"]) {
-    assert.ok(html.includes('href="./' + route + '"'), route + " home shortcut");
-  }
+  assert.ok(html.includes('href="./dungeons.html"'), "home has an adventure destination");
+  assert.ok(shared.includes('file: "inventory.html"'), "items remain available in the shared main navigation");
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /shared-layout\.css/);
   assert.match(html, /field-guide-theme\.css/);
