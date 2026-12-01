@@ -502,6 +502,10 @@ test("バージョン3のセーブは旧敵編成を保ったまま能力デー�
 
   const legacy = JSON.parse(storage.getItem(SAVE_STORAGE_KEY));
   legacy.version = 3;
+  // Represent the original pre-beginner-balance enemy values from a real v3 save.
+  legacy.gameState.enemy.hp = 165;
+  legacy.gameState.enemy.maxHp = 165;
+  legacy.gameState.enemy.attackPower = 18;
   delete legacy.gameState.enemy.abilities;
   delete legacy.gameState.enemy.isBoss;
   delete legacy.dungeonState.encounterSetVersion;
