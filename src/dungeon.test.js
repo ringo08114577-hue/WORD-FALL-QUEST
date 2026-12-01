@@ -198,6 +198,19 @@ test("氷結の洞窟は専用の敵と最深部ボスを登場させる", () =>
   assert.equal(dungeon.getProgress().dungeonCleared, true);
 });
 
+test("初心者補正の追加前に保存した1階の戦闘もそのまま復元できる", () => {
+  const store = createGameStore();
+  const dungeon = createTestDungeon(store);
+  dungeon.start();
+
+  const previousSave = structuredClone(store.getState());
+  previousSave.enemy = createEnemy("slime", { floor: 1 });
+  assert.equal(
+    dungeon.isValidSaveData(dungeon.getSaveData(), previousSave),
+    true,
+  );
+});
+
 test("旧バージョン2の途中階層セーブは旧敵編成で検証できる", () => {
   const store = createGameStore();
   store.dispatch({
