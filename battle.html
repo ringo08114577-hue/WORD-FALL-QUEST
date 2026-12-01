@@ -743,6 +743,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       normalizeWeakWordEntries,
       recordWeakWordMistake,
       loadWeakWordEntries,
+      hasWeakWordStorage,
       saveWeakWordEntries,
     } from "./src/weak-words.js";
 
@@ -866,10 +867,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
           wordState = createWordBattleState();
           spawnElapsed = 0;
         }
-        weakWords = normalizeWeakWordEntries(
-          extra.weakWords === undefined ? loadWeakWordEntries() : extra.weakWords,
-        );
-        saveWeakWordEntries(weakWords);
+        // Treat the dedicated notebook as the source of truth once initialized.
+        // A stale battle snapshot (or cloud-restored snapshot) must not erase it.
+        const hasDedicatedWeakWords = hasWeakWordStorage();
+        weakWords = hasDedicatedWeakWords
+          ? loadWeakWordEntries()
+          : normalizeWeakWordEntries(extra.weakWords ?? []);
+        if (!hasDedicatedWeakWords) saveWeakWordEntries(weakWords);
         enemyAttackCount = 0;
         if (wordState.phase === "active") {
           const savedLetters = wordState.letters;
@@ -1708,12 +1712,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
     function confirmLaneLetter() {
       if (store.getState().phase !== GAME_PHASE.BATTLE || awaitingSkill) return;
+      const challengeAtSelection = getCurrentChallenge(wordState);
       const picked = collectCurrentLaneLetter(wordState);
       if (picked.result === "waiting" || !picked.event) return;
       wordState = picked.state;
-      // A selected wrong letter is a real spelling mistake on both touch and keyboard.
-      // Record it here, before combat resolution, so the mobile tap path cannot skip it.
-      if (picked.event.type === "wrong") recordWeakWordForCurrentChallenge();
+      // Capture the word before changing battle state, then record the same
+      // mistake path used by both mobile taps and desktop keyboard input.
+      if (picked.event.type === "wrong") recordWeakWordForCurrentChallenge(challengeAtSelection);
       if (picked.event.type === "word-complete") {
         const challenge = getCurrentChallenge(wordState);
         picked.event.skillId = selectedSkillId;
@@ -1924,10 +1929,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
     }
 
-    function recordWeakWordForCurrentChallenge() {
-      if (tutorialBattle) return false;
-      const challenge = getCurrentChallenge(wordState);
-      if (!challenge) return false;
+    function recordWeakWordForCurrentChallenge(challenge = getCurrentChallenge(wordState)) {
+      if (tutorialBattle || !challenge) return false;
       weakWords = recordWeakWordMistake(weakWords, challenge);
       return saveWeakWordEntries(weakWords).saved;
     }
