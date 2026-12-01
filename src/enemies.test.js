@@ -180,7 +180,7 @@ test("敵の能力一覧は個別生成され、呼び出し元の変更が定�
 
 test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長と釣り合う", () => {
   const expected = [
-    [820, 55],
+    [574, 41],
     [918, 59],
     [1029, 64],
     [1152, 69],
@@ -197,6 +197,27 @@ test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長�
 });
 
 
+
+test("はじまりの森1階だけ初心者向けに弱体化し、2階と他ダンジョンは従来通り", () => {
+  const firstFloorSlime = createEnemy("slime", { floor: 1 });
+  const secondFloorSlime = createEnemy("slime", { floor: 2 });
+  const caveSlime = createEnemy("slime", {
+    floor: 1, dungeonId: "frozen-cavern",
+  });
+
+  assert.deepEqual(
+    [firstFloorSlime.maxHp, firstFloorSlime.attackPower],
+    [116, 14],
+  );
+  assert.deepEqual(
+    [secondFloorSlime.maxHp, secondFloorSlime.attackPower],
+    [185, 19],
+  );
+  assert.deepEqual(
+    [caveSlime.maxHp, caveSlime.attackPower],
+    [165, 18],
+  );
+});
 
 test("敵の階層倍率はダンジョン別で、氷結の洞窟の従来難易度を維持する", () => {
   const forestBoss = createEnemy("forest-dragon", { floor: 5 });
