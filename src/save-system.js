@@ -7,6 +7,7 @@ import { normalizeSkillLevels, normalizeEquippedSkillIds, normalizeEvolvedSkillI
 import { DUNGEON_DEFINITIONS, DEFAULT_DUNGEON_ID } from "./data/dungeons.js";
 import { GAME_CONFIG } from "./game-config.js";
 import { createEnemy } from "./enemies.js";
+import { CURRENT_ENCOUNTER_SET_VERSION } from "./dungeon.js";
 
 export const SAVE_STORAGE_KEY = "word-fall-quest.save.v1";
 export const SAVE_VERSION = 19;
@@ -225,7 +226,9 @@ function migrateSnapshot(snapshot) {
         ? dungeonState.dungeonId
         : DEFAULT_DUNGEON_ID;
       const freshEnemy = createEnemy(gameState.enemy.id, {
-        floor, dungeonId, beginnerMode: true,
+        floor,
+        dungeonId,
+        beginnerMode: dungeonState?.encounterSetVersion === CURRENT_ENCOUNTER_SET_VERSION,
       });
       const oldEnemyMaxHp = Number.isSafeInteger(gameState.enemy.maxHp) && gameState.enemy.maxHp > 0
         ? gameState.enemy.maxHp
