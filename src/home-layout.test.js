@@ -635,6 +635,7 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(tutorialPage, /revealTutorialBackLinks/);
   assert.match(tutorialPage, /link\.hidden = false/);
   assert.match(tutorialPage, /event\.preventDefault\(\)/);
+  assert.match(tutorialPage, /event\.stopImmediatePropagation\(\)/);
   assert.match(tutorialPage, /setFacilityStep\(nextIndex\)/);
   assert.match(tutorialPage, /購入ボタンを押さなくて大丈夫/);
   assert.match(tutorialPage, /作成ボタンを押さず/);
