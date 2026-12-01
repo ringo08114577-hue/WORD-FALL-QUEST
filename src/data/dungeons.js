@@ -14,6 +14,11 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     art: "./assets/dungeons/forest-ruins.svg",
     difficulty: "初級",
     recommendedLevel: 1,
+    // The first floor is a gentle introduction; later floors keep their normal curve.
+    beginnerFloorScaling: Object.freeze({
+      hpMultiplier: 0.7,
+      attackPowerMultiplier: 0.75,
+    }),
     floorCount: 15,
     description: "15階層に広がる深い森。5・10・15階には大ボス、それ以外の階には中ボスが待ち受ける。",
     legacyEncounterSet: Object.freeze(["slime", "bat", "goblin"]),
