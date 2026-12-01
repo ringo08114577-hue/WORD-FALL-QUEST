@@ -625,6 +625,8 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
 
   assert.match(tutorial, /iframe id="gameFrame"/);
   assert.match(tutorial, /tutorialSpotlight/);
+  assert.match(tutorial, /id="tutorialArrow"/);
+  assert.match(tutorial, /\.tutorial-arrow/);
   for (const facility of ["shop.html", "crafting.html", "characters.html", "weak-words.html", "settings.html", "account.html"]) {
     assert.ok(tutorialPage.includes('href="./' + facility + '"'), facility + " is visited from the facility list");
   }
@@ -633,6 +635,10 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   }
   assert.match(tutorialPage, /index\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /homeBackSelector/);
+  assert.match(tutorialPage, /pointArrow/);
+  assert.match(tutorialPage, /Math\.atan2/);
+  assert.doesNotMatch(tutorialPage, /scrollIntoView\s*\(/);
+  assert.match(tutorialPage, /data-directional/);
   assert.match(tutorialPage, /revealTutorialBackLinks/);
   assert.match(tutorialPage, /link\.hidden = false/);
   assert.match(tutorialPage, /event\.preventDefault\(\)/);
