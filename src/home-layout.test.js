@@ -619,12 +619,12 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(tutorial, /tutorialSpotlight/);
   assert.match(tutorial, /id="tutorialArrow"/);
   assert.match(tutorial, /\.tutorial-arrow/);
-  for (const facility of ["shop.html", "crafting.html", "characters.html", "weak-words.html", "settings.html", "account.html"]) {
+  for (const facility of ["shop.html", "crafting.html", "skills.html", "characters.html", "weak-words.html", "settings.html", "account.html"]) {
     assert.ok(tutorialPage.includes('href="./' + facility + '"'), facility + " is visited from the facility list");
   }
-  for (const shortcut of ["inventory.html", "skills.html"]) {
-    assert.ok(tutorialPage.includes('href="./' + shortcut + '"'), shortcut + " is visited from the home preparation shortcuts");
-  }
+  assert.ok(tutorialPage.includes('href="./skills.html"'), "skill workshop is visited from the facility menu");
+  assert.doesNotMatch(tutorialPage, /a\.shortcut\[href="\.\/inventory\.html"\]/);
+  assert.doesNotMatch(tutorialPage, /a\.shortcut\[href="\.\/skills\.html"\]/);
   assert.match(tutorialPage, /index\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /homeBackSelector/);
   assert.match(tutorialPage, /pointArrow/);
@@ -653,6 +653,8 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(account, /actionPanel\.hidden = true/);
   assert.doesNotMatch(account, /^import \{ supabase/m);
   assert.match(tutorialPage, /スキル工房は技を整える場所/);
+  assert.match(tutorialPage, /スキル工房も施設一覧にあるよ/);
+  assert.doesNotMatch(tutorialPage, /装備・道具はホームからも開ける/);
   assert.match(settings, /tutorial\.html\?mode=facility&amp;return=settings/);
   assert.match(settings, /tutorial\.html\?mode=battle&amp;return=settings/);
   assert.match(home, /wordQuestInfinityTutorialPending/);
