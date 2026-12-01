@@ -88,7 +88,7 @@ test("ホームは共通NPC案内の下に冒険エリア・ステータス・�
   assert.match(html, /id="expLine" role="progressbar"/);
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /PREPARE YOURSELF/);
-  for (const id of ["prepEquipmentCheck", "prepSkillCheck", "prepPassiveCheck", "prepPotionCheck", "prepEquipmentSummary", "prepCharacterSummary", "prepSkillSummary"]) {
+  for (const id of ["prepEquipmentCheck", "prepSkillCheck", "prepPassiveCheck", "prepPotionCheck", "prepEquipmentSummary", "prepSkillSummary"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /EQUIPMENT_SLOTS, ITEM_DEFINITIONS/);
@@ -104,12 +104,11 @@ test("ホームは共通NPC案内の下に冒険エリア・ステータス・�
 test("ホームは他ページと同じ共通ナビゲーションを使う", () => {
   const html = read("index.html");
   const shared = read("src/shared-layout.js");
-  for (const route of ["dungeons.html", "inventory.html", "characters.html", "skills.html"]) {
+  for (const route of ["dungeons.html", "inventory.html", "skills.html"]) {
     assert.ok(html.includes('href="./' + route + '"'), route + " home shortcut");
   }
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /装備・道具/);
-  assert.match(html, /戦闘スタイル/);
   assert.match(html, /スキル工房/);
   assert.match(html, /shared-layout\.css/);
   assert.match(html, /field-guide-theme\.css/);
@@ -117,6 +116,8 @@ test("ホームは他ページと同じ共通ナビゲーションを使う", ()
   for (const route of ["dungeons.html", "status.html", "skills.html", "shop.html", "crafting.html"]) {
     assert.ok(shared.includes('file: "' + route + '"'), route + " shared navigation");
   }
+  assert.ok(shared.includes('file: "characters.html"'), "battle style is a facility item");
+  assert.ok(shared.includes('label: "戦闘スタイル"'), "battle style has a clear facility label");
   for (const route of ["weak-words.html", "settings.html", "account.html"]) {
     assert.ok(shared.includes('file: "' + route + '"'), route + " shared facility menu");
   }
@@ -530,11 +531,12 @@ test("苦手単語帳ページはその他メニューから開けて、答え�
 });
 
 
-test("キャラクター選択はホームの準備メニューから開け、街の施設には含めない", () => {
+test("戦闘スタイルはホーム準備メニューではなく施設一覧から開く", () => {
   const script = read("src/shared-layout.js");
   const home = read("index.html");
-  assert.doesNotMatch(script, /label: "キャラクター", note: "戦闘スタイルを選択"/);
-  assert.match(home, /href="\.\/characters\.html"/);
+  assert.doesNotMatch(home, /href="\.\/characters\.html"/);
+  assert.match(script, /FACILITY_ITEMS = Object\.freeze\(\[[\s\S]*?file: "characters\.html"[\s\S]*?label: "戦闘スタイル"/);
+  assert.match(script, /createDrawerNav\(\[\.\.\.FACILITY_ITEMS, \.\.\.MORE_ITEMS\], "施設一覧"\)/);
   assert.match(script, /"characters\.html": \{/);
   assert.match(read("characters.html"), /キャラクターを選ぶ/);
 });
