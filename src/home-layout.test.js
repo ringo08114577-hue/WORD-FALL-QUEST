@@ -617,27 +617,38 @@ test("各施設ページの施設ボタンは共通レイアウトの施設メ�
 });
 
 
-test("実画面チュートリアルは施設を案内し、専用戦闘をセーブへ反映しない", () => {
-  const registration = read("src/job-selection-page.js");
+test("施設編は実画面で施設一覧・ホームへの戻り方・各施設の役割を案内する", () => {
   const home = read("index.html");
-  const settings = read("settings.html");
   const tutorial = read("tutorial.html");
   const tutorialPage = read("src/tutorial-page.js");
-  const battle = read("battle.html");
+  const settings = read("settings.html");
 
-  assert.match(registration, /session\.initialLoad\?\.reason === "save-not-found"/);
-  assert.match(registration, /wordQuestInfinityTutorialPending/);
-  assert.match(home, /tutorial\.html\?mode=welcome/);
-  assert.match(home, /tutorialFrameMode/);
-  assert.match(home, /!tutorialFrameMode && window\.localStorage\.getItem/);
-  assert.match(settings, /tutorial\.html\?mode=facility&amp;return=settings/);
-  assert.match(settings, /tutorial\.html\?mode=battle&amp;return=settings/);
   assert.match(tutorial, /iframe id="gameFrame"/);
   assert.match(tutorial, /tutorialSpotlight/);
-  assert.match(tutorialPage, /wfq-drawer-link/);
-  assert.match(tutorialPage, /crafting\.html/);
-  assert.match(tutorialPage, /characters\.html/);
-  assert.match(tutorialPage, /dungeons\.html/);
+  for (const facility of ["shop.html", "crafting.html", "characters.html", "weak-words.html", "settings.html", "account.html"]) {
+    assert.ok(tutorialPage.includes('href="./' + facility + '"'), facility + " is visited from the facility list");
+  }
+  for (const shortcut of ["inventory.html", "skills.html"]) {
+    assert.ok(tutorialPage.includes('href="./' + shortcut + '"'), shortcut + " is visited from the home preparation shortcuts");
+  }
+  assert.match(tutorialPage, /homeBackSelector/);
+  assert.match(tutorialPage, /revealTutorialBackLinks/);
+  assert.match(tutorialPage, /link\.hidden = false/);
+  assert.match(tutorialPage, /event\.preventDefault\(\)/);
+  assert.match(tutorialPage, /setFacilityStep\(nextIndex\)/);
+  assert.match(tutorialPage, /購入ボタンを押さなくて大丈夫/);
+  assert.match(tutorialPage, /作成ボタンを押さず/);
+  assert.match(tutorialPage, /今回はログインや保存操作はしなくて大丈夫/);
+  assert.match(tutorialPage, /スキル工房は技を整える場所/);
+  assert.match(settings, /tutorial\.html\?mode=facility&amp;return=settings/);
+  assert.match(settings, /tutorial\.html\?mode=battle&amp;return=settings/);
+  assert.match(home, /wordQuestInfinityTutorialPending/);
+  assert.match(home, /tutorial\.html\?mode=welcome/);
+});
+
+test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反映しない", () => {
+  const tutorialPage = read("src/tutorial-page.js");
+  const battle = read("battle.html");
   assert.match(tutorialPage, /battle\.html\?tutorial=1/);
   assert.match(battle, /tutorialBattle/);
   assert.match(battle, /tutorial-training-slime/);
