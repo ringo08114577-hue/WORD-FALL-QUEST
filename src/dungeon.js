@@ -366,9 +366,23 @@ export function createDungeonController(
         beginnerMode: version === CURRENT_ENCOUNTER_SET_VERSION,
       });
       const actual = savedGameState.enemy;
-      if (actual.id !== expected.id || actual.maxHp !== expected.maxHp ||
-          actual.attackPower !== expected.attackPower ||
-          actual.experienceReward !== expected.experienceReward) return false;
+      const matchesEnemyStats = (candidate) =>
+        actual.id === candidate.id &&
+        actual.maxHp === candidate.maxHp &&
+        actual.attackPower === candidate.attackPower &&
+        actual.experienceReward === candidate.experienceReward;
+      // Accept an in-progress floor-one battle saved before the beginner
+      // modifier shipped; it can finish normally, and later encounters use
+      // the new balance.
+      const previousFloorOneStats = version === CURRENT_ENCOUNTER_SET_VERSION &&
+        data.floor === 1 &&
+        DUNGEON_DEFINITIONS[savedDungeonId].beginnerFloorScaling
+        ? createEnemy(ids[data.enemyIndex], {
+          floor: data.floor, dungeonId: savedDungeonId,
+        })
+        : null;
+      if (!matchesEnemyStats(expected) &&
+          !(previousFloorOneStats && matchesEnemyStats(previousFloorOneStats))) return false;
       if (version === CURRENT_ENCOUNTER_SET_VERSION &&
           (actual.isBoss !== expected.isBoss ||
            Boolean(actual.isMiniBoss) !== Boolean(expected.isMiniBoss) ||
