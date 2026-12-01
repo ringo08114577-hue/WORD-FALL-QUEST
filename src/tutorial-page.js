@@ -42,7 +42,9 @@ function renderStep() {
   $("stepDescription").textContent = step.description;
   $("stepTip").textContent = step.tip;
   $("stepCounter").textContent = overallLabel;
-  $("progressFill").style.width = ((currentIndex + 1) / steps.length * 100) + "%";
+  const progress = Math.round((currentIndex + 1) / steps.length * 100);
+  $("progressFill").style.width = progress + "%";
+  $("progressTrack").setAttribute("aria-valuenow", String(progress));
   $("previousButton").disabled = currentIndex === 0;
   $("nextButton").textContent = currentIndex === steps.length - 1
     ? (returnToSettings ? "設定へ戻る" : "ホームへ進む")
