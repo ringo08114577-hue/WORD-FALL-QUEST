@@ -55,7 +55,7 @@ function isValidExtraData(value) {
 }
 
 export function createAppSession({ storage } = {}) {
-  const store = createGameStore();
+  const store = createGameStore({ starterEquipment: true });
   const dungeon = createDungeonController(store);
   const town = createTownController(store, dungeon);
   let extraData = createDefaultExtraData();
