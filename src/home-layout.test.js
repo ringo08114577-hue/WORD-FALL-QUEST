@@ -642,7 +642,7 @@ test("実画面チュートリアルは施設を案内し、専用戦闘をセ�
   assert.match(battle, /tutorialBattle/);
   assert.match(battle, /tutorial-training-slime/);
   assert.match(battle, /small-potion/);
-  assert.match(battle, /tutorialBattle \? false : saveController\.save\(\)/);
+  assert.match(battle, /saveController\.save = \(\) => false/);
   assert.match(battle, /if \(!tutorialBattle\) attachAutoCloudSync/);
 });
 
