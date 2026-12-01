@@ -3,6 +3,16 @@ import { JOBS } from "./jobs.js";
 import { createGameIcon } from "./game-icons.js";
 
 const session = createAppSession();
+
+// A genuinely new registration starts with the optional first-time guide.
+// Existing saves that only need a legacy job choice are not treated as new.
+if (session.initialLoad?.reason === "save-not-found") {
+  try {
+    window.localStorage.setItem("wordQuestInfinityTutorialPending", "1");
+  } catch {
+    // The game remains playable when browser storage is unavailable.
+  }
+}
 const options = document.getElementById("jobOptions");
 const confirmButton = document.getElementById("confirmJob");
 const status = document.getElementById("jobStatus");
