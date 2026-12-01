@@ -62,6 +62,17 @@ export function normalizeWeakWordEntries(entries) {
   return normalized;
 }
 
+export function hasWeakWordStorage(storage) {
+  const target = getStorage(storage);
+  if (!target || typeof target.getItem !== "function") return false;
+  try {
+    const raw = target.getItem(WEAK_WORDS_STORAGE_KEY);
+    return raw !== null && isValidWeakWordEntries(JSON.parse(raw));
+  } catch {
+    return false;
+  }
+}
+
 export function loadWeakWordEntries(storage) {
   const target = getStorage(storage);
   if (!target) return [];
