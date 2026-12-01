@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppSession } from "./app-session.js";
-import { GAME_ACTION, GAME_PHASE } from "./game-state.js";
+import { GAME_ACTION, GAME_PHASE, createInitialGameState } from "./game-state.js";
 
 function memoryStorage() {
   const values = new Map();
@@ -11,6 +11,43 @@ function memoryStorage() {
     removeItem(key) { values.delete(key); },
   };
 }
+
+test("新規冒険者には木の剣・木の盾・革の鎧が装備済みで支給される", () => {
+  const session = createAppSession({ storage: memoryStorage() });
+  const state = session.store.getState();
+
+  assert.deepEqual(state.inventory.equipment, {
+    weapon: "wooden-sword",
+    shield: "wooden-shield",
+    armor: "leather-armor",
+    accessory: null,
+  });
+  assert.equal(state.player.maxHp, 220);
+  assert.equal(state.player.hp, 220);
+  assert.equal(state.player.attackPower, 30);
+  assert.equal(state.player.defensePower, 25);
+  assert.equal(state.inventory.items["wooden-sword"], 0);
+  assert.equal(state.inventory.items["wooden-shield"], 0);
+  assert.equal(state.inventory.items["leather-armor"], 0);
+});
+
+test("未進行のレベル1セーブには初期装備を一度だけ補う", () => {
+  const storage = memoryStorage();
+  const first = createAppSession({ storage });
+  first.save();
+  const saved = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
+  saved.gameState = createInitialGameState();
+  storage.setItem("word-fall-quest.save.v1", JSON.stringify(saved));
+
+  const restored = createAppSession({ storage });
+  assert.equal(restored.initialLoad.loaded, true);
+  assert.equal(restored.store.getState().inventory.equipment.weapon, "wooden-sword");
+  assert.equal(restored.store.getState().inventory.equipment.shield, "wooden-shield");
+  assert.equal(restored.store.getState().inventory.equipment.armor, "leather-armor");
+  assert.equal(restored.store.getState().player.maxHp, 220);
+  assert.equal(restored.store.getState().player.attackPower, 30);
+  assert.equal(restored.store.getState().player.defensePower, 25);
+});
 
 test("新規冒険では職業を選ぶまで未選択で、決定後は保存して引き継ぐ", () => {
   const storage = memoryStorage();
