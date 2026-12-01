@@ -674,3 +674,25 @@ test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反�
   assert.match(battle, /if \(!tutorialBattle\) attachAutoCloudSync/);
 });
 
+
+
+test("全画面の遷移中は前画面を隠し、初期化後に表示する", () => {
+  const pages = [
+    "index.html","battle.html","dungeons.html","inventory.html","shop.html","crafting.html",
+    "skills.html","characters.html","settings.html","status.html","weak-words.html",
+    "account.html","tutorial.html","job-selection.html","items.html","equipment.html",
+  ];
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /wfq-page-transition-guard/, page + " has transition cover");
+    assert.match(html, /wfq-booting/, page + " hides initial markup");
+    assert.match(html, /wfq-navigating/, page + " covers outgoing page");
+    assert.match(html, /DOMContentLoaded/, page + " waits for initialization");
+    assert.match(html, /pageshow/, page + " restores back-forward cache");
+  }
+  const tutorial = read("src/tutorial-page.js");
+  for (const page of ["shop.html","crafting.html","characters.html","weak-words.html","settings.html","account.html","inventory.html","skills.html"]) {
+    assert.ok(tutorial.includes('page: "' + page + '?tutorialFrame=1"'), page + " avoids transition guard inside tutorial");
+  }
+  assert.match(read("src/shared-layout.js"), /portrait\.loading = "lazy"/);
+});
