@@ -742,6 +742,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       isValidWeakWordEntries,
       normalizeWeakWordEntries,
       recordWeakWordMistake,
+      loadWeakWordEntries,
+      saveWeakWordEntries,
     } from "./src/weak-words.js";
 
     mountGameIcons();
@@ -788,7 +790,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     let enemyAttackCount = 0;
     let awaitingSkill = false;
     let selectedSkillId = null;
-    let weakWords = [];
+    let weakWords = loadWeakWordEntries();
     let selectedCharacterId = DEFAULT_CHARACTER_ID;
     let characterSkillLoadouts = createInitialCharacterSkillLoadouts();
     let goukiState = createInitialGoukiState();
@@ -864,7 +866,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
           wordState = createWordBattleState();
           spawnElapsed = 0;
         }
-        weakWords = normalizeWeakWordEntries(extra.weakWords ?? []);
+        weakWords = normalizeWeakWordEntries(
+          extra.weakWords === undefined ? loadWeakWordEntries() : extra.weakWords,
+        );
+        saveWeakWordEntries(weakWords);
         enemyAttackCount = 0;
         if (wordState.phase === "active") {
           const savedLetters = wordState.letters;
@@ -1668,6 +1673,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const selection = resolveTypedLetterSelection(wordState, rawLetter);
       if (selection.status === "not-choice" || selection.status === "disabled") {
         showTypingMistake(selection.letter, selection.status === "disabled");
+        if (selection.status === "not-choice" && !tutorialBattle) {
+          recordWeakWordForCurrentChallenge();
+          saveProgress();
+          $("judgementFeedback").textContent += " · 苦手単語帳に記録したよ";
+        }
         return;
       }
       if (selection.status !== "selected") return;
@@ -1916,6 +1926,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
     }
 
+    function recordWeakWordForCurrentChallenge() {
+      if (tutorialBattle) return false;
+      const challenge = getCurrentChallenge(wordState);
+      if (!challenge) return false;
+      weakWords = recordWeakWordMistake(weakWords, challenge);
+      return saveWeakWordEntries(weakWords).saved;
+    }
+
     function handleWordEvents(events) {
       for (const event of events) {
         const previousState = store.getState();
@@ -1937,7 +1955,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         }
 
         if (event.type === "wrong") {
-          weakWords = recordWeakWordMistake(weakWords, getCurrentChallenge(wordState));
+          recordWeakWordForCurrentChallenge();
         }
 
         if (event.type === "correct" || event.type === "wrong" || event.type === "word-complete") {
