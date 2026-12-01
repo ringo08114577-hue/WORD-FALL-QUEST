@@ -587,14 +587,15 @@ test("標準絵文字ではなく、独自SVGアイコンを共通UIで使う", 
 });
 
 
-test("各施設ページの施設ボタンはホームの施設メニューと同じ横並びデザインに統一する", () => {
+test("各施設ページの施設ボタンは共通レイアウトの施設メニューと同じ横並びデザインに統一する", () => {
   const home = read("index.html");
   const theme = read("src/field-guide-theme.css");
   const shared = read("src/shared-layout.js");
-  assert.match(home, /<a class="drawer-link" href="\.\/shop\.html">/);
-  assert.match(home, /\.drawer-link\s*\{[\s\S]*?min-height:54px/);
-  assert.match(home, /\.drawer-icon\s*\{[\s\S]*?border-radius:50%/);
+  assert.match(home, /shared-layout\.js/);
   assert.ok(shared.includes('el("a", "wfq-drawer-link")'));
+  assert.ok(shared.includes('createDrawerNav([...FACILITY_ITEMS, ...MORE_ITEMS], "施設一覧")'));
+  assert.match(shared, /label: "ショップ"/);
+  assert.match(shared, /label: "鍛冶屋"/);
   const facilityTheme = theme.slice(theme.indexOf("Match the facility buttons on every town page"));
   for (const rule of [
     ".wfq-drawer-grid",
@@ -609,6 +610,6 @@ test("各施設ページの施設ボタンはホームの施設メニューと�
     assert.ok(facilityTheme.includes(rule), rule);
   }
   for (const page of ["shop.html","crafting.html","inventory.html","skills.html","status.html","dungeons.html","characters.html","weak-words.html","settings.html","account.html"]) {
-    assert.ok(read(page).includes('href="./src/field-guide-theme.css"'), page + " uses the shared home-matching facility style");
+    assert.ok(read(page).includes('href="./src/field-guide-theme.css"'), page + " uses the shared facility menu style");
   }
 });
