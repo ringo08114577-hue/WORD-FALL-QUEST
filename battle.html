@@ -1570,7 +1570,10 @@
         return;
       }
       const skillLevel = store.getState().skillLevels[skillId] ?? skill.startingLevel ?? 1;
-      wordState = selectChallengeForSkill(wordState, skillId, { skillLevel });
+      wordState = selectChallengeForSkill(wordState, skillId, {
+        skillLevel,
+        floor: dungeon.getProgress().floor,
+      });
       wordState = spawnLaneWave(wordState);
       selectedSkillId = skillId;
       awaitingSkill = false;
