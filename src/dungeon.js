@@ -106,7 +106,7 @@ export function createDungeonController(
     }
     store.dispatch({
       type: GAME_ACTION.START_BATTLE,
-      enemy: createEnemy(ids[enemyIndex], { floor, dungeonId }),
+      enemy: createEnemy(ids[enemyIndex], { floor, dungeonId, beginnerMode: true }),
       context: {
         dungeonName: DUNGEON_DEFINITIONS[dungeonId].name,
         floor,
