@@ -636,6 +636,10 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(tutorialPage, /index\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /homeBackSelector/);
   assert.match(tutorialPage, /pointArrow/);
+  assert.match(tutorialPage, /MutationObserver/);
+  assert.match(tutorialPage, /event\.composedPath/);
+  assert.match(tutorialPage, /操作できないときは次へ/);
+  assert.match(tutorialPage, /step\?\.action === "tap"\) \{\s*setFacilityStep\(facilityIndex \+ 1\)/);
   assert.match(tutorialPage, /account\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /accountTutorialContinue/);
   assert.match(tutorialPage, /window\.setInterval\(\(\) => \{\s*if \(phase === "battle"\) pollBattleState\(\);\s*\}, 500\)/);
@@ -695,4 +699,20 @@ test("全画面の遷移中は前画面を隠し、初期化後に表示する",
     assert.ok(tutorial.includes('page: "' + page + '?tutorialFrame=1"'), page + " avoids transition guard inside tutorial");
   }
   assert.match(read("src/shared-layout.js"), /portrait\.loading = "lazy"/);
+});
+
+
+test("チュートリアル内の画面には遷移時の非表示処理を適用せず、操作不能を回避できる", () => {
+  const pages = [
+    "index.html","shop.html","crafting.html","characters.html","weak-words.html",
+    "settings.html","account.html","inventory.html","skills.html","battle.html",
+  ];
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /if \(embeddedTutorial\) return/ , page + " disables transition cover in tutorial iframe");
+  }
+  const tutorialPage = read("src/tutorial-page.js");
+  assert.match(tutorialPage, /MutationObserver/);
+  assert.match(tutorialPage, /scheduleSpotlightUpdate/);
+  assert.match(tutorialPage, /操作できないときは次へ/);
 });
