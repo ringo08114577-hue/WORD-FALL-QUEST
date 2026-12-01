@@ -368,3 +368,20 @@ test("正しい選択を間違えた単語だけ苦手単語帳に保存し、�
   const typingEnd = html.indexOf("function showTypingMistake", typingStart);
   assert.doesNotMatch(html.slice(typingStart, typingEnd), /recordWeakWordMistake/);
 });
+
+test("勝利後は経験値・ゴールド・素材・回復アイテムを分けた獲得報酬を表示する", () => {
+  for (const id of [
+    "rewardSummary", "rewardSummaryCaption", "rewardExperience", "rewardGold",
+    "rewardSummaryGroups", "rewardSummaryHelp",
+  ]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /function renderRewardSummary\(state, dungeonProgress\)/);
+  assert.match(html, /getRewardEntriesSinceCurrentEncounter\(state\)/);
+  assert.match(html, /state\.enemy\?\.experienceReward/);
+  assert.match(html, /item\.type === "material"/);
+  assert.match(html, /item\.effect === "heal"/);
+  assert.match(html, /function getRewardGold\(entries\)/);
+  assert.match(html, /dungeonProgress\.rewardClaimed \? getRewardGold\(chestRewardEntries\) : 0/);
+  assert.match(html, /宝箱を開けると、ゴールドと追加アイテムもここに加わるよ。/);
+});
