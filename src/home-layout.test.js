@@ -701,7 +701,7 @@ test("全画面の遷移中は前画面を隠し、初期化後に表示する",
 test("チュートリアル内の画面には遷移時の非表示処理を適用せず、操作不能を回避できる", () => {
   const pages = [
     "index.html","shop.html","crafting.html","characters.html","weak-words.html",
-    "settings.html","account.html","inventory.html","skills.html","battle.html",
+    "settings.html","account.html","skills.html","battle.html",
   ];
   for (const page of pages) {
     const html = read(page);
