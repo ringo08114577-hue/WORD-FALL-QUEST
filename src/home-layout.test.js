@@ -66,17 +66,16 @@ test("アイテム欄の素材カードには1個売却とまとめ売却の操�
   assert.match(script, /saves\.save\(\)/);
 });
 
-test("新ホームはギルド受付を最上部に置き、冒険エリアとステータスを整理する", () => {
+test("ホームは共通NPC案内の下に冒険エリア・ステータス・準備メニューを配置する", () => {
   const html = read("index.html");
-  const guild = html.indexOf('aria-labelledby="guildTitle"');
+  const shared = read("src/shared-layout.js");
   const scene = html.indexOf('class="world-scene"');
   const stats = html.indexOf('class="field-strip"');
   const shortcuts = html.indexOf('class="shortcuts"');
-  assert.ok(guild >= 0 && guild < scene && scene < stats && stats < shortcuts);
-  assert.match(html, /ギルド受付/);
-  assert.match(html, /リリア/);
-  assert.match(html, /guild-receptionist\.webp/);
-  assert.match(html, /id="talkButton"/);
+  assert.match(html, /<main id="homePage">/);
+  assert.ok(scene >= 0 && scene < stats && stats < shortcuts);
+  assert.match(shared, /"index\.html": \{[\s\S]*?guild-receptionist\.webp/);
+  assert.match(shared, /wfq:home-context-updated/);
   assert.match(html, /id="hpText"/);
   assert.match(html, /id="goldText"/);
   assert.match(html, /id="levelText"/);
@@ -87,7 +86,6 @@ test("新ホームはギルド受付を最上部に置き、冒険エリアと�
   assert.match(html, /id="expBar"/);
   assert.match(html, /id="hpLine" role="progressbar"/);
   assert.match(html, /id="expLine" role="progressbar"/);
-  assert.match(html, /id="heroAvatar"/);
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /PREPARE YOURSELF/);
   for (const id of ["prepEquipmentCheck", "prepSkillCheck", "prepPassiveCheck", "prepPotionCheck", "prepEquipmentSummary", "prepCharacterSummary", "prepSkillSummary"]) {
@@ -97,28 +95,32 @@ test("新ホームはギルド受付を最上部に置き、冒険エリアと�
   assert.match(html, /PASSIVE_SKILL_EQUIP_SLOT_COUNT, SKILL_EQUIP_SLOT_COUNT/);
   assert.match(html, /item\?\.effect === "heal"/);
   assert.match(html, /equippedSkills\.slice\(0, SKILL_EQUIP_SLOT_COUNT\)/);
-  assert.doesNotMatch(html, /home-choice-card|homePage/);
-  assert.doesNotMatch(html, /shared-layout\.js|shared-layout\.css/);
   assert.match(html, /createAppSession/);
   assert.match(html, /session\.returnToTown\(\)/);
+  assert.doesNotMatch(html, /guildTitle|talkButton|clerk-panel/);
   assert.doesNotMatch(html, /宿屋|innRestButton/);
 });
 
-test("新ホームは冒険・装備・キャラクター・スキル・施設への操作を提供する", () => {
+test("ホームは他ページと同じ共通ナビゲーションを使う", () => {
   const html = read("index.html");
-  for (const route of ["dungeons.html", "inventory.html", "shop.html", "crafting.html", "skills.html", "characters.html", "status.html", "weak-words.html", "settings.html", "account.html"]) {
-    assert.ok(html.includes('href="./' + route + '"'), route + " home destination");
+  const shared = read("src/shared-layout.js");
+  for (const route of ["dungeons.html", "inventory.html", "characters.html", "skills.html"]) {
+    assert.ok(html.includes('href="./' + route + '"'), route + " home shortcut");
   }
   assert.match(html, /冒険へ出発する/);
   assert.match(html, /装備・道具/);
   assert.match(html, /戦闘スタイル/);
   assert.match(html, /スキル工房/);
-  assert.match(html, /id="menuButton"/);
-  assert.match(html, /id="facilityDrawer"/);
-  assert.match(html, /aria-expanded/);
-  assert.match(html, /event\.key === "Escape"/);
-  assert.doesNotMatch(html, /town-map|facility-grid/);
-  assert.match(html, /setCharacterImage\(document\.getElementById\("heroAvatar"\), "hero"/);
+  assert.match(html, /shared-layout\.css/);
+  assert.match(html, /field-guide-theme\.css/);
+  assert.match(html, /shared-layout\.js/);
+  for (const route of ["dungeons.html", "status.html", "skills.html", "shop.html", "crafting.html"]) {
+    assert.ok(shared.includes('file: "' + route + '"'), route + " shared navigation");
+  }
+  for (const route of ["weak-words.html", "settings.html", "account.html"]) {
+    assert.ok(shared.includes('file: "' + route + '"'), route + " shared facility menu");
+  }
+  assert.doesNotMatch(html, /class="bottom-nav"|id="facilityDrawer"|id="menuButton"/);
   assert.match(html, /session\.returnToTown\(\)/);
 });
 
@@ -353,16 +355,16 @@ test("ゲーム設定ページは演出設定を保存し、ホームへ戻れ�
   assert.doesNotMatch(html, /href="\.\/battle\.html"/);
 });
 
-test("ホームとステータスは共通ローダーで主人公画像を表示する", () => {
+test("ホームは共通NPC表示を使い、ステータスは主人公画像ローダーを使う", () => {
   const home = read("index.html");
   const status = read("status.html");
   const statusScript = read("src/status-page.js");
   const imageLoader = read("src/character-images.js");
-  assert.match(home, /<img id="heroAvatar" alt="" hidden>/);
-  assert.match(home, /\.profile-avatar img\s*\{[\s\S]*?width:100%;[\s\S]*?height:100%/);
+  const shared = read("src/shared-layout.js");
+  assert.match(shared, /"index\.html": \{[\s\S]*?portrait: "\.\/assets\/npcs\/guild-receptionist\.webp"/);
+  assert.match(shared, /createNpcStage\(current\)/);
+  assert.doesNotMatch(home, /heroAvatar|setCharacterImage/);
   assert.match(status, /<img id="heroAvatar" alt="主人公" hidden>/);
-  assert.match(home, /import \{ setCharacterImage \} from "\.\/src\/character-images\.js"/);
-  assert.match(home, /setCharacterImage\(document\.getElementById\("heroAvatar"\), "hero"/);
   assert.match(statusScript, /import \{ setCharacterImage \} from "\.\/character-images\.js"/);
   assert.ok(statusScript.includes('setCharacterImage($("heroAvatar"), "hero"'));
   assert.match(imageLoader, /hero: Object\.freeze\(\{ image: "assets\/characters\/hero\.webp" \}\)/);
@@ -375,11 +377,13 @@ test("共通UIにカードへ重なる円形の装飾ラインを表示しない
   assert.doesNotMatch(css, /border-radius:\s*50%/);
 });
 
-test("ホームは独自レイアウトを使い、その他の通常ページは共通レイアウトを読み込む", () => {
+test("ホームと通常ページは同じ共通レイアウトを読み込む", () => {
   const home = read("index.html");
-  assert.doesNotMatch(home, /shared-layout\.css|shared-layout\.js/);
-  assert.match(home, /bottom-nav/);
-  assert.match(home, /facilityDrawer/);
+  assert.match(home, /shared-layout\.css/);
+  assert.match(home, /field-guide-theme\.css/);
+  assert.match(home, /shared-layout\.js/);
+  assert.match(home, /<main id="homePage">/);
+  assert.doesNotMatch(home, /class="bottom-nav"|id="facilityDrawer"|page-shell/);
   const pages = ["inventory.html","shop.html","crafting.html","dungeons.html","status.html","skills.html","settings.html","account.html","weak-words.html","characters.html"];
   for (const page of pages) {
     const html = read(page);
@@ -430,17 +434,15 @@ test("バトル画面には通常ナビゲーションを追加せず、戦闘�
 });
 
 
-test("ホームのギルド受付は最上部にあり、タップで会話を切り替えられる", () => {
+test("ホームのギルド受付は共通NPC案内として最初に表示され、会話を切り替えられる", () => {
   const html = read("index.html");
-  const guild = html.indexOf('aria-labelledby="guildTitle"');
-  const scene = html.indexOf('class="world-scene"');
-  assert.ok(guild >= 0 && guild < scene);
-  assert.match(html, /src="\.\/assets\/npcs\/guild-receptionist\.webp"/);
-  assert.match(html, /id="clerkLine" aria-live="polite"/);
-  assert.match(html, /const talkLines = \[/);
-  assert.match(html, /talkButton\.addEventListener\("click"/);
-  assert.match(html, /森の奥では、見慣れない魔物が目撃されています/);
-  assert.match(html, /装備やスキルの確認も忘れずに/);
+  const shared = read("src/shared-layout.js");
+  assert.match(html, /shared-layout\.js/);
+  assert.match(shared, /"index\.html": \{[\s\S]*?name: "リリア"/);
+  assert.match(shared, /talkButton|wfq-npc-next/);
+  assert.match(shared, /lineIndex = \(lineIndex \+ 1\) % lines\.length/);
+  assert.match(shared, /wfq-npc-stage--home/);
+  assert.match(html, /wfq:home-context-updated/);
 });
 
 test("受付嬢のおすすめ表示は現在のレベルとクリア状況に合わせて変わる", () => {
