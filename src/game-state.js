@@ -819,7 +819,7 @@ export function gameReducer(state, action) {
         playerMaxHp: state.player.startingMaxHp ?? state.player.baseMaxHp ?? state.player.maxHp,
         playerAttackPower: state.player.startingAttackPower ?? state.player.baseAttackPower ?? state.player.attackPower,
         playerMagicPower: state.player.startingMagicPower ?? state.player.baseMagicPower ?? state.player.magicPower,
-        starterEquipment: true,
+        starterEquipment: action.starterEquipment === true,
       });
 
     default:
@@ -1242,7 +1242,10 @@ export function createGameStore(options = {}) {
       }
 
       const previousState = state;
-      const nextState = gameReducer(state, action);
+      const reducerAction = action?.type === GAME_ACTION.RESET_GAME && starterEquipment
+        ? { ...action, starterEquipment: true }
+        : action;
+      const nextState = gameReducer(state, reducerAction);
       if (nextState !== state) {
         const entry = describeActionLog(action, previousState, nextState);
         const withLog = entry
