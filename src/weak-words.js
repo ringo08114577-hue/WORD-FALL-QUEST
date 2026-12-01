@@ -1,15 +1,25 @@
 /**
  * Persistent review data for vocabulary words missed during battles.
- * The entries live inside the normal save snapshot, so local and cloud saves
- * carry the same notebook between pages and devices.
+ * Entries are mirrored in the normal save snapshot and a dedicated local
+ * storage key so a stale page snapshot cannot silently erase the notebook.
  */
 import { WORD_CHALLENGES } from "./data/words.js";
+
+export const WEAK_WORDS_STORAGE_KEY = "word-quest-infinity.weak-words.v1";
 
 const WORD_IDS = new Set(WORD_CHALLENGES.map((challenge) => challenge.id));
 const MAX_ENTRIES = WORD_CHALLENGES.length;
 
 function isTimestamp(value) {
   return Number.isSafeInteger(value) && value >= 0;
+}
+
+function getStorage(storage) {
+  try {
+    return storage ?? globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function isValidWeakWordEntries(entries) {
@@ -50,6 +60,32 @@ export function normalizeWeakWordEntries(entries) {
     if (normalized.length >= MAX_ENTRIES) break;
   }
   return normalized;
+}
+
+export function loadWeakWordEntries(storage) {
+  const target = getStorage(storage);
+  if (!target) return [];
+  try {
+    const raw = target.getItem(WEAK_WORDS_STORAGE_KEY);
+    if (!raw) return [];
+    return normalizeWeakWordEntries(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function saveWeakWordEntries(entries, storage) {
+  const target = getStorage(storage);
+  if (!target || typeof target.setItem !== "function") {
+    return { saved: false, reason: "storage-unavailable" };
+  }
+  try {
+    const normalized = normalizeWeakWordEntries(entries);
+    target.setItem(WEAK_WORDS_STORAGE_KEY, JSON.stringify(normalized));
+    return { saved: true };
+  } catch {
+    return { saved: false, reason: "storage-write-failed" };
+  }
 }
 
 export function recordWeakWordMistake(entries, challenge, timestamp = Date.now()) {
