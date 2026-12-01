@@ -16,6 +16,8 @@ import {
   normalizeWeakWordEntries,
   recordWeakWordMistake as addWeakWordMistake,
   removeWeakWordEntry,
+  loadWeakWordEntries,
+  saveWeakWordEntries,
 } from "./weak-words.js";
 
 function createDefaultExtraData() {
@@ -58,7 +60,10 @@ export function createAppSession({ storage } = {}) {
   const store = createGameStore({ starterEquipment: true });
   const dungeon = createDungeonController(store);
   const town = createTownController(store, dungeon);
-  let extraData = createDefaultExtraData();
+  let extraData = {
+    ...createDefaultExtraData(),
+    weakWords: loadWeakWordEntries(storage),
+  };
   const saves = createSaveController({
     store,
     storage,
@@ -77,11 +82,18 @@ export function createAppSession({ storage } = {}) {
     },
     validateExtraData: isValidExtraData,
     restoreExtraData: (value) => {
+      const weakWords = normalizeWeakWordEntries(
+        value.weakWords === undefined ? loadWeakWordEntries(storage) : value.weakWords,
+      );
       extraData = Object.keys(value).length === 0
-        ? { ...createDefaultExtraData(), jobId: DEFAULT_JOB_ID }
+        ? {
+          ...createDefaultExtraData(),
+          jobId: DEFAULT_JOB_ID,
+          weakWords,
+        }
         : {
           ...value,
-          weakWords: normalizeWeakWordEntries(value.weakWords ?? []),
+          weakWords,
           characterId: normalizeCharacterId(value.characterId),
           // Existing saves predate profession selection, so preserve progress by
           // assigning their current starting style to the first profession.
@@ -89,6 +101,7 @@ export function createAppSession({ storage } = {}) {
           characterSkillLoadouts: normalizeCharacterSkillLoadouts(value.characterSkillLoadouts),
           goukiState: normalizeGoukiState(value.goukiState),
         };
+      saveWeakWordEntries(weakWords, storage);
       if (store.getState().phase === GAME_PHASE.TITLE) {
         const activeId = normalizeCharacterId(value.characterId);
         const preferred = normalizeCharacterSkillLoadouts(value.characterSkillLoadouts)[activeId];
@@ -180,19 +193,43 @@ export function createAppSession({ storage } = {}) {
         ...extraData,
         weakWords: addWeakWordMistake(extraData.weakWords ?? [], challenge, timestamp),
       };
-      return { words: this.getWeakWords(), ...saves.save() };
+      const backup = saveWeakWordEntries(extraData.weakWords, storage);
+      const snapshot = saves.save();
+      return {
+        words: this.getWeakWords(),
+        ...snapshot,
+        saved: snapshot.saved || backup.saved,
+        snapshotSaved: snapshot.saved,
+        backupSaved: backup.saved,
+      };
     },
     markWeakWordMastered(wordId) {
       const current = extraData.weakWords ?? [];
       const next = removeWeakWordEntry(current, wordId);
       if (next.length === current.length) return { removed: false, saved: false };
       extraData = { ...extraData, weakWords: next };
-      return { removed: true, ...saves.save() };
+      const backup = saveWeakWordEntries(next, storage);
+      const snapshot = saves.save();
+      return {
+        removed: true,
+        ...snapshot,
+        saved: snapshot.saved || backup.saved,
+        snapshotSaved: snapshot.saved,
+        backupSaved: backup.saved,
+      };
     },
     clearWeakWords() {
       if ((extraData.weakWords ?? []).length === 0) return { cleared: false, saved: false };
       extraData = { ...extraData, weakWords: [] };
-      return { cleared: true, ...saves.save() };
+      const backup = saveWeakWordEntries([], storage);
+      const snapshot = saves.save();
+      return {
+        cleared: true,
+        ...snapshot,
+        saved: snapshot.saved || backup.saved,
+        snapshotSaved: snapshot.saved,
+        backupSaved: backup.saved,
+      };
     },
   };
 }
