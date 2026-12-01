@@ -760,7 +760,10 @@ export function createCombatController(store, {
         const defeatedEnemy = state.enemy;
         experienceGained = defeatedEnemy?.experienceReward ?? 0;
         levelUps = state.player.level - previousState.player.level;
-        drops = resolveEnemyDrops(defeatedEnemy?.id, random);
+        drops = resolveEnemyDrops(defeatedEnemy?.id, random, {
+          isBoss: defeatedEnemy?.isBoss === true,
+          isMiniBoss: defeatedEnemy?.isMiniBoss === true,
+        });
         for (const drop of drops) {
           store.dispatch({
             type: GAME_ACTION.ADD_ITEM,
@@ -779,7 +782,7 @@ export function createCombatController(store, {
           const dropSummary = drops.map(({ itemId, quantity }) =>
             (ITEM_DEFINITIONS[itemId]?.name ?? itemId) + " ×" + quantity
           ).join("、");
-          message += " 素材ドロップ！ " + dropSummary + "を手に入れた！";
+          message += " ドロップ！ " + dropSummary + "を手に入れた！";
         }
         tone = "good";
       } else if (state.phase === GAME_PHASE.DEFEAT) {
