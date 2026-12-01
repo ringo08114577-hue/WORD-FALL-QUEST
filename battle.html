@@ -1291,7 +1291,9 @@
         (state.phase === GAME_PHASE.VICTORY && dungeonProgress.dungeonCleared);
       $("homeButton").hidden = !(
         state.phase === GAME_PHASE.DEFEAT ||
-        (state.phase === GAME_PHASE.VICTORY && dungeonProgress.floorCleared)
+        (state.phase === GAME_PHASE.VICTORY &&
+          dungeonProgress.floorCleared &&
+          dungeonProgress.rewardClaimed)
       );
       $("startButton").textContent =
         state.phase === GAME_PHASE.VICTORY
@@ -1385,14 +1387,16 @@
               ? "報酬を獲得したよ！「次の階へ」進むか「ホームへ戻る」を選ぼう。"
               : "この階の敵をすべて倒したよ！宝箱を開けるか、ホームへ戻ろう。")
           : "次の敵へ進む前に、所持品から回復薬を使ってHPを整えられるよ。";
-        // A cleared floor always offers both progression and a safe return home.
+        // Show the home button only after the floor treasure has been claimed.
         $("startButton").hidden = dungeonProgress.dungeonCleared;
-        $("homeButton").hidden = !floorCleared;
+        $("homeButton").hidden = !(
+          floorCleared && dungeonProgress.rewardClaimed
+        );
         setStatus(
           floorCleared
             ? (dungeonProgress.rewardClaimed
                 ? dungeonProgress.floor + "階クリア！報酬を獲得したよ。次の階へ進むかホームへ戻ろう。"
-                : dungeonProgress.floor + "階クリア！宝箱を開けよう。ホームへ戻ることもできるよ。")
+                : dungeonProgress.floor + "階クリア！まず宝箱を開けて報酬を受け取ろう。")
             : (state.enemy?.name ?? "敵") + "を倒した！次の敵へ進もう。",
           "good",
         );
@@ -1483,18 +1487,11 @@
       const phase = store.getState().phase;
       const progress = dungeon.getProgress();
       const canReturnHome = phase === GAME_PHASE.DEFEAT ||
-        (phase === GAME_PHASE.VICTORY && progress.floorCleared);
+        (phase === GAME_PHASE.VICTORY && progress.floorCleared && progress.rewardClaimed);
       if (!canReturnHome) return;
       goukiState = createInitialGoukiState();
       regenState = createInitialRegenState();
       shadowState = createInitialShadowState();
-
-      // If the player returns home immediately after clearing a floor,
-      // award the chest reward first so it is never lost.
-      if (phase === GAME_PHASE.VICTORY && !progress.rewardClaimed) {
-        const reward = dungeon.claimFloorReward();
-        if (!reward.claimed) return;
-      }
 
       combat.reset();
       town.returnToTown();
