@@ -21,16 +21,20 @@ test("すべての敵に個別の有効な素材ドロップテーブルが登�
   assert.equal(Object.isFrozen(ENEMY_DROP_TABLES), true);
 });
 
-test("通常敵の素材は60%・30%・5%で個別抽選され、複数同時に落ちる", () => {
+test("通常敵の素材抽選は従来どおりで、回復アイテムは別枠で追加される", () => {
   assert.deepEqual(resolveEnemyDrops("slime", () => 0), [
     { itemId: "slime-gel", quantity: 1 },
     { itemId: "green-slime-moss-mucus", quantity: 1 },
     { itemId: "slime-core", quantity: 1 },
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
   ]);
   assert.deepEqual(resolveEnemyDrops("plain-slime", () => 0), [
     { itemId: "plain-slime-gel", quantity: 1 },
     { itemId: "plain-slime-mucus", quantity: 1 },
     { itemId: "plain-slime-magic-core", quantity: 1 },
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
   ]);
   assert.deepEqual(resolveEnemyDrops("poison-mushroom", () => 0).map((entry) => entry.itemId), [
     "poison-mushroom-cap", "poison-mushroom-mycelium", "poison-mushroom-toxic-spore",
@@ -47,22 +51,54 @@ test("オレンジスライムも自分専用の素材を個別確率で落と�
     { itemId: "orange-gel", quantity: 1 },
     { itemId: "orange-slime-mucus", quantity: 1 },
     { itemId: "orange-slime-core", quantity: 1 },
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
   ]);
 });
 
 test("中ボスも個別素材を落とし、大ボスは専用素材を確定で落とす", () => {
-  assert.deepEqual(resolveEnemyDrops("grandvel", () => 0), [
+  assert.deepEqual(resolveEnemyDrops("grandvel", () => 0, { isMiniBoss: true }), [
     { itemId: "grandvel-giant-horn", quantity: 1 },
     { itemId: "grandvel-guardian-fur", quantity: 1 },
     { itemId: "grandvel-deep-green-crystal", quantity: 1 },
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
   ]);
   assert.deepEqual(resolveEnemyDrops("forest-dragon", () => 0.99), [
     { itemId: "forest-dragon-scale", quantity: 1 },
   ]);
-  assert.deepEqual(resolveEnemyDrops("forest-dragon", () => 0), [
+  assert.deepEqual(resolveEnemyDrops("forest-dragon", () => 0, { isBoss: true }), [
     { itemId: "forest-dragon-scale", quantity: 1 },
     { itemId: "forest-dragon-heart", quantity: 1 },
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
   ]);
+});
+
+test("回復アイテムは通常敵10%・5%、中ボス20%・10%、大ボス30%・15%で個別抽選される", () => {
+  const sequence = (values) => {
+    let index = 0;
+    return () => values[index++] ?? 0.99;
+  };
+  const noMaterials = [0.99, 0.99, 0.99];
+
+  assert.deepEqual(resolveEnemyDrops("slime",
+    sequence([...noMaterials, 0.09, 0.04])), [
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
+  ]);
+  assert.deepEqual(resolveEnemyDrops("grandvel",
+    sequence([...noMaterials, 0.19, 0.09]), { isMiniBoss: true }), [
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
+  ]);
+  assert.deepEqual(resolveEnemyDrops("forest-dragon",
+    sequence([0.99, 0.99, 0.29, 0.14]), { isBoss: true }), [
+    { itemId: "small-potion", quantity: 1 },
+    { itemId: "large-potion", quantity: 1 },
+  ]);
+  assert.deepEqual(resolveEnemyDrops("slime",
+    sequence([...noMaterials, 0.10, 0.05])), []);
 });
 
 test("不正な乱数関数や範囲外の戻り値は拒否する", () => {
