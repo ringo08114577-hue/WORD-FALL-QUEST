@@ -237,14 +237,30 @@ export function setPlayerLane(state, lane) {
 }
 
 /**
+ * Target 1400 vocabulary bands for the 15-floor forest dungeon.
+ * The boundary numbers belong to exactly one band: 1-400, 401-900, 901-1400.
+ */
+export function getTarget1400RangeForFloor(floor) {
+  if (!Number.isInteger(floor) || floor < 1 || floor > 15) return null;
+  if (floor <= 5) return { min: 1, max: 400 };
+  if (floor <= 10) return { min: 401, max: 900 };
+  return { min: 901, max: 1400 };
+}
+
+/**
  * Select a spelling challenge whose length matches the chosen skill.
  * The existing score, mistakes, lane position, and event counter are retained.
  */
 export function selectChallengeForSkill(
   state,
   skillId,
-  { random = Math.random } = {},
+  { random = Math.random, floor = null } = {},
 ) {
+  const targetRange = floor === null ? null : getTarget1400RangeForFloor(floor);
+  if (floor !== null && targetRange === null) {
+    throw new RangeError("floorは1〜15の整数にしてください。");
+  }
+
   const skill = Object.hasOwn(SKILL_DEFINITIONS, skillId)
     ? SKILL_DEFINITIONS[skillId]
     : null;
@@ -259,7 +275,11 @@ export function selectChallengeForSkill(
       challenge.word.length <= skill.maxWordLength &&
       Number.isInteger(challenge.difficulty) &&
       challenge.difficulty >= difficultyRange.min &&
-      challenge.difficulty <= difficultyRange.max,
+      challenge.difficulty <= difficultyRange.max &&
+      (targetRange === null ||
+        (Number.isInteger(challenge.targetNumber) &&
+          challenge.targetNumber >= targetRange.min &&
+          challenge.targetNumber <= targetRange.max)),
     );
 
   if (candidates.length === 0) {
