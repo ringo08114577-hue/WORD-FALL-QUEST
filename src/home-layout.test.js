@@ -638,8 +638,8 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(tutorialPage, /pointArrow/);
   assert.match(tutorialPage, /account\.html\?tutorialFrame=1/);
   assert.match(tutorialPage, /accountTutorialContinue/);
-  assert.match(tutorialPage, /phase === "battle"\) pollBattleState/);
-  assert.doesNotMatch(tutorialPage, /phase === "facility" \? facilitySteps/);
+  assert.match(tutorialPage, /window\.setInterval\(\(\) => \{\s*if \(phase === "battle"\) pollBattleState\(\);\s*\}, 500\)/);
+  assert.doesNotMatch(tutorialPage, /window\.setInterval\(\(\) => \{\s*installFrameListeners\(\)/);
   assert.match(tutorialPage, /Math\.atan2/);
   assert.doesNotMatch(tutorialPage, /scrollIntoView\s*\(/);
   assert.match(tutorialPage, /data-directional/);
