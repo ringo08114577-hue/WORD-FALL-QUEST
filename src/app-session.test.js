@@ -188,6 +188,29 @@ test("苦手単語帳は古いセーブデータに苦手単語の項目がな�
 });
 
 
+test("新しい苦手単語リストは古いセーブの空リストで上書きされない", () => {
+  const storage = memoryStorage();
+  const first = createAppSession({ storage });
+  first.recordWeakWordMistake({ id: "apple" }, 1234);
+
+  const snapshot = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
+  snapshot.extra.weakWords = [];
+  storage.setItem("word-fall-quest.save.v1", JSON.stringify(snapshot));
+
+  const restored = createAppSession({ storage });
+  assert.equal(restored.initialLoad.loaded, true);
+  assert.deepEqual(restored.getWeakWords(), [{
+    wordId: "apple",
+    mistakes: 1,
+    firstMissedAt: 1234,
+    lastMissedAt: 1234,
+  }]);
+
+  restored.markWeakWordMastered("apple");
+  const reopened = createAppSession({ storage });
+  assert.deepEqual(reopened.getWeakWords(), []);
+});
+
 test("選択したキャラクターは共通セーブに保存され、別ページでも引き継がれる", () => {
   const storage = memoryStorage();
   const first = createAppSession({ storage });
