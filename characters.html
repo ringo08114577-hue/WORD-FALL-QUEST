@@ -2,6 +2,43 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const embeddedTutorial = params.get("tutorialFrame") === "1" || params.get("tutorial") === "1";
+  root.classList.add("wfq-booting");
+  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove("wfq-booting", "wfq-navigating");
+  }));
+  document.addEventListener("DOMContentLoaded", reveal, { once: true });
+  window.addEventListener("pageshow", reveal);
+  window.addEventListener("pagehide", () => root.classList.add("wfq-navigating"));
+  if (!embeddedTutorial) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const link = origin?.closest("a[href]");
+      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      let destination;
+      try { destination = new URL(link.href, location.href); } catch { return; }
+      if (destination.origin !== location.origin) return;
+      const current = new URL(location.href);
+      if (destination.pathname === current.pathname && destination.search === current.search) return;
+      root.classList.add("wfq-navigating");
+    }, true);
+  }
+})();
+</script>
+<style id="wfq-page-transition-guard">
+html.wfq-booting,html.wfq-navigating { background:#f1ecdf !important; }
+html.wfq-booting body,html.wfq-navigating body { visibility:hidden !important; }
+html.wfq-booting::before,html.wfq-navigating::before {
+  content:""; position:fixed; inset:0; z-index:2147483647;
+  background:#f1ecdf; pointer-events:none;
+}
+</style>
+
 <meta name="theme-color" content="#f1ecdf"><title>WORD QUEST INFINITY | キャラクター選択</title>
 <link rel="stylesheet" href="./src/shared-layout.css">
 <style>
