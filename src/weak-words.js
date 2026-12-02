@@ -179,8 +179,12 @@ export async function createWeakWordRepositoryForCurrentUser({
 } = {}) {
   let accountId = fallbackAccountId;
   try {
-    const { getCurrentUser } = await import("./supabase-auth.js");
-    const user = await getCurrentUser();
+    const { getCurrentUser, startGuestSession } = await import("./supabase-auth.js");
+    let user = await getCurrentUser();
+    if (!user) {
+      const guest = await startGuestSession();
+      user = guest?.user ?? null;
+    }
     if (typeof user?.id === "string" && user.id.length > 0) accountId = user.id;
   } catch (error) {
     console.warn("苦手単語のアカウント確認に失敗しました。端末内ゲスト領域を使います。", error);
