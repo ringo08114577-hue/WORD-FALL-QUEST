@@ -1,4 +1,4 @@
-import { createAppSession } from "./app-session.js";
+import { createAccountScopedAppSession } from "./app-session.js";
 import { setCharacterImage } from "./character-images.js";
 import { GAME_ACTION } from "./game-state.js";
 import { getElementLabel } from "./elements.js";
@@ -9,7 +9,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 setCharacterImage($("heroAvatar"), "hero", { alt: "主人公", baseUrl: document.baseURI });
-const session = createAppSession();
+const session = await createAccountScopedAppSession();
 session.returnToTown();
 const { store, saves } = session;
 

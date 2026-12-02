@@ -1,4 +1,4 @@
-import { createAppSession } from "./app-session.js";
+import { createAccountScopedAppSession } from "./app-session.js";
 import { GAME_ACTION, GAME_PHASE } from "./game-state.js";
 import { ITEM_DEFINITIONS, EQUIPMENT_SLOTS, EQUIPMENT_SLOT_LABELS, getEquipmentSpecialEffects } from "./items.js";
 import { DUNGEON_DEFINITIONS } from "./data/dungeons.js";
@@ -10,7 +10,7 @@ import { compareEquipment } from "./equipment-comparison.js";
 import { ELEMENT_IDS, ELEMENT_LABELS, getElementLabel } from "./elements.js";
 
 const $ = (id) => document.getElementById(id);
-const session = createAppSession();
+const session = await createAccountScopedAppSession();
 session.returnToTown();
 const { store, saves } = session;
 const sellController = createSellController(store);

@@ -1,8 +1,8 @@
-import { createAppSession } from "./app-session.js";
+import { createAccountScopedAppSession } from "./app-session.js";
 import { JOBS } from "./jobs.js";
 import { createGameIcon } from "./game-icons.js";
 
-const session = createAppSession();
+const session = await createAccountScopedAppSession();
 
 // A genuinely new registration starts with the optional first-time guide.
 // Existing saves that only need a legacy job choice are not treated as new.

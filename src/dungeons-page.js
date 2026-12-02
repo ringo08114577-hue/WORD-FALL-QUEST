@@ -1,10 +1,10 @@
-import { createAppSession } from "./app-session.js";
+import { createAccountScopedAppSession } from "./app-session.js";
 import { DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 import { GAME_PHASE } from "./game-state.js";
 import { createGameIcon } from "./game-icons.js";
 
 const $ = (id) => document.getElementById(id);
-const session = createAppSession();
+const session = await createAccountScopedAppSession();
 session.returnToTown();
 const { store, dungeon, saves } = session;
 let selectedFloor = dungeon.getProgress().floor;

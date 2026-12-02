@@ -1,8 +1,8 @@
-import { createAppSession } from "./app-session.js";
+import { createAccountScopedAppSession } from "./app-session.js";
 import { CHARACTERS } from "./characters.js";
 import { createGameIcon } from "./game-icons.js";
 const $=(id)=>document.getElementById(id);
-const session=createAppSession();
+const session=await createAccountScopedAppSession();
 let selectedId=session.getSelectedCharacterId();
 const isInTown=session.store.getState().phase==="title";
 function updateCurrentCharacter(){

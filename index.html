@@ -494,13 +494,13 @@ body[data-load-error="true"] .load-error { display:block; }
   </main>
 
 <script type="module">
-import { createAppSession } from "./src/app-session.js";
+import { createAccountScopedAppSession } from "./src/app-session.js";
 import { mountGameIcons } from "./src/game-icons.js";
 
 mountGameIcons();
 
 try {
-  const session = createAppSession();
+  const session = await createAccountScopedAppSession();
   Promise.resolve(session.initialLoad).then(() => {
     if (!session.getSelectedJobId()) {
       window.location.replace("./job-selection.html");

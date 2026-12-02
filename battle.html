@@ -764,9 +764,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import {
       isValidWeakWordEntries,
       normalizeWeakWordEntries,
-      recordWeakWordMistake,
-      loadWeakWordEntries,
-      saveWeakWordEntries,
+      createWeakWordRepository,
+      createWeakWordRepositoryForCurrentUser,
     } from "./src/weak-words.js";
 
     mountGameIcons();
@@ -798,6 +797,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
     buildSkillButtons();
 
     const tutorialBattle = new URLSearchParams(window.location.search).get("tutorial") === "1";
+    const weakWordRepository = tutorialBattle
+      ? createWeakWordRepository({ accountId: "tutorial" })
+      : await createWeakWordRepositoryForCurrentUser();
+    const weakWordDebugStorageKey = weakWordRepository.debugStorageKey;
     const store = createGameStore();
     const dungeon = createDungeonController(store);
     const town = createTownController(store, dungeon);
@@ -813,7 +816,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     let enemyAttackCount = 0;
     let awaitingSkill = false;
     let selectedSkillId = null;
-    let weakWords = loadWeakWordEntries();
+    let weakWords = weakWordRepository.load();
     let selectedCharacterId = DEFAULT_CHARACTER_ID;
     let characterSkillLoadouts = createInitialCharacterSkillLoadouts();
     let goukiState = createInitialGoukiState();
@@ -834,6 +837,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       dungeon,
       getExtraData: () => ({
         wordState, spawnElapsed, attackElapsed, awaitingSkill, selectedSkillId, weakWords,
+        weakWordsAccountId: weakWordRepository.accountId,
         characterId: selectedCharacterId,
         characterSkillLoadouts: {
           ...characterSkillLoadouts,
@@ -855,13 +859,16 @@ html.wfq-booting::before,html.wfq-navigating::before {
             extra.attackElapsed < ENEMY_ATTACK_INTERVAL_MS)) &&
         (extra.awaitingSkill === undefined || typeof extra.awaitingSkill === "boolean") &&
         (extra.selectedSkillId === undefined || extra.selectedSkillId === null || typeof extra.selectedSkillId === "string") &&
-        (extra.weakWords === undefined || isValidWeakWordEntries(extra.weakWords)) &&
+        (extra.weakWords === undefined ||
+          (Array.isArray(extra.weakWords) &&
+            isValidWeakWordEntries(normalizeWeakWordEntries(extra.weakWords)))) &&
+        (extra.weakWordsAccountId === undefined || typeof extra.weakWordsAccountId === "string") &&
         (extra.characterId === undefined || isValidCharacterId(extra.characterId)) &&
         (extra.characterSkillLoadouts === undefined || isValidCharacterSkillLoadouts(extra.characterSkillLoadouts)) &&
         (extra.goukiState === undefined || isValidGoukiState(extra.goukiState)) &&
         (extra.regenState === undefined || isValidRegenState(extra.regenState)) &&
         (extra.shadowState === undefined || isValidShadowState(extra.shadowState)),
-      restoreExtraData: (extra) => {
+      restoreExtraData: (extra, context = {}) => {
         wordState = restoreWordBattleState(extra.wordState);
         spawnElapsed = extra.spawnElapsed;
         attackElapsed = extra.attackElapsed ?? 0;
@@ -889,13 +896,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
           wordState = createWordBattleState();
           spawnElapsed = 0;
         }
-        // The snapshot carries this player's weak words in cloud saves.
-        // The separate localStorage key is shared across accounts, so it is
-        // only a fallback for legacy snapshots that do not contain this field.
-        weakWords = Array.isArray(extra.weakWords)
-          ? normalizeWeakWordEntries(extra.weakWords)
-          : loadWeakWordEntries();
-        saveWeakWordEntries(weakWords);
+        // Import only a snapshot tagged for this account or owned by the
+        // current Supabase account confirmed by the cloud-row user_id.
+        const snapshotBelongsToAccount = (
+          context.source === "cloud" && context.accountId === weakWordRepository.accountId
+        ) || extra.weakWordsAccountId === weakWordRepository.accountId;
+        const snapshotEntries = snapshotBelongsToAccount && Array.isArray(extra.weakWords)
+          ? extra.weakWords
+          : [];
+        weakWords = weakWordRepository.merge(snapshotEntries).entries;
         enemyAttackCount = 0;
         if (wordState.phase === "active") {
           const savedLetters = wordState.letters;
@@ -1966,7 +1975,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
       const diagnostic = { time, message, result, details };
       try {
-        const key = "word-quest-infinity.weak-word-debug.v1";
+        const key = weakWordDebugStorageKey;
         const previous = JSON.parse(window.localStorage.getItem(key) || "[]");
         const entries = Array.isArray(previous) ? previous : [];
         window.localStorage.setItem(key, JSON.stringify([diagnostic, ...entries].slice(0, 20)));
@@ -1998,25 +2007,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
       let notebookSave = { saved: false, reason: "not-attempted" };
       let snapshotSave = { saved: false, reason: "not-attempted" };
       try {
-        // Merge any already-written browser entry before incrementing. This
-        // avoids using a stale in-memory list when a page/cloud restore raced.
-        const localEntries = loadWeakWordEntries();
-        const mergedEntries = new Map();
-        for (const entry of [...weakWords, ...localEntries]) {
-          const previous = mergedEntries.get(entry.wordId);
-          mergedEntries.set(entry.wordId, previous
-            ? {
-              wordId: entry.wordId,
-              mistakes: Math.max(previous.mistakes, entry.mistakes),
-              firstMissedAt: Math.min(previous.firstMissedAt, entry.firstMissedAt),
-              lastMissedAt: Math.max(previous.lastMissedAt, entry.lastMissedAt),
-            }
-            : entry);
-        }
-        weakWords = recordWeakWordMistake([...mergedEntries.values()], challenge, timestamp);
-
-        // Write both copies immediately, before combat events or any next action.
-        notebookSave = saveWeakWordEntries(weakWords);
+        // Merge this account's local copy and snapshot, deduplicate by word ID,
+        // increment once, and write before the combat event continues.
+        const recorded = weakWordRepository.recordMistake(challenge, timestamp, weakWords);
+        weakWords = recorded.entries;
+        notebookSave = { saved: recorded.saved === true, reason: recorded.reason ?? null };
         snapshotSave = saveProgress();
 
         const saved = notebookSave.saved === true && snapshotSave?.saved === true;
