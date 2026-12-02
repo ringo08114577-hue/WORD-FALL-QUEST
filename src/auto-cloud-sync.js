@@ -162,11 +162,11 @@ export function attachAutoCloudSync({
           local = saveController.getLocalSaveInfo();
         }
         let decisionVersion = localChangeVersion;
-        let action = chooseAutoSyncAction({ local, cloud });
+        let action = chooseAutoSyncAction({ local, cloud, currentUserId: thisUserId });
         if (localChangeVersion !== decisionVersion) {
           local = saveController.getLocalSaveInfo();
           decisionVersion = localChangeVersion;
-          action = chooseAutoSyncAction({ local, cloud });
+          action = chooseAutoSyncAction({ local, cloud, currentUserId: thisUserId });
         }
         const versionBeforeAction = localChangeVersion;
         if (action === "wait") {

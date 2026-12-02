@@ -651,6 +651,7 @@ export function createSaveController({
           exists: true,
           savedAt: snapshot.savedAt ?? null,
           version: snapshot.version,
+          weakWordsAccountId: snapshot.extra?.weakWordsAccountId ?? null,
         };
       } catch {
         return { exists: false, reason: "storage-read-failed" };

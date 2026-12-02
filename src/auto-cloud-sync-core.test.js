@@ -27,6 +27,33 @@ test("新しい方のセーブを残す", () => {
   }), "download");
 });
 
+test("別アカウントまたは旧形式の端末セーブで現在アカウントのクラウドを上書きしない", () => {
+  const cloud = { available: true, exists: true, updatedAt: "2026-11-16T09:00:00.000Z" };
+  assert.equal(chooseAutoSyncAction({
+    local: {
+      exists: true,
+      savedAt: "2026-11-16T11:00:00.000Z",
+      weakWordsAccountId: "other-account",
+    },
+    cloud,
+    currentUserId: "current-account",
+  }), "download");
+  assert.equal(chooseAutoSyncAction({
+    local: { exists: true, savedAt: "2026-11-16T11:00:00.000Z", weakWordsAccountId: null },
+    cloud,
+    currentUserId: "current-account",
+  }), "download");
+  assert.equal(chooseAutoSyncAction({
+    local: {
+      exists: true,
+      savedAt: "2026-11-16T11:00:00.000Z",
+      weakWordsAccountId: "current-account",
+    },
+    cloud,
+    currentUserId: "current-account",
+  }), "upload");
+});
+
 test("日時が不明な場合は危険な上書きを避けて競合扱いにする", () => {
   assert.equal(chooseAutoSyncAction({
     local: { exists: true, savedAt: null },

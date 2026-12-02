@@ -1,8 +1,9 @@
 /**
  * Chooses a safe direction for the first cloud reconciliation.
- * Invalid timestamps are treated as a conflict instead of guessing.
+ * Account-mismatched or legacy unscoped local saves must never overwrite
+ * the signed-in player's existing cloud save.
  */
-export function chooseAutoSyncAction({ local, cloud }) {
+export function chooseAutoSyncAction({ local, cloud, currentUserId = null }) {
   if (!cloud?.available) return "wait";
   const localExists = local?.exists === true;
   const cloudExists = cloud?.exists === true;
@@ -10,6 +11,14 @@ export function chooseAutoSyncAction({ local, cloud }) {
   if (!localExists && !cloudExists) return "idle";
   if (localExists && !cloudExists) return "upload";
   if (!localExists && cloudExists) return "download";
+
+  // A missing marker is an old shared-device save. It cannot be proven to
+  // belong to the current account, so recover from that account's cloud save.
+  if (typeof currentUserId === "string" &&
+      currentUserId.length > 0 &&
+      local.weakWordsAccountId !== currentUserId) {
+    return "download";
+  }
 
   const localTime = Date.parse(local.savedAt ?? "");
   const cloudTime = Date.parse(cloud.updatedAt ?? "");
