@@ -87,7 +87,7 @@ test("ホームは共通NPC案内の下に冒険エリア・ステータスを�
   assert.match(html, /id="hpLine" role="progressbar"/);
   assert.match(html, /id="expLine" role="progressbar"/);
   assert.match(html, /冒険へ出発する/);
-  assert.match(html, /createAppSession/);
+  assert.match(html, /createAccountScopedAppSession/);
   assert.match(html, /session\.returnToTown\(\)/);
   assert.doesNotMatch(html, /guildTitle|talkButton|clerk-panel/);
   assert.doesNotMatch(html, /宿屋|innRestButton/);
