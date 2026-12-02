@@ -57,15 +57,27 @@ test("アカウント別リポジトリは単語を分離し、同じ単語は1�
   const accountB = createWeakWordRepository({ accountId: "account-b", storage });
   accountA.recordMistake(apple, 100);
   accountA.recordMistake(apple, 200);
-  accountB.recordMistake(journey, 300);
+  const oneMiss = accountB.recordMistake(journey, 300);
 
-  assert.deepEqual(accountA.load(), [{
-    wordId: "apple", mistakes: 2, firstMissedAt: 100, lastMissedAt: 200,
+  assert.equal(oneMiss.saved, true);
+  assert.equal(oneMiss.count, 1);
+  assert.deepEqual(oneMiss.entries, [{
+    wordId: "journey", mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
   }]);
   assert.deepEqual(accountB.load(), [{
     wordId: "journey", mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
   }]);
 
+  // Reopening the notebook repository represents navigating away and back.
+  const reopenedB = createWeakWordRepository({ accountId: "account-b", storage });
+  assert.deepEqual(reopenedB.load(), [{
+    wordId: "journey", mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
+  }]);
+  assert.equal(reopenedB.load().length, 1);
+
+  assert.deepEqual(accountA.load(), [{
+    wordId: "apple", mistakes: 2, firstMissedAt: 100, lastMissedAt: 200,
+  }]);
   const reopenedA = createWeakWordRepository({ accountId: "account-a", storage });
   assert.equal(reopenedA.load()[0].mistakes, 2);
   assert.equal(reopenedA.merge(reopenedA.load()).entries[0].mistakes, 2);
