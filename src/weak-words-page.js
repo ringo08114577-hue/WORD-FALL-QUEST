@@ -42,6 +42,22 @@ function render() {
   const entries = sortWeakWordEntries([...merged.values()])
     .filter((entry) => definitions.has(entry.wordId));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
+  let latestDebug = null;
+  try {
+    const logs = JSON.parse(window.localStorage.getItem("word-quest-infinity.weak-word-debug.v1") || "[]");
+    latestDebug = Array.isArray(logs) ? logs[0] ?? null : null;
+  } catch {
+    latestDebug = null;
+  }
+  const diagnostic = $("weakWordDiagnostic");
+  if (diagnostic) {
+    const localCount = loadWeakWordEntries().length;
+    const sessionCount = session.getWeakWords().length;
+    diagnostic.dataset.result = latestDebug?.result === "error" ? "error" : "info";
+    diagnostic.textContent = "保存確認：端末記録 " + localCount + "語 ／ セーブ記録 " + sessionCount +
+      "語 ／ 表示 " + entries.length + "語" +
+      (latestDebug ? " ／ 最終ログ " + latestDebug.time + " " + latestDebug.message : " ／ バトル記録ログなし");
+  }
   $("weakWordCount").textContent = entries.length + "語";
   $("weakMistakeTotal").textContent = "累計ミス " + totalMistakes + "回";
   list.replaceChildren();
@@ -114,4 +130,7 @@ list.addEventListener("click", (event) => {
 });
 
 render();
+window.addEventListener("pageshow", render);
+window.addEventListener("focus", render);
+window.addEventListener("storage", render);
 window.addEventListener("pagehide", () => session.save());
