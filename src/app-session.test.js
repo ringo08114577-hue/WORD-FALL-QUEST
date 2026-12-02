@@ -356,3 +356,58 @@ test("共通セーブに苦手単語の項目がなければ別の保存先か�
   assert.equal(restored.initialLoad.loaded, true);
   assert.deepEqual(restored.getWeakWords(), []);
 });
+
+
+test("苦手単語帳はアカウント確認中でも画面用セッションを先に作れる", () => {
+  const storage = memoryStorage();
+  const accountA = createAppSession({ storage, weakWordAccountId: "account-a" });
+  accountA.receiveWeakWordCode(APPLE_CODE, 100);
+
+  const pending = createAppSession({
+    storage,
+    holdWeakWordsUntilAccountVerified: true,
+    autoCloudSync: false,
+  });
+  assert.equal(pending.initialLoad.loaded, true);
+  assert.deepEqual(pending.getWeakWords(), []);
+  assert.equal(pending.setWeakWordAccountId("account-a").preserved, true);
+  assert.deepEqual(pending.getWeakWords().map((entry) => entry.wordCode), [APPLE_CODE]);
+});
+
+test("遅れて確認した別アカウントには前の利用者の苦手単語を引き継がない", () => {
+  const storage = memoryStorage();
+  const accountA = createAppSession({ storage, weakWordAccountId: "account-a" });
+  accountA.receiveWeakWordCode(APPLE_CODE, 100);
+
+  const pending = createAppSession({
+    storage,
+    holdWeakWordsUntilAccountVerified: true,
+    autoCloudSync: false,
+  });
+  assert.deepEqual(pending.getWeakWords(), []);
+  const identity = pending.setWeakWordAccountId("account-b");
+  assert.equal(identity.updated, true);
+  assert.equal(identity.preserved, false);
+  assert.deepEqual(pending.getWeakWords(), []);
+
+  assert.equal(pending.save().saved, true);
+  const saved = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
+  assert.equal(saved.extra.weakWordsAccountId, "account-b");
+  assert.deepEqual(saved.extra.weakWords, []);
+});
+
+test("所有者不明の古い苦手単語はアカウント確認後に表示しない", () => {
+  const storage = memoryStorage();
+  const legacy = createAppSession({ storage });
+  legacy.receiveWeakWordCode(APPLE_CODE, 100);
+
+  const pending = createAppSession({
+    storage,
+    holdWeakWordsUntilAccountVerified: true,
+    autoCloudSync: false,
+  });
+  assert.deepEqual(pending.getWeakWords(), []);
+  const identity = pending.setWeakWordAccountId("new-account");
+  assert.equal(identity.preserved, false);
+  assert.deepEqual(pending.getWeakWords(), []);
+});
