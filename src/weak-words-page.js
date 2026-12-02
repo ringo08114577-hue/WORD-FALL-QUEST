@@ -3,9 +3,13 @@ import { WORD_CHALLENGES } from "./data/words.js";
 import { sortWeakWordEntries, getWeakWordDebugStorageKey } from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
 
-const session = await createAccountScopedAppSession();
-const debugStorageKey = getWeakWordDebugStorageKey(session.weakWordAccountId ?? "local");
 const $ = (id) => document.getElementById(id);
+
+async function initializeWeakWordPage() {
+  const diagnostic = $("weakWordDiagnostic");
+  try {
+    const session = await createAccountScopedAppSession();
+    const debugStorageKey = getWeakWordDebugStorageKey(session.weakWordAccountId ?? "local");
 const list = $("weakWordList");
 const empty = $("weakWordEmpty");
 const feedback = $("weakWordFeedback");
@@ -95,7 +99,23 @@ list.addEventListener("click", (event) => {
   }
 });
 render();
-window.addEventListener("pageshow", render);
-window.addEventListener("focus", render);
-window.addEventListener("storage", render);
-window.addEventListener("pagehide", () => session.save());
+  const localInfo = session.saves.getLocalSaveInfo();
+  if (!session.weakWordAccountId && typeof localInfo.weakWordsAccountId === "string" &&
+      localInfo.weakWordsAccountId.length > 0) {
+    diagnostic.dataset.result = "error";
+    diagnostic.textContent = "アカウントを確認できなかったため、保存済みの苦手単語を保護中だよ。通信状態を確認して再読み込みしてね。データは削除していないよ。";
+  }
+  window.addEventListener("pageshow", render);
+  window.addEventListener("focus", render);
+  window.addEventListener("storage", render);
+  window.addEventListener("pagehide", () => session.save());
+  } catch (error) {
+    if (diagnostic) {
+      diagnostic.dataset.result = "error";
+      diagnostic.textContent = "苦手単語帳を読み込めませんでした：" + (error?.message ?? "原因不明のエラー");
+    }
+    console.error("苦手単語帳の初期化に失敗しました。", error);
+  }
+}
+
+void initializeWeakWordPage();
