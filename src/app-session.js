@@ -64,11 +64,19 @@ export async function createAccountScopedAppSession({ storage } = {}) {
   return createAppSession({ storage, weakWordAccountId });
 }
 
-export function createAppSession({ storage, weakWordAccountId = null } = {}) {
+export function createAppSession({
+  storage,
+  weakWordAccountId = null,
+  holdWeakWordsUntilAccountVerified = false,
+  autoCloudSync = true,
+} = {}) {
+  weakWordAccountId = typeof weakWordAccountId === "string" && weakWordAccountId.trim()
+    ? weakWordAccountId
+    : null;
   const store = createGameStore({ starterEquipment: true });
   const dungeon = createDungeonController(store);
   const town = createTownController(store, dungeon);
-  let weakWordsAccessible = true;
+  let weakWordsAccessible = !(holdWeakWordsUntilAccountVerified && !weakWordAccountId);
   let extraData = {
     ...createDefaultExtraData(),
     ...(typeof weakWordAccountId === "string" && weakWordAccountId
@@ -110,7 +118,9 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
       // When the current account is known, start with that account's words
       // (empty if the local cache belongs to someone else). When identity is
       // unknown, preserve foreign words without exposing or modifying them.
-      weakWordsAccessible = hasKnownAccount || snapshotBelongsToAccount;
+      weakWordsAccessible = holdWeakWordsUntilAccountVerified && !hasKnownAccount
+        ? false
+        : hasKnownAccount || snapshotBelongsToAccount;
       const preserveUnverifiedWords = !hasKnownAccount && !snapshotBelongsToAccount;
       const weakWords = Array.isArray(value.weakWords) &&
         (snapshotBelongsToAccount || preserveUnverifiedWords)
@@ -144,13 +154,24 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
   });
   const initialLoad = saves.load();
 
-  // Browser pages share this session factory, so attach cloud sync here once.
-  // The dynamic import keeps Node-based game tests independent from browser auth.
-  if (typeof window !== "undefined" && typeof document !== "undefined") {
-    import("./auto-cloud-sync.js")
+  // Cloud sync can be delayed until the notebook has confirmed the account.
+  // Local save loading above is synchronous and never waits for network auth.
+  let cloudSyncPromise = null;
+  function startAutoCloudSync() {
+    if (typeof window === "undefined" || typeof document === "undefined") {
+      return Promise.resolve(null);
+    }
+    if (cloudSyncPromise) return cloudSyncPromise;
+    cloudSyncPromise = import("./auto-cloud-sync.js")
       .then(({ attachAutoCloudSync }) => attachAutoCloudSync({ saveController: saves }))
-      .catch((error) => console.warn("WORD FALL QUEST cloud sync could not start:", error));
+      .catch((error) => {
+        cloudSyncPromise = null;
+        console.warn("WORD FALL QUEST cloud sync could not start:", error);
+        return null;
+      });
+    return cloudSyncPromise;
   }
+  if (autoCloudSync) void startAutoCloudSync();
 
   return {
     store,
@@ -158,7 +179,26 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
     town,
     saves,
     initialLoad,
-    weakWordAccountId,
+    get weakWordAccountId() {
+      return weakWordAccountId;
+    },
+    setWeakWordAccountId(accountId) {
+      if (typeof accountId !== "string" || accountId.trim().length === 0) {
+        return { updated: false, reason: "invalid-account-id" };
+      }
+      const ownsLoadedWords = extraData.weakWordsAccountId === accountId;
+      extraData = {
+        ...extraData,
+        weakWords: ownsLoadedWords
+          ? normalizeWeakWordEntries(extraData.weakWords ?? [])
+          : [],
+        weakWordsAccountId: accountId,
+      };
+      weakWordAccountId = accountId;
+      weakWordsAccessible = true;
+      return { updated: true, preserved: ownsLoadedWords };
+    },
+    startAutoCloudSync,
     returnToTown() {
       const result = town.returnToTown();
       // 轟気は階層をまたいで持ち越さない。ホームへ戻った時点で必ず初期化する。
