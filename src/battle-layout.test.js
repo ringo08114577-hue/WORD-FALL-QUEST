@@ -372,8 +372,12 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
   const confirmEnd = html.indexOf("function showJudgementFeedback", confirmStart);
   const confirm = html.slice(confirmStart, confirmEnd);
   assert.match(confirm, /const challengeAtSelection = getCurrentChallenge\(wordState\)/);
-  assert.match(confirm, /picked\.event\.type === "wrong"[\s\S]*?recordWeakWordForCurrentChallenge\([\s\S]*?picked\.event\.letter[\s\S]*?picked\.event\.expected[\s\S]*?\)/);
-  assert.ok(confirm.indexOf("recordWeakWordForCurrentChallenge(") < confirm.indexOf("handleWordEvents([picked.event])"));
+  assert.doesNotMatch(confirm, /recordWeakWordForCurrentChallenge/);
+  assert.ok(confirm.indexOf("handleWordEvents([picked.event])") >= 0);
+  const eventHandlerStart = html.indexOf("function handleWordEvents(events)");
+  const eventHandlerEnd = html.indexOf('$("inventoryItems")', eventHandlerStart);
+  const eventHandler = html.slice(eventHandlerStart, eventHandlerEnd);
+  assert.match(eventHandler, /if \(event\.type === "wrong"\)[\s\S]*?recordWeakWordForCurrentChallenge\([\s\S]*?event\.letter[\s\S]*?event\.expected/);
 
   const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge(");
   const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
@@ -382,6 +386,7 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
   assert.ok(helper.includes("saveWeakWordEntries(weakWords)"));
   assert.match(helper, /snapshotSave = saveProgress\(\)/);
   assert.match(helper, /ミス検知:/);
+  assert.match(helper, /word-quest-infinity\.weak-word-debug\.v1/);
   assert.match(html, /id="weakWordDebugLog"/);
   assert.match(html, /console\.info\("\[WQI\]\[WEAK_WORD\]"/);
 
