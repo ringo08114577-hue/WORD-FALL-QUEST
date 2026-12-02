@@ -8,6 +8,7 @@ import {
   removeWeakWordEntry,
   sortWeakWordEntries,
   mergeWeakWordEntries,
+  resolveWeakWordAccountId,
 } from "./weak-words.js";
 
 const apple = WORD_CHALLENGES.find((word) => word.id === "apple");
@@ -25,6 +26,27 @@ test("単語コードは全単語に割り当てられ、重複しない", () =>
 test("苦手単語帳は最初は空で、空配列を有効な記録として扱う", () => {
   assert.deepEqual(normalizeWeakWordEntries(undefined), []);
   assert.equal(isValidWeakWordEntries([]), true);
+});
+
+test("アカウントIDはネットワーク確認ではなく保存済みセッションから取得する", async () => {
+  assert.equal(await resolveWeakWordAccountId({
+    readUser: async () => ({ id: "cached-account" }),
+    timeoutMs: 50,
+  }), "cached-account");
+  assert.equal(await resolveWeakWordAccountId({
+    readUser: async () => null,
+    timeoutMs: 50,
+  }), null);
+});
+
+test("アカウント確認が応答しない場合もタイムアウトして先へ進む", async () => {
+  const startedAt = Date.now();
+  const result = await resolveWeakWordAccountId({
+    readUser: () => new Promise(() => {}),
+    timeoutMs: 15,
+  });
+  assert.equal(result, null);
+  assert.ok(Date.now() - startedAt < 500);
 });
 
 test("同じコードを受信するたびに同じ1件のミス回数を更新する", () => {
