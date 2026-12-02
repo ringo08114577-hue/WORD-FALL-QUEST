@@ -101,14 +101,19 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
         (!weakWordAccountId || context.accountId === weakWordAccountId);
       const hasNoAccountOwner = value.weakWordsAccountId === undefined ||
         value.weakWordsAccountId === null || value.weakWordsAccountId === "";
-      const isOwnedLocalSnapshot = weakWordAccountId
+      const hasKnownAccount = typeof weakWordAccountId === "string" && weakWordAccountId.length > 0;
+      const isOwnedLocalSnapshot = hasKnownAccount
         ? value.weakWordsAccountId === weakWordAccountId
         : hasNoAccountOwner;
-      // Cloud rows are already selected by the authenticated user ID. Local
-      // account-owned words stay intact but hidden until their owner is known.
-      weakWordsAccessible = Object.keys(value).length === 0 ||
+      const snapshotBelongsToAccount = Object.keys(value).length === 0 ||
         isOwnedCloudSnapshot || (context.source !== "cloud" && isOwnedLocalSnapshot);
-      const weakWords = Array.isArray(value.weakWords)
+      // When the current account is known, start with that account's words
+      // (empty if the local cache belongs to someone else). When identity is
+      // unknown, preserve foreign words without exposing or modifying them.
+      weakWordsAccessible = hasKnownAccount || snapshotBelongsToAccount;
+      const preserveUnverifiedWords = !hasKnownAccount && !snapshotBelongsToAccount;
+      const weakWords = Array.isArray(value.weakWords) &&
+        (snapshotBelongsToAccount || preserveUnverifiedWords)
         ? normalizeWeakWordEntries(value.weakWords)
         : [];
       extraData = Object.keys(value).length === 0
