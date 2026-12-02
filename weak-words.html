@@ -102,6 +102,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     #weakWordsPage .weak-empty strong { display:block; margin-bottom:7px; color:#e1e8f4; font-size:.94rem; }
     #weakWordsPage .weak-empty p { margin:0; font-size:.74rem; line-height:1.55; }
+    #weakWordsPage .weak-diagnostic {
+      margin:10px 0; padding:9px 11px; border:1px solid rgba(125,211,252,.22);
+      border-radius:9px; background:rgba(14,28,48,.7); color:#a9bad0;
+      font-size:.66rem; line-height:1.5; overflow-wrap:anywhere;
+    }
+    #weakWordsPage .weak-diagnostic[data-result="error"] { border-color:rgba(251,113,133,.4); color:#fecaca; }
     #weakWordsPage .weak-feedback { min-height:1.4em; margin:9px 2px 0; color:#86efac; font-size:.72rem; }
     #weakWordsPage .back-home { display:inline-flex; align-items:center; min-height:40px; margin-top:14px; padding:7px 12px; border:1px solid #3b506e; border-radius:9px; color:#c4d5ed; text-decoration:none; font-size:.72rem; font-weight:850; }
     @media(max-width:540px) {
@@ -133,6 +139,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     </section>
 
     <section id="weakWordList" class="weak-list" aria-label="復習する単語" aria-live="polite"></section>
+    <p id="weakWordDiagnostic" class="weak-diagnostic" role="status" aria-live="polite">保存状態を確認中…</p>
     <div id="weakWordEmpty" class="weak-empty" hidden>
       <strong>苦手単語はまだありません</strong>
       <p>バトルで英単語を間違えると、ここに自動で追加されるよ。</p>
