@@ -21,6 +21,7 @@ export const WORD_PARTS_OF_SPEECH = Object.freeze([
 
 const ALLOWED_FIELDS = new Set([
   "id",
+  "code",
   "japanese",
   "word",
   "difficulty",
@@ -49,6 +50,7 @@ export function validateWordCatalog(catalog) {
   );
   const byLength = {};
   const ids = new Map();
+  const codes = new Map();
   const wordParts = new Map();
   const targetNumbers = new Map();
 
@@ -81,6 +83,17 @@ export function validateWordCatalog(catalog) {
       errors.push(`${prefix} ID「${entry.id}」が重複しています。`);
     } else {
       ids.set(entry.id, index);
+    }
+
+    if (entry.code !== undefined) {
+      if (typeof entry.code !== "string" ||
+          !/^WQI-[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(entry.code)) {
+        errors.push(`${prefix} 単語コードはWQI-で始まる大文字英数字で指定してください。`);
+      } else if (codes.has(entry.code)) {
+        errors.push(`${prefix} 単語コード「${entry.code}」が重複しています。`);
+      } else {
+        codes.set(entry.code, index);
+      }
     }
 
     if (typeof entry.japanese !== "string" || entry.japanese.trim().length === 0) {

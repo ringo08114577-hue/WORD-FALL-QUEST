@@ -20,6 +20,8 @@ test("現在の単語一覧1516語は新しいデータ形式の検査に合格�
 test("英単語は品詞・意味・難易度を含む正しい形式で登録されている", () => {
   for (const entry of WORD_CHALLENGES) {
     assert.equal(typeof entry.id, "string");
+    assert.equal(typeof entry.code, "string");
+    assert.match(entry.code, /^WQI-[A-Z0-9]+(?:-[A-Z0-9]+)*$/);
     assert.equal(typeof entry.japanese, "string");
     assert.match(entry.word, /^[A-Z]+$/);
     assert.ok(Number.isInteger(entry.difficulty) && entry.difficulty >= 1 && entry.difficulty <= 5);
@@ -28,7 +30,13 @@ test("英単語は品詞・意味・難易度を含む正しい形式で登録�
   }
 });
 
-test("ID・英単語・意味・難易度・品詞の不正を検出する", () => {
+test("全単語コードは固定ID由来で一意になっている", () => {
+  const codes = WORD_CHALLENGES.map((entry) => entry.code);
+  assert.equal(new Set(codes).size, WORD_CHALLENGES.length);
+  for (const entry of WORD_CHALLENGES) assert.equal(entry.code, "WQI-" + entry.id.toUpperCase());
+});
+
+test("ID・英単語・意味・難易度・品詞・コードの不正を検出する", () => {
   const invalid = [
     { id: "same", japanese: "ねこ", word: "CAT", difficulty: 1, partOfSpeech: "noun" },
     { id: "same", japanese: "", word: "dog", difficulty: 7, partOfSpeech: "animal" },
@@ -42,6 +50,11 @@ test("ID・英単語・意味・難易度・品詞の不正を検出する", () 
   assert.ok(result.errors.some((error) => error.includes("大文字")));
   assert.ok(result.errors.some((error) => error.includes("難易度")));
   assert.ok(result.errors.some((error) => error.includes("品詞")));
+  const duplicateCodes = validateWordCatalog([
+    { id: "first", code: "WQI-DUPLICATE", japanese: "一番", word: "FIRST", difficulty: 2, partOfSpeech: "noun" },
+    { id: "second", code: "WQI-DUPLICATE", japanese: "二番", word: "SECOND", difficulty: 2, partOfSpeech: "noun" },
+  ]);
+  assert.ok(duplicateCodes.errors.some((error) => error.includes("コード") && error.includes("重複")));
 });
 
 test("同じスペルで異なる品詞は警告し、同じスペルと品詞の重複はエラーにする", () => {

@@ -291,7 +291,15 @@ const NEW_TARGET_WORDS = TARGET1400_WORDS.filter(
   (challenge) => !EXISTING_WORD_SET.has(challenge.word),
 );
 
-export const WORD_CHALLENGES = Object.freeze([
+const ALL_WORD_CHALLENGES = [
   ...UPDATED_EXISTING_WORDS,
   ...NEW_TARGET_WORDS,
-]);
+];
+
+const USED_WORD_CODES = new Set();
+export const WORD_CHALLENGES = Object.freeze(ALL_WORD_CHALLENGES.map((challenge) => {
+  const code = "WQI-" + challenge.id.toUpperCase();
+  if (USED_WORD_CODES.has(code)) throw new Error("単語コードが重複しています: " + code);
+  USED_WORD_CODES.add(code);
+  return Object.freeze({ ...challenge, code });
+}));
