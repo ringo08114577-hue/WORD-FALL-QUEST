@@ -238,6 +238,38 @@ test("苦手単語は共通セーブ1か所に保存し、別アカウントで�
   assert.deepEqual(reopenedA.getWeakWords(), []);
 });
 
+test("アカウント未確認時は別アカウントの苦手単語を隠し、ローカル保存でも消さない", () => {
+  const storage = memoryStorage();
+  const accountA = createAppSession({ storage, weakWordAccountId: "account-a" });
+  accountA.receiveWeakWordCode(APPLE_CODE, 100);
+
+  const unidentified = createAppSession({ storage });
+  assert.deepEqual(unidentified.getWeakWords(), []);
+  assert.equal(
+    unidentified.receiveWeakWordCode(JOURNEY_CODE, 200).reason,
+    "weak-word-account-unverified",
+  );
+  assert.equal(unidentified.save().saved, true);
+
+  const restoredA = createAppSession({ storage, weakWordAccountId: "account-a" });
+  assert.deepEqual(restoredA.getWeakWords().map((entry) => entry.wordCode), [APPLE_CODE]);
+});
+
+test("アカウントID未確認でも、本人IDで取得したクラウドセーブの苦手単語は復元できる", () => {
+  const source = createAppSession({ storage: memoryStorage(), weakWordAccountId: "account-a" });
+  source.receiveWeakWordCode(APPLE_CODE, 100);
+  const exported = source.saves.exportSnapshot();
+  assert.equal(exported.exported, true);
+
+  const destination = createAppSession({ storage: memoryStorage() });
+  const restored = destination.saves.restoreSnapshot(exported.snapshot, {
+    source: "cloud",
+    accountId: "account-a",
+  });
+  assert.equal(restored.restored, true);
+  assert.deepEqual(destination.getWeakWords().map((entry) => entry.wordCode), [APPLE_CODE]);
+});
+
 test("選択したキャラクターは共通セーブに保存され、別ページでも引き継がれる", () => {
   const storage = memoryStorage();
   const first = createAppSession({ storage });
