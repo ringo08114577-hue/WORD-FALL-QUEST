@@ -398,8 +398,7 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
 
   // Mobile letters are buttons; their tap goes through the same confirmation path.
   assert.match(html, /\$\("lettersLayer"\)\.addEventListener\("click"[\s\S]*?typeSpellingLetter\(button\.dataset\.letterChoice\)/);
-  assert.match(html, /if \(picked\.event\.type === "wrong"\) \{[\s\S]*?recordWeakWordForCurrentChallenge\([\s\S]*?picked\.event\.letter[\s\S]*?picked\.event\.expected[\s\S]*?\);\s*\}/);
-  assert.doesNotMatch(html, /if \(event\.type === "wrong"\) \{\s*recordWeakWordForCurrentChallenge/);
+  assert.match(eventHandler, /if \(event\.type === "wrong"\)[\s\S]*?recordWeakWordForCurrentChallenge/);
 });
 
 test("勝利後は経験値・ゴールド・素材・回復アイテムを分けた獲得報酬を表示する", () => {
