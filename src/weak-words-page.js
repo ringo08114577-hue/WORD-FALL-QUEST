@@ -1,6 +1,10 @@
 import { createAppSession } from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
-import { sortWeakWordEntries } from "./weak-words.js";
+import {
+  sortWeakWordEntries,
+  loadWeakWordEntries,
+  saveWeakWordEntries,
+} from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
 
 const session = createAppSession();
@@ -20,7 +24,22 @@ function makeElement(tag, className, text) {
 }
 
 function render() {
-  const entries = sortWeakWordEntries(session.getWeakWords())
+  // Battle writes the dedicated notebook key immediately. The account save
+  // snapshot is a second copy and can lag behind cloud reconciliation.
+  // Merge both sources so a successful notebook write is visible at once.
+  const merged = new Map();
+  for (const entry of [...session.getWeakWords(), ...loadWeakWordEntries()]) {
+    const previous = merged.get(entry.wordId);
+    merged.set(entry.wordId, previous
+      ? {
+        wordId: entry.wordId,
+        mistakes: Math.max(previous.mistakes, entry.mistakes),
+        firstMissedAt: Math.min(previous.firstMissedAt, entry.firstMissedAt),
+        lastMissedAt: Math.max(previous.lastMissedAt, entry.lastMissedAt),
+      }
+      : entry);
+  }
+  const entries = sortWeakWordEntries([...merged.values()])
     .filter((entry) => definitions.has(entry.wordId));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
   $("weakWordCount").textContent = entries.length + "語";
@@ -81,9 +100,11 @@ list.addEventListener("click", (event) => {
   }
 
   if (button.dataset.action === "mastered") {
-    const result = session.markWeakWordMastered(wordId);
-    if (!result.removed) return;
-    feedback.textContent = result.saved
+    const sessionResult = session.markWeakWordMastered(wordId);
+    const localEntries = loadWeakWordEntries().filter((entry) => entry.wordId !== wordId);
+    const localResult = saveWeakWordEntries(localEntries);
+    if (!sessionResult.removed && !localEntries) return;
+    feedback.textContent = sessionResult.saved || localResult.saved
       ? "単語を苦手単語帳から卒業させたよ！"
       : "単語を表示から外したよ。保存できなかったため、ページを閉じる前に再確認してね。";
     render();
