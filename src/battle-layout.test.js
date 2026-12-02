@@ -386,7 +386,7 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
   assert.ok(helper.includes("saveWeakWordEntries(weakWords)"));
   assert.match(helper, /snapshotSave = saveProgress\(\)/);
   assert.match(helper, /ミス検知:/);
-  assert.match(helper, /word-quest-infinity\.weak-word-debug\.v1/);
+  assert.match(html, /word-quest-infinity\.weak-word-debug\.v1/);
   assert.match(html, /id="weakWordDebugLog"/);
   assert.match(html, /console\.info\("\[WQI\]\[WEAK_WORD\]"/);
 
