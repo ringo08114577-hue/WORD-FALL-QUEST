@@ -170,7 +170,7 @@ test("苦手単語帳はバトルの記録を施設ページ間で保存し、�
   assert.equal(second.getWeakWords()[0].wordCode, APPLE_CODE);
   assert.equal(second.getWeakWords()[0].mistakes, 2);
 
-  const removed = second.markWeakWordMastered("apple");
+  const removed = second.markWeakWordMastered(APPLE_CODE);
   assert.equal(removed.removed, true);
   assert.equal(removed.saved, true);
   const third = createAppSession({ storage });
