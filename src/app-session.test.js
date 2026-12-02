@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppSession } from "./app-session.js";
+import { createWeakWordRepository } from "./weak-words.js";
 import { GAME_ACTION, GAME_PHASE, createInitialGameState } from "./game-state.js";
 
 function memoryStorage() {
@@ -208,6 +209,34 @@ test("アカウント別セーブの苦手単語は古い共有ブラウザー�
   restored.markWeakWordMastered("apple");
   const reopened = createAppSession({ storage });
   assert.deepEqual(reopened.getWeakWords(), []);
+});
+
+test("苦手単語はアカウントID別に保存され、別アカウントのローカルセーブから混入しない", () => {
+  const storage = memoryStorage();
+  const accountARepository = createWeakWordRepository({ accountId: "account-a", storage });
+  const accountA = createAppSession({ storage, weakWordRepository: accountARepository });
+  accountA.recordWeakWordMistake({ id: "apple" }, 100);
+  accountA.recordWeakWordMistake({ id: "apple" }, 200);
+
+  const accountBRepository = createWeakWordRepository({ accountId: "account-b", storage });
+  const accountB = createAppSession({ storage, weakWordRepository: accountBRepository });
+  assert.deepEqual(accountB.getWeakWords(), []);
+  accountB.recordWeakWordMistake({ id: "journey" }, 300);
+
+  const reopenedA = createAppSession({
+    storage,
+    weakWordRepository: createWeakWordRepository({ accountId: "account-a", storage }),
+  });
+  assert.deepEqual(reopenedA.getWeakWords(), [{
+    wordId: "apple", mistakes: 2, firstMissedAt: 100, lastMissedAt: 200,
+  }]);
+  const reopenedB = createAppSession({
+    storage,
+    weakWordRepository: createWeakWordRepository({ accountId: "account-b", storage }),
+  });
+  assert.deepEqual(reopenedB.getWeakWords(), [{
+    wordId: "journey", mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
+  }]);
 });
 
 test("選択したキャラクターは共通セーブに保存され、別ページでも引き継がれる", () => {

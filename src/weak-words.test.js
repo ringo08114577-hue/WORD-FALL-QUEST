@@ -11,6 +11,8 @@ import {
   hasWeakWordStorage,
   saveWeakWordEntries,
   WEAK_WORDS_STORAGE_KEY,
+  mergeWeakWordEntries,
+  createWeakWordRepository,
 } from "./weak-words.js";
 
 const apple = WORD_CHALLENGES.find((word) => word.id === "apple");
@@ -31,6 +33,44 @@ test("同じ単語を間違えるたびに回数と最終日時を更新し、�
     lastMissedAt: 250,
   }]);
   assert.equal(isValidWeakWordEntries(second), true);
+});
+
+test("保存元が重複していても単語は1件に統合し、ミス回数を二重加算しない", () => {
+  const localCopy = recordWeakWordMistake([], apple, 100);
+  const saveCopy = recordWeakWordMistake([], apple, 250);
+  const merged = mergeWeakWordEntries(localCopy, saveCopy);
+  assert.deepEqual(merged, [{
+    wordId: "apple",
+    mistakes: 1,
+    firstMissedAt: 100,
+    lastMissedAt: 250,
+  }]);
+  assert.equal(merged.length, 1);
+  const afterNextMistake = recordWeakWordMistake(merged, apple, 300);
+  assert.equal(afterNextMistake.length, 1);
+  assert.equal(afterNextMistake[0].mistakes, 2);
+});
+
+test("アカウント別リポジトリは単語を分離し、同じ単語は1件のまま回数を増やす", () => {
+  const storage = memoryStorage();
+  const accountA = createWeakWordRepository({ accountId: "account-a", storage });
+  const accountB = createWeakWordRepository({ accountId: "account-b", storage });
+  accountA.recordMistake(apple, 100);
+  accountA.recordMistake(apple, 200);
+  accountB.recordMistake(journey, 300);
+
+  assert.deepEqual(accountA.load(), [{
+    wordId: "apple", mistakes: 2, firstMissedAt: 100, lastMissedAt: 200,
+  }]);
+  assert.deepEqual(accountB.load(), [{
+    wordId: "journey", mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
+  }]);
+
+  const reopenedA = createWeakWordRepository({ accountId: "account-a", storage });
+  assert.equal(reopenedA.load()[0].mistakes, 2);
+  assert.equal(reopenedA.merge(reopenedA.load()).entries[0].mistakes, 2);
+  assert.equal(reopenedA.load().length, 1);
+  assert.notEqual(accountA.storageKey, accountB.storageKey);
 });
 
 test("異なる単語をそれぞれ登録し、ミス回数の多い順に並べる", () => {

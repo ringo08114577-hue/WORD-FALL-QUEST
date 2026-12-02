@@ -364,8 +364,11 @@ test("英語バトル画面の主人公画像は全画面サイズで一回り�
 test("選んだ文字の不正解はスマホ・キーボード共通で記録し、表示外キー入力は記録しない", () => {
   assert.ok(html.includes('from "./src/weak-words.js"'));
   assert.ok(html.includes("isValidWeakWordEntries"));
-  assert.ok(html.includes("loadWeakWordEntries"));
-  assert.ok(html.includes("saveWeakWordEntries"));
+  assert.ok(html.includes("createWeakWordRepository"));
+  assert.ok(html.includes("createWeakWordRepositoryForCurrentUser"));
+  assert.ok(html.includes("weakWordRepository.recordMistake(challenge, timestamp, weakWords)"));
+  assert.ok(html.includes("weakWordsAccountId: weakWordRepository.accountId"));
+  assert.ok(html.includes("weakWordDebugStorageKey"));
   assert.ok(html.includes("weakWords,"));
 
   const confirmStart = html.indexOf("function confirmLaneLetter()");
@@ -383,10 +386,11 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
   const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
   const helper = html.slice(helperStart, helperEnd);
   assert.ok(helper.includes("challenge = getCurrentChallenge(wordState)"));
-  assert.ok(helper.includes("saveWeakWordEntries(weakWords)"));
+  assert.ok(helper.includes("weakWordRepository.recordMistake(challenge, timestamp, weakWords)"));
   assert.match(helper, /snapshotSave = saveProgress\(\)/);
   assert.match(helper, /ミス検知:/);
-  assert.match(html, /word-quest-infinity\.weak-word-debug\.v1/);
+  assert.match(html, /weakWordDebugStorageKey/);
+  assert.match(html, /createWeakWordRepositoryForCurrentUser/);
   assert.match(html, /id="weakWordDebugLog"/);
   assert.match(html, /console\.info\("\[WQI\]\[WEAK_WORD\]"/);
 
@@ -398,6 +402,7 @@ test("選んだ文字の不正解はスマホ・キーボード共通で記録�
 
   // Mobile letters are buttons; their tap goes through the same confirmation path.
   assert.match(html, /\$\("lettersLayer"\)\.addEventListener\("click"[\s\S]*?typeSpellingLetter\(button\.dataset\.letterChoice\)/);
+  assert.doesNotMatch(html, /loadWeakWordEntries\(\)|saveWeakWordEntries\(/);
   assert.match(eventHandler, /if \(event\.type === "wrong"\)[\s\S]*?recordWeakWordForCurrentChallenge/);
 });
 

@@ -4,6 +4,7 @@ import { createAppSession } from "./app-session.js";
 import { GAME_ACTION } from "./game-state.js";
 import { SAVE_VERSION } from "./save-system.js";
 import { createCloudSaveController } from "./cloud-save.js";
+import { createWeakWordRepository } from "./weak-words.js";
 
 function memoryStorage() {
   const values = new Map();
@@ -82,6 +83,29 @@ test("クラウドセーブはユーザーID付きで保存し、別セッショ
   assert.equal(loaded.loaded, true);
   assert.equal(second.store.getState().inventory.gold, 75);
   assert.equal(second.saves.exportSnapshot().snapshot.gameState.inventory.gold, 75);
+});
+
+test("クラウドのuser_idを使って旧形式の苦手単語を正しいアカウントへ復元する", async () => {
+  const client = fakeSupabaseClient();
+  const storageA = memoryStorage();
+  const repositoryA = createWeakWordRepository({ accountId: "player-1", storage: storageA });
+  const first = createAppSession({ storage: storageA, weakWordRepository: repositoryA });
+  first.recordWeakWordMistake({ id: "apple" }, 500);
+  const firstCloud = controllerFor(first, client);
+  assert.equal((await firstCloud.saveToCloud()).saved, true);
+
+  // Simulate a cloud snapshot created before the account marker was added.
+  delete client.rows.get("player-1").save_data.extra.weakWordsAccountId;
+
+  const storageB = memoryStorage();
+  const repositoryB = createWeakWordRepository({ accountId: "player-1", storage: storageB });
+  const second = createAppSession({ storage: storageB, weakWordRepository: repositoryB });
+  const secondCloud = controllerFor(second, client);
+  const result = await secondCloud.loadFromCloud();
+  assert.equal(result.loaded, true);
+  assert.deepEqual(repositoryB.load(), [{
+    wordId: "apple", mistakes: 1, firstMissedAt: 500, lastMissedAt: 500,
+  }]);
 });
 
 test("既存クラウドセーブは明示的な上書き指定なしでは上書きしない", async () => {
