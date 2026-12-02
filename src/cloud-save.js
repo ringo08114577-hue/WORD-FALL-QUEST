@@ -98,7 +98,10 @@ export function createCloudSaveController({ client, saveController, getUser }) {
         if (error) return { loaded: false, reason: "cloud-read-failed", error };
         if (!data) return { loaded: false, reason: "cloud-save-not-found" };
 
-        const restored = saveController.restoreSnapshot(data.save_data);
+        const restored = saveController.restoreSnapshot(data.save_data, {
+          source: "cloud",
+          accountId: user.id,
+        });
         if (!restored.restored) {
           return { loaded: false, reason: restored.reason ?? "invalid-cloud-save" };
         }

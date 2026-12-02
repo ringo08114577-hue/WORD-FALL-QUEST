@@ -18,6 +18,8 @@ import {
   removeWeakWordEntry,
   loadWeakWordEntries,
   saveWeakWordEntries,
+  mergeWeakWordEntries,
+  createWeakWordRepositoryForCurrentUser,
 } from "./weak-words.js";
 
 function createDefaultExtraData() {
@@ -48,7 +50,11 @@ function isValidExtraData(value) {
       (Number.isFinite(value.attackElapsed) && value.attackElapsed >= 0 && value.attackElapsed < 9000)) &&
     (value.awaitingSkill === undefined || typeof value.awaitingSkill === "boolean") &&
     (value.selectedSkillId === undefined || value.selectedSkillId === null || typeof value.selectedSkillId === "string") &&
-    (value.weakWords === undefined || isValidWeakWordEntries(value.weakWords)) &&
+    (value.weakWords === undefined ||
+      (Array.isArray(value.weakWords) &&
+        isValidWeakWordEntries(normalizeWeakWordEntries(value.weakWords)))) &&
+    (value.weakWordsAccountId === undefined || value.weakWordsAccountId === null ||
+      typeof value.weakWordsAccountId === "string") &&
     (value.characterId === undefined || isValidCharacterId(value.characterId)) &&
     (value.jobId === undefined || value.jobId === null || isValidJobId(value.jobId)) &&
     (value.characterSkillLoadouts === undefined || isValidCharacterSkillLoadouts(value.characterSkillLoadouts)) &&
@@ -56,13 +62,18 @@ function isValidExtraData(value) {
   );
 }
 
-export function createAppSession({ storage } = {}) {
+export async function createAccountScopedAppSession({ storage } = {}) {
+  const weakWordRepository = await createWeakWordRepositoryForCurrentUser({ storage });
+  return createAppSession({ storage, weakWordRepository });
+}
+
+export function createAppSession({ storage, weakWordRepository } = {}) {
   const store = createGameStore({ starterEquipment: true });
   const dungeon = createDungeonController(store);
   const town = createTownController(store, dungeon);
   let extraData = {
     ...createDefaultExtraData(),
-    weakWords: loadWeakWordEntries(storage),
+    weakWords: weakWordRepository?.load() ?? loadWeakWordEntries(storage),
   };
   const saves = createSaveController({
     store,
@@ -78,17 +89,25 @@ export function createAppSession({ storage } = {}) {
           ...normalizeCharacterSkillLoadouts(extraData.characterSkillLoadouts),
           [characterId]: normalizeEquippedSkillIds(store.getState().equippedSkillIds, characterId),
         },
+        ...(weakWordRepository ? { weakWordsAccountId: weakWordRepository.accountId } : {}),
       };
     },
     validateExtraData: isValidExtraData,
-    restoreExtraData: (value) => {
-      // The save snapshot belongs to the active cloud account, while the
-      // dedicated browser key is shared across accounts on this device.
-      // Prefer the account-scoped snapshot whenever it contains weak-word data;
-      // use the dedicated key only for legacy snapshots that predate this field.
-      const weakWords = Array.isArray(value.weakWords)
-        ? normalizeWeakWordEntries(value.weakWords)
-        : loadWeakWordEntries(storage);
+    restoreExtraData: (value, context = {}) => {
+      let weakWords;
+      if (weakWordRepository) {
+        const snapshotBelongsToAccount = (
+          context.source === "cloud" && context.accountId === weakWordRepository.accountId
+        ) || value.weakWordsAccountId === weakWordRepository.accountId;
+        const snapshotEntries = snapshotBelongsToAccount && Array.isArray(value.weakWords)
+          ? value.weakWords
+          : [];
+        weakWords = weakWordRepository.merge(snapshotEntries).entries;
+      } else {
+        weakWords = Array.isArray(value.weakWords)
+          ? normalizeWeakWordEntries(value.weakWords)
+          : loadWeakWordEntries(storage);
+      }
       extraData = Object.keys(value).length === 0
         ? {
           ...createDefaultExtraData(),
@@ -99,13 +118,15 @@ export function createAppSession({ storage } = {}) {
           ...value,
           weakWords,
           characterId: normalizeCharacterId(value.characterId),
-          // Existing saves predate profession selection, so preserve progress by
-          // assigning their current starting style to the first profession.
           jobId: value.jobId === undefined ? DEFAULT_JOB_ID : value.jobId,
           characterSkillLoadouts: normalizeCharacterSkillLoadouts(value.characterSkillLoadouts),
           goukiState: normalizeGoukiState(value.goukiState),
         };
-      saveWeakWordEntries(weakWords, storage);
+      if (weakWordRepository) {
+        extraData.weakWordsAccountId = weakWordRepository.accountId;
+      } else {
+        saveWeakWordEntries(weakWords, storage);
+      }
       if (store.getState().phase === GAME_PHASE.TITLE) {
         const activeId = normalizeCharacterId(value.characterId);
         const preferred = normalizeCharacterSkillLoadouts(value.characterSkillLoadouts)[activeId];
@@ -131,6 +152,7 @@ export function createAppSession({ storage } = {}) {
     town,
     saves,
     initialLoad,
+    weakWordRepository,
     returnToTown() {
       const result = town.returnToTown();
       // 轟気は階層をまたいで持ち越さない。ホームへ戻った時点で必ず初期化する。
@@ -190,14 +212,19 @@ export function createAppSession({ storage } = {}) {
       return { selected: true, changed: true, character: getCharacterDefinition(characterId), ...saves.save() };
     },
     getWeakWords() {
-      return normalizeWeakWordEntries(extraData.weakWords ?? []);
+      return weakWordRepository
+        ? mergeWeakWordEntries(weakWordRepository.load(), extraData.weakWords ?? [])
+        : normalizeWeakWordEntries(extraData.weakWords ?? []);
     },
     recordWeakWordMistake(challenge, timestamp = Date.now()) {
+      const recorded = weakWordRepository
+        ? weakWordRepository.recordMistake(challenge, timestamp, extraData.weakWords ?? [])
+        : null;
       extraData = {
         ...extraData,
-        weakWords: addWeakWordMistake(extraData.weakWords ?? [], challenge, timestamp),
+        weakWords: recorded?.entries ?? addWeakWordMistake(extraData.weakWords ?? [], challenge, timestamp),
       };
-      const backup = saveWeakWordEntries(extraData.weakWords, storage);
+      const backup = recorded ?? saveWeakWordEntries(extraData.weakWords, storage);
       const snapshot = saves.save();
       return {
         words: this.getWeakWords(),
@@ -208,11 +235,17 @@ export function createAppSession({ storage } = {}) {
       };
     },
     markWeakWordMastered(wordId) {
-      const current = extraData.weakWords ?? [];
-      const next = removeWeakWordEntry(current, wordId);
-      if (next.length === current.length) return { removed: false, saved: false };
+      const current = this.getWeakWords();
+      const repositoryResult = weakWordRepository
+        ? weakWordRepository.remove(wordId, current)
+        : null;
+      const next = repositoryResult?.entries ?? removeWeakWordEntry(current, wordId);
+      const removed = repositoryResult
+        ? repositoryResult.removed
+        : next.length !== current.length;
+      if (!removed) return { removed: false, saved: false };
       extraData = { ...extraData, weakWords: next };
-      const backup = saveWeakWordEntries(next, storage);
+      const backup = repositoryResult ?? saveWeakWordEntries(next, storage);
       const snapshot = saves.save();
       return {
         removed: true,
@@ -223,9 +256,11 @@ export function createAppSession({ storage } = {}) {
       };
     },
     clearWeakWords() {
-      if ((extraData.weakWords ?? []).length === 0) return { cleared: false, saved: false };
+      if (this.getWeakWords().length === 0) return { cleared: false, saved: false };
       extraData = { ...extraData, weakWords: [] };
-      const backup = saveWeakWordEntries([], storage);
+      const backup = weakWordRepository
+        ? weakWordRepository.clear()
+        : saveWeakWordEntries([], storage);
       const snapshot = saves.save();
       return {
         cleared: true,

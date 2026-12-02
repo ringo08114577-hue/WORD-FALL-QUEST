@@ -579,7 +579,7 @@ export function createSaveController({
             !dungeon.restoreSaveData(snapshot.dungeonState)) {
           return { loaded: false, reason: "invalid-save" };
         }
-        restoreExtraData(snapshot.extra);
+        restoreExtraData(snapshot.extra, { source: "local" });
         return { loaded: true, savedAt: snapshot.savedAt ?? null, extra: snapshot.extra };
       } catch {
         return { loaded: false, reason: "storage-read-failed" };
@@ -613,7 +613,7 @@ export function createSaveController({
       }
     },
 
-    restoreSnapshot(candidate) {
+    restoreSnapshot(candidate, context = {}) {
       try {
         const snapshot = migrateSnapshot(candidate);
         if (!snapshot || !store.isValidState(snapshot.gameState) ||
@@ -625,7 +625,10 @@ export function createSaveController({
             !dungeon.restoreSaveData(snapshot.dungeonState)) {
           return { restored: false, reason: "invalid-save" };
         }
-        restoreExtraData(snapshot.extra);
+        restoreExtraData(snapshot.extra, {
+          ...context,
+          source: context.source ?? "snapshot",
+        });
         return { restored: true, savedAt: snapshot.savedAt ?? null, version: snapshot.version };
       } catch {
         return { restored: false, reason: "snapshot-restore-failed" };
