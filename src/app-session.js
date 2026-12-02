@@ -68,6 +68,7 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
   const store = createGameStore({ starterEquipment: true });
   const dungeon = createDungeonController(store);
   const town = createTownController(store, dungeon);
+  let weakWordsAccessible = true;
   let extraData = {
     ...createDefaultExtraData(),
     ...(typeof weakWordAccountId === "string" && weakWordAccountId
@@ -95,11 +96,19 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
     },
     validateExtraData: isValidExtraData,
     restoreExtraData: (value, context = {}) => {
-      const snapshotBelongsToAccount = !weakWordAccountId || (
-        (context.source === "cloud" && context.accountId === weakWordAccountId) ||
-        value.weakWordsAccountId === weakWordAccountId
-      );
-      const weakWords = snapshotBelongsToAccount && Array.isArray(value.weakWords)
+      const isOwnedCloudSnapshot = context.source === "cloud" &&
+        typeof context.accountId === "string" && context.accountId.length > 0 &&
+        (!weakWordAccountId || context.accountId === weakWordAccountId);
+      const hasNoAccountOwner = value.weakWordsAccountId === undefined ||
+        value.weakWordsAccountId === null || value.weakWordsAccountId === "";
+      const isOwnedLocalSnapshot = weakWordAccountId
+        ? value.weakWordsAccountId === weakWordAccountId
+        : hasNoAccountOwner;
+      // Cloud rows are already selected by the authenticated user ID. Local
+      // account-owned words stay intact but hidden until their owner is known.
+      weakWordsAccessible = Object.keys(value).length === 0 ||
+        isOwnedCloudSnapshot || (context.source !== "cloud" && isOwnedLocalSnapshot);
+      const weakWords = Array.isArray(value.weakWords)
         ? normalizeWeakWordEntries(value.weakWords)
         : [];
       extraData = Object.keys(value).length === 0
@@ -204,9 +213,12 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
       return { selected: true, changed: true, character: getCharacterDefinition(characterId), ...saves.save() };
     },
     getWeakWords() {
-      return normalizeWeakWordEntries(extraData.weakWords ?? []);
+      return weakWordsAccessible ? normalizeWeakWordEntries(extraData.weakWords ?? []) : [];
     },
     receiveWeakWordCode(wordCode, timestamp = Date.now()) {
+      if (!weakWordsAccessible) {
+        return { words: [], saved: false, snapshotSaved: false, reason: "weak-word-account-unverified" };
+      }
       extraData = {
         ...extraData,
         weakWords: receiveWeakWordCodeEntry(extraData.weakWords ?? [], wordCode, timestamp),
@@ -219,6 +231,9 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
       };
     },
     markWeakWordMastered(wordCode) {
+      if (!weakWordsAccessible) {
+        return { removed: false, saved: false, reason: "weak-word-account-unverified" };
+      }
       const current = this.getWeakWords();
       const next = removeWeakWordEntry(current, wordCode);
       const removed = next.length !== current.length;
@@ -232,7 +247,7 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
       };
     },
     clearWeakWords() {
-      if (this.getWeakWords().length === 0) return { cleared: false, saved: false };
+      if (!weakWordsAccessible || this.getWeakWords().length === 0) return { cleared: false, saved: false };
       extraData = { ...extraData, weakWords: [] };
       const snapshot = saves.save();
       return {
