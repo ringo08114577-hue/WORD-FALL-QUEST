@@ -102,19 +102,39 @@ export function getWeakWordDebugStorageKey(accountId = "local") {
   return WEAK_WORD_DEBUG_STORAGE_PREFIX + encodeURIComponent(accountId);
 }
 
-/** Resolve the same Supabase identity used by game cloud saves. */
-export async function resolveWeakWordAccountId() {
+/**
+ * Resolve the Supabase identity from its locally cached session.
+ * The network-backed getUser() call is deliberately avoided here: the weak
+ * word notebook must not stay on its loading screen while auth is offline.
+ * A slow first-time guest sign-in is also bounded by the timeout.
+ */
+export async function resolveWeakWordAccountId({
+  readUser,
+  timeoutMs = 4500,
+} = {}) {
+  let timeoutHandle = null;
   try {
-    const { getCurrentUser, startGuestSession } = await import("./supabase-auth.js");
-    let user = await getCurrentUser();
-    if (!user) {
-      const guest = await startGuestSession();
-      user = guest?.user ?? null;
-    }
+    const loadUser = readUser ?? (async () => {
+      const { supabase, startGuestSession } = await import("./supabase-auth.js");
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      let user = data?.session?.user ?? null;
+      if (!user) {
+        const guest = await startGuestSession();
+        user = guest?.user ?? null;
+      }
+      return user;
+    });
+    const timeout = new Promise((resolve) => {
+      timeoutHandle = globalThis.setTimeout(() => resolve(null), Math.max(0, timeoutMs));
+    });
+    const user = await Promise.race([Promise.resolve().then(loadUser), timeout]);
     if (typeof user?.id === "string" && user.id.trim().length > 0) return user.id;
-    console.warn("苦手単語のアカウントIDを確認できませんでした。共通ローカルセーブを使います。");
+    console.warn("苦手単語のアカウントIDを確認できませんでした。保存データは保護したまま表示します。");
   } catch (error) {
-    console.warn("苦手単語のアカウント確認に失敗しました。共通ローカルセーブを使います。", error);
+    console.warn("苦手単語のアカウント確認に失敗しました。保存データは保護したまま表示します。", error);
+  } finally {
+    if (timeoutHandle !== null) globalThis.clearTimeout(timeoutHandle);
   }
   return null;
 }
