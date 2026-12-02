@@ -101,9 +101,11 @@ list.addEventListener("click", (event) => {
 
   if (button.dataset.action === "mastered") {
     const sessionResult = session.markWeakWordMastered(wordId);
-    const localEntries = loadWeakWordEntries().filter((entry) => entry.wordId !== wordId);
+    const storedEntries = loadWeakWordEntries();
+    const hadLocalEntry = storedEntries.some((entry) => entry.wordId === wordId);
+    const localEntries = storedEntries.filter((entry) => entry.wordId !== wordId);
     const localResult = saveWeakWordEntries(localEntries);
-    if (!sessionResult.removed && !localEntries) return;
+    if (!sessionResult.removed && !hadLocalEntry) return;
     feedback.textContent = sessionResult.saved || localResult.saved
       ? "単語を苦手単語帳から卒業させたよ！"
       : "単語を表示から外したよ。保存できなかったため、ページを閉じる前に再確認してね。";
