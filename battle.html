@@ -1738,15 +1738,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const picked = collectCurrentLaneLetter(wordState);
       if (picked.result === "waiting" || !picked.event) return;
       wordState = picked.state;
-      // Save the captured challenge immediately on the exact wrong-answer event.
-      // Both mobile taps and keyboard selection arrive through this same path.
-      if (picked.event.type === "wrong") {
-        recordWeakWordForCurrentChallenge(
-          challengeAtSelection,
-          picked.event.letter,
-          picked.event.expected,
-        );
-      }
+      // Wrong answers are recorded centrally in handleWordEvents so every
+      // battle input path uses exactly the same registration code.
       if (picked.event.type === "word-complete") {
         const challenge = getCurrentChallenge(wordState);
         picked.event.skillId = selectedSkillId;
@@ -1971,8 +1964,17 @@ html.wfq-booting::before,html.wfq-navigating::before {
         root.prepend(row);
         while (root.children.length > 6) root.lastElementChild.remove();
       }
+      const diagnostic = { time, message, result, details };
       try {
-        console.info("[WQI][WEAK_WORD]", { time, message, ...details });
+        const key = "word-quest-infinity.weak-word-debug.v1";
+        const previous = JSON.parse(window.localStorage.getItem(key) || "[]");
+        const entries = Array.isArray(previous) ? previous : [];
+        window.localStorage.setItem(key, JSON.stringify([diagnostic, ...entries].slice(0, 20)));
+      } catch {
+        // Persistent diagnostics are optional and must never interrupt gameplay.
+      }
+      try {
+        console.info("[WQI][WEAK_WORD]", diagnostic);
       } catch {
         // Diagnostic logging must never interrupt gameplay.
       }
@@ -1996,7 +1998,22 @@ html.wfq-booting::before,html.wfq-navigating::before {
       let notebookSave = { saved: false, reason: "not-attempted" };
       let snapshotSave = { saved: false, reason: "not-attempted" };
       try {
-        weakWords = recordWeakWordMistake(weakWords, challenge, timestamp);
+        // Merge any already-written browser entry before incrementing. This
+        // avoids using a stale in-memory list when a page/cloud restore raced.
+        const localEntries = loadWeakWordEntries();
+        const mergedEntries = new Map();
+        for (const entry of [...weakWords, ...localEntries]) {
+          const previous = mergedEntries.get(entry.wordId);
+          mergedEntries.set(entry.wordId, previous
+            ? {
+              wordId: entry.wordId,
+              mistakes: Math.max(previous.mistakes, entry.mistakes),
+              firstMissedAt: Math.min(previous.firstMissedAt, entry.firstMissedAt),
+              lastMissedAt: Math.max(previous.lastMissedAt, entry.lastMissedAt),
+            }
+            : entry);
+        }
+        weakWords = recordWeakWordMistake([...mergedEntries.values()], challenge, timestamp);
 
         // Write both copies immediately, before combat events or any next action.
         notebookSave = saveWeakWordEntries(weakWords);
@@ -2040,6 +2057,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
     function handleWordEvents(events) {
       for (const event of events) {
+        // Record before combat handling. This is the single entry point for
+        // all wrong-answer events, regardless of input source.
+        if (event.type === "wrong") {
+          recordWeakWordForCurrentChallenge(
+            getCurrentChallenge(wordState),
+            event.letter,
+            event.expected,
+          );
+        }
         const previousState = store.getState();
         const result = combat.handle(event);
         if (result.ignored) continue;
