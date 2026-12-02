@@ -14,7 +14,7 @@ import { DEFAULT_JOB_ID, getJobDefinition, isValidJobId } from "./jobs.js";
 import {
   isValidWeakWordEntries,
   normalizeWeakWordEntries,
-  recordWeakWordMistake as addWeakWordMistake,
+  receiveWeakWordCode as receiveWeakWordCodeEntry,
   removeWeakWordEntry,
   resolveWeakWordAccountId,
 } from "./weak-words.js";
@@ -206,10 +206,10 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
     getWeakWords() {
       return normalizeWeakWordEntries(extraData.weakWords ?? []);
     },
-    recordWeakWordMistake(challenge, timestamp = Date.now()) {
+    receiveWeakWordCode(wordCode, timestamp = Date.now()) {
       extraData = {
         ...extraData,
-        weakWords: addWeakWordMistake(extraData.weakWords ?? [], challenge, timestamp),
+        weakWords: receiveWeakWordCodeEntry(extraData.weakWords ?? [], wordCode, timestamp),
       };
       const snapshot = saves.save();
       return {
@@ -218,9 +218,9 @@ export function createAppSession({ storage, weakWordAccountId = null } = {}) {
         snapshotSaved: snapshot.saved,
       };
     },
-    markWeakWordMastered(wordId) {
+    markWeakWordMastered(wordCode) {
       const current = this.getWeakWords();
-      const next = removeWeakWordEntry(current, wordId);
+      const next = removeWeakWordEntry(current, wordCode);
       const removed = next.length !== current.length;
       if (!removed) return { removed: false, saved: false };
       extraData = { ...extraData, weakWords: next };

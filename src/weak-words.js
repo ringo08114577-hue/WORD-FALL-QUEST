@@ -1,19 +1,28 @@
 import { WORD_CHALLENGES } from "./data/words.js";
 
-const WORD_IDS = new Set(WORD_CHALLENGES.map((challenge) => challenge.id));
+const WORDS_BY_CODE = new Map(WORD_CHALLENGES.map((challenge) => [challenge.code, challenge]));
+const WORDS_BY_ID = new Map(WORD_CHALLENGES.map((challenge) => [challenge.id, challenge]));
 const MAX_ENTRIES = WORD_CHALLENGES.length;
 const WEAK_WORD_DEBUG_STORAGE_PREFIX = "word-quest-infinity.weak-word-debug.account.v2.";
 
 function isTimestamp(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
+
+// Old wordId saves are converted to the new code-only shape on load.
 function toValidEntry(entry) {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
-  const { wordId, mistakes, firstMissedAt, lastMissedAt } = entry;
-  if (!WORD_IDS.has(wordId) || !Number.isSafeInteger(mistakes) || mistakes < 1 ||
+  const wordCode = typeof entry.wordCode === "string"
+    ? entry.wordCode
+    : typeof entry.wordId === "string"
+      ? WORDS_BY_ID.get(entry.wordId)?.code
+      : null;
+  const { mistakes, firstMissedAt, lastMissedAt } = entry;
+  if (!wordCode || !WORDS_BY_CODE.has(wordCode) ||
+      !Number.isSafeInteger(mistakes) || mistakes < 1 ||
       !isTimestamp(firstMissedAt) || !isTimestamp(lastMissedAt) ||
       firstMissedAt > lastMissedAt) return null;
-  return { wordId, mistakes, firstMissedAt, lastMissedAt };
+  return { wordCode, mistakes, firstMissedAt, lastMissedAt };
 }
 
 export function mergeWeakWordEntries(...collections) {
@@ -23,9 +32,9 @@ export function mergeWeakWordEntries(...collections) {
     for (const rawEntry of collection) {
       const entry = toValidEntry(rawEntry);
       if (!entry) continue;
-      const previous = merged.get(entry.wordId);
-      merged.set(entry.wordId, previous ? {
-        wordId: entry.wordId,
+      const previous = merged.get(entry.wordCode);
+      merged.set(entry.wordCode, previous ? {
+        wordCode: entry.wordCode,
         mistakes: Math.max(previous.mistakes, entry.mistakes),
         firstMissedAt: Math.min(previous.firstMissedAt, entry.firstMissedAt),
         lastMissedAt: Math.max(previous.lastMissedAt, entry.lastMissedAt),
@@ -38,10 +47,10 @@ export function mergeWeakWordEntries(...collections) {
 export function isValidWeakWordEntries(entries) {
   if (!Array.isArray(entries) || entries.length > MAX_ENTRIES) return false;
   const seen = new Set();
-  for (const entry of entries) {
-    const valid = toValidEntry(entry);
-    if (!valid || seen.has(valid.wordId)) return false;
-    seen.add(valid.wordId);
+  for (const rawEntry of entries) {
+    const entry = toValidEntry(rawEntry);
+    if (!entry || seen.has(entry.wordCode)) return false;
+    seen.add(entry.wordCode);
   }
   return true;
 }
@@ -53,35 +62,37 @@ export function normalizeWeakWordEntries(entries) {
 export function sortWeakWordEntries(entries) {
   return [...normalizeWeakWordEntries(entries)].sort((a, b) =>
     b.mistakes - a.mistakes || b.lastMissedAt - a.lastMissedAt ||
-    a.wordId.localeCompare(b.wordId));
+    a.wordCode.localeCompare(b.wordCode));
 }
 
-export function recordWeakWordMistake(entries, challenge, timestamp = Date.now()) {
-  if (!challenge || typeof challenge !== "object" || !WORD_IDS.has(challenge.id)) {
-    throw new RangeError("登録されていない単語です。");
+/** Receive only a stable word code; repeat codes update one existing row. */
+export function receiveWeakWordCode(entries, wordCode, timestamp = Date.now()) {
+  if (typeof wordCode !== "string" || !WORDS_BY_CODE.has(wordCode)) {
+    throw new RangeError("登録されていない単語コードです。");
   }
   if (!isTimestamp(timestamp)) {
     throw new RangeError("timestampは0以上の安全な整数にしてください。");
   }
+
   const current = normalizeWeakWordEntries(entries);
-  const existing = current.find((entry) => entry.wordId === challenge.id);
+  const existing = current.find((entry) => entry.wordCode === wordCode);
   if (existing) {
-    return current.map((entry) => entry.wordId === challenge.id ? {
+    return current.map((entry) => entry.wordCode === wordCode ? {
       ...entry,
       mistakes: existing.mistakes + 1,
       lastMissedAt: Math.max(existing.lastMissedAt, timestamp),
     } : entry);
   }
   return [...current, {
-    wordId: challenge.id,
+    wordCode,
     mistakes: 1,
     firstMissedAt: timestamp,
     lastMissedAt: timestamp,
   }];
 }
 
-export function removeWeakWordEntry(entries, wordId) {
-  return normalizeWeakWordEntries(entries).filter((entry) => entry.wordId !== wordId);
+export function removeWeakWordEntry(entries, wordCode) {
+  return normalizeWeakWordEntries(entries).filter((entry) => entry.wordCode !== wordCode);
 }
 
 export function getWeakWordDebugStorageKey(accountId = "local") {
