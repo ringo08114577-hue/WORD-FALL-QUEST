@@ -54,6 +54,24 @@ const actionPanel = document.querySelector(".actions");
 const warningPanel = document.querySelector(".warning");
 const tutorialReturn = document.getElementById("accountTutorialContinue");
 
+function showMessage(message){messageEl.textContent=message;}
+let cloudCheckTimeout = null;
+window.addEventListener("wq:auto-cloud-sync",(event)=>{
+  const detail=event.detail??{};
+  if(cloudCheckTimeout !== null){window.clearTimeout(cloudCheckTimeout);cloudCheckTimeout=null;}
+  if(detail.status==="checking"){
+    showMessage("クラウドの保存状態を確認中…");
+    cloudCheckTimeout=window.setTimeout(()=>{
+      cloudCheckTimeout=null;
+      showMessage("クラウドの確認に時間がかかっているよ。通信状態を確認して、ページを再読み込みしてね。ゲームのローカル保存は続けられるよ。");
+    },12000);
+  }else if(detail.status==="ready") showMessage("クラウドの保存状態を確認したよ。同期が必要なデータはないよ。");
+  else if(detail.status==="signed-out") showMessage("未ログインのためクラウド同期は待機中だよ。ゲストまたはGoogleでログインすると利用できるよ。");
+  else if(detail.status==="synced") showMessage("自動クラウド保存が完了したよ。");
+  else if(detail.status==="restored") showMessage("クラウドの新しいセーブを自動で復元したよ。");
+  else if(detail.status==="conflict"||detail.status==="error") showMessage("自動同期を保留したよ："+(detail.message??"状態を確認してね。"));
+});
+
 if (tutorialPreview) {
   // Keep the tour lightweight and make the next action obvious on touch screens.
   statusEl.innerHTML = "<strong>アカウント管理</strong>ゲストプレイやGoogle連携、クラウドセーブを管理する画面だよ。";
@@ -74,7 +92,6 @@ if (tutorialPreview) {
   const gameSession = await createAccountScopedAppSession();
   const cloudSave = createCloudSaveController({ client: supabase, saveController: gameSession.saves, getUser: getCurrentUser });
   const guestButton=document.getElementById("guestButton");const googleButton=document.getElementById("googleButton");const linkButton=document.getElementById("linkButton");const cloudSaveButton=document.getElementById("cloudSaveButton");const cloudLoadButton=document.getElementById("cloudLoadButton");
-  function showMessage(message){messageEl.textContent=message;}
   function render(user){const signedIn=Boolean(user);if(!user){statusEl.innerHTML="<strong>未ログイン</strong>ゲストプレイまたはGoogleログインを選んでね。";guestButton.disabled=false;googleButton.disabled=false;linkButton.disabled=true;}else if(user.is_anonymous){statusEl.innerHTML="<strong>ゲストでプレイ中</strong>このブラウザのゲストアカウントが有効だよ。";guestButton.disabled=true;googleButton.disabled=true;linkButton.disabled=false;}else{statusEl.innerHTML="<strong>Googleアカウント連携済み</strong>ログイン状態を確認できたよ。";guestButton.disabled=true;googleButton.disabled=true;linkButton.disabled=true;}cloudSaveButton.disabled=!signedIn;cloudLoadButton.disabled=!signedIn;}
   async function refresh(){try{render(await getCurrentUser());}catch(error){showMessage("状態を確認できませんでした："+error.message);}}
   guestButton.addEventListener("click",async()=>{guestButton.disabled=true;try{const result=await startGuestSession();render(result.user);showMessage(result.existing?"ゲストアカウントはすでに有効だよ。":"ゲストプレイを開始したよ。");}catch(error){showMessage("ゲスト開始に失敗："+error.message);guestButton.disabled=false;}});
@@ -110,13 +127,6 @@ if (tutorialPreview) {
     finally{cloudLoadButton.disabled=false;}
   });
 
-  window.addEventListener("wq:auto-cloud-sync",(event)=>{
-    const detail=event.detail??{};
-    if(detail.status==="checking") showMessage("クラウドの状態を確認中…");
-    else if(detail.status==="synced") showMessage("自動クラウド保存が完了したよ。");
-    else if(detail.status==="restored") showMessage("クラウドの新しいセーブを自動で復元したよ。");
-    else if(detail.status==="conflict"||detail.status==="error") showMessage("自動同期を保留したよ："+(detail.message??"状態を確認してね。"));
-  });
   supabase.auth.onAuthStateChange((_event,session)=>render(session?.user??null));refresh();
 }
 </script>  <script type="module" src="./src/shared-layout.js"></script>
