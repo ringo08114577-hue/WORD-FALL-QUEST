@@ -9,6 +9,15 @@ export function chooseAutoSyncAction({ local, cloud, currentUserId = null }) {
   const cloudExists = cloud?.exists === true;
 
   if (!localExists && !cloudExists) return "idle";
+  // Never upload a save positively marked as belonging to another account,
+  // even when the destination account has no cloud row yet.
+  if (localExists && typeof currentUserId === "string" &&
+      currentUserId.length > 0 &&
+      typeof local.weakWordsAccountId === "string" &&
+      local.weakWordsAccountId.length > 0 &&
+      local.weakWordsAccountId !== currentUserId) {
+    return cloudExists ? "download" : "wait";
+  }
   if (localExists && !cloudExists) return "upload";
   if (!localExists && cloudExists) return "download";
 
