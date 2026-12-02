@@ -406,6 +406,23 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     .battle-log-message { min-width:0; overflow-wrap:anywhere; }
     .battle-log-empty { color:#91a4be; font-size:.7rem; padding:8px 2px; }
+    .weak-word-debug {
+      margin-top:9px; padding:8px; border:1px solid rgba(125,211,252,.2);
+      border-radius:9px; background:rgba(10,24,40,.72);
+    }
+    .weak-word-debug-title {
+      display:flex; justify-content:space-between; gap:8px; margin-bottom:5px;
+      color:#bae6fd; font-size:.66rem; font-weight:850;
+    }
+    .weak-word-debug-title span { color:#7186a3; font-weight:650; }
+    .weak-word-debug-list {
+      display:grid; gap:4px; max-height:112px; overflow-y:auto;
+      color:#cbd5e1; font-size:.64rem; line-height:1.4;
+      font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+    }
+    .weak-word-debug-entry { padding:4px 6px; border-radius:6px; background:#111d30; }
+    .weak-word-debug-entry[data-result="error"] { color:#fecaca; background:rgba(127,29,29,.28); }
+    .weak-word-debug-entry[data-result="success"] { color:#bbf7d0; }
     @media (max-width:480px) {
       .battle-log-list { max-height:125px; gap:4px; margin-top:6px; }
       .battle-log-entry { padding:5px 7px; gap:6px; font-size:.66rem; }
@@ -688,6 +705,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
       </div>
       <div class="battle-log-list" id="battleLogList" aria-live="polite" aria-relevant="additions text">
         <div class="battle-log-empty">冒険を始めると、ここに行動が記録されるよ。</div>
+      </div>
+      <div class="weak-word-debug" aria-label="苦手単語の記録ログ">
+        <div class="weak-word-debug-title">苦手単語の記録ログ <span>直近6件</span></div>
+        <div class="weak-word-debug-list" id="weakWordDebugLog" role="log" aria-live="polite">
+          <div class="battle-log-empty">ミスが発生すると、検知と保存結果をここに表示するよ。</div>
+        </div>
       </div>
     </section>
       </aside>
@@ -1715,9 +1738,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const picked = collectCurrentLaneLetter(wordState);
       if (picked.result === "waiting" || !picked.event) return;
       wordState = picked.state;
-      // Capture the word before changing battle state, then record the same
-      // mistake path used by both mobile taps and desktop keyboard input.
-      if (picked.event.type === "wrong") recordWeakWordForCurrentChallenge(challengeAtSelection);
+      // Save the captured challenge immediately on the exact wrong-answer event.
+      // Both mobile taps and keyboard selection arrive through this same path.
+      if (picked.event.type === "wrong") {
+        recordWeakWordForCurrentChallenge(
+          challengeAtSelection,
+          picked.event.letter,
+          picked.event.expected,
+        );
+      }
       if (picked.event.type === "word-complete") {
         const challenge = getCurrentChallenge(wordState);
         picked.event.skillId = selectedSkillId;
@@ -1928,10 +1957,85 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
     }
 
-    function recordWeakWordForCurrentChallenge(challenge = getCurrentChallenge(wordState)) {
-      if (tutorialBattle || !challenge) return false;
-      weakWords = recordWeakWordMistake(weakWords, challenge);
-      return saveWeakWordEntries(weakWords).saved;
+    function writeWeakWordDebugLog(message, details = {}, result = "info") {
+      const time = new Date().toLocaleTimeString("ja-JP", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+      });
+      const root = $("weakWordDebugLog");
+      if (root) {
+        if (root.querySelector(".battle-log-empty")) root.replaceChildren();
+        const row = document.createElement("div");
+        row.className = "weak-word-debug-entry";
+        row.dataset.result = result;
+        row.textContent = time + " " + message;
+        root.prepend(row);
+        while (root.children.length > 6) root.lastElementChild.remove();
+      }
+      try {
+        console.info("[WQI][WEAK_WORD]", { time, message, ...details });
+      } catch {
+        // Diagnostic logging must never interrupt gameplay.
+      }
+    }
+
+    function recordWeakWordForCurrentChallenge(
+      challenge = getCurrentChallenge(wordState),
+      wrongLetter = null,
+      expectedLetter = null,
+    ) {
+      if (tutorialBattle) {
+        writeWeakWordDebugLog("チュートリアル戦闘のため記録対象外", {}, "info");
+        return false;
+      }
+      if (!challenge) {
+        writeWeakWordDebugLog("記録失敗: 出題単語を取得できない", {}, "error");
+        return false;
+      }
+
+      const timestamp = Date.now();
+      let notebookSave = { saved: false, reason: "not-attempted" };
+      let snapshotSave = { saved: false, reason: "not-attempted" };
+      try {
+        weakWords = recordWeakWordMistake(weakWords, challenge, timestamp);
+
+        // Write both copies immediately, before combat events or any next action.
+        notebookSave = saveWeakWordEntries(weakWords);
+        snapshotSave = saveProgress();
+
+        const saved = notebookSave.saved === true && snapshotSave?.saved === true;
+        const details = {
+          wordId: challenge.id,
+          word: challenge.word,
+          japanese: challenge.japanese,
+          wrongLetter,
+          expectedLetter,
+          mistakes: weakWords.find((entry) => entry.wordId === challenge.id)?.mistakes ?? null,
+          notebookSave,
+          snapshotSave,
+        };
+        const message =
+          "ミス検知: " + challenge.word + " / 選択 " + (wrongLetter ?? "?") +
+          "・正解 " + (expectedLetter ?? "?") +
+          " ｜ 単語帳 " + (notebookSave.saved ? "保存OK" : "保存NG") +
+          "・セーブ " + (snapshotSave?.saved ? "保存OK" : "保存NG");
+        writeWeakWordDebugLog(message, details, saved ? "success" : "error");
+        if (!saved) console.warn("[WQI][WEAK_WORD] 即時保存に失敗しました", details);
+        return saved;
+      } catch (error) {
+        const details = {
+          wordId: challenge.id,
+          word: challenge.word,
+          japanese: challenge.japanese,
+          wrongLetter,
+          expectedLetter,
+          notebookSave,
+          snapshotSave,
+          error: error?.message ?? String(error),
+        };
+        writeWeakWordDebugLog("記録処理エラー: " + details.error, details, "error");
+        console.error("[WQI][WEAK_WORD] 記録処理エラー", details);
+        return false;
+      }
     }
 
     function handleWordEvents(events) {
