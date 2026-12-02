@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const list = $("weakWordList");
 const empty = $("weakWordEmpty");
 const feedback = $("weakWordFeedback");
-const definitions = new Map(WORD_CHALLENGES.map((challenge) => [challenge.id, challenge]));
+const definitions = new Map(WORD_CHALLENGES.map((challenge) => [challenge.code, challenge]));
 $("#weakWordsHeadingIcon").append(createGameIcon("weak-words"));
 $("#weakWordSummaryIcon").append(createGameIcon("book"));
 
@@ -21,7 +21,7 @@ function makeElement(tag, className, text) {
 }
 function render() {
   const entries = sortWeakWordEntries(session.getWeakWords())
-    .filter((entry) => definitions.has(entry.wordId));
+    .filter((entry) => definitions.has(entry.wordCode));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
   let latestDebug = null;
   try {
@@ -40,9 +40,9 @@ function render() {
   list.replaceChildren();
   empty.hidden = entries.length > 0;
   for (const entry of entries) {
-    const challenge = definitions.get(entry.wordId);
+    const challenge = definitions.get(entry.wordCode);
     const card = makeElement("article", "weak-card");
-    card.dataset.wordId = entry.wordId;
+    card.dataset.wordCode = entry.wordCode;
     const main = makeElement("div", "weak-card-main");
     const meta = makeElement("div", "weak-meta");
     meta.append(
@@ -75,8 +75,8 @@ list.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
   const card = button.closest(".weak-card");
-  const wordId = card?.dataset.wordId;
-  if (!wordId) return;
+  const wordCode = card?.dataset.wordCode;
+  if (!wordCode) return;
   if (button.dataset.action === "reveal") {
     const answer = card.querySelector(".weak-answer");
     answer.hidden = false;
@@ -86,7 +86,7 @@ list.addEventListener("click", (event) => {
     return;
   }
   if (button.dataset.action === "mastered") {
-    const result = session.markWeakWordMastered(wordId);
+    const result = session.markWeakWordMastered(wordCode);
     if (!result.removed) return;
     feedback.textContent = result.saved
       ? "単語を苦手単語帳から卒業させたよ！"

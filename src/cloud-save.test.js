@@ -4,6 +4,9 @@ import { createAppSession } from "./app-session.js";
 import { GAME_ACTION } from "./game-state.js";
 import { SAVE_VERSION } from "./save-system.js";
 import { createCloudSaveController } from "./cloud-save.js";
+import { WORD_CHALLENGES } from "./data/words.js";
+
+const APPLE_CODE = WORD_CHALLENGES.find((word) => word.id === "apple").code;
 
 function memoryStorage() {
   const values = new Map();
@@ -88,7 +91,7 @@ test("クラウドのuser_idを使って旧形式の苦手単語を共通セー�
   const client = fakeSupabaseClient();
   const storageA = memoryStorage();
   const first = createAppSession({ storage: storageA, weakWordAccountId: "player-1" });
-  first.recordWeakWordMistake({ id: "apple" }, 500);
+  first.receiveWeakWordCode(APPLE_CODE, 500);
   const firstCloud = controllerFor(first, client);
   assert.equal((await firstCloud.saveToCloud()).saved, true);
 
@@ -101,7 +104,7 @@ test("クラウドのuser_idを使って旧形式の苦手単語を共通セー�
   const result = await secondCloud.loadFromCloud();
   assert.equal(result.loaded, true);
   assert.deepEqual(second.getWeakWords(), [{
-    wordId: "apple", mistakes: 1, firstMissedAt: 500, lastMissedAt: 500,
+    wordCode: APPLE_CODE, mistakes: 1, firstMissedAt: 500, lastMissedAt: 500,
   }]);
   const localSnapshot = JSON.parse(storageB.getItem("word-fall-quest.save.v1"));
   assert.equal(localSnapshot.extra.weakWordsAccountId, "player-1");

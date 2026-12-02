@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppSession } from "./app-session.js";
+import { WORD_CHALLENGES } from "./data/words.js";
+
+const APPLE_CODE = WORD_CHALLENGES.find((word) => word.id === "apple").code;
+const JOURNEY_CODE = WORD_CHALLENGES.find((word) => word.id === "journey").code;
 import { GAME_ACTION, GAME_PHASE, createInitialGameState } from "./game-state.js";
 
 function memoryStorage() {
@@ -157,14 +161,13 @@ test("ホームへ戻ると轟気と次回獲得倍率が0・初期値に戻っ�
 test("苦手単語帳はバトルの記録を施設ページ間で保存し、覚えた単語を削除できる", () => {
   const storage = memoryStorage();
   const first = createAppSession({ storage });
-  const apple = { id: "apple", japanese: "りんご", word: "APPLE" };
-  first.recordWeakWordMistake(apple, 100);
-  first.recordWeakWordMistake(apple, 200);
+  first.receiveWeakWordCode(APPLE_CODE, 100);
+  first.receiveWeakWordCode(APPLE_CODE, 200);
   assert.equal(first.getWeakWords()[0].mistakes, 2);
 
   const second = createAppSession({ storage });
   assert.equal(second.initialLoad.loaded, true);
-  assert.equal(second.getWeakWords()[0].wordId, "apple");
+  assert.equal(second.getWeakWords()[0].wordCode, APPLE_CODE);
   assert.equal(second.getWeakWords()[0].mistakes, 2);
 
   const removed = second.markWeakWordMastered("apple");
@@ -191,7 +194,7 @@ test("苦手単語帳は古いセーブデータに苦手単語の項目がな�
 test("アカウント別セーブの苦手単語は古い共有ブラウザーキャッシュより優先する", () => {
   const storage = memoryStorage();
   const first = createAppSession({ storage });
-  first.recordWeakWordMistake({ id: "apple" }, 1234);
+  first.receiveWeakWordCode(APPLE_CODE, 1234);
 
   // Simulate another account's stale, empty dedicated cache on the same device.
   storage.setItem("word-quest-infinity.weak-words.v1", "[]");
@@ -199,13 +202,13 @@ test("アカウント別セーブの苦手単語は古い共有ブラウザー�
   const restored = createAppSession({ storage });
   assert.equal(restored.initialLoad.loaded, true);
   assert.deepEqual(restored.getWeakWords(), [{
-    wordId: "apple",
+    wordCode: APPLE_CODE,
     mistakes: 1,
     firstMissedAt: 1234,
     lastMissedAt: 1234,
   }]);
 
-  restored.markWeakWordMastered("apple");
+  restored.markWeakWordMastered(APPLE_CODE);
   const reopened = createAppSession({ storage });
   assert.deepEqual(reopened.getWeakWords(), []);
 });
@@ -213,23 +216,23 @@ test("アカウント別セーブの苦手単語は古い共有ブラウザー�
 test("苦手単語は共通セーブ1か所に保存し、別アカウントでは読み込まない", () => {
   const storage = memoryStorage();
   const accountA = createAppSession({ storage, weakWordAccountId: "account-a" });
-  accountA.recordWeakWordMistake({ id: "apple" }, 100);
-  accountA.recordWeakWordMistake({ id: "apple" }, 200);
+  accountA.receiveWeakWordCode(APPLE_CODE, 100);
+  accountA.receiveWeakWordCode(APPLE_CODE, 200);
 
   const saved = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
   assert.equal(saved.extra.weakWordsAccountId, "account-a");
   assert.deepEqual(saved.extra.weakWords, [{
-    wordId: "apple", mistakes: 2, firstMissedAt: 100, lastMissedAt: 200,
+    wordCode: APPLE_CODE, mistakes: 2, firstMissedAt: 100, lastMissedAt: 200,
   }]);
   assert.equal(storage.getItem("word-quest-infinity.weak-words.account.v2.account-a"), null);
 
   const accountB = createAppSession({ storage, weakWordAccountId: "account-b" });
   assert.deepEqual(accountB.getWeakWords(), []);
-  accountB.recordWeakWordMistake({ id: "journey" }, 300);
+  accountB.receiveWeakWordCode(JOURNEY_CODE, 300);
 
   const reopenedB = createAppSession({ storage, weakWordAccountId: "account-b" });
   assert.deepEqual(reopenedB.getWeakWords(), [{
-    wordId: "journey", mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
+    wordCode: JOURNEY_CODE, mistakes: 1, firstMissedAt: 300, lastMissedAt: 300,
   }]);
   const reopenedA = createAppSession({ storage, weakWordAccountId: "account-a" });
   assert.deepEqual(reopenedA.getWeakWords(), []);
@@ -312,7 +315,7 @@ test("キャラクターごとのスキル装備は切り替え後も別々に�
 test("共通セーブに苦手単語の項目がなければ別の保存先から補わない", () => {
   const storage = memoryStorage();
   const first = createAppSession({ storage });
-  first.recordWeakWordMistake({ id: "apple" }, 1234);
+  first.receiveWeakWordCode(APPLE_CODE, 1234);
   const snapshot = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
   delete snapshot.extra.weakWords;
   storage.setItem("word-fall-quest.save.v1", JSON.stringify(snapshot));
