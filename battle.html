@@ -764,7 +764,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import {
       isValidWeakWordEntries,
       normalizeWeakWordEntries,
-      recordWeakWordMistake,
+      receiveWeakWordCode as receiveWeakWordCodeEntry,
       resolveWeakWordAccountId,
       getWeakWordDebugStorageKey,
     } from "./src/weak-words.js";
@@ -1988,8 +1988,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
     }
 
-    function recordWeakWordForCurrentChallenge(
-      challenge = getCurrentChallenge(wordState),
+    function receiveWeakWordCodeFromBattle(
+      wordCode,
       wrongLetter = null,
       expectedLetter = null,
     ) {
@@ -1997,31 +1997,29 @@ html.wfq-booting::before,html.wfq-navigating::before {
         writeWeakWordDebugLog("チュートリアル戦闘のため記録対象外", {}, "info");
         return false;
       }
-      if (!challenge) {
-        writeWeakWordDebugLog("記録失敗: 出題単語を取得できない", {}, "error");
+      if (typeof wordCode !== "string" || wordCode.length === 0) {
+        writeWeakWordDebugLog("受信失敗: 単語コードが空です", {}, "error");
         return false;
       }
 
       const timestamp = Date.now();
       let snapshotSave = { saved: false, reason: "not-attempted" };
       try {
-        // Update memory and write the common game save before combat continues.
-        weakWords = recordWeakWordMistake(weakWords, challenge, timestamp);
+        // Battle passes only the stable code to the receiver.
+        weakWords = receiveWeakWordCodeEntry(weakWords, wordCode, timestamp);
         snapshotSave = saveProgress();
 
         const saved = snapshotSave?.saved === true;
         const details = {
-          wordId: challenge.id,
-          word: challenge.word,
-          japanese: challenge.japanese,
+          wordCode,
           wrongLetter,
           expectedLetter,
-          mistakes: weakWords.find((entry) => entry.wordId === challenge.id)?.mistakes ?? null,
+          mistakes: weakWords.find((entry) => entry.wordCode === wordCode)?.mistakes ?? null,
           saveDestination: "word-fall-quest.save.v1",
           snapshotSave,
         };
         const message =
-          "ミス検知: " + challenge.word + " / 選択 " + (wrongLetter ?? "?") +
+          "ミス検知: " + wordCode + " / 選択 " + (wrongLetter ?? "?") +
           "・正解 " + (expectedLetter ?? "?") +
           " ｜ 共通セーブ " + (saved ? "保存OK" : "保存NG");
         writeWeakWordDebugLog(message, details, saved ? "success" : "error");
@@ -2029,16 +2027,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
         return saved;
       } catch (error) {
         const details = {
-          wordId: challenge.id,
-          word: challenge.word,
-          japanese: challenge.japanese,
+          wordCode,
           wrongLetter,
           expectedLetter,
           snapshotSave,
           error: error?.message ?? String(error),
         };
-        writeWeakWordDebugLog("記録処理エラー: " + details.error, details, "error");
-        console.error("[WQI][WEAK_WORD] 記録処理エラー", details);
+        writeWeakWordDebugLog("コード受信エラー: " + details.error, details, "error");
+        console.error("[WQI][WEAK_WORD] コード受信エラー", details);
         return false;
       }
     }
@@ -2048,8 +2044,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         // Record before combat handling. This is the single entry point for
         // all wrong-answer events, regardless of input source.
         if (event.type === "wrong") {
-          recordWeakWordForCurrentChallenge(
-            getCurrentChallenge(wordState),
+          receiveWeakWordCodeFromBattle(
+            getCurrentChallenge(wordState)?.code ?? null,
             event.letter,
             event.expected,
           );

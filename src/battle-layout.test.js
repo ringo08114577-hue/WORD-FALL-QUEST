@@ -361,35 +361,29 @@ test("英語バトル画面の主人公画像は全画面サイズで一回り�
 });
 
 
-test("選んだ文字の不正解はスマホ・キーボード共通で共通セーブへ記録し、表示外キー入力は記録しない", () => {
+test("選択ミスは単語コードだけを受信関数へ渡し、共通セーブに記録する", () => {
   assert.ok(html.includes('from "./src/weak-words.js"'));
   assert.ok(html.includes("isValidWeakWordEntries"));
-  assert.ok(html.includes("recordWeakWordMistake"));
+  assert.ok(html.includes("receiveWeakWordCode as receiveWeakWordCodeEntry"));
   assert.ok(html.includes("resolveWeakWordAccountId"));
   assert.ok(html.includes("weakWordAccountId"));
   assert.ok(html.includes("weakWordDebugStorageKey"));
   assert.ok(html.includes("weakWords,"));
-  assert.doesNotMatch(html, /createWeakWordRepository|weakWordRepository/);
+  assert.doesNotMatch(html, /recordWeakWordMistake|weakWordRepository/);
 
-  const confirmStart = html.indexOf("function confirmLaneLetter()");
-  const confirmEnd = html.indexOf("function showJudgementFeedback", confirmStart);
-  const confirm = html.slice(confirmStart, confirmEnd);
-  assert.match(confirm, /const challengeAtSelection = getCurrentChallenge\(wordState\)/);
-  assert.doesNotMatch(confirm, /recordWeakWordForCurrentChallenge/);
-  assert.ok(confirm.indexOf("handleWordEvents([picked.event])") >= 0);
   const eventHandlerStart = html.indexOf("function handleWordEvents(events)");
   const eventHandlerEnd = html.indexOf('$("inventoryItems")', eventHandlerStart);
   const eventHandler = html.slice(eventHandlerStart, eventHandlerEnd);
-  assert.match(eventHandler, /if \(event\.type === "wrong"\)[\s\S]*?recordWeakWordForCurrentChallenge\([\s\S]*?event\.letter[\s\S]*?event\.expected/);
+  assert.match(eventHandler, /if \(event\.type === "wrong"\)[\s\S]*?receiveWeakWordCodeFromBattle\([\s\S]*?getCurrentChallenge\(wordState\)\?\.code/);
 
-  const helperStart = html.indexOf("function recordWeakWordForCurrentChallenge(");
-  const helperEnd = html.indexOf("function handleWordEvents(events)", helperStart);
-  const helper = html.slice(helperStart, helperEnd);
-  assert.ok(helper.includes("challenge = getCurrentChallenge(wordState)"));
-  assert.ok(helper.includes("recordWeakWordMistake(weakWords, challenge, timestamp)"));
-  assert.match(helper, /snapshotSave = saveProgress\(\)/);
-  assert.match(helper, /共通セーブ/);
-  assert.doesNotMatch(helper, /weakWordRepository|notebookSave/);
+  const receiverStart = html.indexOf("function receiveWeakWordCodeFromBattle(");
+  const receiverEnd = html.indexOf("function handleWordEvents(events)", receiverStart);
+  const receiver = html.slice(receiverStart, receiverEnd);
+  assert.match(receiver, /function receiveWeakWordCodeFromBattle\(\s*wordCode/);
+  assert.ok(receiver.includes("receiveWeakWordCodeEntry(weakWords, wordCode, timestamp)"));
+  assert.match(receiver, /snapshotSave = saveProgress\(\)/);
+  assert.match(receiver, /共通セーブ/);
+  assert.doesNotMatch(receiver, /challenge\.id|challenge\.word|challenge\.japanese/);
   assert.match(html, /weakWordDebugStorageKey/);
   assert.match(html, /id="weakWordDebugLog"/);
   assert.match(html, /console\.info\("\[WQI\]\[WEAK_WORD\]"/);
@@ -398,11 +392,16 @@ test("選んだ文字の不正解はスマホ・キーボード共通で共通�
   const typingEnd = html.indexOf("function showTypingMistake", typingStart);
   const typing = html.slice(typingStart, typingEnd);
   assert.match(typing, /selection\.status === "not-choice" \|\| selection\.status === "disabled"/);
-  assert.doesNotMatch(typing, /recordWeakWordForCurrentChallenge|saveProgress/);
+  assert.doesNotMatch(typing, /receiveWeakWordCodeFromBattle|saveProgress/);
 
+  const confirmStart = html.indexOf("function confirmLaneLetter()");
+  const confirmEnd = html.indexOf("function showJudgementFeedback", confirmStart);
+  const confirm = html.slice(confirmStart, confirmEnd);
+  assert.doesNotMatch(confirm, /receiveWeakWordCodeFromBattle/);
+  assert.ok(confirm.includes("handleWordEvents([picked.event])"));
   assert.match(html, /\$\("lettersLayer"\)\.addEventListener\("click"[\s\S]*?typeSpellingLetter\(button\.dataset\.letterChoice\)/);
-  assert.match(eventHandler, /if \(event\.type === "wrong"\)[\s\S]*?recordWeakWordForCurrentChallenge/);
 });
+
 test("勝利後は経験値・ゴールド・素材・回復アイテムを分けた獲得報酬を表示する", () => {
   for (const id of [
     "rewardSummary", "rewardSummaryCaption", "rewardExperience", "rewardGold",
