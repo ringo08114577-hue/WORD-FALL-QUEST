@@ -1,10 +1,10 @@
 import { createAccountScopedAppSession } from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
-import { sortWeakWordEntries, mergeWeakWordEntries } from "./weak-words.js";
+import { sortWeakWordEntries, getWeakWordDebugStorageKey } from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
 
 const session = await createAccountScopedAppSession();
-const repository = session.weakWordRepository;
+const debugStorageKey = getWeakWordDebugStorageKey(session.weakWordAccountId ?? "local");
 const $ = (id) => document.getElementById(id);
 const list = $("weakWordList");
 const empty = $("weakWordEmpty");
@@ -20,24 +20,20 @@ function makeElement(tag, className, text) {
   return element;
 }
 function render() {
-  const entries = sortWeakWordEntries(mergeWeakWordEntries(
-    session.getWeakWords(), repository?.load() ?? [],
-  )).filter((entry) => definitions.has(entry.wordId));
+  const entries = sortWeakWordEntries(session.getWeakWords())
+    .filter((entry) => definitions.has(entry.wordId));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
   let latestDebug = null;
   try {
-    const key = repository?.debugStorageKey ?? "";
-    const logs = key ? JSON.parse(window.localStorage.getItem(key) || "[]") : [];
+    const logs = JSON.parse(window.localStorage.getItem(debugStorageKey) || "[]");
     latestDebug = Array.isArray(logs) ? logs[0] ?? null : null;
   } catch { latestDebug = null; }
   const diagnostic = $("weakWordDiagnostic");
   if (diagnostic) {
-    const localCount = repository?.load().length ?? 0;
-    const sessionCount = session.getWeakWords().length;
     diagnostic.dataset.result = latestDebug?.result === "error" ? "error" : "info";
-    diagnostic.textContent = "保存確認：アカウント別端末記録 " + localCount +
-      "語 ／ セーブ記録 " + sessionCount + "語 ／ 表示 " + entries.length + "語" +
-      (latestDebug ? " ／ 最終ログ " + latestDebug.time + " " + latestDebug.message : " ／ バトル記録ログなし");
+    diagnostic.textContent = "保存確認：共通セーブ記録 " + session.getWeakWords().length +
+      "語 ／ 表示 " + entries.length + "語" +
+      (latestDebug ? " ／ 最終バトルログ " + latestDebug.time + " " + latestDebug.message : " ／ バトル記録ログなし");
   }
   $("weakWordCount").textContent = entries.length + "語";
   $("weakMistakeTotal").textContent = "累計ミス " + totalMistakes + "回";

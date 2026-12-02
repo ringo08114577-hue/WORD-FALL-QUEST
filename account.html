@@ -64,14 +64,14 @@ if (tutorialPreview) {
 } else {
   const [
     { supabase, startGuestSession, getCurrentUser, signInWithGoogle, linkGuestToGoogle },
-    { createAppSession },
+    { createAccountScopedAppSession },
     { createCloudSaveController },
   ] = await Promise.all([
     import("./src/supabase-auth.js"),
     import("./src/app-session.js"),
     import("./src/cloud-save.js"),
   ]);
-  const gameSession = createAppSession();
+  const gameSession = await createAccountScopedAppSession();
   const cloudSave = createCloudSaveController({ client: supabase, saveController: gameSession.saves, getUser: getCurrentUser });
   const guestButton=document.getElementById("guestButton");const googleButton=document.getElementById("googleButton");const linkButton=document.getElementById("linkButton");const cloudSaveButton=document.getElementById("cloudSaveButton");const cloudLoadButton=document.getElementById("cloudLoadButton");
   function showMessage(message){messageEl.textContent=message;}
