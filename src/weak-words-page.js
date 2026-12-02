@@ -1,19 +1,31 @@
-import { createAccountScopedAppSession } from "./app-session.js";
+import { createAppSession } from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
-import { sortWeakWordEntries, getWeakWordDebugStorageKey } from "./weak-words.js";
+import {
+  resolveWeakWordAccountId,
+  sortWeakWordEntries,
+  getWeakWordDebugStorageKey,
+} from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
 
 const $ = (id) => document.getElementById(id);
-
-async function initializeWeakWordPage() {
-  const diagnostic = $("weakWordDiagnostic");
-  try {
-    const session = await createAccountScopedAppSession();
-    const debugStorageKey = getWeakWordDebugStorageKey(session.weakWordAccountId ?? "local");
 const list = $("weakWordList");
 const empty = $("weakWordEmpty");
 const feedback = $("weakWordFeedback");
+const diagnostic = $("weakWordDiagnostic");
 const definitions = new Map(WORD_CHALLENGES.map((challenge) => [challenge.code, challenge]));
+const emptyTitle = empty.querySelector("strong").textContent;
+const emptyDescription = empty.querySelector("p").textContent;
+
+// Construct the local game session immediately. Account verification and
+// cloud synchronization happen in the background, not before the page renders.
+const session = createAppSession({
+  holdWeakWordsUntilAccountVerified: true,
+  autoCloudSync: false,
+});
+let accountVerified = false;
+let accountCheckFinished = false;
+let debugStorageKey = null;
+
 $("#weakWordsHeadingIcon").append(createGameIcon("weak-words"));
 $("#weakWordSummaryIcon").append(createGameIcon("book"));
 
@@ -23,7 +35,37 @@ function makeElement(tag, className, text) {
   if (text !== undefined) element.textContent = text;
   return element;
 }
+
+function showAccountStatus() {
+  list.replaceChildren();
+  empty.hidden = false;
+  if (accountCheckFinished) {
+    empty.querySelector("strong").textContent = "保存データを保護中";
+    empty.querySelector("p").textContent =
+      "アカウントを確認できなかったため、苦手単語はまだ表示していません。通信状態を確認して再読み込みしてね。データは削除していないよ。";
+    diagnostic.dataset.result = "error";
+    diagnostic.textContent =
+      "ローカルセーブは読み込み済み。アカウント確認に失敗したため、苦手単語データを変更せずに保護しています。";
+    $("weakWordCount").textContent = "保護中";
+    $("weakMistakeTotal").textContent = "アカウント確認後に表示";
+  } else {
+    empty.querySelector("strong").textContent = "アカウント確認中";
+    empty.querySelector("p").textContent =
+      "保存データは読み込み済みだよ。本人の確認が終わると、苦手単語を表示するよ。";
+    diagnostic.dataset.result = "info";
+    diagnostic.textContent =
+      "ローカルセーブを読み込みました。アカウント確認とクラウド同期はバックグラウンドで進行中です。";
+    $("weakWordCount").textContent = "確認中";
+    $("weakMistakeTotal").textContent = "保存データを保護しています";
+  }
+}
+
 function render() {
+  if (!accountVerified) {
+    showAccountStatus();
+    return;
+  }
+
   const entries = sortWeakWordEntries(session.getWeakWords())
     .filter((entry) => definitions.has(entry.wordCode));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
@@ -31,18 +73,24 @@ function render() {
   try {
     const logs = JSON.parse(window.localStorage.getItem(debugStorageKey) || "[]");
     latestDebug = Array.isArray(logs) ? logs[0] ?? null : null;
-  } catch { latestDebug = null; }
-  const diagnostic = $("weakWordDiagnostic");
-  if (diagnostic) {
-    diagnostic.dataset.result = latestDebug?.result === "error" ? "error" : "info";
-    diagnostic.textContent = "保存確認：共通セーブ記録 " + session.getWeakWords().length +
-      "語 ／ 表示 " + entries.length + "語" +
-      (latestDebug ? " ／ 最終バトルログ " + latestDebug.time + " " + latestDebug.message : " ／ バトル記録ログなし");
+  } catch {
+    latestDebug = null;
   }
+
+  diagnostic.dataset.result = latestDebug?.result === "error" ? "error" : "info";
+  diagnostic.textContent = "保存確認：共通セーブ記録 " + session.getWeakWords().length +
+    "語 ／ 表示 " + entries.length + "語" +
+    (latestDebug
+      ? " ／ 最終バトルログ " + latestDebug.time + " " + latestDebug.message
+      : " ／ バトル記録ログなし");
+
   $("weakWordCount").textContent = entries.length + "語";
   $("weakMistakeTotal").textContent = "累計ミス " + totalMistakes + "回";
   list.replaceChildren();
   empty.hidden = entries.length > 0;
+  empty.querySelector("strong").textContent = emptyTitle;
+  empty.querySelector("p").textContent = emptyDescription;
+
   for (const entry of entries) {
     const challenge = definitions.get(entry.wordCode);
     const card = makeElement("article", "weak-card");
@@ -75,12 +123,14 @@ function render() {
     list.append(card);
   }
 }
+
 list.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
-  if (!button) return;
+  if (!button || !accountVerified) return;
   const card = button.closest(".weak-card");
   const wordCode = card?.dataset.wordCode;
   if (!wordCode) return;
+
   if (button.dataset.action === "reveal") {
     const answer = card.querySelector(".weak-answer");
     answer.hidden = false;
@@ -89,6 +139,7 @@ list.addEventListener("click", (event) => {
     feedback.textContent = "答えを確認して、覚えたら「覚えた！」を押そう。";
     return;
   }
+
   if (button.dataset.action === "mastered") {
     const result = session.markWeakWordMastered(wordCode);
     if (!result.removed) return;
@@ -98,24 +149,36 @@ list.addEventListener("click", (event) => {
     render();
   }
 });
+
 render();
-  const localInfo = session.saves.getLocalSaveInfo();
-  if (!session.weakWordAccountId && typeof localInfo.weakWordsAccountId === "string" &&
-      localInfo.weakWordsAccountId.length > 0) {
-    diagnostic.dataset.result = "error";
-    diagnostic.textContent = "アカウントを確認できなかったため、保存済みの苦手単語を保護中だよ。通信状態を確認して再読み込みしてね。データは削除していないよ。";
+window.addEventListener("pageshow", render);
+window.addEventListener("focus", render);
+window.addEventListener("storage", render);
+window.addEventListener("pagehide", () => session.save());
+
+async function verifyAccountInBackground() {
+  const accountId = await resolveWeakWordAccountId();
+  accountCheckFinished = true;
+  if (!accountId) {
+    render();
+    return;
   }
-  window.addEventListener("pageshow", render);
-  window.addEventListener("focus", render);
-  window.addEventListener("storage", render);
-  window.addEventListener("pagehide", () => session.save());
-  } catch (error) {
-    if (diagnostic) {
-      diagnostic.dataset.result = "error";
-      diagnostic.textContent = "苦手単語帳を読み込めませんでした：" + (error?.message ?? "原因不明のエラー");
-    }
-    console.error("苦手単語帳の初期化に失敗しました。", error);
+
+  const identity = session.setWeakWordAccountId(accountId);
+  if (!identity.updated) {
+    render();
+    return;
   }
+
+  accountVerified = true;
+  debugStorageKey = getWeakWordDebugStorageKey(accountId);
+  render();
+  // Cloud status checks and any required restore now run without blocking UI.
+  void session.startAutoCloudSync();
 }
 
-void initializeWeakWordPage();
+void verifyAccountInBackground().catch((error) => {
+  accountCheckFinished = true;
+  console.error("苦手単語帳のアカウント確認に失敗しました。", error);
+  render();
+});
