@@ -9,25 +9,15 @@ export function chooseAutoSyncAction({ local, cloud, currentUserId = null }) {
   const cloudExists = cloud?.exists === true;
 
   if (!localExists && !cloudExists) return "idle";
-  // Never upload a save positively marked as belonging to another account,
-  // even when the destination account has no cloud row yet.
+  // The full local snapshot can contain private weak-word data. If its
+  // owner is unknown or differs from the signed-in user, never upload it.
   if (localExists && typeof currentUserId === "string" &&
       currentUserId.length > 0 &&
-      typeof local.weakWordsAccountId === "string" &&
-      local.weakWordsAccountId.length > 0 &&
       local.weakWordsAccountId !== currentUserId) {
     return cloudExists ? "download" : "wait";
   }
   if (localExists && !cloudExists) return "upload";
   if (!localExists && cloudExists) return "download";
-
-  // A missing marker is an old shared-device save. It cannot be proven to
-  // belong to the current account, so recover from that account's cloud save.
-  if (typeof currentUserId === "string" &&
-      currentUserId.length > 0 &&
-      local.weakWordsAccountId !== currentUserId) {
-    return "download";
-  }
 
   const localTime = Date.parse(local.savedAt ?? "");
   const cloudTime = Date.parse(cloud.updatedAt ?? "");
