@@ -3,7 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f1ecdf">
+  <script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add("wfq-booting");
+  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove("wfq-booting", "wfq-navigating");
+  }));
+  document.addEventListener("DOMContentLoaded", reveal, { once: true });
+  window.addEventListener("pageshow", reveal);
+  window.addEventListener("pagehide", () => root.classList.add("wfq-navigating"));
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const link = origin?.closest("a[href]");
+    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    let destination;
+    try { destination = new URL(link.href, location.href); } catch { return; }
+    if (destination.origin !== location.origin) return;
+    const current = new URL(location.href);
+    if (destination.pathname === current.pathname && destination.search === current.search) return;
+    root.classList.add("wfq-navigating");
+  }, true);
+})();
+</script>
+<style id="wfq-page-transition-guard">
+html.wfq-booting,html.wfq-navigating { background:#f1ecdf !important; }
+html.wfq-booting body,html.wfq-navigating body { visibility:hidden !important; }
+html.wfq-booting::before,html.wfq-navigating::before {
+  content:""; position:fixed; inset:0; z-index:2147483647;
+  background:#f1ecdf; pointer-events:none;
+}
+</style>
+<meta name="theme-color" content="#f1ecdf">
   <title>WORD QUEST INFINITY | 復習ダンジョン</title>
   <link rel="stylesheet" href="./src/shared-layout.css">
   <link rel="stylesheet" href="./src/field-guide-theme.css">
@@ -96,22 +128,18 @@
       </div>
     </section>
 
+    <section class="review-panel review-skill">
+      <strong id="reviewSkillName">記憶解放</strong>
+      <span id="reviewSkillPower">威力を計算中</span>
+    </section>
+
     <section class="review-panel" id="reviewStartPanel">
-      <div class="review-skill">
-        <strong id="reviewSkillName">記憶解放</strong>
-        <span id="reviewSkillPower">威力を計算中</span>
-      </div>
       <p class="review-copy" id="reviewStartMessage">苦手単語帳を確認中…</p>
       <button class="review-primary" id="reviewStartButton" type="button" disabled>訓練を開始する</button>
-      <p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p>
       <p style="text-align:center;margin:8px 0 0"><a class="review-secondary" href="./dungeons.html#reviewDungeon">ダンジョン選択へ戻る</a></p>
     </section>
 
     <section class="review-panel" id="reviewBattlePanel" hidden>
-      <div class="review-skill">
-        <strong id="reviewSkillName">記憶解放</strong>
-        <span id="reviewSkillPower">威力を計算中</span>
-      </div>
       <div class="review-question">
         <div class="review-question-label" id="reviewQuestion">英単語を完成させよう</div>
         <div class="review-japanese" id="reviewJapanese">---</div>
@@ -124,7 +152,6 @@
       </div>
       <div class="review-letters" id="reviewLetters" aria-label="正しい順番で文字を選択"></div>
       <p class="review-copy" style="text-align:center">スマホは文字をタップ、PCはキーボードでも入力できるよ。</p>
-      <p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p>
       <button class="review-secondary" id="reviewExitButton" type="button">中断して戻る（報酬なし）</button>
     </section>
 
@@ -140,7 +167,7 @@
       <p class="review-save-note" id="reviewResultSave"></p>
       <button class="review-primary" id="reviewResultReturnButton" type="button">ダンジョン選択へ戻る</button>
     </section>
-    <p class="review-status" id="reviewTargetFloor" hidden></p>
+    <p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p>
   </main>
   <script type="module" src="./src/review-dungeon-page.js"></script>
   <script type="module" src="./src/shared-layout.js"></script>
