@@ -143,6 +143,12 @@ button:focus-visible,a:focus-visible {
   font-size:11px;
   line-height:1.75;
 }
+.scene-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+}
 .explore-link {
   display:inline-flex;
   align-items:center;
@@ -162,6 +168,23 @@ button:focus-visible,a:focus-visible {
 }
 .explore-link:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(10,24,18,.32); }
 .explore-link span { font-size:19px; line-height:1; }
+.review-explore-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:13px;
+  min-height:46px;
+  padding:0 13px;
+  border:1px solid rgba(236,218,177,.8);
+  background:rgba(14,34,26,.78);
+  color:#fff4d8;
+  font-size:11px;
+  font-weight:850;
+  text-decoration:none;
+  box-shadow:3px 3px 0 rgba(10,24,18,.3);
+}
+.review-explore-link:active { transform:translate(2px,2px); }
+.review-explore-link span:last-child { color:#e7d29c; font-size:17px; line-height:1; }
 .scene-stamp {
   position:absolute;
   right:16px;
@@ -444,9 +467,14 @@ body[data-load-error="true"] .load-error { display:block; }
         <p class="scene-kicker">はじまりの森 / FOREST RUINS</p>
         <h1 id="sceneTitle">まだ見ぬ言葉を、<br>冒険に変えよう。</h1>
         <p>森の遺跡には、未知の魔物と新しい発見が待っている。</p>
-        <a class="explore-link" href="./dungeons.html">
-          <span>冒険へ出発する</span><span aria-hidden="true">↗</span>
-        </a>
+        <div class="scene-actions">
+          <a class="explore-link" href="./dungeons.html">
+            <span>冒険へ出発する</span><span aria-hidden="true">↗</span>
+          </a>
+          <a class="review-explore-link" href="./dungeons.html#reviewDungeon">
+            <span>復習ダンジョン</span><span aria-hidden="true">✦</span>
+          </a>
+        </div>
       </div>
       <div class="scene-stamp" aria-label="全15階層">
         <strong>15</strong>
