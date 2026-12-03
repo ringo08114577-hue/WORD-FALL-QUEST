@@ -285,6 +285,16 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     .cover-title { font-size:1rem; font-weight:900; }
     .cover-note { color:#b7c7dc; font-size:.78rem; line-height:1.45; }
+    .defeat-answer {
+      display:grid; gap:4px; width:min(100%,320px); padding:10px 14px;
+      border:1px solid rgba(134,239,172,.55); border-radius:12px;
+      background:linear-gradient(145deg,rgba(20,65,48,.96),rgba(15,35,43,.96));
+      box-shadow:0 6px 20px rgba(0,0,0,.26);
+    }
+    .defeat-answer[hidden] { display:none; }
+    .defeat-answer-label { color:#bbf7d0; font-size:.68rem; font-weight:850; letter-spacing:.08em; }
+    .defeat-answer-japanese { color:#e2e8f0; font-size:.82rem; font-weight:750; }
+    .defeat-answer-word { color:#f0fdf4; font-size:clamp(1.25rem,5vw,1.7rem); font-weight:950; letter-spacing:.12em; overflow-wrap:anywhere; }
     button {
       border:1px solid #3b506e; color:#f2f6ff; background:#22334c;
       position:relative; z-index:1; touch-action:manipulation;
@@ -617,6 +627,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="arena-cover" id="arenaCover">
           <div class="cover-title" id="coverTitle">冒険の準備はできた？</div>
           <div class="cover-note" id="coverNote">表示された英字を順番に入力しよう。</div>
+          <section class="defeat-answer" id="defeatAnswer" hidden aria-live="polite" aria-label="最後に挑戦した単語の答え">
+            <div class="defeat-answer-label">最後に挑戦した単語</div>
+            <div class="defeat-answer-japanese" id="defeatAnswerJapanese"></div>
+            <strong class="defeat-answer-word" id="defeatAnswerWord"></strong>
+          </section>
         </div>
         <div class="judgement-feedback" id="judgementFeedback" role="status" aria-live="polite" hidden></div>
         <div class="battle-effect" id="battleEffect" role="status" aria-live="polite" hidden></div>
@@ -1258,7 +1273,20 @@ html.wfq-booting::before,html.wfq-navigating::before {
       root.scrollTop = root.scrollHeight;
     }
 
+    function renderDefeatAnswer(state) {
+      const panel = $("defeatAnswer");
+      const challenge = state.phase === GAME_PHASE.DEFEAT && !tutorialBattle
+        ? getCurrentChallenge(wordState)
+        : null;
+      const hasAnswer = Boolean(challenge?.word && challenge?.japanese);
+      panel.hidden = !hasAnswer;
+      if (!hasAnswer) return;
+      $("defeatAnswerJapanese").textContent = challenge.japanese;
+      $("defeatAnswerWord").textContent = challenge.word;
+    }
+
     function renderStore(state) {
+      renderDefeatAnswer(state);
       renderActionLog(state);
       const dungeonProgress = dungeon.getProgress();
       renderRewardSummary(state, dungeonProgress);
