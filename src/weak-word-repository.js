@@ -168,12 +168,17 @@ export function createWeakWordRepository({
           lastMissedAt: Number(row.last_missed_at),
         }));
         const deleted = new Set(state.pendingDeletes);
-        // Once cloud reconciliation succeeds, the account's cloud rows are
-        // authoritative. Local-only changes are represented by pending events;
-        // using local rows as a merge source here would resurrect mastered words.
+        // The cloud is authoritative except for events/deletions created while
+        // this request was in flight. Keep those pending local operations visible.
+        let reconciledEntries = remoteEntries;
+        for (const event of state.pendingEvents) {
+          reconciledEntries = receiveWeakWordCode(
+            reconciledEntries, event.wordCode, event.timestamp,
+          );
+        }
         state = {
           ...state,
-          entries: remoteEntries.filter((entry) => !deleted.has(entry.wordCode)),
+          entries: reconciledEntries.filter((entry) => !deleted.has(entry.wordCode)),
         };
         const saved = persist();
         return { synced: true, saved, entries: getEntries() };
