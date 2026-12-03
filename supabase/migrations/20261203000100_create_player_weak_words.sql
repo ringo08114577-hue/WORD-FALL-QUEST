@@ -117,6 +117,7 @@ declare
   v_mistakes integer;
   v_first bigint;
   v_last bigint;
+  v_inserted integer;
 begin
   if v_user_id is null then raise exception 'authentication required'; end if;
   if jsonb_typeof(p_entries) <> 'array' or jsonb_array_length(p_entries) > 1516 then
