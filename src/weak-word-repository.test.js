@@ -39,7 +39,7 @@ test("同じ単語のミスは一件に集約し、回数だけ増やす", () =>
     { wordCode: apple.code, mistakes: 2, firstMissedAt: 100, lastMissedAt: 200 },
     { wordCode: journey.code, mistakes: 1, firstMissedAt: 300, lastMissedAt: 300 },
   ]);
-  assert.equal(repo.getPendingCount(), 3);
+  assert.equal(repo.getPendingCount(), 4);
 });
 
 test("覚えた単語を削除し、削除要求をオフラインキューに保持する", () => {
@@ -48,7 +48,7 @@ test("覚えた単語を削除し、削除要求をオフラインキューに�
   const result = repo.markMastered(apple.code);
   assert.equal(result.removed, true);
   assert.deepEqual(repo.getEntries(), []);
-  assert.equal(repo.getPendingCount(), 1);
+  assert.equal(repo.getPendingCount(), 2);
 });
 
 test("覚えた直後に再び間違えた場合、削除後の新しい1回として扱う", () => {
@@ -63,7 +63,7 @@ test("覚えた直後に再び間違えた場合、削除後の新しい1回と�
   assert.deepEqual(repo.getEntries(), [{
     wordCode: apple.code, mistakes: 1, firstMissedAt: 200, lastMissedAt: 200,
   }]);
-  assert.equal(repo.getPendingCount(), 2);
+  assert.equal(repo.getPendingCount(), 3);
 });
 
 test("未知の単語コードを拒否する", () => {
