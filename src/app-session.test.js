@@ -358,6 +358,33 @@ test("共通セーブに苦手単語の項目がなければ別の保存先か�
 });
 
 
+test("アカウント確認前の保存は既存セーブと所有者情報を変更しない", () => {
+  const storage = memoryStorage();
+  const accountA = createAppSession({ storage, weakWordAccountId: "account-a" });
+  accountA.receiveWeakWordCode(APPLE_CODE, 100);
+  const before = storage.getItem("word-fall-quest.save.v1");
+
+  const pending = createAppSession({
+    storage,
+    holdWeakWordsUntilAccountVerified: true,
+    autoCloudSync: false,
+  });
+
+  assert.deepEqual(pending.save(), {
+    saved: false,
+    reason: "weak-word-account-unverified",
+  });
+  // Also guard direct access through the exposed save controller.
+  assert.deepEqual(pending.saves.save(), {
+    saved: false,
+    reason: "weak-word-account-unverified",
+  });
+  assert.equal(storage.getItem("word-fall-quest.save.v1"), before);
+  const preserved = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
+  assert.equal(preserved.extra.weakWordsAccountId, "account-a");
+  assert.deepEqual(preserved.extra.weakWords.map((entry) => entry.wordCode), [APPLE_CODE]);
+});
+
 test("苦手単語帳はアカウント確認中でも画面用セッションを先に作れる", () => {
   const storage = memoryStorage();
   const accountA = createAppSession({ storage, weakWordAccountId: "account-a" });
