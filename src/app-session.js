@@ -152,6 +152,19 @@ export function createAppSession({
       }
     },
   });
+  // A deferred notebook session may contain quarantined words from an
+  // unknown or different account. Never let pagehide or another caller write
+  // that snapshot until the active account has been verified.
+  if (holdWeakWordsUntilAccountVerified) {
+    const saveAfterVerification = saves.save.bind(saves);
+    saves.save = (...args) => {
+      if (!weakWordAccountId) {
+        return { saved: false, reason: "weak-word-account-unverified" };
+      }
+      return saveAfterVerification(...args);
+    };
+  }
+
   const initialLoad = saves.load();
 
   // Cloud sync can be delayed until the notebook has confirmed the account.
