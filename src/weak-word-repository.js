@@ -159,10 +159,12 @@ export function createWeakWordRepository({
           lastMissedAt: Number(row.last_missed_at),
         }));
         const deleted = new Set(state.pendingDeletes);
+        // Once cloud reconciliation succeeds, the account's cloud rows are
+        // authoritative. Local-only changes are represented by pending events;
+        // using local rows as a merge source here would resurrect mastered words.
         state = {
           ...state,
-          entries: mergeWeakWordEntries(state.entries, remoteEntries)
-            .filter((entry) => !deleted.has(entry.wordCode)),
+          entries: remoteEntries.filter((entry) => !deleted.has(entry.wordCode)),
         };
         const saved = persist();
         return { synced: true, saved, entries: getEntries() };
