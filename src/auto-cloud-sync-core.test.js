@@ -66,6 +66,14 @@ test("別アカウント所有のローカルセーブはクラウドが空で�
   }), "wait");
 });
 
+test("所有者不明の旧セーブはクラウドが空でも自動アップロードしない", () => {
+  assert.equal(chooseAutoSyncAction({
+    local: { exists: true, savedAt: "2026-11-16T11:00:00.000Z", weakWordsAccountId: null },
+    cloud: { available: true, exists: false },
+    currentUserId: "current-account",
+  }), "wait");
+});
+
 test("日時が不明な場合は危険な上書きを避けて競合扱いにする", () => {
   assert.equal(chooseAutoSyncAction({
     local: { exists: true, savedAt: null },
