@@ -674,7 +674,9 @@ test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反�
   assert.match(battle, /tutorial-training-slime/);
   assert.match(battle, /small-potion/);
   assert.match(battle, /saveController\.save = \(\) => false/);
-  assert.match(battle, /if \(!tutorialBattle\) attachAutoCloudSync/);
+  assert.match(battle, /const cloudSyncHandle = !tutorialBattle/);
+  assert.match(battle, /createWeakWordRepository/);
+  assert.match(battle, /if \(weakWordRepository\)/);
 });
 
 
