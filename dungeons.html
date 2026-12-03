@@ -463,6 +463,43 @@ html.wfq-booting::before,html.wfq-navigating::before {
       box-shadow:0 5px 14px rgba(13,83,59,.28),inset 0 1px rgba(255,255,255,.12);
     }
     #dungeonPage .primary-link:active { transform:translateY(1px); }
+    #dungeonPage .review-dungeon-panel {
+      border-color:rgba(181,153,92,.48);
+      background:
+        radial-gradient(circle at 95% 10%,rgba(180,145,76,.16),transparent 42%),
+        linear-gradient(145deg,rgba(34,43,39,.98),rgba(20,31,35,.98));
+    }
+    #dungeonPage .review-dungeon-topline {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      margin-bottom:8px;
+    }
+    #dungeonPage .review-dungeon-eyebrow {
+      color:#c7ad75; font-size:.56rem; font-weight:950; letter-spacing:.15em;
+    }
+    #dungeonPage .review-dungeon-status {
+      padding:4px 8px; border:1px solid rgba(211,176,105,.38); border-radius:999px;
+      background:rgba(101,76,35,.3); color:#e8d4a7; font-size:.58rem; font-weight:900;
+      white-space:nowrap;
+    }
+    #dungeonPage .review-dungeon-content {
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    #dungeonPage .review-dungeon-copy { min-width:0; }
+    #dungeonPage .review-dungeon-copy h2 {
+      margin:0 0 5px; color:#f1e8d1; font-size:1rem;
+    }
+    #dungeonPage .review-dungeon-copy p {
+      max-width:680px; margin:0; color:#c4c9bd; font-size:.72rem; line-height:1.65;
+    }
+    #dungeonPage .review-dungeon-rules {
+      display:block; margin-top:6px; color:#a9a78f; font-size:.62rem; line-height:1.5;
+    }
+    #dungeonPage .review-dungeon-button {
+      flex:0 0 auto; min-width:104px; min-height:42px; padding:8px 12px;
+      border:1px solid rgba(169,153,121,.35); border-radius:9px;
+      background:rgba(96,91,77,.25); color:#b8b4a6; font-size:.7rem; font-weight:900;
+      cursor:not-allowed; opacity:.78;
+    }
     #dungeonPage .feedback {
       min-height:1.2em;
       margin:0 2px;
@@ -484,6 +521,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
       #dungeonPage { gap:9px; }
       #dungeonPage .dungeon-panel { padding:10px; }
+      #dungeonPage .review-dungeon-content { align-items:flex-start; gap:9px; }
+      #dungeonPage .review-dungeon-button { min-width:82px; min-height:38px; padding:6px 8px; }
+      #dungeonPage .review-dungeon-copy p { font-size:.66rem; }
       #dungeonPage .dungeon-grid { gap:7px; }
       #dungeonPage .dungeon-grid { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:7px; }
       #dungeonPage .dungeon-card { min-height:116px; padding:8px; }
@@ -527,6 +567,21 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <span>SELECT AREA</span>
       </div>
       <div class="dungeon-grid" id="dungeonGrid"></div>
+    </section>
+
+    <section class="panel dungeon-panel review-dungeon-panel" id="reviewDungeon" aria-labelledby="reviewDungeonTitle">
+      <div class="review-dungeon-topline">
+        <span class="review-dungeon-eyebrow">SPECIAL TRAINING · WORD REVIEW</span>
+        <span class="review-dungeon-status">準備中</span>
+      </div>
+      <div class="review-dungeon-content">
+        <div class="review-dungeon-copy">
+          <h2 id="reviewDungeonTitle">復習ダンジョン</h2>
+          <p>苦手単語や復習が必要な単語に挑戦する特別な訓練場。敵からの攻撃はなく、復習対象をすべて終えると終了。与えたダメージに応じてゴールドと経験値を獲得し、素材はドロップしない予定。</p>
+          <small class="review-dungeon-rules">本編のレベル・装備を引き継ぎ ／ 専用職業・専用技1種類</small>
+        </div>
+        <button class="review-dungeon-button" type="button" disabled aria-disabled="true">準備中</button>
+      </div>
     </section>
 
     <section class="panel dungeon-panel floor-panel" aria-labelledby="floorHeading">
