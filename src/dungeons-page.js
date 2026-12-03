@@ -2,12 +2,30 @@ import { createAccountScopedAppSession } from "./app-session.js";
 import { DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 import { GAME_PHASE } from "./game-state.js";
 import { createGameIcon } from "./game-icons.js";
+import { createWeakWordRepository } from "./weak-word-repository.js";
+import { supabase } from "./supabase-auth.js";
 
 const $ = (id) => document.getElementById(id);
 const session = await createAccountScopedAppSession();
 session.returnToTown();
 const { store, dungeon, saves } = session;
+const reviewRepository = session.weakWordAccountId
+  ? createWeakWordRepository({ accountId: session.weakWordAccountId, client: supabase })
+  : null;
 let selectedFloor = dungeon.getProgress().floor;
+
+function renderReviewEntry(count, checking = false) {
+  const status = document.querySelector(".review-dungeon-status");
+  const link = $("reviewDungeonLink");
+  if (!status || !link) return;
+  status.textContent = checking
+    ? "単語を確認中"
+    : count > 0 ? "復習対象 " + count + "語" : "復習対象なし";
+  link.textContent = checking
+    ? "単語を確認中…"
+    : count > 0 ? "復習に挑戦する →" : "復習単語がありません";
+  link.setAttribute("aria-disabled", String(checking || count === 0));
+}
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -153,4 +171,24 @@ $("adventureButton").addEventListener("click", (event) => {
 store.subscribe(render);
 render();
 if (session.initialLoad.loaded) $("feedback").textContent = "冒険データを読み込んだよ。";
+renderReviewEntry(reviewRepository?.getEntries().length ?? session.getWeakWords().length, !reviewRepository);
+if (reviewRepository) {
+  const legacyEntries = session.getWeakWords();
+  reviewRepository.importLegacy(legacyEntries);
+  void reviewRepository.sync().then((result) => {
+    renderReviewEntry(reviewRepository.getEntries().length);
+    if (!result?.synced && reviewRepository.getPendingCount() > 0) {
+      $("feedback").textContent = "復習単語のクラウド同期は保留中。保存済みの単語はそのまま使えるよ。";
+    }
+  }).catch((error) => {
+    console.warn("[WQI][REVIEW] 復習単語の同期を保留しました", error);
+    renderReviewEntry(reviewRepository.getEntries().length);
+  });
+}
+$("reviewDungeonLink").addEventListener("click", (event) => {
+  if ($("reviewDungeonLink").getAttribute("aria-disabled") === "true") {
+    event.preventDefault();
+    $("feedback").textContent = "復習対象の単語が登録されていないよ。";
+  }
+});
 window.addEventListener("pagehide", () => saves.save());
