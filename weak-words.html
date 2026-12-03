@@ -147,7 +147,37 @@ html.wfq-booting::before,html.wfq-navigating::before {
     <p id="weakWordFeedback" class="weak-feedback" role="status" aria-live="polite"></p>
     <a class="back-home" href="./index.html">← ホームへ戻る</a>
   </main>
-  <script type="module" src="./src/weak-words-page.js"></script>
+  <script>
+(() => {
+  const showFailure = (message) => {
+    if (window.__WQI_WEAK_WORDS_PAGE_STARTED__) return;
+    const diagnostic = document.getElementById("weakWordDiagnostic");
+    const empty = document.getElementById("weakWordEmpty");
+    if (diagnostic) {
+      diagnostic.dataset.result = "error";
+      diagnostic.textContent = message;
+    }
+    if (empty) {
+      empty.hidden = false;
+      const title = empty.querySelector("strong");
+      const body = empty.querySelector("p");
+      if (title) title.textContent = "画面プログラムを起動できませんでした";
+      if (body) body.textContent = "ページの読み込みに失敗しました。画面を再読み込みしてください。保存データは削除されていません。";
+    }
+  };
+  window.addEventListener("error", (event) => {
+    if (!window.__WQI_WEAK_WORDS_PAGE_STARTED__) {
+      showFailure("画面プログラムの読み込みエラー：" + (event.message || "モジュールを読み込めませんでした"));
+    }
+  }, true);
+  window.setTimeout(() => {
+    if (!window.__WQI_WEAK_WORDS_PAGE_STARTED__) {
+      showFailure("画面プログラムが起動しませんでした。通信状態を確認してページを再読み込みしてください。");
+    }
+  }, 20000);
+})();
+</script>
+<script type="module" src="./src/weak-words-page.js?v=notebook-boot-2"></script>
   <script type="module" src="./src/shared-layout.js"></script>
 </body>
 </html>
