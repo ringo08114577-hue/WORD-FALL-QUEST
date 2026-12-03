@@ -742,6 +742,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { createTownController } from "./src/town.js";
     import { createSaveController } from "./src/save-system.js";
     import { attachAutoCloudSync } from "./src/auto-cloud-sync.js";
+    import { supabase } from "./src/supabase-auth.js";
+    import { createWeakWordRepository } from "./src/weak-word-repository.js";
     import { ITEM_DEFINITIONS } from "./src/items.js";
     import { getBattleRecoveryItems } from "./src/battle-inventory.js";
     import { createCombatController } from "./src/combat.js";
@@ -926,6 +928,25 @@ html.wfq-booting::before,html.wfq-navigating::before {
       saveController.save = () => false;
     }
     const initialSave = saveController.load();
+    const weakWordRepository = weakWordAccountId
+      ? createWeakWordRepository({ accountId: weakWordAccountId, client: supabase })
+      : null;
+    if (weakWordRepository) {
+      const legacyExtra = initialSave.extra;
+      if (legacyExtra?.weakWordsAccountId === weakWordAccountId &&
+          Array.isArray(legacyExtra.weakWords)) {
+        weakWordRepository.importLegacy(legacyExtra.weakWords);
+      }
+      weakWords = weakWordRepository.getEntries();
+      void weakWordRepository.sync().then((result) => {
+        if (!result.synced) {
+          console.warn("[WQI][WEAK_WORD] クラウド同期は保留中です", result.reason);
+          return;
+        }
+        weakWords = weakWordRepository.getEntries();
+        saveProgress();
+      });
+    }
     // Resume battles saved by older versions while the pause feature existed.
     const resumedLegacyPause = initialSave.loaded &&
       store.getState().phase === GAME_PHASE.PAUSED;
@@ -2005,23 +2026,35 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const timestamp = Date.now();
       let snapshotSave = { saved: false, reason: "not-attempted" };
       try {
-        // Battle passes only the stable code to the receiver.
-        weakWords = receiveWeakWordCodeEntry(weakWords, wordCode, timestamp);
+        // The dedicated repository is the source of truth. The versioned
+        // game snapshot remains a compatibility mirror during migration.
+        const repositorySave = weakWordRepository
+          ? weakWordRepository.record(wordCode, timestamp)
+          : null;
+        weakWords = repositorySave
+          ? repositorySave.entries
+          : receiveWeakWordCodeEntry(weakWords, wordCode, timestamp);
         snapshotSave = saveProgress();
 
-        const saved = snapshotSave?.saved === true;
+        const saved = repositorySave
+          ? repositorySave.saved && snapshotSave?.saved === true
+          : snapshotSave?.saved === true;
         const details = {
           wordCode,
           wrongLetter,
           expectedLetter,
           mistakes: weakWords.find((entry) => entry.wordCode === wordCode)?.mistakes ?? null,
-          saveDestination: "word-fall-quest.save.v1",
+          saveDestination: weakWordRepository?.storageKey ?? "word-fall-quest.save.v1",
+          localRepositorySave: repositorySave ? repositorySave.saved : null,
           snapshotSave,
+          pendingCloudEvents: weakWordRepository?.getPendingCount() ?? null,
         };
         const message =
           "ミス検知: " + wordCode + " / 選択 " + (wrongLetter ?? "?") +
           "・正解 " + (expectedLetter ?? "?") +
-          " ｜ 共通セーブ " + (saved ? "保存OK" : "保存NG");
+          " ｜ 端末保存 " + (saved ? "保存OK" : "保存NG") +
+          (weakWordRepository ? "・クラウド同期 " +
+            (weakWordRepository.getPendingCount() === 0 ? "完了" : "待機中") : "");
         writeWeakWordDebugLog(message, details, saved ? "success" : "error");
         if (!saved) console.warn("[WQI][WEAK_WORD] 共通セーブに失敗しました", details);
         return saved;
