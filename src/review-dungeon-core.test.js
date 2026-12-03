@@ -8,20 +8,20 @@ import {
 } from "./review-dungeon-core.js";
 
 const challenges = [
-  { code: "WORD-A", word: "APPLE" },
-  { code: "WORD-B", word: "BOOK" },
-  { code: "WORD-C", word: "WATER" },
+  { code: "WQI-WORD-A", word: "APPLE" },
+  { code: "WQI-WORD-B", word: "BOOK" },
+  { code: "WQI-WORD-C", word: "WATER" },
 ];
 
 test("復習キューは苦手度の高い単語から並べ、単語コードで重複を作らない", () => {
   const queue = createReviewWordQueue([
-    { wordCode: "WORD-B", mistakes: 2, firstMissedAt: 1, lastMissedAt: 2 },
-    { wordCode: "WORD-A", mistakes: 5, firstMissedAt: 1, lastMissedAt: 3 },
-    { wordCode: "WORD-C", mistakes: 5, firstMissedAt: 1, lastMissedAt: 4 },
+    { wordCode: "WQI-WORD-B", mistakes: 2, firstMissedAt: 1, lastMissedAt: 2 },
+    { wordCode: "WQI-WORD-A", mistakes: 5, firstMissedAt: 1, lastMissedAt: 3 },
+    { wordCode: "WQI-WORD-C", mistakes: 5, firstMissedAt: 1, lastMissedAt: 4 },
     { wordCode: "UNKNOWN", mistakes: 1, firstMissedAt: 1, lastMissedAt: 5 },
   ], challenges);
 
-  assert.deepEqual(queue.map((word) => word.wordCode), ["WORD-C", "WORD-A", "WORD-B"]);
+  assert.deepEqual(queue.map((word) => word.wordCode), ["WQI-WORD-C", "WQI-WORD-A", "WQI-WORD-B"]);
   assert.deepEqual(queue.map((word) => word.challengeIndex), [2, 0, 1]);
 });
 
