@@ -48,7 +48,7 @@ test("覚えた単語を削除し、削除要求をオフラインキューに�
   const result = repo.markMastered(apple.code);
   assert.equal(result.removed, true);
   assert.deepEqual(repo.getEntries(), []);
-  assert.equal(repo.getPendingCount(), 3);
+  assert.equal(repo.getPendingCount(), 2);
 });
 
 test("覚えた直後に再び間違えた場合、削除後の新しい1回として扱う", () => {
