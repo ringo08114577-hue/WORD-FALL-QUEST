@@ -6,6 +6,8 @@ import {
   getWeakWordDebugStorageKey,
 } from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
+import { supabase } from "./supabase-auth.js";
+import { createWeakWordRepository } from "./weak-word-repository.js";
 
 const $ = (id) => document.getElementById(id);
 const list = $("weakWordList");
@@ -25,6 +27,7 @@ const session = createAppSession({
 let accountVerified = false;
 let accountCheckFinished = false;
 let debugStorageKey = null;
+let repository = null;
 
 $("#weakWordsHeadingIcon").append(createGameIcon("weak-words"));
 $("#weakWordSummaryIcon").append(createGameIcon("book"));
@@ -66,7 +69,7 @@ function render() {
     return;
   }
 
-  const entries = sortWeakWordEntries(session.getWeakWords())
+  const entries = sortWeakWordEntries(repository?.getEntries() ?? [])
     .filter((entry) => definitions.has(entry.wordCode));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
   let latestDebug = null;
@@ -78,8 +81,8 @@ function render() {
   }
 
   diagnostic.dataset.result = latestDebug?.result === "error" ? "error" : "info";
-  diagnostic.textContent = "保存確認：共通セーブ記録 " + session.getWeakWords().length +
-    "語 ／ 表示 " + entries.length + "語" +
+  diagnostic.textContent = "保存確認：専用保存 " + entries.length +
+    "語 ／ 未同期 " + (repository?.getPendingCount() ?? 0) + "件" +
     (latestDebug
       ? " ／ 最終バトルログ " + latestDebug.time + " " + latestDebug.message
       : " ／ バトル記録ログなし");
@@ -141,11 +144,13 @@ list.addEventListener("click", (event) => {
   }
 
   if (button.dataset.action === "mastered") {
-    const result = session.markWeakWordMastered(wordCode);
-    if (!result.removed) return;
+    const result = repository?.markMastered(wordCode);
+    if (!result?.removed) return;
+    // Keep the old game snapshot in step during the one-time migration period.
+    session.markWeakWordMastered(wordCode);
     feedback.textContent = result.saved
       ? "単語を苦手単語帳から卒業させたよ！"
-      : "単語を表示から外したよ。保存できなかったため、ページを閉じる前に再確認してね。";
+      : "端末に保存できなかったため、もう一度試してね。";
     render();
   }
 });
@@ -153,7 +158,14 @@ list.addEventListener("click", (event) => {
 render();
 window.addEventListener("pageshow", render);
 window.addEventListener("focus", render);
-window.addEventListener("storage", render);
+window.addEventListener("storage", (event) => {
+  if (repository && event.key === repository.storageKey) render();
+});
+window.addEventListener("online", () => {
+  if (repository) void repository.sync().then((result) => {
+    if (result.synced) render();
+  });
+});
 window.addEventListener("pagehide", () => session.save());
 
 async function verifyAccountInBackground() {
@@ -170,10 +182,23 @@ async function verifyAccountInBackground() {
     return;
   }
 
+  repository = createWeakWordRepository({ accountId, client: supabase });
+  const legacy = session.initialLoad?.extra;
+  if (legacy?.weakWordsAccountId === accountId && Array.isArray(legacy.weakWords)) {
+    repository.importLegacy(legacy.weakWords);
+  }
+
   accountVerified = true;
   debugStorageKey = getWeakWordDebugStorageKey(accountId);
   render();
-  // Cloud status checks and any required restore now run without blocking UI.
+  const weakSync = await repository.sync();
+  if (weakSync.synced) {
+    render();
+  } else {
+    diagnostic.dataset.result = "info";
+    diagnostic.textContent = "端末内の苦手単語を表示中。クラウド同期は保留中です（" +
+      weakSync.reason + "）。通信が戻ると再同期できます。";
+  }
   void session.startAutoCloudSync();
 }
 
