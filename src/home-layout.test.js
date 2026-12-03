@@ -516,10 +516,13 @@ test("苦手単語帳ページはその他メニューから開けて、答え�
   assert.ok(html.includes('id="weakWordsHeadingIcon"'));
   assert.ok(html.includes("苦手単語帳"));
   assert.ok(html.includes('id="weakWordList"'));
-  assert.ok(script.includes("session.getWeakWords()"));
+  assert.ok(script.includes("repository?.getEntries()"));
+  assert.ok(script.includes("createWeakWordRepository"));
+  assert.ok(script.includes("repository.sync()"));
   assert.ok(script.includes('dataset.action = "reveal"'));
   assert.ok(script.includes('dataset.action = "mastered"'));
-  assert.ok(script.includes("markWeakWordMastered(wordCode)"));
+  assert.ok(script.includes("repository?.markMastered(wordCode)"));
+  assert.ok(script.includes("session.markWeakWordMastered(wordCode)"));
   assert.ok(shared.includes('file: "weak-words.html"'));
   assert.ok(shared.includes('label: "苦手単語帳"'));
 });
