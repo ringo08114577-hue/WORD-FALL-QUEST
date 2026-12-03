@@ -9,7 +9,10 @@ export const WEAK_WORD_STORAGE_PREFIX = "wqi.weak-words.v1.";
 
 function makeEventId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  return "wqi-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + "-" + Math.random().toString(36).slice(2);
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (slot) => {
+    const random = Math.floor(Math.random() * 16);
+    return (slot === "x" ? random : (random & 0x3) | 0x8).toString(16);
+  });
 }
 
 function readState(storage, key, accountId) {
