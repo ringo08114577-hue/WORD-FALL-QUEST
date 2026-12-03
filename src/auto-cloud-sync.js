@@ -237,13 +237,19 @@ export function attachAutoCloudSync({
     window.addEventListener("pagehide", () => globalThis.setTimeout(flush, 0));
   }
 
-  void getCurrentUser()
+  const initialReconciliation = getCurrentUser()
     .then((user) => reconcile(user))
-    .catch((error) => emitSyncStatus("error", { message: error?.message ?? "auth-check-failed" }));
+    .catch((error) => {
+      emitSyncStatus("error", { message: error?.message ?? "auth-check-failed" });
+      return null;
+    });
 
   const handle = {
     flush,
     isReady: () => ready,
+    // Resolve after the first account/cloud reconciliation attempt. Pages that
+    // migrate legacy data can wait here without blocking their initial render.
+    whenReady: () => initialReconciliation.then(() => startupPromise),
     dispose() {
       clearDebounce();
       authSubscription?.data?.subscription?.unsubscribe?.();
