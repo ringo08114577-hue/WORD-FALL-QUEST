@@ -726,13 +726,22 @@ test("ホームの冒険エリアから復習ダンジョンへ移動できる",
   assert.match(home, /復習ダンジョン/);
 });
 
-test("ダンジョン選択画面に独立した復習ダンジョン案内を表示し、未実装中は開始できない", () => {
-  const html = read("dungeons.html");
-  assert.match(html, /id="reviewDungeon"/);
-  assert.match(html, /id="reviewDungeonTitle">復習ダンジョン/);
-  assert.match(html, /敵からの攻撃はなく/);
-  assert.match(html, /与えたダメージに応じてゴールドと経験値/);
-  assert.match(html, /class="review-dungeon-button" type="button" disabled/);
-  assert.ok(html.includes("本編のレベル・装備を引き継ぎ ／ 元の職業に関係なく共通の専用技1種類"));
-  assert.doesNotMatch(html, /専用職業/);
+test("復習ダンジョンは単独画面で苦手単語を使い、共通技と割合報酬を採用する", () => {
+  const selector = read("dungeons.html");
+  const html = read("review-dungeon.html");
+  const script = read("src/review-dungeon-page.js");
+  const core = read("src/review-dungeon-core.js");
+  assert.match(selector, /id="reviewDungeon"/);
+  assert.match(selector, /href="\.\/review-dungeon\.html"/);
+  assert.match(html, /記憶の訓練人形/);
+  assert.match(html, /敵は攻撃せず/);
+  assert.match(html, /元の職業・パッシブ・通常スキルの効果は使わず/);
+  assert.match(script, /createWeakWordRepository/);
+  assert.match(script, /getFloorEnemyIds/);
+  assert.match(script, /createEnemy/);
+  assert.match(script, /ADD_EXPERIENCE/);
+  assert.match(core, /calculateReviewReward/);
+  assert.match(core, /REVIEW_SKILL/);
+  assert.doesNotMatch(script, /GAME_ACTION\.DAMAGE_PLAYER/);
+  assert.doesNotMatch(script, /resolveCombatEvent/);
 });
