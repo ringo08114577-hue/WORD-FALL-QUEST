@@ -29,8 +29,11 @@ let debugStorageKey = null;
 let repository = null;
 let accountCheckError = "";
 
-$("#weakWordsHeadingIcon").append(createGameIcon("weak-words"));
-$("#weakWordSummaryIcon").append(createGameIcon("book"));
+// Icon slots are decorative; never let a missing optional slot stop notebook startup.
+const headingIcon = $("weakWordsHeadingIcon");
+if (headingIcon) headingIcon.append(createGameIcon("weak-words"));
+const summaryIcon = $("weakWordSummaryIcon");
+if (summaryIcon) summaryIcon.append(createGameIcon("book"));
 
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
