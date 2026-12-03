@@ -22,7 +22,7 @@ alter table public.player_weak_word_events enable row level security;
 
 revoke all on public.player_weak_words from anon, public;
 revoke all on public.player_weak_word_events from anon, public;
-grant select, delete on public.player_weak_words to authenticated;
+grant select, insert, update, delete on public.player_weak_words to authenticated;
 grant select, insert on public.player_weak_word_events to authenticated;
 
 drop policy if exists "Players read their weak words" on public.player_weak_words;
@@ -31,6 +31,13 @@ create policy "Players read their weak words" on public.player_weak_words
 drop policy if exists "Players delete their weak words" on public.player_weak_words;
 create policy "Players delete their weak words" on public.player_weak_words
   for delete to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Players insert their weak words" on public.player_weak_words;
+create policy "Players insert their weak words" on public.player_weak_words
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "Players update their weak words" on public.player_weak_words;
+create policy "Players update their weak words" on public.player_weak_words
+  for update to authenticated using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Players read their weak word events" on public.player_weak_word_events;
 create policy "Players read their weak word events" on public.player_weak_word_events
@@ -82,3 +89,43 @@ $$;
 
 revoke all on function public.record_player_weak_word_mistake(uuid, text, bigint) from public, anon;
 grant execute on function public.record_player_weak_word_mistake(uuid, text, bigint) to authenticated;
+
+create or replace function public.merge_player_weak_words(p_entries jsonb)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_entry jsonb;
+  v_code text;
+  v_mistakes integer;
+  v_first bigint;
+  v_last bigint;
+begin
+  if v_user_id is null then raise exception 'authentication required'; end if;
+  if jsonb_typeof(p_entries) <> 'array' or jsonb_array_length(p_entries) > 1516 then
+    raise exception 'invalid legacy weak word import';
+  end if;
+  for v_entry in select value from jsonb_array_elements(p_entries)
+  loop
+    v_code := v_entry->>'wordCode';
+    v_mistakes := (v_entry->>'mistakes')::integer;
+    v_first := (v_entry->>'firstMissedAt')::bigint;
+    v_last := (v_entry->>'lastMissedAt')::bigint;
+    if v_code !~ '^WQI-[A-Z0-9-]+$' or v_mistakes < 1 or
+       v_first < 0 or v_last < v_first then
+      raise exception 'invalid legacy weak word entry';
+    end if;
+    insert into public.player_weak_words(
+      user_id, word_code, mistakes, first_missed_at, last_missed_at
+    ) values (v_user_id, v_code, v_mistakes, v_first, v_last)
+    on conflict (user_id, word_code) do update set
+      mistakes = greatest(public.player_weak_words.mistakes, excluded.mistakes),
+      first_missed_at = least(public.player_weak_words.first_missed_at, excluded.first_missed_at),
+      last_missed_at = greatest(public.player_weak_words.last_missed_at, excluded.last_missed_at);
+  end loop;
+end;
+$$;
+revoke all on function public.merge_player_weak_words(jsonb) from public, anon;
+grant execute on function public.merge_player_weak_words(jsonb) to authenticated;
