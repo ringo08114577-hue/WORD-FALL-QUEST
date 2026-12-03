@@ -48,7 +48,11 @@ const facilitySteps = [
   { page: "index.html?tutorialFrame=1", selector: ".wfq-mobile-more, .wfq-more-trigger", title: "最後にアカウントの場所", description: "施設一覧にはアカウント管理もあるよ。最後に場所だけ確認しよう。", hint: "「施設」をタップしてね。", action: "tap" },
   { page: "index.html?tutorialFrame=1", selector: '.wfq-drawer-link[href="./account.html"]', title: "アカウントを選ぼう", description: "「アカウント」から、ゲストプレイやGoogle連携、クラウドセーブの状態を確認できるよ。", hint: "「アカウント」をタップしてね。", action: "tap" },
   { page: "account.html?tutorialFrame=1", selector: "#accountTutorialContinue, #accountTutorialBack, " + homeBackSelector, title: "アカウントはセーブを守る場所", description: "ゲストデータの状態やGoogleアカウント連携、クラウドへの保存・復元を管理する画面だよ。端末を変えるときやデータを守りたいときに確認しよう。今回はログインや保存操作はしなくて大丈夫。", hint: "「ホームへ戻る」を押して、ホームへ戻ろう。", action: "tap" },
-  { page: "index.html?tutorialFrame=1", selector: ".world-scene", title: "施設編クリア！", description: "これで街の施設と、それぞれの役割が分かったね。必要なときはホームの「施設」からスキル工房や各施設を開こう。", hint: "次は訓練用の戦闘で、実際のバトルを体験しよう。", action: "complete", nextLabel: "バトル編へ", nextAction: "battle" },
+  { page: "index.html?tutorialFrame=1", selector: '.explore-link[href="./dungeons.html"]', title: "ダンジョンへの入口を見つけよう", description: "通常の冒険に出発するときは、ホームの「冒険へ出発する」を押すよ。ここからダンジョン選択画面へ移動するんだ。", hint: "光っている「冒険へ出発する」をタップしてね。", action: "tap" },
+  { page: "dungeons.html?tutorialFrame=1", selector: ".dungeon-card", title: "挑戦するダンジョンを選ぼう", description: "ダンジョン選択画面では、森の遺跡や氷の洞窟など、解放されているエリアを選べるよ。カードを押すと、そのエリアの階層一覧に切り替わるんだ。", hint: "挑戦したいダンジョンのカードをタップしてね。", action: "tap" },
+  { page: "dungeons.html?tutorialFrame=1", selector: "#floorGrid .floor-card:not(:disabled)", title: "挑戦する階層を選ぼう", description: "階層一覧から挑戦したい階を選ぶよ。解放済みの階層は何度でも挑戦できるけれど、先の階層は前の階層をクリアすると解放されるんだ。", hint: "光っている挑戦可能な階層をタップしてね。", action: "tap" },
+  { page: "dungeons.html?tutorialFrame=1", selector: "#adventureButton", title: "選んだ階層へ出発しよう", description: "ダンジョンと階層が決まったら、下の「〇階から挑戦する」を押すとバトルへ進むよ。このチュートリアルでは実際の冒険は始まらないので安心してね。", hint: "光っている入場ボタンをタップして、出発方法を確認しよう。", action: "tap" },
+  { page: "dungeons.html?tutorialFrame=1", selector: "#adventureButton", title: "冒険の入り方を覚えた！", description: "ホームの「冒険へ出発する」→ダンジョン選択→階層選択→「〇階から挑戦する」の順番で入場できるよ。", hint: "これで冒険の準備はOK。次は訓練用バトルで戦い方を体験しよう。", action: "complete", nextLabel: "バトル編へ", nextAction: "battle" },
 ];
 
 const battleSteps = {
