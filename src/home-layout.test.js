@@ -717,3 +717,20 @@ test("チュートリアル内の画面には遷移時の非表示処理を適�
   assert.match(tutorialPage, /scheduleSpotlightUpdate/);
   assert.match(tutorialPage, /操作できないときは次へ/);
 });
+
+
+test("ホームの冒険エリアから復習ダンジョンへ移動できる", () => {
+  const home = read("index.html");
+  assert.match(home, /class="scene-actions"/);
+  assert.match(home, /class="review-explore-link" href="\\.\\/dungeons\\.html#reviewDungeon"/);
+  assert.match(home, /復習ダンジョン/);
+});
+
+test("ダンジョン選択画面に独立した復習ダンジョン案内を表示し、未実装中は開始できない", () => {
+  const html = read("dungeons.html");
+  assert.match(html, /id="reviewDungeon"/);
+  assert.match(html, /id="reviewDungeonTitle">復習ダンジョン/);
+  assert.match(html, /敵からの攻撃はなく/);
+  assert.match(html, /与えたダメージに応じてゴールドと経験値/);
+  assert.match(html, /class="review-dungeon-button" type="button" disabled/);
+});
