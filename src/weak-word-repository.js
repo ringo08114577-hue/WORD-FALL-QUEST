@@ -15,6 +15,10 @@ function makeEventId() {
   });
 }
 
+function getDefaultStorage() {
+  try { return globalThis.localStorage ?? null; } catch { return null; }
+}
+
 function readState(storage, key, accountId) {
   try {
     const raw = storage?.getItem(key);
@@ -47,7 +51,7 @@ function readState(storage, key, accountId) {
 
 export function createWeakWordRepository({
   accountId,
-  storage = globalThis.localStorage,
+  storage = getDefaultStorage(),
   client = null,
   createEventId = makeEventId,
 } = {}) {
