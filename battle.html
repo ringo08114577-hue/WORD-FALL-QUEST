@@ -818,6 +818,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     let awaitingSkill = false;
     let selectedSkillId = null;
     let weakWords = [];
+    let legacyWeakWordsBelongToAccount = false;
     let selectedCharacterId = DEFAULT_CHARACTER_ID;
     let characterSkillLoadouts = createInitialCharacterSkillLoadouts();
     let goukiState = createInitialGoukiState();
@@ -903,6 +904,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
           (context.source === "cloud" && context.accountId === weakWordAccountId) ||
           extra.weakWordsAccountId === weakWordAccountId
         );
+        legacyWeakWordsBelongToAccount = snapshotBelongsToAccount;
         weakWords = snapshotBelongsToAccount && Array.isArray(extra.weakWords)
           ? normalizeWeakWordEntries(extra.weakWords)
           : [];
@@ -932,20 +934,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       ? createWeakWordRepository({ accountId: weakWordAccountId, client: supabase })
       : null;
     if (weakWordRepository) {
-      const legacyExtra = initialSave.extra;
-      if (legacyExtra?.weakWordsAccountId === weakWordAccountId &&
-          Array.isArray(legacyExtra.weakWords)) {
-        weakWordRepository.importLegacy(legacyExtra.weakWords);
-      }
+      // Local notebook entries render immediately; legacy import waits until
+      // the account's existing cloud snapshot has been reconciled.
       weakWords = weakWordRepository.getEntries();
-      void weakWordRepository.sync().then((result) => {
-        if (!result.synced) {
-          console.warn("[WQI][WEAK_WORD] クラウド同期は保留中です", result.reason);
-          return;
-        }
-        weakWords = weakWordRepository.getEntries();
-        saveProgress();
-      });
     }
     // Resume battles saved by older versions while the pause feature existed.
     const resumedLegacyPause = initialSave.loaded &&
@@ -954,7 +945,26 @@ html.wfq-booting::before,html.wfq-navigating::before {
       store.dispatch({ type: GAME_ACTION.RESUME_BATTLE });
       saveController.save();
     }
-    if (!tutorialBattle) attachAutoCloudSync({ saveController });
+    const cloudSyncHandle = !tutorialBattle
+      ? attachAutoCloudSync({ saveController })
+      : null;
+    if (weakWordRepository) {
+      void cloudSyncHandle?.whenReady?.().then(() => {
+        if (legacyWeakWordsBelongToAccount) {
+          weakWordRepository.importLegacy(weakWords);
+        }
+        return weakWordRepository.sync();
+      }).then((result) => {
+        if (!result?.synced) {
+          console.warn("[WQI][WEAK_WORD] クラウド同期は保留中です", result?.reason);
+          return;
+        }
+        weakWords = weakWordRepository.getEntries();
+        saveProgress();
+      }).catch((error) => {
+        console.warn("[WQI][WEAK_WORD] クラウド同期を保留しました", error);
+      });
+    }
     let statusText = "「冒険を始める」を押してゲームを開始しよう。";
     let statusTone = "";
     let lastRenderedPlayerLane = null;
