@@ -495,10 +495,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
       display:block; margin-top:6px; color:#a9a78f; font-size:.62rem; line-height:1.5;
     }
     #dungeonPage .review-dungeon-button {
-      flex:0 0 auto; min-width:104px; min-height:42px; padding:8px 12px;
-      border:1px solid rgba(169,153,121,.35); border-radius:9px;
-      background:rgba(96,91,77,.25); color:#b8b4a6; font-size:.7rem; font-weight:900;
-      cursor:not-allowed; opacity:.78;
+      display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center;
+      min-width:104px; min-height:42px; padding:8px 12px;
+      border:1px solid #9b8355; border-radius:9px;
+      background:linear-gradient(180deg,#806943,#615236); color:#fff7e6;
+      font-size:.7rem; font-weight:900; text-decoration:none;
+    }
+    #dungeonPage .review-dungeon-button[aria-disabled="true"] {
+      opacity:.55; cursor:not-allowed; pointer-events:none;
     }
     #dungeonPage .feedback {
       min-height:1.2em;
@@ -580,7 +584,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
           <p>苦手単語や復習が必要な単語に挑戦する特別な訓練場。敵からの攻撃はなく、復習対象をすべて終えると終了。与えたダメージに応じてゴールドと経験値を獲得し、素材はドロップしない予定。</p>
           <small class="review-dungeon-rules">本編のレベル・装備を引き継ぎ ／ 元の職業に関係なく共通の専用技1種類</small>
         </div>
-        <button class="review-dungeon-button" type="button" disabled aria-disabled="true">準備中</button>
+        <a class="review-dungeon-button" id="reviewDungeonLink" href="./review-dungeon.html" aria-disabled="true">単語を確認中…</a>
       </div>
     </section>
 
