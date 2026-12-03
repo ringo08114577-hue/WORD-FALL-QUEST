@@ -369,7 +369,9 @@ test("選択ミスは単語コードだけを受信関数へ渡し、共通セ�
   assert.ok(html.includes("weakWordAccountId"));
   assert.ok(html.includes("weakWordDebugStorageKey"));
   assert.ok(html.includes("weakWords,"));
-  assert.doesNotMatch(html, /recordWeakWordMistake|weakWordRepository/);
+  assert.ok(html.includes('from "./src/weak-word-repository.js"'));
+  assert.ok(html.includes("createWeakWordRepository"));
+  assert.ok(html.includes("weakWordRepository.record(wordCode, timestamp)"));
 
   const eventHandlerStart = html.indexOf("function handleWordEvents(events)");
   const eventHandlerEnd = html.indexOf('$("inventoryItems")', eventHandlerStart);
@@ -381,8 +383,10 @@ test("選択ミスは単語コードだけを受信関数へ渡し、共通セ�
   const receiver = html.slice(receiverStart, receiverEnd);
   assert.match(receiver, /function receiveWeakWordCodeFromBattle\(\s*wordCode/);
   assert.ok(receiver.includes("receiveWeakWordCodeEntry(weakWords, wordCode, timestamp)"));
+  assert.ok(receiver.includes("weakWordRepository.record(wordCode, timestamp)"));
   assert.match(receiver, /snapshotSave = saveProgress\(\)/);
-  assert.match(receiver, /共通セーブ/);
+  assert.match(receiver, /端末保存/);
+  assert.match(receiver, /pendingCloudEvents/);
   assert.doesNotMatch(receiver, /challenge\.id|challenge\.word|challenge\.japanese/);
   assert.match(html, /weakWordDebugStorageKey/);
   assert.match(html, /id="weakWordDebugLog"/);
