@@ -666,6 +666,23 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
   assert.match(home, /tutorial\.html\?mode=welcome/);
 });
 
+test("施設編はホームからダンジョンを選び、階層を決めて入場する流れも案内する", () => {
+  const tutorialPage = read("src/tutorial-page.js");
+  const entranceStep = tutorialPage.indexOf('selector: '.explore-link[href="./dungeons.html"]'');
+  const dungeonStep = tutorialPage.indexOf('selector: ".dungeon-card"');
+  const floorStep = tutorialPage.indexOf('selector: "#floorGrid .floor-card:not(:disabled)"');
+  const enterStep = tutorialPage.indexOf('selector: "#adventureButton"');
+  const finishStep = tutorialPage.indexOf('title: "冒険の入り方を覚えた！"');
+
+  assert.ok(entranceStep >= 0, "home adventure link is guided");
+  assert.ok(dungeonStep > entranceStep, "dungeon selection follows the home link");
+  assert.ok(floorStep > dungeonStep, "floor selection follows dungeon selection");
+  assert.ok(enterStep > floorStep, "entry button follows floor selection");
+  assert.ok(finishStep > enterStep, "the tutorial explains the complete route");
+  assert.match(tutorialPage, /dungeons\.html\?tutorialFrame=1/);
+  assert.match(tutorialPage, /このチュートリアルでは実際の冒険は始まらない/);
+});
+
 test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反映しない", () => {
   const tutorialPage = read("src/tutorial-page.js");
   const battle = read("battle.html");
