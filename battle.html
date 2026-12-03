@@ -2274,6 +2274,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
     } else if (initialSave.reason === "invalid-save") {
       setStatus("保存データを読み込めなかったよ。新しく冒険を始めてね。", "bad");
     }
+    window.addEventListener("online", () => {
+      if (weakWordRepository) {
+        void weakWordRepository.sync().then((result) => {
+          if (result.synced) weakWords = weakWordRepository.getEntries();
+        });
+      }
+    });
     window.addEventListener("pagehide", () => {
       saveProgress();
     });
