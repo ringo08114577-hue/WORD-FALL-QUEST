@@ -422,3 +422,22 @@ test("勝利後は経験値・ゴールド・素材・回復アイテムを分�
   assert.match(html, /dungeonProgress\.rewardClaimed \? getRewardGold\(chestRewardEntries\) : 0/);
   assert.match(html, /宝箱を開けると、ゴールドと追加アイテムもここに加わるよ。/);
 });
+
+
+test("ダンジョン敗北時は最後に挑戦した単語の日本語と英語の正解を表示する", () => {
+  for (const id of ["defeatAnswer", "defeatAnswerJapanese", "defeatAnswerWord"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /class="defeat-answer" id="defeatAnswer" hidden/);
+  assert.match(html, /function renderDefeatAnswer\(state\)/);
+  const start = html.indexOf("function renderDefeatAnswer(state)");
+  const end = html.indexOf("function renderStore(state)", start);
+  const renderer = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(renderer, /state\.phase === GAME_PHASE\.DEFEAT && !tutorialBattle/);
+  assert.match(renderer, /getCurrentChallenge\(wordState\)/);
+  assert.match(renderer, /defeatAnswerJapanese.*textContent = challenge\.japanese/);
+  assert.match(renderer, /defeatAnswerWord.*textContent = challenge\.word/);
+  assert.match(html, /function renderStore\(state\)\s*\{\s*renderDefeatAnswer\(state\)/);
+  assert.match(html, /\.defeat-answer\[hidden\] \{ display:none; \}/);
+});
