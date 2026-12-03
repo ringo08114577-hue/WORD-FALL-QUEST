@@ -930,7 +930,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       saveController.save = () => false;
     }
     const initialSave = saveController.load();
-    const weakWordRepository = weakWordAccountId
+    const weakWordRepository = !tutorialBattle && weakWordAccountId
       ? createWeakWordRepository({ accountId: weakWordAccountId, client: supabase })
       : null;
     if (weakWordRepository) {
