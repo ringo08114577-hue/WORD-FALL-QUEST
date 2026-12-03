@@ -6,8 +6,10 @@ import {
   getWeakWordDebugStorageKey,
 } from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
-import { supabase } from "./supabase-auth.js";
 import { createWeakWordRepository } from "./weak-word-repository.js";
+
+// Mark successful module startup so the HTML fallback can detect a failed module load.
+window.__WQI_WEAK_WORDS_PAGE_STARTED__ = true;
 
 const $ = (id) => document.getElementById(id);
 const list = $("weakWordList");
@@ -28,6 +30,7 @@ let accountVerified = false;
 let accountCheckFinished = false;
 let debugStorageKey = null;
 let repository = null;
+let accountCheckError = "";
 
 $("#weakWordsHeadingIcon").append(createGameIcon("weak-words"));
 $("#weakWordSummaryIcon").append(createGameIcon("book"));
@@ -45,10 +48,10 @@ function showAccountStatus() {
   if (accountCheckFinished) {
     empty.querySelector("strong").textContent = "保存データを保護中";
     empty.querySelector("p").textContent =
-      "アカウントを確認できなかったため、苦手単語はまだ表示していません。通信状態を確認して再読み込みしてね。データは削除していないよ。";
+      accountCheckError || "アカウントを確認できなかったため、苦手単語はまだ表示していません。通信状態を確認して再読み込みしてね。データは削除していないよ。";
     diagnostic.dataset.result = "error";
     diagnostic.textContent =
-      "ローカルセーブは読み込み済み。アカウント確認に失敗したため、苦手単語データを変更せずに保護しています。";
+      "アカウント確認エラー： " + (accountCheckError || "詳細不明") + " ／ データは変更せず保護しています。";
     $("weakWordCount").textContent = "保護中";
     $("weakMistakeTotal").textContent = "アカウント確認後に表示";
   } else {
@@ -172,6 +175,18 @@ async function verifyAccountInBackground() {
   const accountId = await resolveWeakWordAccountId();
   accountCheckFinished = true;
   if (!accountId) {
+    accountCheckError = "ログイン情報を取得できませんでした。通信状態を確認して再読み込みしてください。";
+    render();
+    return;
+  }
+
+  // Load the network client only after the notebook has rendered. A CDN/import
+  // failure must not leave the page stuck on its static HTML placeholder.
+  let supabaseClient;
+  try {
+    ({ supabase: supabaseClient } = await import("./supabase-auth.js"));
+  } catch (error) {
+    accountCheckError = "認証ライブラリを読み込めませんでした：" + (error?.message ?? String(error));
     render();
     return;
   }
@@ -182,7 +197,7 @@ async function verifyAccountInBackground() {
     return;
   }
 
-  repository = createWeakWordRepository({ accountId, client: supabase });
+  repository = createWeakWordRepository({ accountId, client: supabaseClient });
   accountVerified = true;
   debugStorageKey = getWeakWordDebugStorageKey(accountId);
   render();
@@ -197,7 +212,7 @@ async function verifyAccountInBackground() {
   if (weakSync.synced) {
     render();
   } else {
-    diagnostic.dataset.result = "info";
+    diagnostic.dataset.result = "error";
     diagnostic.textContent = "端末内の苦手単語を表示中。クラウド同期は保留中です（" +
       weakSync.reason + "）。通信が戻ると再同期できます。";
   }
@@ -205,6 +220,7 @@ async function verifyAccountInBackground() {
 
 void verifyAccountInBackground().catch((error) => {
   accountCheckFinished = true;
+  accountCheckError = "初期化エラー：" + (error?.message ?? String(error));
   console.error("苦手単語帳のアカウント確認に失敗しました。", error);
   render();
 });
