@@ -51,6 +51,21 @@ test("覚えた単語を削除し、削除要求をオフラインキューに�
   assert.equal(repo.getPendingCount(), 1);
 });
 
+test("覚えた直後に再び間違えた場合、削除後の新しい1回として扱う", () => {
+  const repo = createWeakWordRepository({
+    accountId: "account-a",
+    storage: memoryStorage(),
+    createEventId: (() => { let n = 0; return () => "event-" + (++n); })(),
+  });
+  repo.record(apple.code, 100);
+  repo.markMastered(apple.code);
+  repo.record(apple.code, 200);
+  assert.deepEqual(repo.getEntries(), [{
+    wordCode: apple.code, mistakes: 1, firstMissedAt: 200, lastMissedAt: 200,
+  }]);
+  assert.equal(repo.getPendingCount(), 2);
+});
+
 test("未知の単語コードを拒否する", () => {
   const repo = createWeakWordRepository({ accountId: "account-a", storage: memoryStorage() });
   assert.throws(() => repo.record("WQI-NOT-IN-CATALOG", 100), RangeError);
