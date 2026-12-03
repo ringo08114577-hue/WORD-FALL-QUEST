@@ -668,7 +668,7 @@ test("施設編は実画面で施設一覧・ホームへの戻り方・各施�
 
 test("施設編はホームからダンジョンを選び、階層を決めて入場する流れも案内する", () => {
   const tutorialPage = read("src/tutorial-page.js");
-  const entranceStep = tutorialPage.indexOf('selector: '.explore-link[href="./dungeons.html"]'');
+  const entranceStep = tutorialPage.indexOf("selector: '.explore-link[href=\"./dungeons.html\"]'");
   const dungeonStep = tutorialPage.indexOf('selector: ".dungeon-card"');
   const floorStep = tutorialPage.indexOf('selector: "#floorGrid .floor-card:not(:disabled)"');
   const enterStep = tutorialPage.indexOf('selector: "#adventureButton"');
