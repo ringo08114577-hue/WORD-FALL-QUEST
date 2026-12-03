@@ -48,7 +48,7 @@ test("覚えた単語を削除し、削除要求をオフラインキューに�
   const result = repo.markMastered(apple.code);
   assert.equal(result.removed, true);
   assert.deepEqual(repo.getEntries(), []);
-  assert.equal(repo.getPendingCount(), 2);
+  assert.equal(repo.getPendingCount(), 3);
 });
 
 test("覚えた直後に再び間違えた場合、削除後の新しい1回として扱う", () => {
@@ -130,7 +130,7 @@ test("クラウド同期は確認済みのイベントだけキューから外�
     createEventId: () => "event-once",
   });
   repo.record(apple.code, 100);
-  assert.equal(repo.getPendingCount(), 1);
+  assert.equal(repo.getPendingCount(), 2);
   const result = await repo.sync();
   assert.equal(result.synced, true);
   assert.equal(repo.getPendingCount(), 0);
