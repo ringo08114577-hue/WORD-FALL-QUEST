@@ -17,13 +17,21 @@ create table if not exists public.player_weak_word_events (
   primary key (user_id, event_id)
 );
 
+create table if not exists public.player_weak_word_migrations (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  legacy_imported_at timestamptz not null default now()
+);
+
 alter table public.player_weak_words enable row level security;
 alter table public.player_weak_word_events enable row level security;
+alter table public.player_weak_word_migrations enable row level security;
 
 revoke all on public.player_weak_words from anon, public;
 revoke all on public.player_weak_word_events from anon, public;
+revoke all on public.player_weak_word_migrations from anon, public;
 grant select, insert, update, delete on public.player_weak_words to authenticated;
 grant select, insert on public.player_weak_word_events to authenticated;
+grant select, insert on public.player_weak_word_migrations to authenticated;
 
 drop policy if exists "Players read their weak words" on public.player_weak_words;
 create policy "Players read their weak words" on public.player_weak_words
@@ -44,6 +52,13 @@ create policy "Players read their weak word events" on public.player_weak_word_e
   for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Players record their weak word events" on public.player_weak_word_events;
 create policy "Players record their weak word events" on public.player_weak_word_events
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Players read their weak word migration" on public.player_weak_word_migrations;
+create policy "Players read their weak word migration" on public.player_weak_word_migrations
+  for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Players claim their weak word migration" on public.player_weak_word_migrations;
+create policy "Players claim their weak word migration" on public.player_weak_word_migrations
   for insert to authenticated with check ((select auth.uid()) = user_id);
 
 create or replace function public.record_player_weak_word_mistake(
@@ -107,6 +122,10 @@ begin
   if jsonb_typeof(p_entries) <> 'array' or jsonb_array_length(p_entries) > 1516 then
     raise exception 'invalid legacy weak word import';
   end if;
+  insert into public.player_weak_word_migrations(user_id)
+  values (v_user_id) on conflict (user_id) do nothing;
+  get diagnostics v_inserted = row_count;
+  if v_inserted = 0 then return; end if;
   for v_entry in select value from jsonb_array_elements(p_entries)
   loop
     v_code := v_entry->>'wordCode';
