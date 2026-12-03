@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ecdf">
+  <title>WORD QUEST INFINITY | 復習ダンジョン</title>
+  <link rel="stylesheet" href="./src/shared-layout.css">
+  <link rel="stylesheet" href="./src/field-guide-theme.css">
+  <style>
+    body[data-wfq-page="review-dungeon.html"] .wfq-content { padding:12px 14px 34px; }
+    #reviewDungeonPage { width:min(100%,860px); margin:0 auto; display:grid; gap:12px; }
+    #reviewDungeonPage .review-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    #reviewDungeonPage .review-eyebrow { color:#9a7841; font-size:.62rem; font-weight:950; letter-spacing:.15em; }
+    #reviewDungeonPage h1 { margin:3px 0 0; color:#284333; font-size:clamp(1.35rem,4vw,1.9rem); }
+    #reviewDungeonPage .review-wallet { padding:7px 10px; border:1px solid #cbbd9f; border-radius:9px; background:#f8f2e4; color:#755523; font-weight:950; white-space:nowrap; }
+    #reviewDungeonPage .review-panel { margin:0; padding:14px; border:1px solid #c9bea7; border-radius:14px; background:linear-gradient(145deg,#fbf8ef,#eee7d7); box-shadow:0 7px 18px rgba(69,55,35,.09); }
+    #reviewDungeonPage .review-panel h2 { margin:0 0 8px; color:#2c4938; font-size:1rem; }
+    #reviewDungeonPage .review-copy { margin:0; color:#655f50; font-size:.76rem; line-height:1.7; }
+    #reviewDungeonPage .review-rule { display:block; margin-top:8px; color:#7b6948; font-size:.68rem; line-height:1.6; }
+    #reviewDungeonPage .review-stats { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    #reviewDungeonPage .review-stat { padding:5px 8px; border:1px solid #d5c9b0; border-radius:8px; background:#f9f5e9; color:#455345; font-size:.7rem; font-weight:850; }
+    #reviewDungeonPage .review-target { display:grid; gap:8px; padding:13px; border:1px solid #9e8760; border-radius:12px; background:linear-gradient(135deg,#403c30,#252f2d); color:#f5ebd3; }
+    #reviewDungeonPage .review-target-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    #reviewDungeonPage .review-target-name { font-weight:950; font-size:.94rem; }
+    #reviewDungeonPage .review-target-hp { color:#d5c39b; font-size:.68rem; font-weight:850; text-align:right; }
+    #reviewDungeonPage .review-meter { height:9px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.15); }
+    #reviewDungeonPage .review-meter-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#82c38d,#e3bf70); transition:width .2s ease; }
+    #reviewDungeonPage .review-target-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; color:#e5d8b9; font-size:.67rem; font-weight:800; }
+    #reviewDungeonPage .review-primary { display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; border:1px solid #467f5b; border-radius:10px; background:linear-gradient(180deg,#398d5d,#286c48); color:#fff9e9; font-size:.82rem; font-weight:950; text-decoration:none; cursor:pointer; }
+    #reviewDungeonPage .review-primary:disabled { opacity:.45; cursor:not-allowed; }
+    #reviewDungeonPage .review-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:7px 12px; border:1px solid #c6b998; border-radius:9px; background:#f8f3e7; color:#65563d; font-size:.72rem; font-weight:900; text-decoration:none; cursor:pointer; }
+    #reviewDungeonPage .review-question { text-align:center; padding:14px 8px 10px; }
+    #reviewDungeonPage .review-question-label { color:#8a754e; font-size:.66rem; font-weight:850; }
+    #reviewDungeonPage .review-japanese { margin:7px 0; color:#273d31; font-size:clamp(1.2rem,5vw,1.65rem); font-weight:950; }
+    #reviewDungeonPage .review-spelling { min-height:1.8em; color:#355b43; font-size:clamp(1.05rem,4vw,1.35rem); font-weight:950; letter-spacing:.14em; overflow-wrap:anywhere; }
+    #reviewDungeonPage .review-question-meta { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; color:#887e68; font-size:.65rem; font-weight:800; }
+    #reviewDungeonPage .review-letters { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:8px 0 12px; }
+    #reviewDungeonPage .review-letter { min-width:0; min-height:62px; border:1px solid #b6a47f; border-radius:10px; background:linear-gradient(180deg,#fffdf6,#e9dfcb); color:#2e4d3b; font-size:1.4rem; font-weight:950; box-shadow:0 3px 0 #c7b795; cursor:pointer; touch-action:manipulation; }
+    #reviewDungeonPage .review-letter:disabled { color:#a59c8b; background:#e7e1d5; border-color:#d2cab9; box-shadow:none; opacity:.55; }
+    #reviewDungeonPage .review-letter:focus-visible,#reviewDungeonPage .review-primary:focus-visible,#reviewDungeonPage .review-secondary:focus-visible { outline:3px solid #789f7d; outline-offset:2px; }
+    #reviewDungeonPage .review-status { min-height:1.5em; margin:0; color:#6c634f; font-size:.72rem; font-weight:850; text-align:center; }
+    #reviewDungeonPage .review-status[data-tone="bad"] { color:#9e483f; }
+    #reviewDungeonPage .review-status[data-tone="good"] { color:#39724b; }
+    #reviewDungeonPage .review-skill { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid #d4c49d; border-radius:10px; background:#f6efd9; }
+    #reviewDungeonPage .review-skill strong { color:#6b5127; font-size:.82rem; }
+    #reviewDungeonPage .review-skill span { color:#826b41; font-size:.68rem; font-weight:850; text-align:right; }
+    #reviewDungeonPage .review-result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    #reviewDungeonPage .review-result-cell { padding:10px; border:1px solid #d4c7aa; border-radius:9px; background:#f8f3e7; }
+    #reviewDungeonPage .review-result-cell span { display:block; color:#85775d; font-size:.62rem; font-weight:850; }
+    #reviewDungeonPage .review-result-cell strong { display:block; margin-top:4px; color:#355840; font-size:1.08rem; font-weight:950; }
+    #reviewDungeonPage .review-save-note { margin:10px 0; color:#75684f; font-size:.68rem; line-height:1.5; }
+    #reviewDungeonPage [hidden] { display:none !important; }
+    @media(max-width:520px) {
+      body[data-wfq-page="review-dungeon.html"] .wfq-content { padding:8px 9px calc(88px + env(safe-area-inset-bottom)); }
+      #reviewDungeonPage { gap:9px; }
+      #reviewDungeonPage .review-panel { padding:11px; }
+      #reviewDungeonPage .review-letter { min-height:58px; }
+      #reviewDungeonPage .review-stats { gap:5px; }
+      #reviewDungeonPage .review-stat { font-size:.63rem; }
+    }
+    @media(prefers-reduced-motion:reduce) { #reviewDungeonPage .review-meter-fill { transition:none; } }
+  </style>
+</head>
+<body data-wfq-page="review-dungeon.html">
+  <main id="reviewDungeonPage">
+    <header class="review-heading">
+      <div>
+        <div class="review-eyebrow">SPECIAL TRAINING · WORD REVIEW</div>
+        <h1>復習ダンジョン</h1>
+      </div>
+      <div class="review-wallet" id="reviewGold">0 G</div>
+    </header>
+
+    <section class="review-panel">
+      <h2>訓練ルール</h2>
+      <p class="review-copy">苦手単語帳に登録された単語を、苦手度の高い順にすべて復習する特別な訓練場。文字を正しく完成させるたびに、共通技「記憶解放」で訓練用の敵へダメージを与えるよ。</p>
+      <small class="review-rule">敵は攻撃せず、倒れることもない。HPは減らないので回復アイテムは不要。元の職業・パッシブ・通常スキルの効果は使わず、レベルと装備反映後の能力値だけを使う。素材ドロップなし。</small>
+      <div class="review-stats">
+        <span class="review-stat" id="reviewLevel">LV.1</span>
+        <span class="review-stat" id="reviewStats">ATK 20 · MAG 20</span>
+        <span class="review-stat" id="reviewWordCount">復習対象を確認中</span>
+        <span class="review-stat" id="reviewTargetFloor">基準階層を確認中</span>
+      </div>
+    </section>
+
+    <section class="review-target" aria-label="訓練用の敵">
+      <div class="review-target-head">
+        <strong class="review-target-name">記憶の訓練人形</strong>
+        <span class="review-target-hp" id="reviewTargetHp">∞</span>
+      </div>
+      <div class="review-meter" aria-hidden="true"><div class="review-meter-fill" id="reviewDamageFill"></div></div>
+      <div class="review-target-foot">
+        <span id="reviewDamage">0 ダメージ</span>
+        <span id="reviewDamagePercent">報酬基準の 0.0%</span>
+      </div>
+    </section>
+
+    <section class="review-panel" id="reviewStartPanel">
+      <div class="review-skill">
+        <strong id="reviewSkillName">記憶解放</strong>
+        <span id="reviewSkillPower">威力を計算中</span>
+      </div>
+      <p class="review-copy" id="reviewStartMessage">苦手単語帳を確認中…</p>
+      <button class="review-primary" id="reviewStartButton" type="button" disabled>訓練を開始する</button>
+      <p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p>
+      <p style="text-align:center;margin:8px 0 0"><a class="review-secondary" href="./dungeons.html#reviewDungeon">ダンジョン選択へ戻る</a></p>
+    </section>
+
+    <section class="review-panel" id="reviewBattlePanel" hidden>
+      <div class="review-skill">
+        <strong id="reviewSkillName">記憶解放</strong>
+        <span id="reviewSkillPower">威力を計算中</span>
+      </div>
+      <div class="review-question">
+        <div class="review-question-label" id="reviewQuestion">英単語を完成させよう</div>
+        <div class="review-japanese" id="reviewJapanese">---</div>
+        <div class="review-spelling" id="reviewSpelling">_ _ _</div>
+        <div class="review-question-meta">
+          <span id="reviewRemain">0 / 0語目</span>
+          <span id="reviewLettersDone">0 / 0 文字</span>
+          <span id="reviewMistakes">今回のミス 0</span>
+        </div>
+      </div>
+      <div class="review-letters" id="reviewLetters" aria-label="正しい順番で文字を選択"></div>
+      <p class="review-copy" style="text-align:center">スマホは文字をタップ、PCはキーボードでも入力できるよ。</p>
+      <p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p>
+      <button class="review-secondary" id="reviewExitButton" type="button">中断して戻る（報酬なし）</button>
+    </section>
+
+    <section class="review-panel" id="reviewResultPanel" hidden>
+      <h2>復習完了！</h2>
+      <p class="review-copy">今回の復習対象をすべて完了したよ。累積ダメージに応じた報酬を獲得！</p>
+      <div class="review-result-grid">
+        <div class="review-result-cell"><span>累積ダメージ</span><strong id="reviewResultDamage">0</strong></div>
+        <div class="review-result-cell"><span>基準HPに対する割合</span><strong id="reviewResultPercent">0%</strong></div>
+        <div class="review-result-cell"><span>獲得経験値</span><strong id="reviewResultExperience">+0 EXP</strong></div>
+        <div class="review-result-cell"><span>獲得ゴールド</span><strong id="reviewResultGold">+0 G</strong></div>
+      </div>
+      <p class="review-save-note" id="reviewResultSave"></p>
+      <button class="review-primary" id="reviewResultReturnButton" type="button">ダンジョン選択へ戻る</button>
+    </section>
+    <p class="review-status" id="reviewTargetFloor" hidden></p>
+  </main>
+  <script type="module" src="./src/review-dungeon-page.js"></script>
+  <script type="module" src="./src/shared-layout.js"></script>
+</body>
+</html>
