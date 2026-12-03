@@ -64,7 +64,8 @@ export function createWeakWordRepository({
 
   function persist() {
     try {
-      storage?.setItem(key, JSON.stringify(state));
+      if (!storage || typeof storage.setItem !== "function") return false;
+      storage.setItem(key, JSON.stringify(state));
       return true;
     } catch {
       return false;
@@ -194,7 +195,8 @@ export function createWeakWordRepository({
     importLegacy,
     sync,
     getPendingCount() {
-      return state.pendingEvents.length + state.pendingDeletes.length + state.pendingImports.length;
+      return state.pendingEvents.length + state.pendingDeletes.length +
+        state.pendingImports.length + (state.legacyMigrationPending ? 1 : 0);
     },
   };
 }
