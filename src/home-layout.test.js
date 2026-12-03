@@ -733,4 +733,6 @@ test("ダンジョン選択画面に独立した復習ダンジョン案内を�
   assert.match(html, /敵からの攻撃はなく/);
   assert.match(html, /与えたダメージに応じてゴールドと経験値/);
   assert.match(html, /class="review-dungeon-button" type="button" disabled/);
+  assert.ok(html.includes("本編のレベル・装備を引き継ぎ ／ 元の職業に関係なく共通の専用技1種類"));
+  assert.doesNotMatch(html, /専用職業/);
 });
