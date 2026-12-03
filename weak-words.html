@@ -167,7 +167,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
   };
   window.addEventListener("error", (event) => {
     if (!window.__WQI_WEAK_WORDS_PAGE_STARTED__) {
-      showFailure("画面プログラムの読み込みエラー：" + (event.message || "モジュールを読み込めませんでした"));
+      showFailure("画面プログラムの読み込みエラー：" + (event.message || "モジュールを読み込めませんでした") + (event.filename ? " ／ " + event.filename.split("/").slice(-1)[0] + ":" + event.lineno : "") + (event.error?.stack ? " ／ " + String(event.error.stack).split("\\n").slice(0,3).join(" | ") : ""));
     }
   }, true);
   window.setTimeout(() => {
@@ -177,7 +177,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
   }, 20000);
 })();
 </script>
-<script type="module" src="./src/weak-words-page.js?v=notebook-boot-2"></script>
+<script type="module" src="./src/weak-words-page.js?v=notebook-boot-3"></script>
   <script type="module" src="./src/shared-layout.js"></script>
 </body>
 </html>
