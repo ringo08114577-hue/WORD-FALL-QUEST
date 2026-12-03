@@ -722,7 +722,7 @@ test("チュートリアル内の画面には遷移時の非表示処理を適�
 test("ホームの冒険エリアから復習ダンジョンへ移動できる", () => {
   const home = read("index.html");
   assert.match(home, /class="scene-actions"/);
-  assert.match(home, /class="review-explore-link" href="\\.\\/dungeons\\.html#reviewDungeon"/);
+  assert.ok(home.includes('class="review-explore-link" href="./dungeons.html#reviewDungeon"'));
   assert.match(home, /復習ダンジョン/);
 });
 
