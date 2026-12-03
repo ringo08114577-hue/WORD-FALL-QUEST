@@ -38,7 +38,7 @@ function readState(storage, key, accountId) {
       legacyMigrationPending: parsed.legacyMigrationPending !== false,
     };
   } catch {
-    return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [] };
+    return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [], legacyMigrationPending: true };
   }
 }
 
