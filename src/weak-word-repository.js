@@ -18,7 +18,7 @@ function readState(storage, key, accountId) {
     if (!raw) return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [], legacyMigrationPending: true };
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.version !== 1 || parsed.accountId !== accountId) {
-      return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [] };
+      return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [], legacyMigrationPending: true };
     }
     return {
       version: 1,
@@ -102,7 +102,7 @@ export function createWeakWordRepository({
     state = {
       ...state,
       entries: mergeWeakWordEntries(state.entries, legacy),
-      pendingImports: mergeWeakWordEntries(state.pendingImports, newImports),
+      pendingImports: mergeWeakWordEntries(state.pendingImports, legacy),
     };
     return { imported: newImports.length, saved: persist() };
   }
