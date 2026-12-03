@@ -77,7 +77,7 @@ export function createWeakWordRepository({
     state = {
       ...state,
       entries: nextEntries,
-      pendingDeletes: state.pendingDeletes.filter((code) => code !== wordCode),
+      pendingDeletes: state.pendingDeletes,
       pendingEvents: [...state.pendingEvents, event],
     };
     const saved = persist();
@@ -126,6 +126,17 @@ export function createWeakWordRepository({
           persist();
         }
 
+        for (const wordCode of [...state.pendingDeletes]) {
+          const { error } = await client.from("player_weak_words")
+            .delete().eq("user_id", accountId).eq("word_code", wordCode);
+          if (error) return { synced: false, reason: "delete-failed", error };
+          state = {
+            ...state,
+            pendingDeletes: state.pendingDeletes.filter((item) => item !== wordCode),
+          };
+          persist();
+        }
+
         for (const event of [...state.pendingEvents]) {
           const { error } = await client.rpc("record_player_weak_word_mistake", {
             p_event_id: event.id,
@@ -136,17 +147,6 @@ export function createWeakWordRepository({
           state = {
             ...state,
             pendingEvents: state.pendingEvents.filter((item) => item.id !== event.id),
-          };
-          persist();
-        }
-
-        for (const wordCode of [...state.pendingDeletes]) {
-          const { error } = await client.from("player_weak_words")
-            .delete().eq("user_id", accountId).eq("word_code", wordCode);
-          if (error) return { synced: false, reason: "delete-failed", error };
-          state = {
-            ...state,
-            pendingDeletes: state.pendingDeletes.filter((item) => item !== wordCode),
           };
           persist();
         }
