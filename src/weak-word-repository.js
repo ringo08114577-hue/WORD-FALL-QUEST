@@ -15,7 +15,7 @@ function makeEventId() {
 function readState(storage, key, accountId) {
   try {
     const raw = storage?.getItem(key);
-    if (!raw) return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [] };
+    if (!raw) return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [], legacyMigrationPending: true };
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.version !== 1 || parsed.accountId !== accountId) {
       return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [] };
@@ -35,6 +35,7 @@ function readState(storage, key, accountId) {
       pendingImports: Array.isArray(parsed.pendingImports)
         ? parsed.pendingImports.filter((entry) => normalizeWeakWordEntries([entry]).length === 1)
         : [],
+      legacyMigrationPending: parsed.legacyMigrationPending !== false,
     };
   } catch {
     return { version: 1, accountId, entries: [], pendingEvents: [], pendingDeletes: [], pendingImports: [] };
@@ -113,12 +114,12 @@ export function createWeakWordRepository({
     if (syncPromise) return syncPromise;
     syncPromise = (async () => {
       try {
-        if (state.pendingImports.length > 0) {
+        if (state.legacyMigrationPending) {
           const { error } = await client.rpc("merge_player_weak_words", {
             p_entries: state.pendingImports,
           });
           if (error) return { synced: false, reason: "legacy-import-failed", error };
-          state = { ...state, pendingImports: [] };
+          state = { ...state, pendingImports: [], legacyMigrationPending: false };
           persist();
         }
 
