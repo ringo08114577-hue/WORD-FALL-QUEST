@@ -183,14 +183,16 @@ async function verifyAccountInBackground() {
   }
 
   repository = createWeakWordRepository({ accountId, client: supabase });
-  const legacy = session.initialLoad?.extra;
-  if (legacy?.weakWordsAccountId === accountId && Array.isArray(legacy.weakWords)) {
-    repository.importLegacy(legacy.weakWords);
-  }
-
   accountVerified = true;
   debugStorageKey = getWeakWordDebugStorageKey(accountId);
   render();
+
+  // First reconcile the existing game snapshot. This captures legacy weak
+  // words that may exist only in the cloud before the one-time migration runs.
+  const cloudHandle = await session.startAutoCloudSync();
+  await cloudHandle?.whenReady?.();
+  repository.importLegacy(session.getWeakWords());
+
   const weakSync = await repository.sync();
   if (weakSync.synced) {
     render();
@@ -199,7 +201,6 @@ async function verifyAccountInBackground() {
     diagnostic.textContent = "端末内の苦手単語を表示中。クラウド同期は保留中です（" +
       weakSync.reason + "）。通信が戻ると再同期できます。";
   }
-  void session.startAutoCloudSync();
 }
 
 void verifyAccountInBackground().catch((error) => {
