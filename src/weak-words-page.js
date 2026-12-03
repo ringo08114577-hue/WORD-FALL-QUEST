@@ -8,9 +8,6 @@ import {
 import { createGameIcon } from "./game-icons.js";
 import { createWeakWordRepository } from "./weak-word-repository.js";
 
-// Mark successful module startup so the HTML fallback can detect a failed module load.
-window.__WQI_WEAK_WORDS_PAGE_STARTED__ = true;
-
 const $ = (id) => document.getElementById(id);
 const list = $("weakWordList");
 const empty = $("weakWordEmpty");
@@ -159,6 +156,8 @@ list.addEventListener("click", (event) => {
 });
 
 render();
+// The HTML boot watchdog is dismissed only after the first live render.
+window.__WQI_WEAK_WORDS_PAGE_STARTED__ = true;
 window.addEventListener("pageshow", render);
 window.addEventListener("focus", render);
 window.addEventListener("storage", (event) => {
