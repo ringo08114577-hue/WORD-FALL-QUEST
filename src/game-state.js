@@ -616,6 +616,20 @@ export function gameReducer(state, action) {
       };
     }
 
+    case GAME_ACTION.ADD_EXPERIENCE: {
+      const amount = action.amount;
+      const nextTotalExperience = state.stats.totalExperienceEarned + amount;
+      if (!isPositiveInteger(amount) || !isNonNegativeInteger(nextTotalExperience)) return state;
+      return {
+        ...state,
+        player: addPlayerExperience(state.player, amount, state.inventory),
+        stats: {
+          ...state.stats,
+          totalExperienceEarned: nextTotalExperience,
+        },
+      };
+    }
+
     case GAME_ACTION.SELL_ITEM: {
       if (state.phase !== GAME_PHASE.TITLE) return state;
       const item = Object.hasOwn(ITEM_DEFINITIONS, action.itemId)
