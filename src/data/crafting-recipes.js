@@ -30,6 +30,26 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "ice-crystal": 4, "frozen-ore": 2 }),
     gold: 260,
   }),
+  "traveler-short-sword": Object.freeze({
+    itemId: "traveler-short-sword",
+    materials: Object.freeze({ "goblin-fang": 2, "goblin-cloth": 2 }),
+    gold: 40,
+  }),
+  "traveler-round-shield": Object.freeze({
+    itemId: "traveler-round-shield",
+    materials: Object.freeze({ "slime-gel": 3, "bat-wing": 1 }),
+    gold: 35,
+  }),
+  "traveler-light-armor": Object.freeze({
+    itemId: "traveler-light-armor",
+    materials: Object.freeze({ "bat-wing": 3, "goblin-cloth": 2 }),
+    gold: 40,
+  }),
+  "traveler-charm": Object.freeze({
+    itemId: "traveler-charm",
+    materials: Object.freeze({ "slime-gel": 2, "green-slime-moss-mucus": 1 }),
+    gold: 35,
+  }),
   "forest-dragon-sword": Object.freeze({
     itemId: "forest-dragon-sword", category: "boss-only",
     materials: Object.freeze({ "forest-dragon-scale": 14, "forest-dragon-heart": 4 }),
@@ -109,25 +129,5 @@ export const CRAFTING_RECIPES = Object.freeze({
     itemId: "worldtree-guardian-charm", category: "boss-only",
     materials: Object.freeze({ "worldtree-heart": 24, "worldtree-soul": 5 }),
     gold: 30000,
-  }),
-  "traveler-short-sword": Object.freeze({
-    itemId: "traveler-short-sword",
-    materials: Object.freeze({ "goblin-fang": 2, "goblin-cloth": 2 }),
-    gold: 40,
-  }),
-  "traveler-round-shield": Object.freeze({
-    itemId: "traveler-round-shield",
-    materials: Object.freeze({ "slime-gel": 3, "bat-wing": 1 }),
-    gold: 35,
-  }),
-  "traveler-light-armor": Object.freeze({
-    itemId: "traveler-light-armor",
-    materials: Object.freeze({ "bat-wing": 3, "goblin-cloth": 2 }),
-    gold: 40,
-  }),
-  "traveler-charm": Object.freeze({
-    itemId: "traveler-charm",
-    materials: Object.freeze({ "slime-gel": 2, "green-slime-moss-mucus": 1 }),
-    gold: 35,
   }),
 });
