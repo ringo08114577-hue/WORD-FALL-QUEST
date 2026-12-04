@@ -42,6 +42,30 @@ test("鍛冶屋の全レシピは有効な装備と素材・ゴールドを参�
   }
 });
 
+test("旅人シリーズは通常素材だけで作れる手頃な入門装備", () => {
+  const expected = {
+    "traveler-short-sword": { slot: "weapon", attackBonus: 16 },
+    "traveler-round-shield": { slot: "shield", defenseBonus: 13, maxHpBonus: 40 },
+    "traveler-light-armor": { slot: "armor", defenseBonus: 12, maxHpBonus: 80 },
+    "traveler-charm": { slot: "accessory", attackBonus: 6, magicBonus: 6, defenseBonus: 6, maxHpBonus: 40 },
+  };
+  const commonMaterials = new Set([
+    "goblin-fang", "goblin-cloth", "slime-gel", "bat-wing", "green-slime-moss-mucus",
+  ]);
+  for (const [itemId, stats] of Object.entries(expected)) {
+    assert.deepEqual(
+      Object.fromEntries(Object.keys(stats).map((key) => [key, ITEM_DEFINITIONS[itemId][key]])),
+      stats,
+      itemId,
+    );
+    const recipe = CRAFTING_RECIPES[itemId];
+    assert.ok(recipe.gold <= 40, itemId + " affordable gold");
+    for (const materialId of Object.keys(recipe.materials)) {
+      assert.ok(commonMaterials.has(materialId), itemId + " uses common material " + materialId);
+    }
+  }
+});
+
 test("敵が参照する能力IDと能力の効果値が有効", () => {
   for (const enemy of Object.values(ENEMY_DEFINITIONS)) {
     assert.equal(typeof enemy.id, "string");
