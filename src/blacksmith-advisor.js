@@ -1,5 +1,6 @@
 import { ITEM_DEFINITIONS } from "./items.js";
 import { CRAFTING_RECIPES } from "./data/crafting-recipes.js";
+import { getMaterialAcquisitionInfo } from "./dungeon-content.js";
 
 function equipmentPower(item) {
   if (!item) return 0;
@@ -42,7 +43,16 @@ function buildCandidate(itemId, recipe, inventory, index) {
       required,
       owned,
       missing,
-      source: material?.description ?? "この素材の入手先を確認しよう。",
+      source: [
+        material?.description ?? "この素材の入手先を確認しよう。",
+        (() => {
+          const acquisition = getMaterialAcquisitionInfo(materialId);
+          if (!acquisition) return "";
+          const dungeonText = acquisition.dungeonNames.join("・");
+          const enemyText = acquisition.enemyNames.join("・");
+          return "入手先: " + dungeonText + (enemyText ? "（" + enemyText + "）" : "");
+        })(),
+      ].filter(Boolean).join(" "),
     }] : [];
   });
   const totalRequired = Object.values(recipe.materials).reduce((sum, quantity) => sum + quantity, 0);
