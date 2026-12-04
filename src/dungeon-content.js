@@ -12,6 +12,10 @@ import { ENEMY_DEFINITIONS } from "./data/enemies.js";
 import { ENEMY_DROP_TABLES } from "./data/enemy-drops.js";
 import { ITEM_DEFINITIONS } from "./data/items.js";
 import { CRAFTING_RECIPES } from "./data/crafting-recipes.js";
+import {
+  EQUIPMENT_ABILITY_EFFECTS,
+  EQUIPMENT_SYNERGY_DEFINITIONS,
+} from "./data/equipment-abilities.js";
 
 export const DEFAULT_DUNGEON_CONTENT_CATALOGS = Object.freeze({
   dungeons: DUNGEON_DEFINITIONS,
@@ -19,6 +23,8 @@ export const DEFAULT_DUNGEON_CONTENT_CATALOGS = Object.freeze({
   items: ITEM_DEFINITIONS,
   dropTables: ENEMY_DROP_TABLES,
   recipes: CRAFTING_RECIPES,
+  equipmentAbilities: EQUIPMENT_ABILITY_EFFECTS,
+  equipmentSynergies: EQUIPMENT_SYNERGY_DEFINITIONS,
 });
 
 const isRecord = (value) =>
@@ -287,6 +293,8 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
     items = {},
     dropTables = {},
     recipes = {},
+    equipmentAbilities = EQUIPMENT_ABILITY_EFFECTS,
+    equipmentSynergies = EQUIPMENT_SYNERGY_DEFINITIONS,
   } = catalogs ?? {};
   const errors = [];
   const dungeonIds = new Set(Object.keys(dungeons));
@@ -401,6 +409,22 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
 
   for (const [itemId, item] of Object.entries(items)) {
     if (item?.id !== itemId) errors.push(itemId + ": item idと登録キーが一致しません");
+    const abilityId = item?.specialAbility?.id;
+    if (abilityId && !Object.hasOwn(equipmentAbilities, abilityId)) {
+      errors.push(itemId + ": 特殊能力 " + abilityId + " が未登録です");
+    }
+  }
+
+  for (const [synergyIndex, synergy] of (equipmentSynergies ?? []).entries()) {
+    if (!Array.isArray(synergy.requires) || synergy.requires.length < 2) {
+      errors.push("装備共鳴 " + (synergy.id ?? synergyIndex) + ": 必要能力が2つ以上必要です");
+      continue;
+    }
+    for (const abilityId of synergy.requires) {
+      if (!Object.hasOwn(equipmentAbilities, abilityId)) {
+        errors.push("装備共鳴 " + (synergy.id ?? synergyIndex) + ": 特殊能力 " + abilityId + " が未登録です");
+      }
+    }
   }
 
   for (const [itemId, recipe] of Object.entries(recipes)) {
