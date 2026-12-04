@@ -5,6 +5,7 @@ import { getMaterialAcquisitionInfo } from "./dungeon-content.js";
 function equipmentPower(item) {
   if (!item) return 0;
   return (item.attackBonus ?? 0) * 2 +
+    (item.magicBonus ?? 0) * 2 +
     (item.defenseBonus ?? 0) * 1.5 +
     (item.maxHpBonus ?? 0) * 0.15;
 }
@@ -12,6 +13,7 @@ function equipmentPower(item) {
 function effectLabel(item) {
   const effects = [];
   if (item.attackBonus) effects.push("攻撃力 +" + item.attackBonus);
+  if (item.magicBonus) effects.push("魔力 +" + item.magicBonus);
   if (item.defenseBonus) effects.push("防御力 +" + item.defenseBonus);
   if (item.maxHpBonus) effects.push("最大HP +" + item.maxHpBonus);
   return effects.join(" · ") || "能力を補強";
