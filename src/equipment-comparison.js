@@ -4,6 +4,7 @@
  */
 const COMPARISON_STATS = Object.freeze([
   Object.freeze({ key: "attackBonus", label: "攻撃力" }),
+  Object.freeze({ key: "magicBonus", label: "魔力" }),
   Object.freeze({ key: "defenseBonus", label: "防御力" }),
   Object.freeze({ key: "maxHpBonus", label: "最大HP" }),
 ]);
