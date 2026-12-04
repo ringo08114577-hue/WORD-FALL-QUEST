@@ -85,6 +85,17 @@ encounterPlan: Object.freeze({
 - 難易度別攻撃倍率（1/1.5/2.2/3.2/4.8/7）は `src/word-difficulty.js` にあります。技の威力倍率と掛け合わせ、敵の軽減を適用します。
 - スキルレベルはゲーム本体のセーブ状態に保存され、街とバトル画面で共通して利用します。
 
+## 7段階・5ビルドの装備構成
+
+装備の段階とビルド分類は `src/equipment-progression.js` で管理します。
+- 全体は7段階。各段階に武器・盾・防具・アクセサリーをそれぞれ3種類ずつ用意します（最終的に合計84種類）。
+- 各装備には `equipmentTier` と `equipmentBuilds` を設定します。
+- ビルドIDは `attack`（攻撃・会心）、`magic`（魔法・属性）、`sustain`（回復・持久）、`defense`（防御・反撃）、`combo`（コンボ・連続正解）です。
+- 新しい装備を追加したら `EQUIPMENT_STAGE_CATALOG` にIDを登録し、各装備部位が3種類になっているか検証します。
+
+現在は第1段階の12種類を登録済みです。第2〜第7段階は、素材の入手先と周回量を決めながら順番に追加します。
+第1段階の「旅人の軽鎧」は魔力+10を持たせ、初期の革鎧とは違う魔法寄りの選択肢にしています。
+
 ## 拡張型ダンジョン・装備システム
 
 新しいダンジョンは、階層数を全体共通の上限に合わせる必要はありません。\n\n追加時は次のカタログを同じIDでつなぎます。\n\n1. `src/data/dungeons.js`：ダンジョン本体、`floorCount`、敵編成方式、階層報酬、制覇報酬。\n2. `src/data/enemies.js`：敵本体と `encounter.dungeonIds`・出現階層・出現率。\n3. `src/data/items.js`：敵が落とす素材と作成する装備。\n4. `src/data/enemy-drops.js`：敵IDごとの素材ドロップ。\n5. `src/data/crafting-recipes.js`：装備IDごとの必要素材・ゴールド。

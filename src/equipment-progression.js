@@ -1,0 +1,71 @@
+/**
+ * Seven-stage equipment progression and the five supported build directions.
+ * Add three item IDs for every slot when a new tier is introduced.
+ */
+import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./items.js";
+
+export const EQUIPMENT_STAGE_COUNT = 7;
+
+export const EQUIPMENT_BUILD_DEFINITIONS = Object.freeze({
+  attack: Object.freeze({ id: "attack", name: "攻撃・会心型", description: "攻撃力や会心性能を伸ばして大ダメージを狙う。" }),
+  magic: Object.freeze({ id: "magic", name: "魔法・属性型", description: "魔力や属性攻撃を伸ばして弱点を突く。" }),
+  sustain: Object.freeze({ id: "sustain", name: "回復・持久型", description: "回復や最大HPを活かして長く戦う。" }),
+  defense: Object.freeze({ id: "defense", name: "防御・反撃型", description: "被ダメージを抑え、反撃の機会を作る。" }),
+  combo: Object.freeze({ id: "combo", name: "コンボ・連続正解型", description: "正解を重ねて攻撃を伸ばす。" }),
+});
+
+export const EQUIPMENT_STAGE_CATALOG = Object.freeze({
+  1: Object.freeze({
+    weapon: Object.freeze(["traveler-short-sword", "apprentice-staff", "orc-fang-blade"]),
+    shield: Object.freeze(["traveler-round-shield", "slime-buckler", "grandvel-shield"]),
+    armor: Object.freeze(["traveler-light-armor", "bat-cloak", "moss-guardian-armor"]),
+    accessory: Object.freeze(["traveler-charm", "copper-charm", "woodland-mana-charm"]),
+  }),
+});
+
+export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
+  const errors = [];
+  const seenItems = new Set();
+  const buildIds = new Set(Object.keys(EQUIPMENT_BUILD_DEFINITIONS));
+
+  for (const [stageText, slots] of Object.entries(EQUIPMENT_STAGE_CATALOG)) {
+    const stage = Number(stageText);
+    const coveredBuilds = new Set();
+
+    for (const slot of EQUIPMENT_SLOTS) {
+      const itemIds = slots?.[slot];
+      if (!Array.isArray(itemIds) || itemIds.length !== 3) {
+        errors.push("第" + stage + "段階の" + slot + "は3種類必要です。");
+        continue;
+      }
+
+      for (const itemId of itemIds) {
+        if (seenItems.has(itemId)) errors.push("装備IDが重複しています: " + itemId);
+        seenItems.add(itemId);
+
+        const item = items?.[itemId];
+        if (!item) {
+          errors.push("装備定義がありません: " + itemId);
+          continue;
+        }
+        if (item.slot !== slot) errors.push(itemId + "の装備枠が一致しません。");
+        if (item.equipmentTier !== stage) errors.push(itemId + "のequipmentTierが一致しません。");
+
+        if (!Array.isArray(item.equipmentBuilds) || item.equipmentBuilds.length === 0) {
+          errors.push(itemId + "にequipmentBuildsがありません。");
+        } else {
+          for (const buildId of item.equipmentBuilds) {
+            if (!buildIds.has(buildId)) errors.push(itemId + "のビルドIDが不明です: " + buildId);
+            else coveredBuilds.add(buildId);
+          }
+        }
+      }
+    }
+
+    for (const buildId of buildIds) {
+      if (!coveredBuilds.has(buildId)) errors.push("第" + stage + "段階に" + buildId + "型の装備がありません。");
+    }
+  }
+
+  return Object.freeze({ valid: errors.length === 0, errors: Object.freeze(errors) });
+}

@@ -130,4 +130,9 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "worldtree-heart": 24, "worldtree-soul": 5 }),
     gold: 30000,
   }),
+  "woodland-mana-charm": Object.freeze({
+    itemId: "woodland-mana-charm",
+    materials: Object.freeze({ "plain-slime-magic-core": 1, "bat-silk": 2, "goblin-cloth": 3 }),
+    gold: 100,
+  }),
 });

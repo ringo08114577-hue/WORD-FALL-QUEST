@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  EQUIPMENT_BUILD_DEFINITIONS,
+  EQUIPMENT_STAGE_CATALOG,
+  EQUIPMENT_STAGE_COUNT,
+  validateEquipmentStageCatalog,
+} from "./equipment-progression.js";
+
+test("装備進行は7段階で、第1段階に各部位3種類ずつ登録されている", () => {
+  assert.equal(EQUIPMENT_STAGE_COUNT, 7);
+  const tier = EQUIPMENT_STAGE_CATALOG[1];
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
+    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
+  );
+  assert.equal(Object.values(tier).flat().length, 12);
+});
+
+test("第1段階の装備ID・部位・5ビルドの割り当てがすべて有効", () => {
+  const result = validateEquipmentStageCatalog();
+  assert.equal(result.valid, true, result.errors.join("\n"));
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(
+    Object.keys(EQUIPMENT_BUILD_DEFINITIONS).sort(),
+    ["attack", "combo", "defense", "magic", "sustain"],
+  );
+});
