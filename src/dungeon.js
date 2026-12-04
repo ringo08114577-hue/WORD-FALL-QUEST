@@ -11,13 +11,22 @@ import { getDungeonFloorReward } from "./game-config.js";
 import { DEFAULT_DUNGEON_ID, DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 
 export const CURRENT_ENCOUNTER_SET_VERSION = 5;
-export const MAX_DUNGEON_FLOORS = 15;
+// Compatibility export: derive this from registered dungeons instead of
+// using a hard-coded global limit for dungeon progression.
+export const MAX_DUNGEON_FLOORS = Math.max(
+  0,
+  ...Object.values(DUNGEON_DEFINITIONS).map((dungeon) => dungeon.floorCount ?? 0),
+);
 
 const dungeonIds = Object.keys(DUNGEON_DEFINITIONS);
 const isRecord = (value) => Boolean(value && typeof value === "object" && !Array.isArray(value));
 
 function getFloorCount(dungeonId) {
-  return DUNGEON_DEFINITIONS[dungeonId]?.floorCount ?? MAX_DUNGEON_FLOORS;
+  const floorCount = DUNGEON_DEFINITIONS[dungeonId]?.floorCount;
+  if (!Number.isSafeInteger(floorCount) || floorCount < 1) {
+    throw new Error("ダンジョンのfloorCountが正しく設定されていません: " + dungeonId);
+  }
+  return floorCount;
 }
 
 function initialUnlockedFloors() {
