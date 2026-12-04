@@ -135,4 +135,40 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "plain-slime-magic-core": 1, "bat-silk": 2, "goblin-cloth": 3 }),
     gold: 100,
   }),
+
+  "ice-arcana-staff": Object.freeze({
+    itemId: "ice-arcana-staff", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-crystal": 10, "frozen-ore": 5, "ice-dragon-scale": 2 }),
+    gold: 1800,
+  }),
+  "frostwolf-shield": Object.freeze({
+    itemId: "frostwolf-shield", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-wolf-fang": 12, "ice-wolf-fur": 8, "frozen-ore": 4 }),
+    gold: 1000,
+  }),
+  "crystal-ward-shield": Object.freeze({
+    itemId: "crystal-ward-shield", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-crystal": 12, "frozen-ore": 8, "ice-dragon-scale": 2 }),
+    gold: 1400,
+  }),
+  "ice-dragon-aegis": Object.freeze({
+    itemId: "ice-dragon-aegis", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-dragon-scale": 12, "ice-dragon-heart": 2, "ice-wolf-fur": 15 }),
+    gold: 3000,
+  }),
+  "snowveil-robe": Object.freeze({
+    itemId: "snowveil-robe", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-dragon-scale": 8, "ice-dragon-heart": 1, "ice-crystal": 16 }),
+    gold: 2300,
+  }),
+  "wolfstep-mantle": Object.freeze({
+    itemId: "wolfstep-mantle", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-wolf-fur": 20, "ice-wolf-fang": 16, "frozen-ore": 8 }),
+    gold: 1500,
+  }),
+  "snowmelt-pendant": Object.freeze({
+    itemId: "snowmelt-pendant", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-crystal": 16, "frozen-ore": 10, "ice-dragon-heart": 1 }),
+    gold: 1900,
+  }),
 });

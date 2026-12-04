@@ -16,6 +16,11 @@ export const EQUIPMENT_ABILITY_EFFECTS = Object.freeze({
   "root-tortoise": Object.freeze({ damageReduction: 0.22, lowHpDamageReduction: 0.08 }),
   "spirit-guardian": Object.freeze({ damageBonus: 0.10, healBonus: 0.15 }),
   "forest-dragon": Object.freeze({ damageBonus: 0.15, windDamageBonus: 0.25 }),
+  "ice-arcana": Object.freeze({ elementalDamageBonus: 0.12, weaknessDamageBonus: 0.10 }),
+  "frost-guard": Object.freeze({ damageReduction: 0.08 }),
+  "glacier-counter": Object.freeze({ counterChance: 0.12, counterDamageRatio: 0.55 }),
+  "snow-mend": Object.freeze({ healBonus: 0.15, wordHealRatio: 0.012 }),
+  wolfstep: Object.freeze({ wordStreakDamagePerWord: 0.025, wordStreakMaxBonus: 0.20 }),
   "forest-overlord": Object.freeze({ wordStreakDamagePerWord: 0.05, wordStreakMaxBonus: 0.40 }),
   "worldtree-guardian": Object.freeze({
     damageReduction: 0.15, healBonus: 0.25, wordHealRatio: 0.05,
