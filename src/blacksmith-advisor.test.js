@@ -63,3 +63,20 @@ test("街以外では鍛冶をすすめず、装備の作成も行わない", ()
   assert.equal(advice.status, "unavailable");
   assert.match(advice.greeting, /街に戻って/);
 });
+
+test("魔力装備も強化候補として評価し、魔力上昇を表示する", () => {
+  const advice = getBlacksmithAdvice(emptyContext({
+    inventory: {
+      gold: 100,
+      items: {
+        "plain-slime-magic-core": 1,
+        "bat-silk": 2,
+        "goblin-cloth": 3,
+      },
+      equipment: {},
+    },
+  }));
+  assert.equal(advice.status, "ready");
+  assert.equal(advice.itemName, "森雫の魔力飾り");
+  assert.match(advice.detail, /魔力 \+24/);
+});
