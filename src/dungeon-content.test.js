@@ -105,6 +105,7 @@ test("新しい30階層ダンジョンも共通データ形式だけで登録で
       },
       "sky-sword": {
         id: "sky-sword", name: "天空の剣", type: "weapon", slot: "weapon",
+        specialAbility: { id: "sky-hunt", name: "天空狩り" },
       },
     },
     dropTables: {
@@ -112,6 +113,10 @@ test("新しい30階層ダンジョンも共通データ形式だけで登録で
       "sky-warden": [{ itemId: "sky-feather", chance: 1 }],
       "sky-king": [{ itemId: "sky-core", chance: 1 }],
     },
+    equipmentAbilities: {
+      "sky-hunt": { damageBonus: 0.12 },
+    },
+    equipmentSynergies: [],
     recipes: {
       "sky-sword": {
         itemId: "sky-sword",
