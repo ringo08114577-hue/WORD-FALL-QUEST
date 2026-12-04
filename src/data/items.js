@@ -20,6 +20,8 @@ export const ITEM_DEFINITIONS = Object.freeze({
     attackBonus: 10, startingQuantity: 1, description: "攻撃力が10上がる。",
   }),
   "apprentice-staff": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["magic"]),
     id: "apprentice-staff", name: "見習いの杖", type: "weapon", slot: "weapon",
     magicBonus: 15, shopPrice: 70,
     description: "魔力が15上がる。魔法スキルの威力を高める杖。",
@@ -37,6 +39,8 @@ export const ITEM_DEFINITIONS = Object.freeze({
     defenseBonus: 15, maxHpBonus: 120, shopPrice: 65, description: "防御力が15、最大HPが120上がる。",
   }),
   "copper-charm": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["attack","defense"]),
     id: "copper-charm", name: "銅のお守り", type: "accessory", slot: "accessory",
     attackBonus: 10, defenseBonus: 10, maxHpBonus: 60, shopPrice: 90,
     description: "攻撃力と防御力が10、最大HPが60上がる。",
@@ -44,18 +48,26 @@ export const ITEM_DEFINITIONS = Object.freeze({
   // Easy-to-craft starter-tier equipment. These are intentionally weaker than
   // the later dungeon and boss-material equipment.
   "traveler-short-sword": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["combo"]),
     id: "traveler-short-sword", name: "旅人の短剣", type: "weapon", slot: "weapon",
     attackBonus: 16, description: "攻撃力が16上がる。序盤の冒険に向いた扱いやすい短剣。",
   }),
   "traveler-round-shield": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["sustain"]),
     id: "traveler-round-shield", name: "旅人の小盾", type: "shield", slot: "shield",
     defenseBonus: 13, maxHpBonus: 40, description: "防御力が13、最大HPが40上がる。軽くて扱いやすい小盾。",
   }),
   "traveler-light-armor": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["magic","sustain"]),
     id: "traveler-light-armor", name: "旅人の軽鎧", type: "armor", slot: "armor",
-    defenseBonus: 12, maxHpBonus: 80, description: "防御力が12、最大HPが80上がる。素材を抑えた軽い鎧。",
+    defenseBonus: 12, magicBonus: 10, maxHpBonus: 80, description: "防御力が12、魔力が10、最大HPが80上がる。魔法を使う冒険者向けの軽鎧。",
   }),
   "traveler-charm": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["attack","magic","sustain","defense","combo"]),
     id: "traveler-charm", name: "旅人のお守り", type: "accessory", slot: "accessory",
     attackBonus: 6, magicBonus: 6, defenseBonus: 6, maxHpBonus: 40,
     description: "攻撃力・魔力・防御力が6、最大HPが40上がる。冒険者向けのお守り。",
@@ -339,18 +351,26 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "ヴォルグリフからまれに手に入る、雷の力を宿した結晶。",
   }),
   "slime-buckler": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["defense"]),
     id: "slime-buckler", name: "スライムバックラー", type: "shield", slot: "shield",
     defenseBonus: 16, description: "スライムゼリーを固めて作った軽い盾。防御力が16上がる。",
   }),
   "bat-cloak": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["combo","sustain"]),
     id: "bat-cloak", name: "コウモリマント", type: "armor", slot: "armor",
     defenseBonus: 20, maxHpBonus: 100, description: "コウモリの素材で作った軽いマント。防御力が20、最大HPが100上がる。",
   }),
   "orc-fang-blade": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["attack"]),
     id: "orc-fang-blade", name: "オークファング", type: "weapon", slot: "weapon",
     attackBonus: 35, description: "オークの牙を加工した大剣。攻撃力が35上がる。",
   }),
   "moss-guardian-armor": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["defense","sustain"]),
     id: "moss-guardian-armor", name: "苔守りの鎧", type: "armor", slot: "armor",
     defenseBonus: 35, maxHpBonus: 180,
     elementalResistance: Object.freeze({ earth: 0.15 }),
@@ -389,6 +409,8 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "アルセリアからまれに手に入る、世界樹の生命力が結晶化した希少素材。",
   }),
   "grandvel-shield": Object.freeze({
+    equipmentTier: 1,
+    equipmentBuilds: Object.freeze(["defense","sustain"]),
     id: "grandvel-shield", name: "グランヴェルの守護盾", type: "shield", slot: "shield",
     defenseBonus: 28, maxHpBonus: 70, equipmentRank: 1,
     specialAbility: Object.freeze({ id: "grandvel", name: "大地の守護", description: "受けるダメージを14%軽減。HP40%以下ではさらに10%軽減。" }),
@@ -476,5 +498,12 @@ export const ITEM_DEFINITIONS = Object.freeze({
     elementalResistance: Object.freeze({ earth: 0.20, wind: 0.10 }),
     specialAbility: Object.freeze({ id: "worldtree-guardian", name: "世界樹の力", description: "受けるダメージを15%軽減し、回復効果+25%。単語完成時に最大HPの5%回復。HP40%以下ではさらに25%軽減。" }),
     description: "世界樹の心核と精魂だけで作られた、森域最終級の装飾品。",
+  }),
+  "woodland-mana-charm": Object.freeze({
+    id: "woodland-mana-charm", name: "森雫の魔力飾り", type: "accessory", slot: "accessory",
+    equipmentTier: 1, equipmentBuilds: Object.freeze(["magic"]),
+    magicBonus: 24, defenseBonus: 4, maxHpBonus: 40,
+    elementalResistance: Object.freeze({ earth: 0.05 }),
+    description: "森の魔力を閉じ込めた飾り。魔力が24、防御力が4、最大HPが40上がり、土属性ダメージを5%軽減する。",
   }),
 });
