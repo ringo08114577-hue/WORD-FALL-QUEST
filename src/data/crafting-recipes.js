@@ -1,5 +1,25 @@
 /** Recipes for equipment forged from monster materials. */
 export const CRAFTING_RECIPES = Object.freeze({
+  "traveler-short-sword": Object.freeze({
+    itemId: "traveler-short-sword",
+    materials: Object.freeze({ "goblin-fang": 2, "goblin-cloth": 2 }),
+    gold: 40,
+  }),
+  "traveler-round-shield": Object.freeze({
+    itemId: "traveler-round-shield",
+    materials: Object.freeze({ "slime-gel": 3, "bat-wing": 1 }),
+    gold: 35,
+  }),
+  "traveler-light-armor": Object.freeze({
+    itemId: "traveler-light-armor",
+    materials: Object.freeze({ "bat-wing": 3, "goblin-cloth": 2 }),
+    gold: 40,
+  }),
+  "traveler-charm": Object.freeze({
+    itemId: "traveler-charm",
+    materials: Object.freeze({ "slime-gel": 2, "green-slime-moss-mucus": 1 }),
+    gold: 35,
+  }),
   "slime-buckler": Object.freeze({
     itemId: "slime-buckler",
     materials: Object.freeze({ "slime-gel": 5 }),
