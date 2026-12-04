@@ -244,6 +244,39 @@ export function getEquipmentAcquisitionInfo(
 }
 
 /**
+ * Resolve where a material can be farmed from the live dungeon graph.
+ * Shared materials return every matching dungeon and enemy instead of
+ * assuming that one material belongs to exactly one area.
+ */
+export function getMaterialAcquisitionInfo(
+  materialId,
+  index = DUNGEON_CONTENT_INDEX,
+) {
+  const sourcesByDungeon = Object.values(index ?? {})
+    .flatMap((bundle) => bundle.materials
+      .filter((material) => material.id === materialId)
+      .flatMap((material) => material.sources.map((source) => ({
+        dungeonId: bundle.id,
+        dungeonName: bundle.name,
+        enemyId: source.enemyId,
+        enemyName: source.enemyName,
+        chance: source.chance,
+        minQuantity: source.minQuantity,
+        maxQuantity: source.maxQuantity,
+      }))));
+
+  if (sourcesByDungeon.length === 0) return null;
+  return Object.freeze({
+    materialId,
+    dungeonIds: freezeArray([...new Set(sourcesByDungeon.map((source) => source.dungeonId))]),
+    dungeonNames: freezeArray([...new Set(sourcesByDungeon.map((source) => source.dungeonName))]),
+    enemyIds: freezeArray([...new Set(sourcesByDungeon.map((source) => source.enemyId))]),
+    enemyNames: freezeArray([...new Set(sourcesByDungeon.map((source) => source.enemyName))]),
+    sources: freezeArray(sourcesByDungeon),
+  });
+}
+
+/**
  * Validate cross-catalogue references before content is released.
  * Returns human-readable errors; an empty array means the pack is consistent.
  */
