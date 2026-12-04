@@ -41,6 +41,25 @@ export const ITEM_DEFINITIONS = Object.freeze({
     attackBonus: 10, defenseBonus: 10, maxHpBonus: 60, shopPrice: 90,
     description: "攻撃力と防御力が10、最大HPが60上がる。",
   }),
+  // Easy-to-craft starter-tier equipment. These are intentionally weaker than
+  // the later dungeon and boss-material equipment.
+  "traveler-short-sword": Object.freeze({
+    id: "traveler-short-sword", name: "旅人の短剣", type: "weapon", slot: "weapon",
+    attackBonus: 16, description: "攻撃力が16上がる。序盤の冒険に向いた扱いやすい短剣。",
+  }),
+  "traveler-round-shield": Object.freeze({
+    id: "traveler-round-shield", name: "旅人の小盾", type: "shield", slot: "shield",
+    defenseBonus: 13, maxHpBonus: 40, description: "防御力が13、最大HPが40上がる。軽くて扱いやすい小盾。",
+  }),
+  "traveler-light-armor": Object.freeze({
+    id: "traveler-light-armor", name: "旅人の軽鎧", type: "armor", slot: "armor",
+    defenseBonus: 12, maxHpBonus: 80, description: "防御力が12、最大HPが80上がる。素材を抑えた軽い鎧。",
+  }),
+  "traveler-charm": Object.freeze({
+    id: "traveler-charm", name: "旅人のお守り", type: "accessory", slot: "accessory",
+    attackBonus: 6, magicBonus: 6, defenseBonus: 6, maxHpBonus: 40,
+    description: "攻撃力・魔力・防御力が6、最大HPが40上がる。冒険者向けのお守り。",
+  }),
   "forest-dragon-seal": Object.freeze({
     id: "forest-dragon-seal", name: "森域制覇の紋章", type: "material",
     description: "はじまりの森15階を初めて制覇した証。",
