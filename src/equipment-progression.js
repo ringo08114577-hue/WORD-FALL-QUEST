@@ -3,6 +3,7 @@
  * Add three item IDs for every slot when a new tier is introduced.
  */
 import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./items.js";
+import { EQUIPMENT_ABILITY_EFFECTS } from "./data/equipment-abilities.js";
 
 export const EQUIPMENT_STAGE_COUNT = 7;
 
@@ -20,6 +21,12 @@ export const EQUIPMENT_STAGE_CATALOG = Object.freeze({
     shield: Object.freeze(["traveler-round-shield", "slime-buckler", "grandvel-shield"]),
     armor: Object.freeze(["traveler-light-armor", "bat-cloak", "moss-guardian-armor"]),
     accessory: Object.freeze(["traveler-charm", "copper-charm", "woodland-mana-charm"]),
+  }),
+  2: Object.freeze({
+    weapon: Object.freeze(["forest-dragon-sword", "wolf-fang-sword", "ice-arcana-staff"]),
+    shield: Object.freeze(["frostwolf-shield", "crystal-ward-shield", "ice-dragon-aegis"]),
+    armor: Object.freeze(["ice-dragon-armor", "snowveil-robe", "wolfstep-mantle"]),
+    accessory: Object.freeze(["volgrif-charm", "ice-crystal-charm", "snowmelt-pendant"]),
   }),
 });
 
@@ -51,6 +58,9 @@ export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
         if (item.slot !== slot) errors.push(itemId + "の装備枠が一致しません。");
         if (item.equipmentTier !== stage) errors.push(itemId + "のequipmentTierが一致しません。");
 
+        if (item.specialAbility?.id && !Object.hasOwn(EQUIPMENT_ABILITY_EFFECTS, item.specialAbility.id)) {
+          errors.push(itemId + "の特殊能力が未登録です: " + item.specialAbility.id);
+        }
         if (!Array.isArray(item.equipmentBuilds) || item.equipmentBuilds.length === 0) {
           errors.push(itemId + "にequipmentBuildsがありません。");
         } else {
