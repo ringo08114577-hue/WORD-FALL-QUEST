@@ -29,7 +29,7 @@ test("対応する装備を同時に装備すると共鳴効果が発動する",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
   assert.ok(effects.damageReduction >= 0.26);
-  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 5);
+  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 7);
 });
 
 test("全ての数値効果は安全な上限に制限される", () => {
@@ -70,4 +70,24 @@ test("全ての装備共鳴は異なる装備枠の組み合わせで発動で�
     );
     assert.equal(new Set(slots).size, slots.length, synergy.name + " は同じ枠を要求している");
   }
+});
+
+test("第5段階の魔狼と月光聖獣を組み合わせると月影狩猟の共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    weapon: "shadow-wolf-edge",
+    accessory: "moon-stag-talisman",
+  });
+  assert.ok(effects.activeSynergies.includes("月影狩猟の共鳴"));
+  assert.ok(effects.damageMultiplier >= 1.10);
+  assert.ok(effects.criticalRateBonus >= 5);
+});
+
+test("第5段階の古亀と森霊守護者を組み合わせると古森守護の共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    shield: "root-tortoise-wall",
+    armor: "spirit-guardian-armor",
+  });
+  assert.ok(effects.activeSynergies.includes("古森守護の共鳴"));
+  assert.ok(effects.damageReduction >= 0.30);
+  assert.ok(effects.healMultiplier >= 1.25);
 });
