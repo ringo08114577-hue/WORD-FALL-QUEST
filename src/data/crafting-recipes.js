@@ -212,4 +212,60 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "ancient-forest-bark": 32, "guardian-root": 24, "forest-guardian-crystal": 4, "mist-serpent-orb": 4, "thornwood-fragment": 60 }),
     gold: 7000,
   }),
+
+  "overlord-edge": Object.freeze({
+    itemId: "overlord-edge", category: "boss-only",
+    materials: Object.freeze({ "forest-overlord-scale": 32, "forest-overlord-heart": 2, "forest-guardian-crystal": 10, "thornwood-fragment": 90 }),
+    gold: 16000,
+  }),
+  "moonfire-brand": Object.freeze({
+    itemId: "moonfire-brand", category: "mixed",
+    materials: Object.freeze({ "ancient-forest-bark": 45, "guardian-root": 30, "forest-guardian-crystal": 6, "forest-overlord-heart": 1 }),
+    gold: 15000,
+  }),
+  "astral-seed-staff": Object.freeze({
+    itemId: "astral-seed-staff", category: "mixed",
+    materials: Object.freeze({ "spirit-guardian-cloth": 45, "spirit-guardian-emblem": 30, "spirit-guardian-soulstone": 4, "forest-guardian-crystal": 8 }),
+    gold: 18000,
+  }),
+  "overlord-aegis": Object.freeze({
+    itemId: "overlord-aegis", category: "boss-only",
+    materials: Object.freeze({ "forest-overlord-scale": 28, "forest-overlord-heart": 1, "spirit-guardian-emblem": 22, "forest-guardian-crystal": 6 }),
+    gold: 14000,
+  }),
+  "spirit-counter-shield": Object.freeze({
+    itemId: "spirit-counter-shield", category: "mixed",
+    materials: Object.freeze({ "spirit-guardian-cloth": 35, "spirit-guardian-emblem": 28, "spirit-guardian-soulstone": 3, "root-tortoise-core": 4 }),
+    gold: 16500,
+  }),
+  "moonveil-guard": Object.freeze({
+    itemId: "moonveil-guard", category: "mixed",
+    materials: Object.freeze({ "root-tortoise-shell": 45, "root-tortoise-root": 30, "root-tortoise-core": 4, "mist-serpent-orb": 4 }),
+    gold: 17000,
+  }),
+  "worldroot-plate": Object.freeze({
+    itemId: "worldroot-plate", category: "mixed",
+    materials: Object.freeze({ "root-tortoise-shell": 55, "root-tortoise-root": 45, "root-tortoise-core": 5, "forest-overlord-heart": 1 }),
+    gold: 19000,
+  }),
+  "spirit-cadence-robe": Object.freeze({
+    itemId: "spirit-cadence-robe", category: "mixed",
+    materials: Object.freeze({ "spirit-guardian-cloth": 45, "spirit-guardian-emblem": 40, "spirit-guardian-soulstone": 5, "forest-guardian-crystal": 10 }),
+    gold: 20000,
+  }),
+  "overlord-core-pendant": Object.freeze({
+    itemId: "overlord-core-pendant", category: "boss-only",
+    materials: Object.freeze({ "forest-overlord-scale": 35, "forest-overlord-heart": 2, "ancient-forest-bark": 40, "guardian-root": 35 }),
+    gold: 19000,
+  }),
+  "spirit-guardian-sigil": Object.freeze({
+    itemId: "spirit-guardian-sigil", category: "mixed",
+    materials: Object.freeze({ "spirit-guardian-cloth": 40, "spirit-guardian-emblem": 35, "spirit-guardian-soulstone": 4, "forest-guardian-crystal": 14 }),
+    gold: 19000,
+  }),
+  "endless-combo-ring": Object.freeze({
+    itemId: "endless-combo-ring", category: "mixed",
+    materials: Object.freeze({ "ancient-forest-bark": 50, "guardian-root": 40, "forest-guardian-crystal": 8, "forest-overlord-heart": 1 }),
+    gold: 18000,
+  }),
 });
