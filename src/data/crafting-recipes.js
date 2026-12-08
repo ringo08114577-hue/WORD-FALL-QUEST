@@ -171,4 +171,45 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "ice-crystal": 16, "frozen-ore": 10, "ice-dragon-heart": 1 }),
     gold: 1900,
   }),
+
+  "thornfang-greatblade": Object.freeze({
+    itemId: "thornfang-greatblade", category: "deep-forest",
+    materials: Object.freeze({ "ancient-forest-bark": 24, "guardian-root": 18, "forest-guardian-crystal": 3, "forest-spider-queen-silkball": 8, "thornwood-fragment": 40 }),
+    gold: 5000,
+  }),
+  "elder-ent-spellstaff": Object.freeze({
+    itemId: "elder-ent-spellstaff", category: "deep-forest",
+    materials: Object.freeze({ "ancient-forest-bark": 24, "forest-guardian-crystal": 5, "crystal-mantis-prism": 5, "mist-serpent-vapor-sac": 20, "forest-spirit-crystal": 50 }),
+    gold: 6200,
+  }),
+  "crystal-mantis-ward": Object.freeze({
+    itemId: "crystal-mantis-ward", category: "deep-forest",
+    materials: Object.freeze({ "crystal-mantis-shell": 30, "crystal-mantis-sickle": 20, "crystal-mantis-prism": 5, "forest-spirit-crystal": 45 }),
+    gold: 4400,
+  }),
+  "elder-ent-rootwall": Object.freeze({
+    itemId: "elder-ent-rootwall", category: "deep-forest",
+    materials: Object.freeze({ "ancient-forest-bark": 30, "guardian-root": 24, "forest-guardian-crystal": 4, "deep-forest-hide": 45 }),
+    gold: 4800,
+  }),
+  "thornwood-barkplate": Object.freeze({
+    itemId: "thornwood-barkplate", category: "deep-forest",
+    materials: Object.freeze({ "ancient-forest-bark": 35, "guardian-root": 20, "deep-forest-hide": 60, "thornwood-fragment": 50, "forest-guardian-crystal": 3 }),
+    gold: 6200,
+  }),
+  "mistweave-robe": Object.freeze({
+    itemId: "mistweave-robe", category: "deep-forest",
+    materials: Object.freeze({ "mist-serpent-scale": 28, "mist-serpent-vapor-sac": 18, "mist-serpent-orb": 4, "forest-spirit-crystal": 45, "deep-forest-hide": 35 }),
+    gold: 6500,
+  }),
+  "prism-heart-orb": Object.freeze({
+    itemId: "prism-heart-orb", category: "deep-forest",
+    materials: Object.freeze({ "crystal-mantis-shell": 28, "crystal-mantis-sickle": 20, "crystal-mantis-prism": 6, "forest-guardian-crystal": 4 }),
+    gold: 6000,
+  }),
+  "moonroot-talisman": Object.freeze({
+    itemId: "moonroot-talisman", category: "deep-forest",
+    materials: Object.freeze({ "ancient-forest-bark": 32, "guardian-root": 24, "forest-guardian-crystal": 4, "mist-serpent-orb": 4, "thornwood-fragment": 60 }),
+    gold: 7000,
+  }),
 });

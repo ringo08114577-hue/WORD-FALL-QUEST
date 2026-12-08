@@ -26,6 +26,14 @@ export const EQUIPMENT_ABILITY_EFFECTS = Object.freeze({
     damageReduction: 0.15, healBonus: 0.25, wordHealRatio: 0.05,
     lowHpDamageReduction: 0.25,
   }),
+  thornfang: Object.freeze({ damageBonus: 0.14 }),
+  "elder-ent-focus": Object.freeze({ elementalDamageBonus: 0.14, weaknessDamageBonus: 0.10 }),
+  "mantis-ward": Object.freeze({ damageReduction: 0.10 }),
+  "elder-rootwall": Object.freeze({ healBonus: 0.12, wordHealRatio: 0.015 }),
+  "thornwood-plate": Object.freeze({ damageReduction: 0.12, lowHpDamageReduction: 0.05 }),
+  mistweave: Object.freeze({ healBonus: 0.16, wordHealRatio: 0.012 }),
+  "prism-heart": Object.freeze({ elementalDamageBonus: 0.18, weaknessDamageBonus: 0.12 }),
+  moonroot: Object.freeze({ wordStreakDamagePerWord: 0.02, wordStreakMaxBonus: 0.16 }),
 });
 
 export const EQUIPMENT_SYNERGY_DEFINITIONS = Object.freeze([

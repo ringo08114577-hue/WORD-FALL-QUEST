@@ -28,6 +28,12 @@ export const EQUIPMENT_STAGE_CATALOG = Object.freeze({
     armor: Object.freeze(["ice-dragon-armor", "snowveil-robe", "wolfstep-mantle"]),
     accessory: Object.freeze(["volgrif-charm", "ice-crystal-charm", "snowmelt-pendant"]),
   }),
+  3: Object.freeze({
+    weapon: Object.freeze(["crystal-mantis-blade", "thornfang-greatblade", "elder-ent-spellstaff"]),
+    shield: Object.freeze(["thorn-queen-aegis", "crystal-mantis-ward", "elder-ent-rootwall"]),
+    armor: Object.freeze(["elder-ent-robe", "thornwood-barkplate", "mistweave-robe"]),
+    accessory: Object.freeze(["mist-serpent-charm", "prism-heart-orb", "moonroot-talisman"]),
+  }),
 });
 
 export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
