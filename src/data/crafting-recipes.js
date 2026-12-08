@@ -268,4 +268,45 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "ancient-forest-bark": 50, "guardian-root": 40, "forest-guardian-crystal": 8, "forest-overlord-heart": 1 }),
     gold: 18000,
   }),
+
+  "moonflare-lance": Object.freeze({
+    itemId: "moonflare-lance", category: "high-rank",
+    materials: Object.freeze({ "ancient-forest-bark": 90, "guardian-root": 65, "forest-guardian-crystal": 16, "forest-overlord-scale": 45, "forest-overlord-heart": 3 }),
+    gold: 26000,
+  }),
+  "spirit-star-staff": Object.freeze({
+    itemId: "spirit-star-staff", category: "high-rank",
+    materials: Object.freeze({ "spirit-guardian-cloth": 85, "spirit-guardian-emblem": 60, "spirit-guardian-soulstone": 8, "forest-guardian-crystal": 18, "forest-overlord-heart": 2 }),
+    gold: 28000,
+  }),
+  "shadowfang-aegis": Object.freeze({
+    itemId: "shadowfang-aegis", category: "high-rank",
+    materials: Object.freeze({ "ancient-forest-bark": 100, "guardian-root": 75, "forest-guardian-crystal": 18, "forest-overlord-scale": 50, "forest-overlord-heart": 3 }),
+    gold: 27000,
+  }),
+  "spirit-lumen-buckler": Object.freeze({
+    itemId: "spirit-lumen-buckler", category: "high-rank",
+    materials: Object.freeze({ "spirit-guardian-cloth": 80, "spirit-guardian-emblem": 65, "spirit-guardian-soulstone": 7, "root-tortoise-shell": 55, "root-tortoise-core": 6 }),
+    gold: 27500,
+  }),
+  "worldroot-bastion": Object.freeze({
+    itemId: "worldroot-bastion", category: "high-rank",
+    materials: Object.freeze({ "root-tortoise-shell": 90, "root-tortoise-root": 70, "root-tortoise-core": 10, "spirit-guardian-soulstone": 5, "forest-overlord-heart": 3, "deep-forest-hide": 100 }),
+    gold: 30000,
+  }),
+  "moonlight-shroud": Object.freeze({
+    itemId: "moonlight-shroud", category: "high-rank",
+    materials: Object.freeze({ "ancient-forest-bark": 80, "guardian-root": 60, "forest-guardian-crystal": 18, "spirit-guardian-cloth": 70, "spirit-guardian-soulstone": 6 }),
+    gold: 28500,
+  }),
+  "shadow-hunt-seal": Object.freeze({
+    itemId: "shadow-hunt-seal", category: "high-rank",
+    materials: Object.freeze({ "forest-overlord-scale": 65, "forest-overlord-heart": 4, "ancient-forest-bark": 100, "guardian-root": 80, "forest-guardian-crystal": 20 }),
+    gold: 29000,
+  }),
+  "spirit-crest-diadem": Object.freeze({
+    itemId: "spirit-crest-diadem", category: "high-rank",
+    materials: Object.freeze({ "spirit-guardian-cloth": 95, "spirit-guardian-emblem": 75, "spirit-guardian-soulstone": 9, "forest-guardian-crystal": 22, "root-tortoise-core": 6 }),
+    gold: 30000,
+  }),
 });
