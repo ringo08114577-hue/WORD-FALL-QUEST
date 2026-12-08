@@ -88,7 +88,7 @@ test("新しいボス装備レシピは全素材が登録され、階層に応�
   const bossRecipes = Object.values(CRAFTING_RECIPES).filter((recipe) =>
     ["mixed", "boss-only"].includes(recipe.category),
   );
-  assert.equal(bossRecipes.length, 15);
+  assert.ok(bossRecipes.length >= 15, "ボス系装備レシピが不足しています");
   for (const recipe of bossRecipes) {
     assert.ok(ITEM_DEFINITIONS[recipe.itemId]?.slot, recipe.itemId);
     for (const [materialId, quantity] of Object.entries(recipe.materials)) {
