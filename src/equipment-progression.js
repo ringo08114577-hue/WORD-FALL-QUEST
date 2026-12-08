@@ -34,6 +34,12 @@ export const EQUIPMENT_STAGE_CATALOG = Object.freeze({
     armor: Object.freeze(["elder-ent-robe", "thornwood-barkplate", "mistweave-robe"]),
     accessory: Object.freeze(["mist-serpent-charm", "prism-heart-orb", "moonroot-talisman"]),
   }),
+  4: Object.freeze({
+    weapon: Object.freeze(["overlord-edge", "moonfire-brand", "astral-seed-staff"]),
+    shield: Object.freeze(["overlord-aegis", "spirit-counter-shield", "moonveil-guard"]),
+    armor: Object.freeze(["forest-overlord-armor", "worldroot-plate", "spirit-cadence-robe"]),
+    accessory: Object.freeze(["overlord-core-pendant", "spirit-guardian-sigil", "endless-combo-ring"]),
+  }),
 });
 
 export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
