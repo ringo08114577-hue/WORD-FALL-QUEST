@@ -102,23 +102,23 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "moon-stag-talisman": Object.freeze({
     itemId: "moon-stag-talisman", category: "mixed",
-    materials: Object.freeze({ "ancient-forest-bark": 28, "guardian-root": 18, "forest-guardian-crystal": 3, "deep-forest-hide": 50, "thornwood-fragment": 30 }),
-    gold: 6000,
+    materials: Object.freeze({ "ancient-forest-bark": 70, "guardian-root": 50, "forest-guardian-crystal": 12, "deep-forest-hide": 120, "thornwood-fragment": 80, "forest-overlord-scale": 20, "forest-overlord-heart": 2 }),
+    gold: 22000,
   }),
   "shadow-wolf-edge": Object.freeze({
     itemId: "shadow-wolf-edge", category: "mixed",
-    materials: Object.freeze({ "ancient-forest-bark": 28, "guardian-root": 18, "forest-guardian-crystal": 3, "deep-forest-hide": 60, "thornwood-fragment": 40 }),
-    gold: 8000,
+    materials: Object.freeze({ "ancient-forest-bark": 80, "guardian-root": 55, "forest-guardian-crystal": 15, "deep-forest-hide": 140, "thornwood-fragment": 90, "forest-overlord-scale": 35, "forest-overlord-heart": 3 }),
+    gold: 24000,
   }),
   "root-tortoise-wall": Object.freeze({
     itemId: "root-tortoise-wall", category: "mixed",
-    materials: Object.freeze({ "root-tortoise-shell": 30, "root-tortoise-root": 20, "root-tortoise-core": 3, "deep-forest-hide": 70, "moss-stone": 50 }),
-    gold: 9000,
+    materials: Object.freeze({ "root-tortoise-shell": 70, "root-tortoise-root": 55, "root-tortoise-core": 10, "deep-forest-hide": 120, "moss-stone": 100, "forest-overlord-scale": 30, "forest-overlord-heart": 2 }),
+    gold: 26000,
   }),
   "spirit-guardian-armor": Object.freeze({
     itemId: "spirit-guardian-armor", category: "mixed",
-    materials: Object.freeze({ "spirit-guardian-cloth": 30, "spirit-guardian-emblem": 22, "spirit-guardian-soulstone": 3, "forest-guardian-crystal": 50, "deep-forest-hide": 70 }),
-    gold: 12000,
+    materials: Object.freeze({ "spirit-guardian-cloth": 70, "spirit-guardian-emblem": 55, "spirit-guardian-soulstone": 10, "forest-guardian-crystal": 50, "deep-forest-hide": 140, "forest-overlord-heart": 3 }),
+    gold: 28000,
   }),
   "forest-overlord-armor": Object.freeze({
     itemId: "forest-overlord-armor", category: "boss-only",
