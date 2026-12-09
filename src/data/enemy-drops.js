@@ -41,7 +41,7 @@ export const ENEMY_DROP_TABLES = Object.freeze({
   ]),
   "forest-spider": Object.freeze([
     drop("forest-spider-leg", 0.60, 1, 2),
-    drop("forest-spider-thread", 0.30),
+    drop("forest-spider-thread", 0.6, 1, 2),
     drop("forest-spider-queen-silkball", 0.2, 1, 2),
   ]),
   orc: Object.freeze([
@@ -80,72 +80,72 @@ export const ENEMY_DROP_TABLES = Object.freeze({
   ]),
   "leaf-wolf": Object.freeze([
     drop("deep-forest-hide", 0.60, 1, 2),
-    drop("thornwood-fragment", 0.30),
+    drop("thornwood-fragment", 0.5, 1, 2),
     drop("forest-spirit-crystal", 0.2, 1, 2),
   ]),
   "thorn-boar": Object.freeze([
     drop("deep-forest-hide", 0.60, 1, 2),
-    drop("thornwood-fragment", 0.30),
+    drop("thornwood-fragment", 0.5, 1, 2),
     drop("forest-spirit-crystal", 0.2, 1, 2),
   ]),
   "amber-scorpion": Object.freeze([
     drop("deep-forest-hide", 0.60, 1, 2),
-    drop("thornwood-fragment", 0.30),
+    drop("thornwood-fragment", 0.5, 1, 2),
     drop("forest-spirit-crystal", 0.2, 1, 2),
   ]),
   "glow-fairy": Object.freeze([
     drop("deep-forest-hide", 0.60, 1, 2),
-    drop("thornwood-fragment", 0.30),
+    drop("thornwood-fragment", 0.5, 1, 2),
     drop("forest-spirit-crystal", 0.2, 1, 2),
   ]),
   "emerald-lizard": Object.freeze([
     drop("deep-forest-hide", 0.60, 1, 2),
-    drop("thornwood-fragment", 0.30),
+    drop("thornwood-fragment", 0.5, 1, 2),
     drop("forest-spirit-crystal", 0.2, 1, 2),
   ]),
   "black-panther": Object.freeze([
     drop("deep-forest-hide", 0.60, 1, 2),
-    drop("thornwood-fragment", 0.30),
+    drop("thornwood-fragment", 0.5, 1, 2),
     drop("forest-spirit-crystal", 0.2, 1, 2),
   ]),
   "elder-ent": Object.freeze([
     drop("ancient-forest-bark", 0.60),
-    drop("guardian-root", 0.30),
+    drop("guardian-root", 0.6, 1, 2),
     drop("forest-guardian-crystal", 0.2, 1, 2),
   ]),
   "thorn-queen": Object.freeze([
     drop("ancient-forest-bark", 0.60),
-    drop("guardian-root", 0.30),
+    drop("guardian-root", 0.6, 1, 2),
     drop("forest-guardian-crystal", 0.2, 1, 2),
   ]),
   "moon-stag": Object.freeze([
     drop("ancient-forest-bark", 0.60),
-    drop("guardian-root", 0.30),
+    drop("guardian-root", 0.6, 1, 2),
     drop("forest-guardian-crystal", 0.2, 1, 2),
   ]),
   "shadow-wolf": Object.freeze([
     drop("ancient-forest-bark", 0.60),
-    drop("guardian-root", 0.30),
+    drop("guardian-root", 0.6, 1, 2),
     drop("forest-guardian-crystal", 0.2, 1, 2),
   ]),
   "crystal-mantis": Object.freeze([
     drop("crystal-mantis-shell", 0.60),
-    drop("crystal-mantis-sickle", 0.30),
+    drop("crystal-mantis-sickle", 0.6, 1, 2),
     drop("crystal-mantis-prism", 0.2, 1, 2),
   ]),
   "mist-serpent": Object.freeze([
     drop("mist-serpent-scale", 0.60),
-    drop("mist-serpent-vapor-sac", 0.30),
+    drop("mist-serpent-vapor-sac", 0.6, 1, 2),
     drop("mist-serpent-orb", 0.2, 1, 2),
   ]),
   "root-tortoise": Object.freeze([
     drop("root-tortoise-shell", 0.60),
-    drop("root-tortoise-root", 0.30),
+    drop("root-tortoise-root", 0.6, 1, 2),
     drop("root-tortoise-core", 0.2, 1, 2),
   ]),
   "spirit-guardian": Object.freeze([
     drop("spirit-guardian-cloth", 0.60),
-    drop("spirit-guardian-emblem", 0.30),
+    drop("spirit-guardian-emblem", 0.6, 1, 2),
     drop("spirit-guardian-soulstone", 0.2, 1, 2),
   ]),
   "forest-overlord": Object.freeze([
