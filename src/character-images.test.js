@@ -54,7 +54,7 @@ test("既存・追加キャラクターの専用画像パスが登録されて�
     "spirit-guardian", "crystal-mantis", "mist-serpent", "forest-dragon",
     "shadow-wolf", "glow-fairy",
   ]) {
-    assert.equal(getCharacterImagePath(id), "assets/art/character-enemy-atlas.webp");
+    assert.equal(getCharacterImagePath(id), "assets/art/character-enemy-atlas.jpg");
     assert.ok(Number.isInteger(getCharacterImageFrame(id)));
   }
   assert.deepEqual(
@@ -114,7 +114,7 @@ test("専用画像をGitHub Pagesのサブパス基準で読み込む", () => {
     baseUrl: "https://example.com/WORD-FALL-QUEST/battle.html",
   });
   assert.equal(image.src, "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=");
-  assert.equal(image.style.backgroundImage, 'url("https://example.com/WORD-FALL-QUEST/assets/art/character-enemy-atlas.webp")');
+  assert.equal(image.style.backgroundImage, 'url("https://example.com/WORD-FALL-QUEST/assets/art/character-enemy-atlas.jpg")');
   assert.equal(image.style.backgroundSize, "500% 400%");
   assert.equal(image.style.backgroundPosition, "0% 33.33333333333333%");
   assert.equal(image.alt, "グリーンスライムの画像");
