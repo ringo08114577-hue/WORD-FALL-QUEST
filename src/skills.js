@@ -281,6 +281,28 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     damageBonusPerCritical: levelValue(effect.damageBonusPerCriticalByLevel, index),
     maxDamageBonus: effect.maxDamageBonus ?? 1,
   };
+  else if (effect.type === "elemental-magic") result = {
+    type: "elemental-magic", element: effect.element, energyCost: effect.energyCost,
+    damageMultiplier: levelValue(effect.damageMultiplierByLevel, index, 1),
+    hitCount: effect.hitCount ?? 1,
+    burnRatio: levelValue(effect.burnRatioByLevel, index), burnTurns: effect.burnTurns ?? 0,
+    criticalChance: levelValue(effect.criticalChanceByLevel, index),
+    criticalMultiplier: levelValue(effect.criticalMultiplierByLevel, index, 2),
+    enemyDefenseDownRatio: levelValue(effect.enemyDefenseDownRatioByLevel, index),
+    enemyDefenseDownHits: effect.enemyDefenseDownHits ?? 0,
+  };
+  else if (effect.type === "elemental-heal") result = {
+    type: "elemental-heal", element: effect.element, energyCost: effect.energyCost,
+    hpRatio: levelValue(effect.hpRatioByLevel, index),
+  };
+  else if (effect.type === "elemental-ward") result = {
+    type: "elemental-ward", element: effect.element, energyCost: effect.energyCost,
+    damageReduction: levelValue(effect.damageReductionByLevel, index), hits: effect.hits,
+  };
+  else if (effect.type === "elemental-passive") result = {
+    type: "elemental-passive", passiveKind: effect.passiveKind,
+    bonus: levelValue(effect.bonusByLevel, index),
+  };
   else return null;
 
   if (!evolved) return result;
@@ -339,6 +361,16 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     damageBonusPerCritical: Number((result.damageBonusPerCritical + 0.005).toFixed(4)),
     maxDamageBonus: result.maxDamageBonus + 0.1,
   };
+  if (result.type === "elemental-magic") return {
+    ...result,
+    damageMultiplier: Number((result.damageMultiplier * 1.2).toFixed(2)),
+    burnRatio: result.burnRatio > 0 ? Number((result.burnRatio + 0.05).toFixed(2)) : 0,
+    criticalChance: result.criticalChance > 0 ? Math.min(0.6, Number((result.criticalChance + 0.05).toFixed(2))) : 0,
+    criticalMultiplier: result.criticalChance > 0 ? Number((result.criticalMultiplier + 0.2).toFixed(2)) : result.criticalMultiplier,
+  };
+  if (result.type === "elemental-heal") return { ...result, hpRatio: Math.min(0.6, Number((result.hpRatio + 0.1).toFixed(2))) };
+  if (result.type === "elemental-ward") return { ...result, damageReduction: Math.min(0.6, Number((result.damageReduction + 0.05).toFixed(2))) };
+  if (result.type === "elemental-passive") return { ...result, bonus: Number((result.bonus + 0.05).toFixed(2)) };
   return result;
 }
 export function getSkillEffectLabel(effect) {
@@ -373,6 +405,13 @@ export function getSkillEffectLabel(effect) {
   if (effect.type === "shadow-floor-critical-passive") return "会心1回につき攻撃力 +" +
     Math.round(effect.damageBonusPerCritical * 100) + "%（最大 +" +
     Math.round(effect.maxDamageBonus * 100) + "%）";
+  if (effect.type === "elemental-magic") return "元素エネルギー -" + effect.energyCost + " · 魔力 ×" + effect.damageMultiplier +
+    " · " + ({ fire: "炎", water: "水", wind: "風", earth: "土", thunder: "雷" }[effect.element] ?? "元素") + "属性" +
+    (effect.hitCount > 1 ? " · " + effect.hitCount + "連撃" : "") +
+    (effect.burnRatio > 0 ? " · 燃焼" : "") + (effect.criticalChance > 0 ? " · 会心" : "");
+  if (effect.type === "elemental-heal") return "元素エネルギー -" + effect.energyCost + " · HP +" + Math.round(effect.hpRatio * 100) + "%";
+  if (effect.type === "elemental-ward") return "元素エネルギー -" + effect.energyCost + " · 被ダメージ -" + Math.round(effect.damageReduction * 100) + "%（" + effect.hits + "回）";
+  if (effect.type === "elemental-passive") return "パッシブ · " + ({ burn: "燃焼強化", heal: "回復強化", "multi-hit": "多段攻撃強化", ward: "防御強化", critical: "会心ダメージ強化" }[effect.passiveKind] ?? "元素強化") + " +" + Math.round(effect.bonus * 100) + "%";
   return "効果あり";
 }
 
@@ -433,6 +472,20 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
       return "オーバーHPの上限が最大HPの " + value(effect.capMultiplier) + "倍になる。";
     case "regen-drain-boost":
       return "ドレイン攻撃のHP吸収率 +" + Math.round(effect.drainRatioBonus * 100) + "%。";
+    case "elemental-magic": {
+      const element = { fire: "炎", water: "水", wind: "風", earth: "土", thunder: "雷" }[effect.element] ?? "元素";
+      return element + "属性。魔力 ×" + value(effect.damageMultiplier) + "の魔法攻撃。元素エネルギー -" + effect.energyCost +
+        (effect.hitCount > 1 ? "・" + effect.hitCount + "連撃" : "") +
+        (effect.burnRatio > 0 ? "・燃焼 " + effect.burnTurns + "回" : "") +
+        (effect.criticalChance > 0 ? "・会心率 " + Math.round(effect.criticalChance * 100) + "%" : "") +
+        (effect.enemyDefenseDownRatio > 0 ? "・敵被ダメージ +" + Math.round(effect.enemyDefenseDownRatio * 100) + "%" : "") + "。";
+    }
+    case "elemental-heal":
+      return "元素エネルギーを " + effect.energyCost + " 消費し、最大HPの " + Math.round(effect.hpRatio * 100) + "%を回復。";
+    case "elemental-ward":
+      return "元素エネルギーを " + effect.energyCost + " 消費し、次の敵の攻撃 " + effect.hits + " 回のダメージを " + Math.round(effect.damageReduction * 100) + "%軽減。";
+    case "elemental-passive":
+      return "常時効果。対応する元素効果を +" + Math.round(effect.bonus * 100) + "%。";
     case "heal":
       return "HPを「" + effect.amount + "」と「最大HPの " +
         Math.round(effect.hpRatio * 100) + "%」のうち、高い方だけ回復。";
@@ -474,9 +527,9 @@ export function createInitialSkillLevels() {
 }
 export function isValidSkillLevels(levels) {
   if (!levels || typeof levels !== "object" || Array.isArray(levels)) return false;
-  const ids = Object.keys(SKILL_DEFINITIONS);
-  if (Object.keys(levels).length !== ids.length) return false;
-  return ids.every((id) => Number.isInteger(levels[id]) && levels[id] >= 1 && levels[id] <= (SKILL_DEFINITIONS[id].maxLevel ?? 5));
+  return Object.entries(levels).every(([id, level]) =>
+    Object.hasOwn(SKILL_DEFINITIONS, id) && Number.isInteger(level) &&
+    level >= 1 && level <= (SKILL_DEFINITIONS[id].maxLevel ?? 5));
 }
 export function normalizeSkillLevels(levels) {
   const source = levels && typeof levels === "object" && !Array.isArray(levels) ? levels : {};

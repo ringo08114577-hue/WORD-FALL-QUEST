@@ -10,6 +10,7 @@ import {
   createInitialShadowState, getShadowCriticalRate,
   registerShadowWordComplete,
 } from "./shadow.js";
+import { createInitialElementalState } from "./elemental-energy.js";
 
 function createTestStore(options = {}) {
   return createGameStore({ playerMaxHp: 3, playerAttackPower: 1, ...options });
@@ -56,7 +57,6 @@ test("各キャラクターの専用技は、そのキャラクターでのみ�
     ["gou-swordsman", "gou-slash"],
     ["regen-knight", "regen-drain-slash"],
     ["shadow-blade", "shadow-basic"],
-    ["elemental-mage", "elemental-basic"],
   ];
   for (const [characterId, skillId] of classes) {
     const store = createTestStore();
@@ -1213,3 +1213,127 @@ test("ヴェルナの盾は確率で敵へ反撃する", () => {
   assert.equal(result.extraActions[0].type, GAME_ACTION.DAMAGE_ENEMY);
   assert.equal(result.extraActions[0].amount, 105);
 });
+
+test("元素術師は正解難易度に応じて共通ゲージを得て、弱点攻撃でさらに5獲得する", () => {
+  const store = createTestStore({ playerMaxHp: 100, playerAttackPower: 1, playerMagicPower: 20 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["elemental-basic", null, null, null, "elemental-flame-remnant"],
+    characterId: "elemental-mage",
+  });
+  store.dispatch({
+    type: GAME_ACTION.START_BATTLE,
+    enemy: { ...testSlime, maxHp: 100, elementalWeakness: "fire" },
+  });
+  const result = resolveCombatEvent(store.getState(), {
+    type: "word-complete", skillId: "elemental-basic",
+    characterId: "elemental-mage", wordDifficulty: 3,
+    elementalState: createInitialElementalState(),
+  }, { random: () => 0.99 });
+
+  assert.equal(result.ignored, false);
+  assert.equal(result.damage, 42);
+  assert.equal(result.elementalState.energy, 7);
+  assert.match(result.message, /元素エネルギー -10/);
+  assert.match(result.message, /弱点ボーナス \+5/);
+});
+
+test("元素エネルギーが足りないと魔法は発動せず、正解分のゲージだけ貯まる", () => {
+  const store = createTestStore({ playerMagicPower: 20 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["elemental-basic", null, null, null, "elemental-flame-remnant"],
+    characterId: "elemental-mage",
+  });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100 } });
+  const result = resolveCombatEvent(store.getState(), {
+    type: "word-complete", skillId: "elemental-basic",
+    characterId: "elemental-mage", wordDifficulty: 1,
+    elementalState: createInitialElementalState(),
+  });
+
+  assert.equal(result.ignored, false);
+  assert.equal(result.action, null);
+  assert.equal(result.elementalState.energy, 5);
+  assert.match(result.message, /元素エネルギーが不足/);
+  assert.equal(store.getState().enemy.hp, 100);
+});
+
+test("風刃は元素エネルギーを消費して3回分の魔法ダメージを与える", () => {
+  const store = createTestStore({ playerMagicPower: 10 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["elemental-wind-blade", null, null, null, "elemental-wind-acceleration"],
+    characterId: "elemental-mage",
+  });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100 } });
+  const result = resolveCombatEvent(store.getState(), {
+    type: "word-complete", skillId: "elemental-wind-blade",
+    characterId: "elemental-mage", wordDifficulty: 3,
+    elementalState: createInitialElementalState(),
+  });
+
+  assert.equal(result.damage, 21);
+  assert.equal(result.elementalState.energy, 2);
+  assert.match(result.message, /風属性/);
+});
+
+test("火属性の燃焼は敵の次の攻撃タイミングで追加ダメージを与える", () => {
+  const store = createTestStore({ playerMaxHp: 100, playerMagicPower: 10 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["elemental-fire-ring", null, null, null, "elemental-flame-remnant"],
+    characterId: "elemental-mage",
+  });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100, attackPower: 1 } });
+  let elementalState = { ...createInitialElementalState(), energy: 30 };
+  const combat = createCombatController(store, {
+    getCharacterId: () => "elemental-mage",
+    getElementalState: () => elementalState,
+    setElementalState: (nextState) => { elementalState = nextState; },
+    random: () => 0.99,
+  });
+  const cast = combat.handle({
+    eventId: "element-fire-cast", type: "word-complete",
+    skillId: "elemental-fire-ring", wordDifficulty: 1,
+  });
+  assert.equal(cast.ignored, false);
+  assert.equal(elementalState.burnTurns, 2);
+  assert.ok(elementalState.burnDamage > 0);
+  const enemyHpAfterCast = store.getState().enemy.hp;
+
+  const nextTurn = combat.handle({
+    eventId: "element-fire-burn-tick", type: "timed-attack",
+  });
+  assert.equal(nextTurn.ignored, false);
+  assert.equal(store.getState().enemy.hp, enemyHpAfterCast - elementalState.burnDamage);
+  assert.equal(elementalState.burnTurns, 1);
+  assert.equal(store.getState().player.hp, 99);
+});
+
+test("水鏡結界は次の敵攻撃を30%軽減し、回数を消費する", () => {
+  const store = createTestStore({ playerMaxHp: 100, playerMagicPower: 10 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["elemental-water-mirror", null, null, null, "elemental-flame-remnant"],
+    characterId: "elemental-mage",
+  });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100, attackPower: 10 } });
+  let elementalState = { ...createInitialElementalState(), energy: 40 };
+  const combat = createCombatController(store, {
+    getCharacterId: () => "elemental-mage",
+    getElementalState: () => elementalState,
+    setElementalState: (nextState) => { elementalState = nextState; },
+    random: () => 0.99,
+  });
+  combat.handle({
+    eventId: "element-water-ward", type: "word-complete",
+    skillId: "elemental-water-mirror", wordDifficulty: 1,
+  });
+  assert.equal(elementalState.damageReductionHits, 2);
+  const attack = combat.handle({ eventId: "element-water-hit", type: "timed-attack" });
+  assert.equal(attack.damage, 7);
+  assert.equal(store.getState().player.hp, 93);
+  assert.equal(elementalState.damageReductionHits, 1);
+});
+

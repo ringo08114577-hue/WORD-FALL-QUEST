@@ -679,6 +679,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           <div class="progression regen-overhp-label" id="playerOverHpLabel" hidden>オーバーHP 0 / 100</div>
           <div class="progression" id="playerProgression">LV.1 · EXP 0 / 100</div>
           <div class="progression shadow-status" id="shadowStatus" hidden>会心率 5% · 連続正解 0問</div>
+          <div class="progression" id="elementalEnergyStatus" hidden>元素エネルギー 0 / 100</div>
+          <div class="bar" id="elementalEnergyBar" hidden role="progressbar" aria-label="元素エネルギー" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill" id="elementalEnergyFill"></div></div>
         </div>
         <div class="vital enemy-vital" id="enemyVital">
           <div class="enemy-vital-content">
@@ -779,6 +781,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { getEnemyAttackWarningState } from "./src/attack-warning.js";
     import { getElementLabel } from "./src/elements.js";
     import {
+      createInitialElementalState, isValidElementalState, normalizeElementalState,
+    } from "./src/elemental-energy.js";
+    import {
       isValidWeakWordEntries,
       normalizeWeakWordEntries,
       receiveWeakWordCode as receiveWeakWordCodeEntry,
@@ -839,6 +844,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     let goukiState = createInitialGoukiState();
     let regenState = createInitialRegenState();
     let shadowState = createInitialShadowState();
+    let elementalState = createInitialElementalState();
     const combat = createCombatController(store, {
       getCharacterId: () => selectedCharacterId,
       getGoukiState: () => goukiState,
@@ -847,6 +853,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       setRegenState: (nextState) => { regenState = normalizeRegenState(nextState); },
       getShadowState: () => shadowState,
       setShadowState: (nextState) => { shadowState = normalizeShadowState(nextState); },
+      getElementalState: () => elementalState,
+      setElementalState: (nextState) => { elementalState = normalizeElementalState(nextState); },
       getFloorKey: () => dungeon.getProgress().floor,
     });
     const saveController = createSaveController({
@@ -863,6 +871,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         goukiState,
         regenState,
         shadowState,
+        elementalState,
       }),
       validateExtraData: (extra) =>
         Boolean(extra) &&
@@ -884,7 +893,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         (extra.characterSkillLoadouts === undefined || isValidCharacterSkillLoadouts(extra.characterSkillLoadouts)) &&
         (extra.goukiState === undefined || isValidGoukiState(extra.goukiState)) &&
         (extra.regenState === undefined || isValidRegenState(extra.regenState)) &&
-        (extra.shadowState === undefined || isValidShadowState(extra.shadowState)),
+        (extra.shadowState === undefined || isValidShadowState(extra.shadowState)) &&
+        (extra.elementalState === undefined || isValidElementalState(extra.elementalState)),
       restoreExtraData: (extra, context = {}) => {
         wordState = restoreWordBattleState(extra.wordState);
         spawnElapsed = extra.spawnElapsed;
@@ -905,6 +915,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
         shadowState = restoredGoukiRunEnded
           ? createInitialShadowState()
           : normalizeShadowState(extra.shadowState);
+        elementalState = restoredGoukiRunEnded
+          ? createInitialElementalState()
+          : normalizeElementalState(extra.elementalState);
         const restoredSkillId = extra.selectedSkillId;
         const restoredSkillIsUsable = isSkillAvailableForCharacter(restoredSkillId, selectedCharacterId);
         selectedSkillId = restoredSkillIsUsable ? restoredSkillId : null;
@@ -1332,6 +1345,17 @@ html.wfq-booting::before,html.wfq-navigating::before {
         " · DEF " + state.player.defensePower + goukiLabel +
         (activeBuffs.length > 0 ? " · " + activeBuffs.join(" / ") : "");
 
+      const elementalEnergyStatus = $("elementalEnergyStatus");
+      const elementalEnergyBar = $("elementalEnergyBar");
+      const showElementalEnergy = selectedCharacterId === "elemental-mage";
+      elementalEnergyStatus.hidden = !showElementalEnergy;
+      elementalEnergyBar.hidden = !showElementalEnergy;
+      elementalEnergyStatus.textContent = "元素エネルギー " + elementalState.energy + " / 100" +
+        (elementalState.burnTurns > 0 ? " · 燃焼 " + elementalState.burnTurns + "回" : "") +
+        (elementalState.damageReductionHits > 0 ? " · 結界 あと" + elementalState.damageReductionHits + "回" : "") +
+        (elementalState.enemyDefenseDownHits > 0 ? " · 敵弱体 あと" + elementalState.enemyDefenseDownHits + "回" : "");
+      setBar("elementalEnergyBar", "elementalEnergyFill", elementalState.energy, 100);
+
       const shadowStatus = $("shadowStatus");
       shadowStatus.hidden = selectedCharacterId !== "shadow-blade";
       if (selectedCharacterId === "shadow-blade") {
@@ -1637,6 +1661,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       goukiState = createInitialGoukiState();
       regenState = createInitialRegenState();
       shadowState = createInitialShadowState();
+      elementalState = createInitialElementalState();
 
       combat.reset();
       town.returnToTown();
@@ -1665,6 +1690,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
             previousPhase === GAME_PHASE.DEFEAT ||
             (previousPhase === GAME_PHASE.VICTORY && previousProgress.floorCleared))) {
         shadowState = createInitialShadowState();
+      }
+      if (selectedCharacterId === "elemental-mage" &&
+          (previousPhase === GAME_PHASE.TITLE || previousPhase === GAME_PHASE.DEFEAT ||
+            (previousPhase === GAME_PHASE.VICTORY && previousProgress.floorCleared))) {
+        elementalState = createInitialElementalState();
       }
       combat.reset();
       if (previousPhase === GAME_PHASE.DEFEAT) {
@@ -2137,6 +2167,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
             (phaseAfterEvent === GAME_PHASE.DEFEAT ||
               (phaseAfterEvent === GAME_PHASE.VICTORY && progressAfterEvent.floorCleared))) {
           shadowState = createInitialShadowState();
+        }
+        if (selectedCharacterId === "elemental-mage" &&
+            (phaseAfterEvent === GAME_PHASE.DEFEAT ||
+              (phaseAfterEvent === GAME_PHASE.VICTORY && progressAfterEvent.floorCleared))) {
+          elementalState = createInitialElementalState();
         }
 
         if (event.type === "correct" || event.type === "wrong" || event.type === "word-complete") {

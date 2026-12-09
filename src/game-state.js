@@ -5,7 +5,7 @@ import { ENEMY_ABILITY_DEFINITIONS } from "./enemies.js";
 import { GAME_CONFIG } from "./game-config.js";
 import { isElementId } from "./elements.js";
 import {
-  SKILL_DEFINITIONS, createInitialSkillLevels, isValidSkillLevels, getSkillUpgradeCost,
+  SKILL_DEFINITIONS, createInitialSkillLevels, isValidSkillLevels, normalizeSkillLevels, getSkillUpgradeCost,
   createInitialEquippedSkillIds, isValidEquippedSkillIds, SKILL_EQUIP_SLOT_COUNT,
   getSkillEvolutionRecipe, isValidEvolvedSkillIds, getSkillDisplayName,
 } from "./skills.js";
@@ -1154,7 +1154,7 @@ function copySavedGameState(saved) {
   return {
     phase: saved.phase,
     pausedFrom: saved.pausedFrom,
-    skillLevels: { ...saved.skillLevels },
+    skillLevels: normalizeSkillLevels(saved.skillLevels),
     evolvedSkillIds: [...saved.evolvedSkillIds],
     equippedSkillIds: [...saved.equippedSkillIds],
     battleEffects: { ...saved.battleEffects },

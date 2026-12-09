@@ -12,6 +12,10 @@ import { WORD_DIFFICULTY_DEFINITIONS } from "./word-difficulty.js";
 import { ITEM_DEFINITIONS, getEquipmentElementalBonuses, getElementalResistanceMultiplier } from "./items.js";
 import { getEquipmentSpecialEffects } from "./equipment-abilities.js";
 import { getElementLabel, getElementalMatchup } from "./elements.js";
+import {
+  ELEMENTAL_ENERGY_BY_DIFFICULTY, createInitialElementalState, normalizeElementalState,
+  gainElementalEnergy, spendElementalEnergy, clearElementalCombatEffects,
+} from "./elemental-energy.js";
 import { resolveEnemyDrops } from "./enemy-drops.js";
 import {
   createInitialGoukiState, normalizeGoukiState, getGoukiAbilityMultiplier,
@@ -98,6 +102,11 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   if (!gameState.enemy) {
     return { ignored: true, reason: "enemy-missing" };
   }
+  const eventCharacterId = event.characterId ?? null;
+  const isElementalMage = eventCharacterId === "elemental-mage";
+  const elementalStateAtStart = isElementalMage
+    ? normalizeElementalState(event.elementalState)
+    : createInitialElementalState();
   const equipmentEffects = getEquipmentSpecialEffects(gameState.inventory?.equipment, {
     wordStreak: event.equipmentWordStreak ?? 0,
     hp: gameState.player?.hp,
@@ -142,6 +151,27 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       rawAmount * incomingResistanceMultiplier *
       (1 - equipmentEffects.damageReduction) * (1 - lowHpReduction),
     ));
+    let elementalStateAfterEnemyTurn = elementalStateAtStart;
+    let elementalBurnTick = 0;
+    if (isElementalMage && amount > 0 && elementalStateAfterEnemyTurn.damageReductionHits > 0) {
+      amount = Math.max(1, Math.ceil(amount * (1 - elementalStateAfterEnemyTurn.damageReductionRatio)));
+      const remaining = elementalStateAfterEnemyTurn.damageReductionHits - 1;
+      elementalStateAfterEnemyTurn = {
+        ...elementalStateAfterEnemyTurn,
+        damageReductionHits: remaining,
+        damageReductionRatio: remaining > 0 ? elementalStateAfterEnemyTurn.damageReductionRatio : 0,
+      };
+    }
+    if (isElementalMage && elementalStateAfterEnemyTurn.burnTurns > 0 &&
+        elementalStateAfterEnemyTurn.burnDamage > 0) {
+      elementalBurnTick = elementalStateAfterEnemyTurn.burnDamage;
+      const remaining = elementalStateAfterEnemyTurn.burnTurns - 1;
+      elementalStateAfterEnemyTurn = {
+        ...elementalStateAfterEnemyTurn,
+        burnTurns: remaining,
+        burnDamage: remaining > 0 ? elementalStateAfterEnemyTurn.burnDamage : 0,
+      };
+    }
     let evaded = false;
     if (amount > 0 && equipmentEffects.evadeChance > 0 &&
         rollChance(random, equipmentEffects.evadeChance)) {
@@ -153,8 +183,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     const counterDamage = countered
       ? Math.max(1, Math.ceil(enemyPower * equipmentEffects.counterDamageRatio))
       : 0;
-    const activeCharacterId = event.characterId ?? null;
-    const isRegenKnight = activeCharacterId === "regen-knight";
+    const isRegenKnight = eventCharacterId === "regen-knight";
     const regenState = isRegenKnight ? normalizeRegenState(event.regenState) : createInitialRegenState();
     const absorbed = isRegenKnight
       ? absorbRegenOverHp(regenState, amount)
@@ -191,15 +220,20 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     ].filter(Boolean).join(" · ");
     return {
       ignored:false,
-      ...(countered ? { extraActions: [{ type: GAME_ACTION.DAMAGE_ENEMY, amount: counterDamage }] } : {}),
+      ...((countered || elementalBurnTick > 0) ? { extraActions: [
+        ...(countered ? [{ type: GAME_ACTION.DAMAGE_ENEMY, amount: counterDamage }] : []),
+        ...(elementalBurnTick > 0 ? [{ type: GAME_ACTION.DAMAGE_ENEMY, amount: elementalBurnTick, sourceLabel: "燃焼" }] : []),
+      ] } : {}),
       action: damageAction,
+      ...(isElementalMage ? { elementalState: elementalStateAfterEnemyTurn } : {}),
       ...(isRegenKnight ? { regenState: absorbed.state } : {}),
       damageTarget:"player", damage:amount,
       message: amount === 0
         ? gameState.enemy.name + "の攻撃を「鉄壁の構え」で完全に防いだ！ダメージ0。" + incomingElementNote
         : attackMessage + regenNote +
           (hpDamage > 0 ? " HP -" + hpDamage + "。" : " HPへのダメージは0！") +
-          piercingNote + incomingElementNote + (incomingGearNotes ? " [" + incomingGearNotes + "]" : ""),
+          piercingNote + incomingElementNote + (incomingGearNotes ? " [" + incomingGearNotes + "]" : "") +
+          (elementalBurnTick > 0 ? " 燃焼ダメージ +" + elementalBurnTick + "！" : ""),
       tone: hpDamage > 0 ? "bad" : "good",
     };
   }
@@ -238,6 +272,67 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const shadowState = isShadowBlade
     ? normalizeShadowState(event.shadowState)
     : createInitialShadowState();
+  let elementalStateAfterSkill = elementalStateAtStart;
+  let elementalEnergyGained = 0;
+  if (isElementalMage) {
+    const gain = gainElementalEnergy(
+      elementalStateAfterSkill,
+      ELEMENTAL_ENERGY_BY_DIFFICULTY[wordDifficulty] ?? ELEMENTAL_ENERGY_BY_DIFFICULTY[1],
+    );
+    elementalStateAfterSkill = gain.state;
+    elementalEnergyGained = gain.gained;
+  }
+  const elementalPassiveId = isElementalMage
+    ? gameState.equippedSkillIds.find((id) => SKILL_DEFINITIONS[id]?.passive === true &&
+        SKILL_DEFINITIONS[id]?.characterId === "elemental-mage")
+    : null;
+  const elementalPassive = elementalPassiveId
+    ? getSkillEffectForLevel(elementalPassiveId, gameState.skillLevels?.[elementalPassiveId] ?? 1,
+        gameState.evolvedSkillIds?.includes(elementalPassiveId) === true)
+    : null;
+  const elementalGainNote = elementalEnergyGained > 0
+    ? "元素エネルギー +" + elementalEnergyGained + "（" + elementalStateAfterSkill.energy + "/100）。"
+    : "";
+  const elementalCost = isElementalMage && ["elemental-magic", "elemental-heal", "elemental-ward"].includes(skillEffect?.type)
+    ? skillEffect.energyCost : 0;
+  if (isElementalMage && elementalCost > elementalStateAfterSkill.energy) {
+    return {
+      ignored: false, action: null, damageTarget: null,
+      elementalState: elementalStateAfterSkill,
+      message: elementalGainNote + "元素エネルギーが不足！必要 " + elementalCost + " / 現在 " + elementalStateAfterSkill.energy + "。次の正解でエネルギーを貯めよう。",
+      tone: "bad",
+    };
+  }
+  if (isElementalMage && elementalCost > 0) {
+    elementalStateAfterSkill = spendElementalEnergy(elementalStateAfterSkill, elementalCost).state;
+  }
+  if (isElementalMage && skillEffect?.type === "elemental-heal") {
+    const healBonus = elementalPassive?.passiveKind === "heal" ? elementalPassive.bonus : 0;
+    const healAmount = Math.ceil(gameState.player.maxHp * skillEffect.hpRatio * (1 + healBonus));
+    const actualHeal = Math.min(healAmount, gameState.player.maxHp - gameState.player.hp);
+    return {
+      ignored: false, action: { type: GAME_ACTION.HEAL_PLAYER, amount: healAmount, skillId },
+      damageTarget: null, elementalState: elementalStateAfterSkill,
+      message: skillNote + "最大HPの " + Math.round(skillEffect.hpRatio * (1 + healBonus) * 100) + "%を回復！HP +" + actualHeal + "。元素エネルギー -" + elementalCost + "。" + elementalGainNote,
+      tone: "good",
+    };
+  }
+  if (isElementalMage && skillEffect?.type === "elemental-ward") {
+    const earthBonus = skillEffect.element === "earth" && elementalPassive?.passiveKind === "ward"
+      ? elementalPassive.bonus : 0;
+    const reduction = Math.min(0.6, skillEffect.damageReduction + earthBonus);
+    elementalStateAfterSkill = {
+      ...elementalStateAfterSkill,
+      damageReductionRatio: Math.max(elementalStateAfterSkill.damageReductionRatio, reduction),
+      damageReductionHits: Math.max(elementalStateAfterSkill.damageReductionHits, skillEffect.hits),
+    };
+    return {
+      ignored: false, action: null, damageTarget: null,
+      elementalState: elementalStateAfterSkill,
+      message: skillNote + "元素エネルギー -" + elementalCost + "。次の敵の攻撃 " + skillEffect.hits + " 回を " + Math.round(reduction * 100) + "%軽減！" + elementalGainNote,
+      tone: "good",
+    };
+  }
 
   if (isRegenKnight && skillEffect?.type === "regen-overhp-gain") {
     const gained = gainRegenOverHp(regenState, skillEffect.amount, getRegenOverHpCap(gameState));
@@ -427,7 +522,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const activeAttackMultiplier = gameState.battleEffects?.attackUsesRemaining > 0
     ? gameState.battleEffects.attackMultiplier : 1;
   const equipmentElements = getEquipmentElementalBonuses(gameState.inventory?.equipment);
-  const isMagicAttack = skillEffect?.type === "magic";
+  const isMagicAttack = skillEffect?.type === "magic" || skillEffect?.type === "elemental-magic";
   const attackElement = skillEffect?.element ?? skill?.element ??
     (isMagicAttack ? null : equipmentElements.attackElement);
   const goukiMultiplier = isGouSwordsman
@@ -445,6 +540,20 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     : 0;
   const elementalAttackMultiplier = attackElement
     ? (1 + elementalAttackBonus + equipmentElementBonus) * elementalMatchup.multiplier : 1;
+  let elementalDefenseDownMultiplier = 1;
+  if (isElementalMage && elementalStateAfterSkill.enemyDefenseDownHits > 0) {
+    elementalDefenseDownMultiplier += elementalStateAfterSkill.enemyDefenseDownRatio;
+    const remaining = elementalStateAfterSkill.enemyDefenseDownHits - 1;
+    elementalStateAfterSkill = {
+      ...elementalStateAfterSkill,
+      enemyDefenseDownHits: remaining,
+      enemyDefenseDownRatio: remaining > 0 ? elementalStateAfterSkill.enemyDefenseDownRatio : 0,
+    };
+  }
+  const windPassiveBonus = isElementalMage && skillEffect?.element === "wind" &&
+    skillEffect?.hitCount > 1 && elementalPassive?.passiveKind === "multi-hit"
+    ? elementalPassive.bonus : 0;
+  const elementalDamageMultiplier = elementalDefenseDownMultiplier * (1 + windPassiveBonus);
   const baseDamage = Math.ceil(
     offensivePower *
     (skillEffect?.damageMultiplier ?? skill?.damageMultiplier ?? 1) *
@@ -452,12 +561,48 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     equipmentEffects.damageMultiplier *
     elementalAttackMultiplier *
     goukiAttackMultiplier *
-    regenAttackMultiplier,
+    regenAttackMultiplier * elementalDamageMultiplier,
   );
   const guardReduction = breaksBossGuard
     ? (ENEMY_ABILITY_DEFINITIONS.guard?.damageReduction ?? 0) : 0;
   const effectiveDamageReduction = Math.max(0, effects.damageReduction - guardReduction);
   let amount = Math.max(1, baseDamage - effectiveDamageReduction);
+  let elementalCriticalCount = 0;
+  if (isElementalMage && skillEffect?.type === "elemental-magic") {
+    const hitCount = Math.max(1, Math.min(8, skillEffect.hitCount ?? 1));
+    const criticalBonus = elementalPassive?.passiveKind === "critical" ? elementalPassive.bonus : 0;
+    const criticalDamageMultiplier = skillEffect.criticalChance > 0
+      ? skillEffect.criticalMultiplier * (1 + equipmentEffects.criticalDamageBonus + criticalBonus)
+      : 1;
+    amount = 0;
+    for (let hitIndex = 0; hitIndex < hitCount; hitIndex += 1) {
+      const critical = skillEffect.criticalChance > 0 && rollChance(random, skillEffect.criticalChance);
+      if (critical) elementalCriticalCount += 1;
+      const hitDamage = Math.max(1, Math.ceil(baseDamage * (critical ? criticalDamageMultiplier : 1)) - effectiveDamageReduction);
+      amount += hitDamage;
+    }
+    if (skillEffect.burnRatio > 0) {
+      const burnBonus = elementalPassive?.passiveKind === "burn" ? elementalPassive.bonus : 0;
+      const burnRatio = Math.min(0.75, skillEffect.burnRatio + burnBonus);
+      elementalStateAfterSkill = {
+        ...elementalStateAfterSkill,
+        burnDamage: Math.max(elementalStateAfterSkill.burnDamage, Math.ceil(amount * burnRatio)),
+        burnTurns: Math.max(elementalStateAfterSkill.burnTurns, skillEffect.burnTurns),
+      };
+    }
+    if (skillEffect.enemyDefenseDownRatio > 0) {
+      elementalStateAfterSkill = {
+        ...elementalStateAfterSkill,
+        enemyDefenseDownRatio: skillEffect.enemyDefenseDownRatio,
+        enemyDefenseDownHits: skillEffect.enemyDefenseDownHits,
+      };
+    }
+    if (elementalMatchup.label === "弱点") {
+      const weaknessGain = gainElementalEnergy(elementalStateAfterSkill, 5);
+      elementalStateAfterSkill = weaknessGain.state;
+      elementalEnergyGained += weaknessGain.gained;
+    }
+  }
   let shadowAfterAttack = null;
   let shadowCriticalRate = null;
   let shadowHeavyRate = null;
@@ -594,6 +739,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       shadowState: shadowAfterAttack, shadowCriticalRate, shadowHeavyRate, shadowHitResults,
       shadowAttackBonus, shadowHpHealed,
     } : {}),
+    ...(isElementalMage ? { elementalState: elementalStateAfterSkill } : {}),
     action: {
       type: GAME_ACTION.DAMAGE_ENEMY,
       amount,
@@ -605,7 +751,10 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       (activeAttackMultiplier > 1 ? " 攻撃強化が発動！" : "") + abilityNote +
       (goukiNotes ? " [" + goukiNotes + "]" : "") +
       (regenNotes ? " [" + regenNotes + "]" : "") +
-      (shadowNotes ? " [" + shadowNotes + "]" : ""),
+      (shadowNotes ? " [" + shadowNotes + "]" : "") +
+      (isElementalMage ? " [元素エネルギー -" + elementalCost + "・現在 " + elementalStateAfterSkill.energy + "/100" +
+        (elementalMatchup.label === "弱点" ? "・弱点ボーナス +5" : "") +
+        (elementalCriticalCount > 0 ? "・会心 " + elementalCriticalCount + "回" : "") + "] " + elementalGainNote : ""),
     tone:"good",
   };
 }
@@ -623,6 +772,8 @@ export function createCombatController(store, {
   setRegenState = null,
   getShadowState = null,
   setShadowState = null,
+  getElementalState = null,
+  setElementalState = null,
   getFloorKey = null,
 } = {}) {
   if (
@@ -641,12 +792,15 @@ export function createCombatController(store, {
       (setRegenState !== null && typeof setRegenState !== "function") ||
       (getShadowState !== null && typeof getShadowState !== "function") ||
       (setShadowState !== null && typeof setShadowState !== "function") ||
+      (getElementalState !== null && typeof getElementalState !== "function") ||
+      (setElementalState !== null && typeof setElementalState !== "function") ||
       (getFloorKey !== null && typeof getFloorKey !== "function")) {
     throw new TypeError("combat controllerには乱数関数が必要です。");
   }
 
   const processedEventIds = new Set();
   let localShadowState = createInitialShadowState();
+  let localElementalState = createInitialElementalState();
   let equipmentWordStreak = 0;
   let previousFloorKey = null;
 
@@ -689,6 +843,11 @@ export function createCombatController(store, {
         ...(activeCharacterId === "regen-knight" && typeof getRegenState === "function"
           ? { regenState: getRegenState() } : {}),
         ...(activeCharacterId === "shadow-blade" ? { shadowState: nextShadowState } : {}),
+        ...(activeCharacterId === "elemental-mage" ? {
+          elementalState: normalizeElementalState(
+            typeof getElementalState === "function" ? getElementalState() : localElementalState,
+          ),
+        } : {}),
       };
       const resolution = resolveCombatEvent(previousState, combatEvent, { random });
       if (resolution.ignored) return resolution;
@@ -713,6 +872,10 @@ export function createCombatController(store, {
       if (activeCharacterId === "shadow-blade") {
         localShadowState = normalizeShadowState(resolution.shadowState ?? nextShadowState);
         if (typeof setShadowState === "function") setShadowState(localShadowState);
+      }
+      if (activeCharacterId === "elemental-mage") {
+        localElementalState = normalizeElementalState(resolution.elementalState ?? localElementalState);
+        if (typeof setElementalState === "function") setElementalState(localElementalState);
       }
       for (const extraAction of extraActions) {
         store.dispatch(extraAction);
@@ -757,6 +920,10 @@ export function createCombatController(store, {
         if (activeCharacterId === "regen-knight" && typeof setRegenState === "function") {
           setRegenState(createInitialRegenState());
         }
+        if (activeCharacterId === "elemental-mage") {
+          localElementalState = clearElementalCombatEffects(localElementalState);
+          if (typeof setElementalState === "function") setElementalState(localElementalState);
+        }
         const defeatedEnemy = state.enemy;
         experienceGained = defeatedEnemy?.experienceReward ?? 0;
         levelUps = state.player.level - previousState.player.level;
@@ -795,6 +962,10 @@ export function createCombatController(store, {
         if (activeCharacterId === "shadow-blade") {
           localShadowState = createInitialShadowState();
           if (typeof setShadowState === "function") setShadowState(localShadowState);
+        }
+        if (activeCharacterId === "elemental-mage") {
+          localElementalState = createInitialElementalState();
+          if (typeof setElementalState === "function") setElementalState(localElementalState);
         }
         message = "HPがなくなった！冒険失敗……";
         tone = "bad";

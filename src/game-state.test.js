@@ -1092,3 +1092,18 @@ test("古樹の生命を持つ装備は回復行動を25%強化する", () => {
   state = gameReducer(state, { type: GAME_ACTION.HEAL_PLAYER, amount: 20 });
   assert.equal(state.player.hp - beforeHeal, 25);
 });
+
+
+test("元素術師の新スキル追加後も、旧セーブのスキルレベルを補完して読み込める", () => {
+  const legacy = structuredClone(createTestGameState());
+  for (const skillId of Object.keys(legacy.skillLevels)) {
+    if (skillId.startsWith("elemental-") && skillId !== "elemental-basic") {
+      delete legacy.skillLevels[skillId];
+    }
+  }
+  assert.equal(isValidSavedGameState(legacy), true);
+  const store = createGameStore();
+  assert.equal(store.restoreState(legacy), true);
+  assert.equal(store.getState().skillLevels["elemental-heaven-thunder"], 1);
+  assert.equal(store.getState().skillLevels["elemental-basic"], 1);
+});
