@@ -53,7 +53,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     hero: "assets/characters/hero.webp",
     goblin: "assets/enemies/goblin.webp",
     "moss-golem": "assets/enemies/moss-golem.webp",
-    "forest-dragon": "assets/art/character-enemy-atlas.jpg",
+    "forest-dragon": "assets/art/high-detail-character-atlas.webp",
     "ice-wolf": "assets/enemies/ice-wolf.webp",
     "poison-mushroom": "assets/enemies/poison-mushroom.webp",
     "forest-spider": "assets/enemies/forest-spider.webp",
@@ -64,23 +64,26 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     "leaf-wolf": "assets/enemies/leaf-wolf.svg",
     "thorn-boar": "assets/art/character-enemy-atlas.jpg",
     "amber-scorpion": "assets/art/character-enemy-atlas.jpg",
-    "glow-fairy": "assets/art/character-enemy-atlas.jpg",
-    "emerald-lizard": "assets/art/character-enemy-atlas.jpg",
-    "black-panther": "assets/art/character-enemy-atlas.jpg",
-    "elder-ent": "assets/art/character-enemy-atlas.jpg",
-    "thorn-queen": "assets/art/character-enemy-atlas.jpg",
-    "moon-stag": "assets/art/character-enemy-atlas.jpg",
-    "shadow-wolf": "assets/art/character-enemy-atlas.jpg",
-    "crystal-mantis": "assets/art/character-enemy-atlas.jpg",
-    "mist-serpent": "assets/art/character-enemy-atlas.jpg",
-    "root-tortoise": "assets/art/character-enemy-atlas.jpg",
-    "spirit-guardian": "assets/art/character-enemy-atlas.jpg",
+    "glow-fairy": "assets/art/high-detail-character-atlas.webp",
+    "emerald-lizard": "assets/art/high-detail-character-atlas.webp",
+    "black-panther": "assets/art/high-detail-character-atlas.webp",
+    "elder-ent": "assets/art/high-detail-character-atlas.webp",
+    "thorn-queen": "assets/art/high-detail-character-atlas.webp",
+    "moon-stag": "assets/art/high-detail-character-atlas.webp",
+    "shadow-wolf": "assets/art/high-detail-character-atlas.webp",
+    "crystal-mantis": "assets/art/high-detail-character-atlas.webp",
+    "mist-serpent": "assets/art/high-detail-character-atlas.webp",
+    "root-tortoise": "assets/art/high-detail-character-atlas.webp",
+    "spirit-guardian": "assets/art/high-detail-character-atlas.webp",
     "forest-overlord": "assets/enemies/forest-overlord.svg",
-    "worldtree-guardian": "assets/art/character-enemy-atlas.jpg",
+    "worldtree-guardian": "assets/art/high-detail-character-atlas.webp",
     "ice-golem": "assets/enemies/ice-golem.webp",
     "ice-dragon": "assets/enemies/ice-dragon.webp",
   };
   assert.equal(getCharacterImageFrame("thorn-queen"), 3);
+  assert.equal(getCharacterImageFrame("forest-dragon"), 12);
+  assert.equal(getCharacterImagePath("regen-knight"), "assets/art/high-detail-character-atlas.webp");
+  assert.equal(getCharacterImagePath("shadow-blade"), "assets/art/high-detail-character-atlas.webp");
   assert.equal(getCharacterImagePath("elemental-mage"), DEFAULT_CHARACTER_IMAGE);
   for (const [id, image] of Object.entries(addedArtwork)) {
     assert.equal(getCharacterImagePath(id), image);
