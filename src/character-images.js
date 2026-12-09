@@ -6,8 +6,12 @@ export const DEFAULT_CHARACTER_IMAGE = "assets/characters/placeholder.svg";
 
 export const CHARACTER_IMAGE_CATALOG = Object.freeze({
   hero: Object.freeze({ image: "assets/characters/hero.webp" }),
+  "gou-swordsman": Object.freeze({ image: "assets/characters/hero.webp" }),
+  "regen-knight": Object.freeze({ image: "assets/characters/regen-knight.webp" }),
+  "shadow-blade": Object.freeze({ image: "assets/characters/shadow-blade.webp" }),
+  "elemental-mage": Object.freeze({ image: "assets/characters/elemental-mage.webp" }),
   slime: Object.freeze({ image: "assets/enemies/green-slime.webp" }),
-  "plain-slime": Object.freeze({ image: null }),
+  "plain-slime": Object.freeze({ image: "assets/enemies/plain-slime.webp" }),
   "orange-slime": Object.freeze({ image: "assets/enemies/orange-slime.webp" }),
   bat: Object.freeze({ image: "assets/enemies/ghost-bat.webp" }),
   goblin: Object.freeze({ image: "assets/enemies/goblin.webp" }),
