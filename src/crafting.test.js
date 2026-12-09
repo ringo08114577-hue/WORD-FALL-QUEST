@@ -15,7 +15,7 @@ test("必要素材とゴールドを消費して装備を作成し、所持品�
   const store = createGameStore();
   const crafting = createCraftingController(store);
   addMaterials(store, { "slime-gel": 5 });
-  store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 35 });
+  store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 10 });
 
   const result = crafting.craft("slime-buckler");
 
@@ -32,11 +32,11 @@ test("素材不足・ゴールド不足・未知のレシピでは何も消費�
   const store = createGameStore();
   const crafting = createCraftingController(store);
   addMaterials(store, { "slime-gel": 4 });
-  store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 34 });
+  store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 9 });
 
   assert.equal(crafting.craft("slime-buckler").reason, "not-enough-materials");
   assert.equal(store.getState().inventory.items["slime-gel"], 4);
-  assert.equal(store.getState().inventory.gold, 34);
+  assert.equal(store.getState().inventory.gold, 9);
 
   store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId: "slime-gel", quantity: 1 });
   assert.equal(crafting.craft("slime-buckler").reason, "not-enough-gold");
@@ -99,4 +99,14 @@ test("新しいボス装備レシピは全素材が登録され、階層に応�
   assert.equal(CRAFTING_RECIPES["grandvel-shield"].category, "mixed");
   assert.equal(CRAFTING_RECIPES["forest-dragon-sword"].category, "boss-only");
   assert.ok(CRAFTING_RECIPES["worldtree-guardian-charm"].materials["worldtree-heart"] >= 16);
+});
+
+
+test("装備作成費用は従来の約4分の1になり、上位段階も極端な金額にならない", () => {
+  assert.equal(CRAFTING_RECIPES["slime-buckler"].gold, 10);
+  assert.equal(CRAFTING_RECIPES["overlord-edge"].gold, 3125);
+  assert.equal(CRAFTING_RECIPES["moonflare-lance"].gold, 20000);
+  assert.equal(CRAFTING_RECIPES["worldtree-cleaver"].gold, 35000);
+  assert.equal(CRAFTING_RECIPES["origin-core-diadem"].gold, 46000);
+  assert.equal(CRAFTING_RECIPES["eternal-worldtree-armor"].gold, 52000);
 });

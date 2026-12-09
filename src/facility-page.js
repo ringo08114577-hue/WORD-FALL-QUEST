@@ -4,7 +4,7 @@ import { getElementLabel } from "./elements.js";
 import { ITEM_DEFINITIONS, EQUIPMENT_SLOTS } from "./items.js";
 import { createShopController, SHOP_CATALOG } from "./shop.js";
 import { createCraftingController, CRAFTING_RECIPES } from "./crafting.js";
-import { sortCraftingRecipesByEase } from "./crafting-order.js";
+import { sortCraftingRecipesByTier } from "./crafting-order.js";
 import {
   SKILL_DEFINITIONS, SKILL_CATEGORY_LABELS, SKILL_EQUIP_SLOT_COUNT,
   PASSIVE_SKILL_EQUIP_SLOT_COUNT, getSkillsForCharacter, getSkillUpgradeCost,
@@ -72,7 +72,7 @@ function getEquipmentEffectText(item) {
   if (item.magicBonus) effects.push("魔力 +" + item.magicBonus);
   if (item.defenseBonus) effects.push("防御力 +" + item.defenseBonus);
   if (item.maxHpBonus) effects.push("最大HP +" + item.maxHpBonus);
-  if (item.equipmentRank) effects.push("装備ランク " + ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ"][item.equipmentRank]);
+  if (item.equipmentRank) effects.push("装備ランク " + ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"][item.equipmentRank]);
   if (item.specialAbility) {
     effects.push("特殊能力「" + item.specialAbility.name + "」：" + item.specialAbility.description);
   }
@@ -125,10 +125,10 @@ function renderCrafting(state) {
   const recipePanel = node("section", "subpanel");
   recipePanel.append(node("h2", "", CRAFTING_CATEGORY_LABELS[slot] + "のレシピ"));
   const recipeGrid = node("div", "offer-grid");
-  const recipes = sortCraftingRecipesByEase(Object.entries(CRAFTING_RECIPES)
+  const recipes = sortCraftingRecipesByTier(Object.entries(CRAFTING_RECIPES)
     .filter(([itemId]) => ITEM_DEFINITIONS[itemId].slot === slot));
   recipePanel.append(node("p", "muted",
-    "素材の集めやすさ・ドロップ率・必要ゴールドをもとに、作りやすい順で表示しているよ。"));
+    "第1段階から第7段階の順に表示しているよ。段階が上がるほど強力な装備になるよ。"));
   for (const [itemId, recipe] of recipes) {
     const item = ITEM_DEFINITIONS[itemId];
     const materialLines = Object.entries(recipe.materials).map(([materialId, required]) => {
@@ -150,7 +150,10 @@ function renderCrafting(state) {
     const description = item.description + " 効果：" + getEquipmentEffectText(item);
     const recipeType = recipe.category === "boss-only" ? "ボス素材限定" :
       recipe.category === "mixed" ? "雑魚＋ボス素材" : "通常レシピ";
-    const footer = recipeType + " · 必要素材：" + materialLines.join("・") +
+    const tierLabel = Number.isSafeInteger(item.equipmentTier) && item.equipmentTier > 0
+      ? "第" + item.equipmentTier + "段階"
+      : "旧装備";
+    const footer = tierLabel + " · " + recipeType + " · 必要素材：" + materialLines.join("・") +
       " · " + recipe.gold + "G · 所持 " + (state.inventory.items[itemId] ?? 0);
     addCard(recipeGrid, item.name, description, footer, button);
   }

@@ -22,7 +22,7 @@ test("素材がないときは最初に作れる強化装備と必要素材の�
   assert.match(advice.detail, /グリーンスライムのゼリー ×5/);
   assert.match(advice.detail, /グリーンスライムから手に入る/);
   assert.match(advice.detail, /入手先: はじまりの森/);
-  assert.match(advice.meta, /35G/);
+  assert.match(advice.meta, /10G/);
 });
 
 test("素材とゴールドがそろった装備を作成可能としてすすめる", () => {
@@ -37,11 +37,11 @@ test("素材とゴールドがそろった装備を作成可能としてすす�
 
 test("素材がそろっていてもゴールド不足なら作成可能と表示しない", () => {
   const advice = getBlacksmithAdvice(emptyContext({
-    inventory: { gold: 20, items: { "slime-gel": 5 }, equipment: {} },
+    inventory: { gold: 5, items: { "slime-gel": 5 }, equipment: {} },
   }));
   assert.equal(advice.status, "gather");
   assert.match(advice.detail, /素材はそろった/);
-  assert.match(advice.detail, /あと 15G/);
+  assert.match(advice.detail, /あと 5G/);
 });
 
 test("すでに所持している同じ装備を重複してすすめない", () => {

@@ -5,6 +5,7 @@
  */
 import { ENEMY_DROP_TABLES } from "./data/enemy-drops.js";
 import { ENEMY_DEFINITIONS } from "./data/enemies.js";
+import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./items.js";
 
 function expectedDropQuantity(drop) {
   const min = Number.isFinite(drop.minQuantity) ? drop.minQuantity : 1;
@@ -80,6 +81,39 @@ export function sortCraftingRecipesByEase(entries, options = {}) {
     .sort((a, b) =>
       a.score - b.score ||
       a.gold - b.gold ||
+      a.index - b.index
+    )
+    .map(({ entry }) => entry);
+}
+
+
+/**
+ * Sort equipment in progression order. Untiered legacy items appear before
+ * Tier I; within each tier, equipment follows weapon, shield, armor, accessory.
+ * The original order is retained for items in the same tier and slot.
+ */
+export function sortCraftingRecipesByTier(entries, {
+  itemDefinitions = ITEM_DEFINITIONS,
+} = {}) {
+  return entries
+    .map((entry, index) => {
+      const item = itemDefinitions?.[entry[0]];
+      const tier = item
+        ? (Number.isSafeInteger(item.equipmentTier) && item.equipmentTier > 0
+          ? item.equipmentTier
+          : 0)
+        : Number.POSITIVE_INFINITY;
+      const slotIndex = EQUIPMENT_SLOTS.indexOf(item?.slot);
+      return {
+        entry,
+        index,
+        tier,
+        slotIndex: slotIndex === -1 ? Number.POSITIVE_INFINITY : slotIndex,
+      };
+    })
+    .sort((a, b) =>
+      a.tier - b.tier ||
+      a.slotIndex - b.slotIndex ||
       a.index - b.index
     )
     .map(({ entry }) => entry);
