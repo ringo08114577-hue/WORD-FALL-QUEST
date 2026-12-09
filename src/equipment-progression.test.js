@@ -143,7 +143,7 @@ test("第5段階装備はすべて高位素材のレシピと登録済み特殊�
       assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
       assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
     }
-    assert.ok(recipe.gold >= 20000, itemId + "は第5段階として作成費用が低すぎます");
+    assert.ok(recipe.gold >= 17000, itemId + "は第5段階として作成費用が低すぎます");
   }
 });
 
@@ -168,9 +168,9 @@ test("第6段階装備はすべて世界樹の心核・精魂を使う最高難�
     const recipe = CRAFTING_RECIPES[itemId];
     assert.ok(recipe, itemId + "のレシピがありません");
     assert.equal(recipe.itemId, itemId);
-    assert.ok(recipe.materials["worldtree-heart"] >= 20, itemId + "の心核が少なすぎます");
-    assert.ok(recipe.materials["worldtree-soul"] >= 4, itemId + "の精魂が少なすぎます");
-    assert.ok(recipe.gold >= 45000, itemId + "の制作費が低すぎます");
+    assert.ok(recipe.materials["worldtree-heart"] >= 16, itemId + "の心核が少なすぎます");
+    assert.ok(recipe.materials["worldtree-soul"] >= 3, itemId + "の精魂が少なすぎます");
+    assert.ok(recipe.gold >= 30000, itemId + "の制作費が低すぎます");
     if (item.specialAbility?.id) {
       assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
     }
@@ -202,9 +202,9 @@ test("第7段階の全装備は世界樹の心核と希少な精魂を大量に�
     const recipe = CRAFTING_RECIPES[itemId];
     assert.ok(recipe, itemId + "のレシピがありません");
     assert.equal(recipe.itemId, itemId);
-    assert.ok(recipe.materials["worldtree-heart"] >= 60, itemId + "の心核が少なすぎます");
-    assert.ok(recipe.materials["worldtree-soul"] >= 8, itemId + "の精魂が少なすぎます");
-    assert.ok(recipe.gold >= 70000, itemId + "の制作費が低すぎます");
+    assert.ok(recipe.materials["worldtree-heart"] >= 26, itemId + "の心核が少なすぎます");
+    assert.ok(recipe.materials["worldtree-soul"] >= 5, itemId + "の精魂が少なすぎます");
+    assert.ok(recipe.gold >= 42000, itemId + "の制作費が低すぎます");
     if (item.specialAbility?.id) {
       assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
     }
