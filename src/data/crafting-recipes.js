@@ -365,4 +365,65 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "worldtree-heart": 38, "worldtree-soul": 6 }),
     gold: 50000,
   }),
+
+  "origin-worldtree-blade": Object.freeze({
+    itemId: "origin-worldtree-blade", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 72, "worldtree-soul": 9 }),
+    gold: 78000,
+  }),
+  "eternal-canopy-staff": Object.freeze({
+    itemId: "eternal-canopy-staff", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 70, "worldtree-soul": 9 }),
+    gold: 76000,
+  }),
+  "endless-worldtree-glaive": Object.freeze({
+    itemId: "endless-worldtree-glaive", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 74, "worldtree-soul": 9 }),
+    gold: 79000,
+  }),
+  "genesis-root-aegis": Object.freeze({
+    itemId: "genesis-root-aegis", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 68, "worldtree-soul": 8 }),
+    gold: 74000,
+  }),
+  "primordial-counter-shield": Object.freeze({
+    itemId: "primordial-counter-shield", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 66, "worldtree-soul": 8 }),
+    gold: 72000,
+  }),
+  "eternal-leaf-mirror": Object.freeze({
+    itemId: "eternal-leaf-mirror", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 64, "worldtree-soul": 8 }),
+    gold: 70000,
+  }),
+  "eternal-worldtree-armor": Object.freeze({
+    itemId: "eternal-worldtree-armor", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 78, "worldtree-soul": 10 }),
+    gold: 85000,
+  }),
+  "life-blossom-robe": Object.freeze({
+    itemId: "life-blossom-robe", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 74, "worldtree-soul": 9 }),
+    gold: 82000,
+  }),
+  "astral-origin-mail": Object.freeze({
+    itemId: "astral-origin-mail", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 72, "worldtree-soul": 9 }),
+    gold: 80000,
+  }),
+  "origin-core-diadem": Object.freeze({
+    itemId: "origin-core-diadem", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 68, "worldtree-soul": 8 }),
+    gold: 75000,
+  }),
+  "infinite-world-seal": Object.freeze({
+    itemId: "infinite-world-seal", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 70, "worldtree-soul": 9 }),
+    gold: 78000,
+  }),
+  "primordial-worldtree-sigil": Object.freeze({
+    itemId: "primordial-worldtree-sigil", category: "worldtree-apex",
+    materials: Object.freeze({ "worldtree-heart": 76, "worldtree-soul": 10 }),
+    gold: 83000,
+  }),
 });
