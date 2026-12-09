@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { ENEMY_DEFINITIONS } from "./data/enemies.js";
 import { ITEM_DEFINITIONS } from "./data/items.js";
 import { ENEMY_DROP_TABLES } from "./data/enemy-drops.js";
-import { resolveEnemyDrops } from "./enemy-drops.js";
+import { resolveEnemyDrops, resolveChestMaterialDrops } from "./enemy-drops.js";
 
 test("すべての敵に個別の有効な素材ドロップテーブルが登録されている", () => {
   assert.deepEqual(Object.keys(ENEMY_DROP_TABLES).sort(), Object.keys(ENEMY_DEFINITIONS).sort());
@@ -175,4 +175,21 @@ test("装備素材の副素材も集めやすくなり、1〜2個ドロップす
     assert.equal(entry.chance, 0.50);
     assert.equal(entry.maxQuantity, 2);
   }
+});
+
+
+test("宝箱は最後の敵の素材を通常ドロップ率の60%で追加抽選する", () => {
+  assert.deepEqual(resolveChestMaterialDrops("grandvel", () => 0), [
+    { itemId: "grandvel-giant-horn", quantity: 1 },
+    { itemId: "grandvel-guardian-fur", quantity: 1 },
+    { itemId: "grandvel-deep-green-crystal", quantity: 1 },
+  ]);
+  assert.deepEqual(resolveChestMaterialDrops("grandvel", () => 0.99), []);
+  assert.deepEqual(resolveChestMaterialDrops("forest-dragon", () => 0.59), [
+    { itemId: "forest-dragon-scale", quantity: 1 },
+  ]);
+  assert.deepEqual(resolveChestMaterialDrops("forest-dragon", () => 0.61), []);
+  assert.deepEqual(resolveChestMaterialDrops("unknown-enemy", () => 0), []);
+  assert.throws(() => resolveChestMaterialDrops("slime", null), TypeError);
+  assert.throws(() => resolveChestMaterialDrops("slime", () => 1), RangeError);
 });
