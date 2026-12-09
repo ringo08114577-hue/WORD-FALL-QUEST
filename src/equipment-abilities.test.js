@@ -29,7 +29,7 @@ test("対応する装備を同時に装備すると共鳴効果が発動する",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
   assert.ok(effects.damageReduction >= 0.26);
-  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 10);
+  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 13);
 });
 
 test("全ての数値効果は安全な上限に制限される", () => {
@@ -66,6 +66,12 @@ test("全ての装備共鳴は異なる装備枠の組み合わせで発動で�
     "worldtree-oracle": "worldtree-oracle-staff",
     "worldtree-aegis": "worldtree-aegis",
     "eternal-root-mail": "eternal-root-mail",
+    "origin-worldtree-blade": "origin-worldtree-blade",
+    "genesis-root-aegis": "genesis-root-aegis",
+    "life-blossom-robe": "life-blossom-robe",
+    "origin-core-diadem": "origin-core-diadem",
+    "endless-worldtree-glaive": "endless-worldtree-glaive",
+    "infinite-world-seal": "infinite-world-seal",
   };
   for (const synergy of EQUIPMENT_BUILD_SYNERGIES) {
     const slots = synergy.requires.map((abilityId) =>
@@ -123,4 +129,33 @@ test("第6段階の神樹鎧と核飾りで永劫森羅の共鳴が発動する"
   assert.ok(effects.activeSynergies.includes("永劫森羅の共鳴"));
   assert.ok(effects.damageReduction >= 0.43);
   assert.ok(effects.healMultiplier >= 1.37);
+});
+
+test("第7段階の神剣と創世盾で世界樹創世の共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    weapon: "origin-worldtree-blade",
+    shield: "genesis-root-aegis",
+  });
+  assert.ok(effects.activeSynergies.includes("世界樹創世の共鳴"));
+  assert.ok(effects.damageMultiplier >= 1.34);
+  assert.ok(effects.damageReduction >= 0.29);
+});
+
+test("第7段階の生命法衣と原初冠飾りで永遠生命の共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    armor: "life-blossom-robe",
+    accessory: "origin-core-diadem",
+  });
+  assert.ok(effects.activeSynergies.includes("永遠生命の共鳴"));
+  assert.ok(effects.healMultiplier >= 1.39);
+  assert.ok(effects.wordHealRatio >= 0.06);
+});
+
+test("第7段階の雷嵐刃と無限連環印で無限雷嵐の共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    weapon: "endless-worldtree-glaive",
+    accessory: "infinite-world-seal",
+  }, { wordStreak: 8 });
+  assert.ok(effects.activeSynergies.includes("無限雷嵐の共鳴"));
+  assert.ok(effects.damageMultiplier >= 1.80);
 });
