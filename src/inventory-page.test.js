@@ -33,3 +33,11 @@ test("その他一覧は1列のコンパクトなタップ行で表示する", (
   assert.match(theme, /\.other-item-row\s*\{[\s\S]*?min-height:45px/);
   assert.match(theme, /\.other-item-actions\s*\{[\s\S]*?flex-wrap:wrap/);
 });
+
+
+test("装備タブは鍛冶屋と同じ作りやすさ順で表示する", () => {
+  const script = read("./inventory-page.js");
+  assert.match(script, /sortCraftingRecipesByEase/);
+  assert.match(script, /activeCategory === "weapon"/);
+  assert.match(script, /CRAFTING_RECIPES\[item\.itemId\] \?\? null/);
+});
