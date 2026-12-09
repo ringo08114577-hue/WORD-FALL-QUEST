@@ -17,6 +17,7 @@ import {
   gainElementalEnergy, spendElementalEnergy, clearElementalCombatEffects,
 } from "./elemental-energy.js";
 import { resolveEnemyDrops } from "./enemy-drops.js";
+import { getEnemyGoldReward } from "./game-config.js";
 import {
   createInitialGoukiState, normalizeGoukiState, getGoukiAbilityMultiplier,
   gainGouki, setNextGoukiGainMultiplier, spendGouki, spendAllGouki,
@@ -911,6 +912,7 @@ export function createCombatController(store, {
       let message = resolution.message;
       let tone = resolution.tone;
       let experienceGained = 0;
+      let goldGained = 0;
       let levelUps = 0;
       let drops = [];
       if (
@@ -939,9 +941,17 @@ export function createCombatController(store, {
             sourceLabel: defeatedEnemy.name + "のドロップ",
           });
         }
+        goldGained = getEnemyGoldReward(defeatedEnemy);
+        if (goldGained > 0) {
+          store.dispatch({
+            type: GAME_ACTION.ADD_GOLD,
+            amount: goldGained,
+            sourceLabel: defeatedEnemy.name + "の討伐報酬",
+          });
+        }
         state = store.getState();
-        message =
-          defeatedEnemy.name + "を倒した！ EXP +" + experienceGained + "！";
+        message = defeatedEnemy.name + "を倒した！ EXP +" + experienceGained +
+          "！ ゴールド +" + goldGained + "G！";
         if (levelUps > 0) {
           message += " レベルアップ！ LV." + state.player.level + "になった！";
         }
@@ -974,6 +984,7 @@ export function createCombatController(store, {
       return {
         ...resolution,
         experienceGained,
+        goldGained,
         levelUps,
         drops,
         message,
