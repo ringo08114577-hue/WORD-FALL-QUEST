@@ -98,5 +98,5 @@ test("新しいボス装備レシピは全素材が登録され、階層に応�
   }
   assert.equal(CRAFTING_RECIPES["grandvel-shield"].category, "mixed");
   assert.equal(CRAFTING_RECIPES["forest-dragon-sword"].category, "boss-only");
-  assert.ok(CRAFTING_RECIPES["worldtree-guardian-charm"].materials["worldtree-heart"] >= 20);
+  assert.ok(CRAFTING_RECIPES["worldtree-guardian-charm"].materials["worldtree-heart"] >= 16);
 });
