@@ -59,7 +59,7 @@ test("既存・追加キャラクターの専用画像パスが登録されて�
 
   assert.equal(getCharacterImagePath("ice-wolf"), "assets/enemies/ice-wolf.webp");
   for (const id of [
-    "gou-swordsman", "regen-knight", "shadow-blade", "elemental-mage",
+    "gou-swordsman", "regen-knight", "shadow-blade", "thorn-queen",
     "slime", "emerald-lizard", "black-panther", "elder-ent", "moon-stag",
     "amber-scorpion", "thorn-boar", "worldtree-guardian", "root-tortoise",
     "spirit-guardian", "crystal-mantis", "mist-serpent", "forest-dragon",
@@ -69,7 +69,7 @@ test("既存・追加キャラクターの専用画像パスが登録されて�
     assert.ok(Number.isInteger(getCharacterImageFrame(id)));
   }
   assert.deepEqual(
-    ["gou-swordsman", "regen-knight", "shadow-blade", "elemental-mage"].map(getCharacterImageFrame),
+    ["gou-swordsman", "regen-knight", "shadow-blade", "thorn-queen"].map(getCharacterImageFrame),
     [0, 1, 2, 3],
   );
   assert.deepEqual(
@@ -79,6 +79,9 @@ test("既存・追加キャラクターの専用画像パスが登録されて�
       "shadow-wolf", "glow-fairy"].map(getCharacterImageFrame),
     Array.from({ length: 15 }, (_, index) => index + 4),
   );
+  assert.equal(getCharacterImagePath("elemental-mage"), DEFAULT_CHARACTER_IMAGE);
+  assert.equal(getCharacterImageFrame("elemental-mage"), null);
+  assert.equal(getCharacterImageFrame("thorn-queen"), 3);
   assert.equal(getCharacterImageFrame("forest-dragon"), 16);
   assert.equal(getCharacterImagePath("goblin"), "assets/enemies/goblin.webp");
   assert.equal(getCharacterImagePath("moss-golem"), "assets/enemies/moss-golem.webp");

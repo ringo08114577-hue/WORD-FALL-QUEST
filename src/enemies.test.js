@@ -7,7 +7,7 @@ import {
   isValidFloorEncounterIds,
 } from "./enemies.js";
 import {
-  CHARACTER_IMAGE_CATALOG, DEFAULT_CHARACTER_IMAGE, getCharacterImagePath,
+  CHARACTER_IMAGE_CATALOG, DEFAULT_CHARACTER_IMAGE, getCharacterImagePath, getCharacterImageFrame,
 } from "./character-images.js";
 
 test("森の通常敵14体・中ボス12体・大ボス3体がキャラクターカタログに登録されている", () => {
@@ -68,7 +68,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     "emerald-lizard": "assets/art/character-enemy-atlas.jpg",
     "black-panther": "assets/art/character-enemy-atlas.jpg",
     "elder-ent": "assets/art/character-enemy-atlas.jpg",
-    "thorn-queen": "assets/enemies/thorn-queen.svg",
+    "thorn-queen": "assets/art/character-enemy-atlas.jpg",
     "moon-stag": "assets/art/character-enemy-atlas.jpg",
     "shadow-wolf": "assets/art/character-enemy-atlas.jpg",
     "crystal-mantis": "assets/art/character-enemy-atlas.jpg",
@@ -80,6 +80,8 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     "ice-golem": "assets/enemies/ice-golem.webp",
     "ice-dragon": "assets/enemies/ice-dragon.webp",
   };
+  assert.equal(getCharacterImageFrame("thorn-queen"), 3);
+  assert.equal(getCharacterImagePath("elemental-mage"), DEFAULT_CHARACTER_IMAGE);
   for (const [id, image] of Object.entries(addedArtwork)) {
     assert.equal(getCharacterImagePath(id), image);
     if (id !== "hero") assert.equal(getEnemyImagePath(createEnemy(id)), image);
@@ -92,7 +94,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 18);
+  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 17);
   for (const [id, definition] of imageEntries.filter(([, item]) => !Number.isInteger(item.spriteIndex))) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
