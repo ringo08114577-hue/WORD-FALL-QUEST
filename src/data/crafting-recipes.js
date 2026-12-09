@@ -127,8 +127,8 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "worldtree-guardian-charm": Object.freeze({
     itemId: "worldtree-guardian-charm", category: "boss-only",
-    materials: Object.freeze({ "worldtree-heart": 24, "worldtree-soul": 5 }),
-    gold: 30000,
+    materials: Object.freeze({ "worldtree-heart": 36, "worldtree-soul": 8 }),
+    gold: 48000,
   }),
   "woodland-mana-charm": Object.freeze({
     itemId: "woodland-mana-charm",
@@ -308,5 +308,61 @@ export const CRAFTING_RECIPES = Object.freeze({
     itemId: "spirit-crest-diadem", category: "high-rank",
     materials: Object.freeze({ "spirit-guardian-cloth": 95, "spirit-guardian-emblem": 75, "spirit-guardian-soulstone": 9, "forest-guardian-crystal": 22, "root-tortoise-core": 6 }),
     gold: 30000,
+  }),
+
+  "worldtree-cleaver": Object.freeze({
+    itemId: "worldtree-cleaver", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 42, "worldtree-soul": 7 }),
+    gold: 52000,
+  }),
+  "worldtree-oracle-staff": Object.freeze({
+    itemId: "worldtree-oracle-staff", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 38, "worldtree-soul": 6 }),
+    gold: 50000,
+  }),
+  "worldtree-tempest-glaive": Object.freeze({
+    itemId: "worldtree-tempest-glaive", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 40, "worldtree-soul": 6 }),
+    gold: 51000,
+  }),
+  "worldtree-aegis": Object.freeze({
+    itemId: "worldtree-aegis", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 38, "worldtree-soul": 6 }),
+    gold: 50000,
+  }),
+  "soulguard-mirror": Object.freeze({
+    itemId: "soulguard-mirror", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 35, "worldtree-soul": 6 }),
+    gold: 48000,
+  }),
+  "worldtree-mirage-ward": Object.freeze({
+    itemId: "worldtree-mirage-ward", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 34, "worldtree-soul": 5 }),
+    gold: 46000,
+  }),
+  "eternal-root-mail": Object.freeze({
+    itemId: "eternal-root-mail", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 45, "worldtree-soul": 8 }),
+    gold: 55000,
+  }),
+  "worldtree-regalia": Object.freeze({
+    itemId: "worldtree-regalia", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 40, "worldtree-soul": 7 }),
+    gold: 52000,
+  }),
+  "astral-bloom-robe": Object.freeze({
+    itemId: "astral-bloom-robe", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 36, "worldtree-soul": 6 }),
+    gold: 49000,
+  }),
+  "worldtree-soul-circlet": Object.freeze({
+    itemId: "worldtree-soul-circlet", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 34, "worldtree-soul": 6 }),
+    gold: 48000,
+  }),
+  "eternal-grove-emblem": Object.freeze({
+    itemId: "eternal-grove-emblem", category: "worldtree-final",
+    materials: Object.freeze({ "worldtree-heart": 38, "worldtree-soul": 6 }),
+    gold: 50000,
   }),
 });
