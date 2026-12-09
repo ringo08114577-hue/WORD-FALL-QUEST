@@ -6,11 +6,11 @@ export const DEFAULT_CHARACTER_IMAGE = "assets/characters/placeholder.svg";
 
 export const CHARACTER_IMAGE_CATALOG = Object.freeze({
   hero: Object.freeze({ image: "assets/characters/hero.webp" }),
-  "gou-swordsman": Object.freeze({ image: "assets/characters/gou-swordsman.webp" }),
-  "regen-knight": Object.freeze({ image: "assets/characters/regen-knight.webp" }),
-  "shadow-blade": Object.freeze({ image: "assets/characters/shadow-blade.webp" }),
-  "elemental-mage": Object.freeze({ image: "assets/characters/elemental-mage.webp" }),
-  slime: Object.freeze({ image: "assets/enemies/green-slime.webp" }),
+  "gou-swordsman": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 0 }),
+  "regen-knight": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 1 }),
+  "shadow-blade": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 2 }),
+  "elemental-mage": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 3 }),
+  slime: Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 4 }),
   "plain-slime": Object.freeze({ image: null }),
   "orange-slime": Object.freeze({ image: "assets/enemies/orange-slime.webp" }),
   bat: Object.freeze({ image: "assets/enemies/ghost-bat.webp" }),
@@ -23,23 +23,23 @@ export const CHARACTER_IMAGE_CATALOG = Object.freeze({
   morgal: Object.freeze({ image: "assets/enemies/morgal.webp" }),
   loggar: Object.freeze({ image: "assets/enemies/loggar.webp" }),
   volgrif: Object.freeze({ image: "assets/enemies/volgrif.webp" }),
-  "forest-dragon": Object.freeze({ image: "assets/enemies/forest-dragon.webp" }),
+  "forest-dragon": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 16 }),
   "leaf-wolf": Object.freeze({ image: "assets/enemies/leaf-wolf.svg" }),
-  "thorn-boar": Object.freeze({ image: "assets/enemies/thorn-boar.webp" }),
-  "amber-scorpion": Object.freeze({ image: "assets/enemies/amber-scorpion.webp" }),
-  "glow-fairy": Object.freeze({ image: "assets/enemies/glow-fairy.webp" }),
-  "emerald-lizard": Object.freeze({ image: "assets/enemies/emerald-lizard.webp" }),
-  "black-panther": Object.freeze({ image: "assets/enemies/black-panther.webp" }),
-  "elder-ent": Object.freeze({ image: "assets/enemies/elder-ent.webp" }),
+  "thorn-boar": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 10 }),
+  "amber-scorpion": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 9 }),
+  "glow-fairy": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 18 }),
+  "emerald-lizard": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 5 }),
+  "black-panther": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 6 }),
+  "elder-ent": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 7 }),
   "thorn-queen": Object.freeze({ image: "assets/enemies/thorn-queen.svg" }),
-  "moon-stag": Object.freeze({ image: "assets/enemies/moon-stag.webp" }),
-  "shadow-wolf": Object.freeze({ image: "assets/enemies/shadow-wolf.webp" }),
-  "crystal-mantis": Object.freeze({ image: "assets/enemies/crystal-mantis.webp" }),
-  "mist-serpent": Object.freeze({ image: "assets/enemies/mist-serpent.webp" }),
-  "root-tortoise": Object.freeze({ image: "assets/enemies/root-tortoise.webp" }),
-  "spirit-guardian": Object.freeze({ image: "assets/enemies/spirit-guardian.webp" }),
+  "moon-stag": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 8 }),
+  "shadow-wolf": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 17 }),
+  "crystal-mantis": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 14 }),
+  "mist-serpent": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 15 }),
+  "root-tortoise": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 12 }),
+  "spirit-guardian": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 13 }),
   "forest-overlord": Object.freeze({ image: "assets/enemies/forest-overlord.svg" }),
-  "worldtree-guardian": Object.freeze({ image: "assets/enemies/worldtree-guardian.webp" }),
+  "worldtree-guardian": Object.freeze({ image: "assets/art/character-enemy-atlas.webp", spriteIndex: 11 }),
   "ice-wolf": Object.freeze({ image: "assets/enemies/ice-wolf.webp" }),
   "ice-golem": Object.freeze({ image: "assets/enemies/ice-golem.webp" }),
   "ice-dragon": Object.freeze({ image: "assets/enemies/ice-dragon.webp" }),
@@ -53,6 +53,18 @@ export function getCharacterImagePath(characterId) {
   return definition?.image || DEFAULT_CHARACTER_IMAGE;
 }
 
+export function getCharacterImageFrame(characterId) {
+  const definition = typeof characterId === "string" &&
+    Object.hasOwn(CHARACTER_IMAGE_CATALOG, characterId)
+    ? CHARACTER_IMAGE_CATALOG[characterId]
+    : null;
+  return Number.isInteger(definition?.spriteIndex) ? definition.spriteIndex : null;
+}
+
+const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+const ATLAS_COLUMNS = 5;
+const ATLAS_ROWS = 4;
+
 export function setCharacterImage(element, characterId, { alt = "", baseUrl } = {}) {
   if (!element || typeof element !== "object" || !element.dataset) {
     throw new TypeError("画像要素を指定してください。");
@@ -62,10 +74,12 @@ export function setCharacterImage(element, characterId, { alt = "", baseUrl } = 
   }
 
   const imagePath = getCharacterImagePath(characterId);
+  const spriteIndex = getCharacterImageFrame(characterId);
   element.alt = alt;
   if (
     element.dataset.characterId === String(characterId) &&
-    element.dataset.characterImagePath === imagePath
+    element.dataset.characterImagePath === imagePath &&
+    element.dataset.characterImageFrame === String(spriteIndex)
   ) {
     return imagePath;
   }
@@ -73,9 +87,15 @@ export function setCharacterImage(element, characterId, { alt = "", baseUrl } = 
   const resolve = (path) => new URL(path.replace(/^\/+/, ""), baseUrl).href;
   element.dataset.characterId = String(characterId);
   element.dataset.characterImagePath = imagePath;
+  element.dataset.characterImageFrame = String(spriteIndex);
   element.dataset.characterUsingPlaceholder = String(imagePath === DEFAULT_CHARACTER_IMAGE);
   element.dataset.characterImageFailed = "false";
   element.hidden = true;
+  element.style ??= {};
+  element.style.backgroundImage = "";
+  element.style.backgroundSize = "";
+  element.style.backgroundPosition = "";
+  element.style.backgroundRepeat = "";
 
   element.onload = () => {
     element.hidden = false;
@@ -86,11 +106,27 @@ export function setCharacterImage(element, characterId, { alt = "", baseUrl } = 
       element.dataset.characterImageFailed = "true";
       return;
     }
+    element.style.backgroundImage = "";
+    element.style.backgroundSize = "";
+    element.style.backgroundPosition = "";
+    element.style.backgroundRepeat = "";
     element.dataset.characterUsingPlaceholder = "true";
     element.src = resolve(DEFAULT_CHARACTER_IMAGE);
   };
 
-  element.src = resolve(imagePath);
+  if (spriteIndex !== null) {
+    const column = spriteIndex % ATLAS_COLUMNS;
+    const row = Math.floor(spriteIndex / ATLAS_COLUMNS);
+    element.style.backgroundImage = 'url("' + resolve(imagePath) + '")';
+    element.style.backgroundSize = ATLAS_COLUMNS * 100 + "% " + ATLAS_ROWS * 100 + "%";
+    element.style.backgroundPosition =
+      (column / (ATLAS_COLUMNS - 1) * 100) + "% " +
+      (row / (ATLAS_ROWS - 1) * 100) + "%";
+    element.style.backgroundRepeat = "no-repeat";
+    element.src = TRANSPARENT_PIXEL;
+  } else {
+    element.src = resolve(imagePath);
+  }
   return imagePath;
 }
 
@@ -102,10 +138,16 @@ export function clearCharacterImage(element) {
   element.alt = "";
   element.onload = null;
   element.onerror = null;
+  element.style ??= {};
+  element.style.backgroundImage = "";
+  element.style.backgroundSize = "";
+  element.style.backgroundPosition = "";
+  element.style.backgroundRepeat = "";
   element.removeAttribute?.("src");
   if (!element.removeAttribute) element.src = "";
   delete element.dataset.characterId;
   delete element.dataset.characterImagePath;
+  delete element.dataset.characterImageFrame;
   delete element.dataset.characterUsingPlaceholder;
   delete element.dataset.characterImageFailed;
 }
