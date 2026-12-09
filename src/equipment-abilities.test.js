@@ -29,7 +29,7 @@ test("対応する装備を同時に装備すると共鳴効果が発動する",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
   assert.ok(effects.damageReduction >= 0.26);
-  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 7);
+  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 10);
 });
 
 test("全ての数値効果は安全な上限に制限される", () => {
@@ -63,6 +63,9 @@ test("全ての装備共鳴は異なる装備枠の組み合わせで発動で�
     "forest-dragon": "forest-dragon-sword",
     "forest-overlord": "forest-overlord-armor",
     "worldtree-guardian": "worldtree-guardian-charm",
+    "worldtree-oracle": "worldtree-oracle-staff",
+    "worldtree-aegis": "worldtree-aegis",
+    "eternal-root-mail": "eternal-root-mail",
   };
   for (const synergy of EQUIPMENT_BUILD_SYNERGIES) {
     const slots = synergy.requires.map((abilityId) =>
@@ -90,4 +93,34 @@ test("第5段階の古亀と森霊守護者を組み合わせると古森守護�
   assert.ok(effects.activeSynergies.includes("古森守護の共鳴"));
   assert.ok(effects.damageReduction >= 0.30);
   assert.ok(effects.healMultiplier >= 1.25);
+});
+
+test("第6段階の世界樹武器と核飾りで世界樹の託宣共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    weapon: "worldtree-oracle-staff",
+    accessory: "worldtree-guardian-charm",
+  });
+  assert.ok(effects.activeSynergies.includes("世界樹の託宣共鳴"));
+  assert.ok(effects.elementalDamageBonus >= 0.32);
+  assert.ok(effects.weaknessDamageBonus >= 0.26);
+});
+
+test("第6段階の世界樹盾と核飾りで世界樹の聖域共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    shield: "worldtree-aegis",
+    accessory: "worldtree-guardian-charm",
+  });
+  assert.ok(effects.activeSynergies.includes("世界樹の聖域共鳴"));
+  assert.ok(effects.damageReduction >= 0.23);
+  assert.ok(effects.wordHealRatio >= 0.065);
+});
+
+test("第6段階の神樹鎧と核飾りで永劫森羅の共鳴が発動する", () => {
+  const effects = getEquipmentSpecialEffects({
+    armor: "eternal-root-mail",
+    accessory: "worldtree-guardian-charm",
+  });
+  assert.ok(effects.activeSynergies.includes("永劫森羅の共鳴"));
+  assert.ok(effects.damageReduction >= 0.43);
+  assert.ok(effects.healMultiplier >= 1.37);
 });
