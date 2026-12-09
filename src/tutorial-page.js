@@ -373,9 +373,17 @@ function readRecoveryPotionQuantity(doc) {
 function focusBattleTarget(selector) {
   const doc = frameDocument();
   const target = doc?.querySelector(selector) ?? doc?.getElementById("inventoryItems");
-  if (!target) return;
+  if (!doc || !target) return;
   try {
-    target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    // Only the battle recovery step moves its embedded page. Facility guidance
+    // keeps the user's current scroll position untouched.
+    const frameWindow = frame.contentWindow;
+    const rect = target.getBoundingClientRect();
+    const top = Math.max(
+      0,
+      rect.top + frameWindow.scrollY - frameWindow.innerHeight * 0.4,
+    );
+    frameWindow.scrollTo({ top, behavior: "smooth" });
   } catch {
     // Scrolling is an enhancement; the edge marker remains available.
   }
