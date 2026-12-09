@@ -1,3 +1,10 @@
+import atlas00 from "./art-data/atlas-00.js";
+import atlas01 from "./art-data/atlas-01.js";
+import atlas02 from "./art-data/atlas-02.js";
+import atlas03 from "./art-data/atlas-03.js";
+import atlas04 from "./art-data/atlas-04.js";
+import atlas05 from "./art-data/atlas-05.js";
+
 /**
  * Shared image catalog for every visible character in WORD FALL QUEST.
  * Use null for characters whose dedicated artwork has not been registered yet.
@@ -61,6 +68,9 @@ export function getCharacterImageFrame(characterId) {
   return Number.isInteger(definition?.spriteIndex) ? definition.spriteIndex : null;
 }
 
+export const CHARACTER_ATLAS_BASE64 = [atlas00, atlas01, atlas02, atlas03, atlas04, atlas05].join("");
+export const CHARACTER_ATLAS_DATA_URI = "data:image/jpeg;base64," + CHARACTER_ATLAS_BASE64;
+
 const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const ATLAS_COLUMNS = 5;
 const ATLAS_ROWS = 4;
@@ -117,7 +127,7 @@ export function setCharacterImage(element, characterId, { alt = "", baseUrl } = 
   if (spriteIndex !== null) {
     const column = spriteIndex % ATLAS_COLUMNS;
     const row = Math.floor(spriteIndex / ATLAS_COLUMNS);
-    element.style.backgroundImage = 'url("' + resolve(imagePath) + '")';
+    element.style.backgroundImage = 'url("' + CHARACTER_ATLAS_DATA_URI + '")';
     element.style.backgroundSize = ATLAS_COLUMNS * 100 + "% " + ATLAS_ROWS * 100 + "%";
     element.style.backgroundPosition =
       (column / (ATLAS_COLUMNS - 1) * 100) + "% " +
