@@ -795,7 +795,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     const $ = (id) => document.getElementById(id);
 
     const playerImageElement = $("playerSprite");
-    setCharacterImage(playerImageElement, "hero", {
+    setCharacterImage(playerImageElement, "gou-swordsman", {
       alt: "主人公の画像",
       baseUrl: document.baseURI,
     });
@@ -902,6 +902,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
         awaitingSkill = extra.awaitingSkill ??
           (wordState.phase === "word-complete");
         selectedCharacterId = normalizeCharacterId(extra.characterId);
+        setCharacterImage(playerImageElement, selectedCharacterId, {
+          alt: "選択中キャラクターの画像",
+          baseUrl: document.baseURI,
+        });
         characterSkillLoadouts = normalizeCharacterSkillLoadouts(extra.characterSkillLoadouts);
         const restoredPhase = store.getState().phase;
         const restoredProgress = dungeon.getProgress();
