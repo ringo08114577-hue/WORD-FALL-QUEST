@@ -8,6 +8,7 @@ import {
   getLegacyFloorV4EnemyIds, isValidFloorEncounterIds,
 } from "./enemies.js";
 import { getDungeonFloorReward } from "./game-config.js";
+import { resolveChestMaterialDrops } from "./enemy-drops.js";
 import { DEFAULT_DUNGEON_ID, DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 
 export const CURRENT_ENCOUNTER_SET_VERSION = 5;
@@ -266,6 +267,16 @@ export function createDungeonController(
       }
       if (rewardClaimed) return { claimed: false, reason: "already-claimed" };
       const { itemId, quantity, gold } = getDungeonFloorReward(floor, dungeonId);
+      const finalEnemy = store.getState().enemy;
+      const bonusDrops = resolveChestMaterialDrops(finalEnemy?.id, random);
+      for (const drop of bonusDrops) {
+        store.dispatch({
+          type: GAME_ACTION.ADD_ITEM,
+          itemId: drop.itemId,
+          quantity: drop.quantity,
+          sourceLabel: "宝箱から",
+        });
+      }
       store.dispatch({
         type: GAME_ACTION.ADD_ITEM, itemId, quantity, sourceLabel: "宝箱から",
       });
@@ -304,6 +315,7 @@ export function createDungeonController(
       }
       return {
         claimed: true, floor, itemId, quantity, gold, dungeonId,
+        bonusDrops,
         firstClearReward: clearReward ? { ...clearReward } : null,
       };
     },

@@ -1337,3 +1337,29 @@ test("水鏡結界は次の敵攻撃を30%軽減し、回数を消費する", ()
   assert.equal(elementalState.damageReductionHits, 1);
 });
 
+
+
+test("敵を倒すと一度だけゴールドを獲得し、討伐結果に表示される", () => {
+  const enemy = { ...testSlime, maxHp: 2, experienceReward: 10 };
+  const store = startBattle({ playerAttackPower: 1, enemy });
+  const combat = createCombatController(store, { random: () => 0.99 });
+
+  const firstHit = combat.handle({
+    eventId: "enemy-gold-first-hit", type: "word-complete", skillId: "gou-slash",
+  });
+  assert.equal(firstHit.goldGained, 0);
+  assert.equal(store.getState().inventory.gold, 0);
+
+  const finalHit = combat.handle({
+    eventId: "enemy-gold-final-hit", type: "word-complete", skillId: "gou-slash",
+  });
+  assert.equal(finalHit.goldGained, 3);
+  assert.equal(store.getState().inventory.gold, 3);
+  assert.match(finalHit.message, /ゴールド \+3G/);
+
+  const duplicate = combat.handle({
+    eventId: "enemy-gold-final-hit", type: "word-complete", skillId: "gou-slash",
+  });
+  assert.equal(duplicate.ignored, true);
+  assert.equal(store.getState().inventory.gold, 3);
+});

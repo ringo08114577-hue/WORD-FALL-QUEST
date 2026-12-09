@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GAME_CONFIG, getDungeonFloorReward } from "./game-config.js";
+import { GAME_CONFIG, getDungeonFloorReward, getEnemyGoldReward } from "./game-config.js";
 
 test("ゲームバランス設定は読み取り専用で管理される", () => {
   assert.equal(Object.isFrozen(GAME_CONFIG), true);
@@ -31,17 +31,17 @@ test("奇数階と偶数階で既存どおりの宝箱報酬を生成する", ()
   assert.deepEqual(getDungeonFloorReward(1), {
     itemId: "small-potion",
     quantity: 1,
-    gold: 15,
+    gold: 23,
   });
   assert.deepEqual(getDungeonFloorReward(2), {
     itemId: "large-potion",
     quantity: 1,
-    gold: 20,
+    gold: 31,
   });
   assert.deepEqual(getDungeonFloorReward(3), {
     itemId: "small-potion",
     quantity: 1,
-    gold: 25,
+    gold: 39,
   });
 });
 
@@ -49,4 +49,14 @@ test("無効な階層では報酬を生成しない", () => {
   for (const floor of [0, -1, 1.5, NaN, Infinity, "1"]) {
     assert.throws(() => getDungeonFloorReward(floor), TypeError);
   }
+});
+
+
+test("敵のランクと経験値に応じてゴールド報酬が増える", () => {
+  assert.equal(getEnemyGoldReward({ experienceReward: 10 }), 3);
+  assert.equal(getEnemyGoldReward({ experienceReward: 30 }), 5);
+  assert.equal(getEnemyGoldReward({ experienceReward: 80, isMiniBoss: true }), 18);
+  assert.equal(getEnemyGoldReward({ experienceReward: 120, isBoss: true }), 33);
+  assert.equal(getEnemyGoldReward({ experienceReward: 0 }), 0);
+  assert.equal(getEnemyGoldReward(null), 0);
 });

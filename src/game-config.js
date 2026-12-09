@@ -52,3 +52,12 @@ export function getDungeonFloorReward(floor, dungeonId = DEFAULT_DUNGEON_ID) {
     gold: reward.baseGold + floor * reward.goldPerFloor,
   });
 }
+
+/** Calculate a one-time gold reward when an enemy is defeated. */
+export function getEnemyGoldReward(enemy) {
+  const experience = enemy?.experienceReward;
+  if (!Number.isSafeInteger(experience) || experience <= 0) return 0;
+  if (enemy.isBoss === true) return Math.ceil(15 + experience * 0.15);
+  if (enemy.isMiniBoss === true) return Math.ceil(8 + experience * 0.12);
+  return Math.ceil(2 + experience * 0.08);
+}
