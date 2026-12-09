@@ -5,7 +5,7 @@
 import { GAME_ACTION, GAME_PHASE } from "./game-state.js";
 import {
   createEnemy, getFloorEnemyIds, getLegacyFloorEnemyIds,
-  getLegacyFloorV4EnemyIds, isValidFloorEncounterIds,
+  getLegacyFloorV4EnemyIds, isValidFloorEncounterIds, ENEMY_DEFINITIONS,
 } from "./enemies.js";
 import { getDungeonFloorReward } from "./game-config.js";
 import { resolveChestMaterialDrops } from "./enemy-drops.js";
@@ -267,8 +267,13 @@ export function createDungeonController(
       }
       if (rewardClaimed) return { claimed: false, reason: "already-claimed" };
       const { itemId, quantity, gold } = getDungeonFloorReward(floor, dungeonId);
-      const finalEnemy = store.getState().enemy;
-      const bonusDrops = resolveChestMaterialDrops(finalEnemy?.id, random);
+      const encounterIds = getEncounterIds();
+      const bossEnemyId = encounterIds.find((enemyId) => {
+        const definition = ENEMY_DEFINITIONS[enemyId];
+        return definition?.isBoss === true || definition?.isMiniBoss === true;
+      }) ?? null;
+      const normalEnemyIds = encounterIds.filter((enemyId) => enemyId !== bossEnemyId);
+      const bonusDrops = resolveChestMaterialDrops(normalEnemyIds, bossEnemyId, random);
       for (const drop of bonusDrops) {
         store.dispatch({
           type: GAME_ACTION.ADD_ITEM,
