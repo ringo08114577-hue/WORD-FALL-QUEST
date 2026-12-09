@@ -199,7 +199,7 @@ test("宝箱は雑魚素材75%・ボス素材150%の別確率で追加抽選す�
     { itemId: "slime-gel", quantity: 1 },
   ]);
   assert.deepEqual(resolveChestMaterialDrops([], "grandvel",
-    sequence([0.89, 0, 0.45, 0.075])), [
+    sequence([0.89, 0, 0.45, 0.076])), [
     { itemId: "grandvel-giant-horn", quantity: 1 },
   ]);
 
