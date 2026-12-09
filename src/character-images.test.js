@@ -6,12 +6,13 @@ import {
   DEFAULT_CHARACTER_IMAGE,
   clearCharacterImage,
   getCharacterImagePath,
+  getCharacterImageFrame,
   setCharacterImage,
 } from "./character-images.js";
 
 function createFakeImage() {
   return {
-    dataset: {}, hidden: true, alt: "", src: "", onload: null, onerror: null,
+    dataset: {}, style: {}, hidden: true, alt: "", src: "", onload: null, onerror: null,
     removeAttribute(name) { if (name === "src") this.src = ""; },
   };
 }
@@ -27,25 +28,46 @@ test("主人公を含む全キャラクターに画像登録枠がある", () =>
 
 test("既存・追加キャラクターの専用画像パスが登録されている", () => {
   assert.equal(getCharacterImagePath("hero"), "assets/characters/hero.webp");
-  assert.equal(getCharacterImagePath("gou-swordsman"), "assets/characters/gou-swordsman.webp");
-  assert.equal(getCharacterImagePath("regen-knight"), "assets/characters/regen-knight.webp");
-  assert.equal(getCharacterImagePath("shadow-blade"), "assets/characters/shadow-blade.webp");
-  assert.equal(getCharacterImagePath("elemental-mage"), "assets/characters/elemental-mage.webp");
-  assert.equal(getCharacterImagePath("emerald-lizard"), "assets/enemies/emerald-lizard.webp");
-  assert.equal(getCharacterImagePath("black-panther"), "assets/enemies/black-panther.webp");
-  assert.equal(getCharacterImagePath("elder-ent"), "assets/enemies/elder-ent.webp");
-  assert.equal(getCharacterImagePath("moon-stag"), "assets/enemies/moon-stag.webp");
-  assert.equal(getCharacterImagePath("amber-scorpion"), "assets/enemies/amber-scorpion.webp");
-  assert.equal(getCharacterImagePath("thorn-boar"), "assets/enemies/thorn-boar.webp");
-  assert.equal(getCharacterImagePath("worldtree-guardian"), "assets/enemies/worldtree-guardian.webp");
-  assert.equal(getCharacterImagePath("root-tortoise"), "assets/enemies/root-tortoise.webp");
-  assert.equal(getCharacterImagePath("spirit-guardian"), "assets/enemies/spirit-guardian.webp");
-  assert.equal(getCharacterImagePath("crystal-mantis"), "assets/enemies/crystal-mantis.webp");
-  assert.equal(getCharacterImagePath("mist-serpent"), "assets/enemies/mist-serpent.webp");
-  assert.equal(getCharacterImagePath("forest-dragon"), "assets/enemies/forest-dragon.webp");
-  assert.equal(getCharacterImagePath("shadow-wolf"), "assets/enemies/shadow-wolf.webp");
-  assert.equal(getCharacterImagePath("glow-fairy"), "assets/enemies/glow-fairy.webp");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   assert.equal(getCharacterImagePath("ice-wolf"), "assets/enemies/ice-wolf.webp");
+  for (const id of [
+    "gou-swordsman", "regen-knight", "shadow-blade", "elemental-mage",
+    "slime", "emerald-lizard", "black-panther", "elder-ent", "moon-stag",
+    "amber-scorpion", "thorn-boar", "worldtree-guardian", "root-tortoise",
+    "spirit-guardian", "crystal-mantis", "mist-serpent", "forest-dragon",
+    "shadow-wolf", "glow-fairy",
+  ]) {
+    assert.equal(getCharacterImagePath(id), "assets/art/character-enemy-atlas.webp");
+    assert.ok(Number.isInteger(getCharacterImageFrame(id)));
+  }
+  assert.deepEqual(
+    ["gou-swordsman", "regen-knight", "shadow-blade", "elemental-mage"].map(getCharacterImageFrame),
+    [0, 1, 2, 3],
+  );
+  assert.deepEqual(
+    ["slime", "emerald-lizard", "black-panther", "elder-ent", "moon-stag",
+      "amber-scorpion", "thorn-boar", "worldtree-guardian", "root-tortoise",
+      "spirit-guardian", "crystal-mantis", "mist-serpent", "forest-dragon",
+      "shadow-wolf", "glow-fairy"].map(getCharacterImageFrame),
+    Array.from({ length: 15 }, (_, index) => index + 4),
+  );
   assert.equal(getCharacterImagePath("forest-dragon"), "assets/enemies/forest-dragon.webp");
   assert.equal(getCharacterImagePath("goblin"), "assets/enemies/goblin.webp");
   assert.equal(getCharacterImagePath("moss-golem"), "assets/enemies/moss-golem.webp");
@@ -91,7 +113,10 @@ test("専用画像をGitHub Pagesのサブパス基準で読み込む", () => {
     alt: "グリーンスライムの画像",
     baseUrl: "https://example.com/WORD-FALL-QUEST/battle.html",
   });
-  assert.equal(image.src, "https://example.com/WORD-FALL-QUEST/assets/enemies/green-slime.webp");
+  assert.equal(image.src, "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=");
+  assert.equal(image.style.backgroundImage, 'url("https://example.com/WORD-FALL-QUEST/assets/art/character-enemy-atlas.webp")');
+  assert.equal(image.style.backgroundSize, "500% 400%");
+  assert.equal(image.style.backgroundPosition, "0% 33.33333333333333%");
   assert.equal(image.alt, "グリーンスライムの画像");
   assert.equal(image.hidden, true);
   image.onload();
@@ -136,7 +161,8 @@ test("画像をクリアしたあと同じキャラクターを再設定でき�
   setCharacterImage(image, "slime", {
     baseUrl: "https://example.com/WORD-FALL-QUEST/battle.html",
   });
-  assert.ok(image.src.endsWith("/assets/enemies/green-slime.webp"));
+  assert.equal(image.style.backgroundSize, "500% 400%");
+  assert.equal(image.dataset.characterImageFrame, "4");
 });
 
 test("共通仮画像はSVGファイルとして登録されている", () => {
