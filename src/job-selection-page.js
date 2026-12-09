@@ -1,18 +1,16 @@
 import { createAccountScopedAppSession } from "./app-session.js";
 import { JOBS } from "./jobs.js";
 import { createGameIcon } from "./game-icons.js";
+import {
+  getPostJobSelectionUrl,
+  isFirstTimePlayerLoad,
+  markFirstTimeTutorialPending,
+} from "./tutorial-onboarding.js";
 
 const session = await createAccountScopedAppSession();
-
-// A genuinely new registration starts with the optional first-time guide.
-// Existing saves that only need a legacy job choice are not treated as new.
-if (session.initialLoad?.reason === "save-not-found") {
-  try {
-    window.localStorage.setItem("wordQuestInfinityTutorialPending", "1");
-  } catch {
-    // The game remains playable when browser storage is unavailable.
-  }
-}
+// Only a brand-new save should enter the welcome tutorial. Legacy saves that
+// merely need a job selected continue straight to the home screen.
+const isFirstTimePlayer = isFirstTimePlayerLoad(session.initialLoad);
 const options = document.getElementById("jobOptions");
 const confirmButton = document.getElementById("confirmJob");
 const status = document.getElementById("jobStatus");
@@ -85,7 +83,10 @@ if (session.getSelectedJobId()) {
       status.textContent = "職業を保存できませんでした。もう一度押してね。";
       return;
     }
-    status.textContent = result.job.name + "に決定！冒険者ギルドへ向かおう。";
-    window.location.replace("./index.html");
+    status.textContent = isFirstTimePlayer
+      ? result.job.name + "に決定！まずはチュートリアルで操作を覚えよう。"
+      : result.job.name + "に決定！冒険者ギルドへ向かおう。";
+    if (isFirstTimePlayer) markFirstTimeTutorialPending(window.localStorage);
+    window.location.replace(getPostJobSelectionUrl(session.initialLoad));
   });
 }
