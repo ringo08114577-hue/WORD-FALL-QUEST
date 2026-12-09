@@ -527,9 +527,9 @@ export function createInitialSkillLevels() {
 }
 export function isValidSkillLevels(levels) {
   if (!levels || typeof levels !== "object" || Array.isArray(levels)) return false;
-  const ids = Object.keys(SKILL_DEFINITIONS);
-  if (Object.keys(levels).length !== ids.length) return false;
-  return ids.every((id) => Number.isInteger(levels[id]) && levels[id] >= 1 && levels[id] <= (SKILL_DEFINITIONS[id].maxLevel ?? 5));
+  return Object.entries(levels).every(([id, level]) =>
+    Object.hasOwn(SKILL_DEFINITIONS, id) && Number.isInteger(level) &&
+    level >= 1 && level <= (SKILL_DEFINITIONS[id].maxLevel ?? 5));
 }
 export function normalizeSkillLevels(levels) {
   const source = levels && typeof levels === "object" && !Array.isArray(levels) ? levels : {};
