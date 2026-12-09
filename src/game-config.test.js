@@ -31,17 +31,17 @@ test("奇数階と偶数階で既存どおりの宝箱報酬を生成する", ()
   assert.deepEqual(getDungeonFloorReward(1), {
     itemId: "small-potion",
     quantity: 1,
-    gold: 23,
+    gold: 30,
   });
   assert.deepEqual(getDungeonFloorReward(2), {
     itemId: "large-potion",
     quantity: 1,
-    gold: 31,
+    gold: 40,
   });
   assert.deepEqual(getDungeonFloorReward(3), {
     itemId: "small-potion",
     quantity: 1,
-    gold: 39,
+    gold: 50,
   });
 });
 
@@ -53,10 +53,10 @@ test("無効な階層では報酬を生成しない", () => {
 
 
 test("敵のランクと経験値に応じてゴールド報酬が増える", () => {
-  assert.equal(getEnemyGoldReward({ experienceReward: 10 }), 3);
-  assert.equal(getEnemyGoldReward({ experienceReward: 30 }), 5);
-  assert.equal(getEnemyGoldReward({ experienceReward: 80, isMiniBoss: true }), 18);
-  assert.equal(getEnemyGoldReward({ experienceReward: 120, isBoss: true }), 33);
+  assert.equal(getEnemyGoldReward({ experienceReward: 10 }), 4);
+  assert.equal(getEnemyGoldReward({ experienceReward: 30 }), 6);
+  assert.equal(getEnemyGoldReward({ experienceReward: 80, isMiniBoss: true }), 22);
+  assert.equal(getEnemyGoldReward({ experienceReward: 120, isBoss: true }), 42);
   assert.equal(getEnemyGoldReward({ experienceReward: 0 }), 0);
   assert.equal(getEnemyGoldReward(null), 0);
 });
