@@ -20,10 +20,10 @@ function createFakeImage() {
 }
 
 test("スプライトシートはJPEGデータとして完全に読み込まれる", () => {
-  assert.equal(CHARACTER_ATLAS_BASE64.length, 29600);
+  assert.equal(CHARACTER_ATLAS_BASE64.length, 29608);
   assert.ok(CHARACTER_ATLAS_DATA_URI.startsWith("data:image/jpeg;base64,"));
   const bytes = Buffer.from(CHARACTER_ATLAS_BASE64, "base64");
-  assert.equal(bytes.length, 22198);
+  assert.equal(bytes.length, 22206);
   assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff]);
   assert.deepEqual([...bytes.subarray(-2)], [0xff, 0xd9]);
 });
@@ -127,7 +127,7 @@ test("専用画像をGitHub Pagesのサブパス基準で読み込む", () => {
   assert.equal(image.src, "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=");
   assert.equal(image.style.backgroundImage, 'url("' + CHARACTER_ATLAS_DATA_URI + '")');
   assert.equal(image.style.backgroundSize, "500% 400%");
-  assert.equal(image.style.backgroundPosition, "0% 33.33333333333333%");
+  assert.equal(image.style.backgroundPosition, "100% 0%");
   assert.equal(image.alt, "グリーンスライムの画像");
   assert.equal(image.hidden, true);
   image.onload();
