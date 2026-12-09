@@ -27,6 +27,24 @@ test("主人公を含む全キャラクターに画像登録枠がある", () =>
 
 test("既存・追加キャラクターの専用画像パスが登録されている", () => {
   assert.equal(getCharacterImagePath("hero"), "assets/characters/hero.webp");
+  assert.equal(getCharacterImagePath("gou-swordsman"), "assets/characters/gou-swordsman.webp");
+  assert.equal(getCharacterImagePath("regen-knight"), "assets/characters/regen-knight.webp");
+  assert.equal(getCharacterImagePath("shadow-blade"), "assets/characters/shadow-blade.webp");
+  assert.equal(getCharacterImagePath("elemental-mage"), "assets/characters/elemental-mage.webp");
+  assert.equal(getCharacterImagePath("emerald-lizard"), "assets/enemies/emerald-lizard.webp");
+  assert.equal(getCharacterImagePath("black-panther"), "assets/enemies/black-panther.webp");
+  assert.equal(getCharacterImagePath("elder-ent"), "assets/enemies/elder-ent.webp");
+  assert.equal(getCharacterImagePath("moon-stag"), "assets/enemies/moon-stag.webp");
+  assert.equal(getCharacterImagePath("amber-scorpion"), "assets/enemies/amber-scorpion.webp");
+  assert.equal(getCharacterImagePath("thorn-boar"), "assets/enemies/thorn-boar.webp");
+  assert.equal(getCharacterImagePath("worldtree-guardian"), "assets/enemies/worldtree-guardian.webp");
+  assert.equal(getCharacterImagePath("root-tortoise"), "assets/enemies/root-tortoise.webp");
+  assert.equal(getCharacterImagePath("spirit-guardian"), "assets/enemies/spirit-guardian.webp");
+  assert.equal(getCharacterImagePath("crystal-mantis"), "assets/enemies/crystal-mantis.webp");
+  assert.equal(getCharacterImagePath("mist-serpent"), "assets/enemies/mist-serpent.webp");
+  assert.equal(getCharacterImagePath("forest-dragon"), "assets/enemies/forest-dragon.webp");
+  assert.equal(getCharacterImagePath("shadow-wolf"), "assets/enemies/shadow-wolf.webp");
+  assert.equal(getCharacterImagePath("glow-fairy"), "assets/enemies/glow-fairy.webp");
   assert.equal(getCharacterImagePath("ice-wolf"), "assets/enemies/ice-wolf.webp");
   assert.equal(getCharacterImagePath("forest-dragon"), "assets/enemies/forest-dragon.webp");
   assert.equal(getCharacterImagePath("goblin"), "assets/enemies/goblin.webp");
