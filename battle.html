@@ -1736,6 +1736,24 @@ html.wfq-booting::before,html.wfq-navigating::before {
             items: { ...demoState.inventory.items, "small-potion": 2 },
           },
         });
+
+        // Keep the recovery exercise usable even if a future save-state rule
+        // rejects the temporary training snapshot above.
+        const tutorialState = store.getState();
+        if (tutorialState.player.hp >= tutorialState.player.maxHp) {
+          const safeDamage = Math.min(35, Math.max(0, tutorialState.player.hp - 1));
+          if (safeDamage > 0) {
+            store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: safeDamage });
+          }
+        }
+        const tutorialPotionCount = store.getState().inventory.items["small-potion"] ?? 0;
+        if (tutorialPotionCount < 2) {
+          store.dispatch({
+            type: GAME_ACTION.ADD_ITEM,
+            itemId: "small-potion",
+            quantity: 2 - tutorialPotionCount,
+          });
+        }
       }
       regenState = createInitialRegenState();
       wordState = createWordBattleState();
