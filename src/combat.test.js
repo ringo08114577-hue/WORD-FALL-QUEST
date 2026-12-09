@@ -10,6 +10,7 @@ import {
   createInitialShadowState, getShadowCriticalRate,
   registerShadowWordComplete,
 } from "./shadow.js";
+import { createInitialElementalState } from "./elemental-energy.js";
 
 function createTestStore(options = {}) {
   return createGameStore({ playerMaxHp: 3, playerAttackPower: 1, ...options });
