@@ -146,3 +146,37 @@ test("第5段階装備はすべて高位素材のレシピと登録済み特殊�
     assert.ok(recipe.gold >= 20000, itemId + "は第5段階として作成費用が低すぎます");
   }
 });
+
+test("第6段階は各装備部位3種類・合計12種類で5ビルドを網羅する", () => {
+  const tier = EQUIPMENT_STAGE_CATALOG[6];
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
+    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
+  );
+  assert.equal(Object.values(tier).flat().length, 12);
+  const result = validateEquipmentStageCatalog();
+  assert.equal(result.valid, true, result.errors.join("\\n"));
+  assert.deepEqual(result.errors, []);
+});
+
+test("第6段階装備はすべて世界樹の心核・精魂を使う最高難度レシピを持つ", async () => {
+  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
+  const { ITEM_DEFINITIONS } = await import("./items.js");
+  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
+  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[6]).flat()) {
+    const item = ITEM_DEFINITIONS[itemId];
+    const recipe = CRAFTING_RECIPES[itemId];
+    assert.ok(recipe, itemId + "のレシピがありません");
+    assert.equal(recipe.itemId, itemId);
+    assert.ok(recipe.materials["worldtree-heart"] >= 20, itemId + "の心核が少なすぎます");
+    assert.ok(recipe.materials["worldtree-soul"] >= 4, itemId + "の精魂が少なすぎます");
+    assert.ok(recipe.gold >= 45000, itemId + "の制作費が低すぎます");
+    if (item.specialAbility?.id) {
+      assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
+    }
+    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
+      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
+      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
+    }
+  }
+});
