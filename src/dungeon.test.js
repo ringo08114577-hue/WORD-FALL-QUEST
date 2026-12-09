@@ -366,6 +366,6 @@ test("宝箱からは最後に倒した中ボスの追加素材も獲得でき�
   ]);
   assert.equal(store.getState().inventory.items["grandvel-giant-horn"], 1);
   assert.ok(store.getState().actionLog.some((entry) =>
-    entry.message.includes("宝箱から：深緑の巨角"),
+    entry.message.includes("宝箱から：グランヴェルの巨角"),
   ));
 });
