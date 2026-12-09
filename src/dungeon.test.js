@@ -315,7 +315,7 @@ test("はじまりの森15階を初回制覇した時だけ特別素材と追加
 
   assert.equal(dungeon.isDungeonCleared("forest-ruins"), true);
   assert.equal(store.getState().inventory.items["forest-dragon-seal"], 1);
-  assert.equal(store.getState().inventory.gold, 850);
+  assert.equal(store.getState().inventory.gold, 1285);
 
   dungeon.exitToTown();
   store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
@@ -324,9 +324,9 @@ test("はじまりの森15階を初回制覇した時だけ特別素材と追加
   const repeatReward = clearCurrentFloor(store, dungeon);
 
   assert.equal(repeatReward.firstClearReward, null);
-  assert.equal(repeatReward.gold, 85);
+  assert.equal(repeatReward.gold, 135);
   assert.equal(store.getState().inventory.items["forest-dragon-seal"], 1);
-  assert.equal(store.getState().inventory.gold, 935);
+  assert.equal(store.getState().inventory.gold, 1420);
 });
 
 test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得する", () => {
@@ -349,4 +349,23 @@ test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得す�
 
   assert.equal(store.getState().inventory.items["ice-dragon-core"], 1);
   assert.equal(store.getState().inventory.items["forest-dragon-seal"], 0);
+});
+
+
+test("宝箱からは最後に倒した中ボスの追加素材も獲得できる", () => {
+  const store = createGameStore();
+  const dungeon = createTestDungeon(store);
+  dungeon.start();
+  const reward = clearCurrentFloor(store, dungeon);
+
+  assert.equal(reward.claimed, true);
+  assert.deepEqual(reward.bonusDrops, [
+    { itemId: "grandvel-giant-horn", quantity: 1 },
+    { itemId: "grandvel-guardian-fur", quantity: 1 },
+    { itemId: "grandvel-deep-green-crystal", quantity: 1 },
+  ]);
+  assert.equal(store.getState().inventory.items["grandvel-giant-horn"], 1);
+  assert.ok(store.getState().actionLog.some((entry) =>
+    entry.message.includes("宝箱から：深緑の巨角"),
+  ));
 });
