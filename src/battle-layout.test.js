@@ -37,7 +37,7 @@ test("主人公と敵は共通画像ローダーを使い、画像未登録時�
   assert.match(html, /<img class="enemy-image" id="enemyImage" alt="" hidden>/);
   assert.match(html, /<img class="player" id="playerSprite" alt="主人公" hidden>/);
   assert.match(html, /import \{ setCharacterImage, clearCharacterImage \} from "\.\/src\/character-images\.js"/);
-  assert.match(html, /setCharacterImage\(playerImageElement, "hero"/);
+  assert.match(html, /setCharacterImage\(playerImageElement, "gou-swordsman"/);
   assert.match(html, /setCharacterImage\(enemyImage, enemy\.id/);
   assert.match(html, /clearCharacterImage\(enemyImage\)/);
   assert.match(html, /baseUrl: document\.baseURI/);
@@ -354,7 +354,7 @@ test("バトル画面は専用設定ページのレーン発光設定を読み�
 });
 
 test("英語バトル画面の主人公画像は全画面サイズで一回り大きい", () => {
-  assert.match(html, /\.player\s*\{[\s\S]*?width:72px; height:79px;[\s\S]*?margin-left:-36px/);
+  assert.match(html, /\.player\s*\{[\s\S]*?width:72px; height:72px;[\s\S]*?margin-left:-36px/);
   assert.match(html, /\.player\s*\{ width: 62px; height: 62px; margin-left: -31px/);
   assert.match(html, /\.player\s*\{ width:48px; height:48px; margin-left:-24px/);
   assert.match(html, /object-fit:contain/);

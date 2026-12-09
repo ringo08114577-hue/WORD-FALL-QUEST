@@ -3,6 +3,7 @@ import { getBlacksmithAdvice } from "./blacksmith-advisor.js";
 import { getMerchantAdvice } from "./merchant-advisor.js";
 import { isValidJobId } from "./jobs.js";
 import { createGameIcon } from "./game-icons.js";
+import { MERCHANT_PORTRAIT_DATA_URI } from "./merchant-art.js";
 
 const NAV_ITEMS = Object.freeze([
   { href: "./index.html", file: "index.html", icon: "home", label: "ホーム" },
@@ -128,7 +129,7 @@ function createNpcStage(current) {
 
   const portraitFrame = el("div", "wfq-npc-portrait");
   const portrait = document.createElement("img");
-  portrait.src = npc.portrait;
+  portrait.src = current === "shop.html" ? MERCHANT_PORTRAIT_DATA_URI : npc.portrait;
   portrait.alt = npc.name;
   // Portraits are decorative and should not delay the first usable screen.
   portrait.loading = "lazy";

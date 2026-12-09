@@ -51,7 +51,7 @@ body[data-wfq-page="characters.html"] .wfq-content{padding:12px 14px 30px}
 #characterPage .character-heading p{margin:5px 0 0;color:#9aadb3;font-size:.7rem}
 #characterPage .town-chip{flex:0 0 auto;padding:6px 9px;border:1px solid #526b58;border-radius:8px;color:#d9c38e;background:#1b302b;font-size:.65rem;font-weight:800}
 #characterPage .current-character{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #806b47;border-radius:12px;background:linear-gradient(115deg,#3a3427,#1a2c30 78%)}
-#characterPage .current-character-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:#4b4433;font-size:1.8rem}
+#characterPage .current-character-icon{position:relative;display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border-radius:12px;background:#4b4433;font-size:1.8rem}.current-character-art{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}.current-character-art[hidden],.character-art-image[hidden]{display:none}
 #characterPage .current-character-copy{display:grid;gap:3px;min-width:0}
 #characterPage .current-character-copy small{color:#d4b878;font-size:.6rem;font-weight:900;letter-spacing:.12em}
 #characterPage .current-character-copy strong{color:#fff1cf;font-size:.95rem}
@@ -60,8 +60,8 @@ body[data-wfq-page="characters.html"] .wfq-content{padding:12px 14px 30px}
 #characterPage .character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #characterPage .character-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #354b56;border-radius:13px;background:linear-gradient(155deg,#1b2d38,#101e29);box-shadow:0 6px 16px rgba(0,0,0,.17)}
 #characterPage .character-card.is-selected{border-color:#c5a461;box-shadow:0 0 0 1px rgba(197,164,97,.22),0 8px 18px rgba(0,0,0,.2)}
-#characterPage .character-art{display:grid;place-items:center;min-height:100px;background:radial-gradient(circle at 50% 65%,var(--character-accent),transparent 61%),linear-gradient(125deg,#263746,#16232f);border-bottom:1px solid rgba(171,190,184,.13)}
-#characterPage .character-art span{display:grid;place-items:center;width:68px;height:68px;border:1px solid var(--character-accent);border-radius:20px;background:#263642;font-size:2.35rem;filter:drop-shadow(0 4px 9px rgba(0,0,0,.28))}
+#characterPage .character-art{position:relative;display:grid;place-items:center;min-height:174px;padding:7px 10px;overflow:hidden;background:#111d30;border-bottom:1px solid rgba(171,190,184,.13)}
+#characterPage .character-art span{position:absolute;z-index:0;display:grid;place-items:center;width:68px;height:68px;border:1px solid var(--character-accent);border-radius:20px;background:#263642;font-size:2.35rem;opacity:.18;filter:drop-shadow(0 4px 9px rgba(0,0,0,.28))}#characterPage .character-art-image{position:relative;z-index:1;display:block;width:min(100%,158px);height:158px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 7px 9px rgba(0,0,0,.32))}
 #characterPage .character-card-body{display:flex;flex-direction:column;flex:1;gap:7px;padding:10px}
 #characterPage .character-title{color:var(--character-accent);font-size:.58rem;font-weight:900;letter-spacing:.08em}
 #characterPage .character-card h2{margin:0;color:#f0f4eb;font-size:.95rem}
@@ -73,8 +73,8 @@ body[data-wfq-page="characters.html"] .wfq-content{padding:12px 14px 30px}
 #characterPage .character-select:disabled{border-color:#806b47;background:#443c2c;color:#f1d89e;cursor:default}
 #characterPage .character-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#849b9b;font-size:.62rem}
 #characterPage .character-footer a{color:#c8b57e;font-weight:800;text-decoration:none}
-@media(max-width:820px){body[data-wfq-page="characters.html"] .wfq-content{padding:8px 9px calc(88px + env(safe-area-inset-bottom))}#characterPage{gap:10px}#characterPage .character-grid{gap:8px}#characterPage .character-card-body{padding:9px}#characterPage .character-art{min-height:86px}}
-@media(max-width:360px){#characterPage .character-grid{grid-template-columns:1fr}#characterPage .character-art{min-height:78px}}
+@media(max-width:820px){body[data-wfq-page="characters.html"] .wfq-content{padding:8px 9px calc(88px + env(safe-area-inset-bottom))}#characterPage{gap:10px}#characterPage .character-grid{gap:8px}#characterPage .character-card-body{padding:9px}#characterPage .character-art{min-height:150px}#characterPage .character-art-image{height:136px}}
+@media(max-width:360px){#characterPage .character-grid{grid-template-columns:1fr}#characterPage .character-art{min-height:150px}#characterPage .character-art-image{height:136px}}
 </style>
   <link rel="stylesheet" href="./src/field-guide-theme.css">
 </head>

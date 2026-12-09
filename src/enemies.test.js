@@ -38,7 +38,7 @@ test("森の通常敵14体・中ボス12体・大ボス3体がキャラクター
 
 test("キャラクター画像は共通カタログで管理され、未登録キャラは仮画像になる", () => {
   const expected = {
-    slime: ["グリーンスライム", "assets/enemies/green-slime.webp"],
+    slime: ["グリーンスライム", "assets/art/character-enemy-atlas.jpg"],
     "orange-slime": ["オレンジスライム", "assets/enemies/orange-slime.webp"],
     bat: ["お化けコウモリ", "assets/enemies/ghost-bat.webp"],
     orc: ["オーク", "assets/enemies/orc.webp"],
@@ -53,7 +53,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     hero: "assets/characters/hero.webp",
     goblin: "assets/enemies/goblin.webp",
     "moss-golem": "assets/enemies/moss-golem.webp",
-    "forest-dragon": "assets/enemies/forest-dragon.webp",
+    "forest-dragon": "assets/art/character-enemy-atlas.jpg",
     "ice-wolf": "assets/enemies/ice-wolf.webp",
     "poison-mushroom": "assets/enemies/poison-mushroom.webp",
     "forest-spider": "assets/enemies/forest-spider.webp",
@@ -62,21 +62,21 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     loggar: "assets/enemies/loggar.webp",
     volgrif: "assets/enemies/volgrif.webp",
     "leaf-wolf": "assets/enemies/leaf-wolf.svg",
-    "thorn-boar": "assets/enemies/thorn-boar.svg",
-    "amber-scorpion": "assets/enemies/amber-scorpion.svg",
-    "glow-fairy": "assets/enemies/glow-fairy.svg",
-    "emerald-lizard": "assets/enemies/emerald-lizard.svg",
-    "black-panther": "assets/enemies/black-panther.svg",
-    "elder-ent": "assets/enemies/elder-ent.svg",
+    "thorn-boar": "assets/art/character-enemy-atlas.jpg",
+    "amber-scorpion": "assets/art/character-enemy-atlas.jpg",
+    "glow-fairy": "assets/art/character-enemy-atlas.jpg",
+    "emerald-lizard": "assets/art/character-enemy-atlas.jpg",
+    "black-panther": "assets/art/character-enemy-atlas.jpg",
+    "elder-ent": "assets/art/character-enemy-atlas.jpg",
     "thorn-queen": "assets/enemies/thorn-queen.svg",
-    "moon-stag": "assets/enemies/moon-stag.svg",
-    "shadow-wolf": "assets/enemies/shadow-wolf.svg",
-    "crystal-mantis": "assets/enemies/crystal-mantis.svg",
-    "mist-serpent": "assets/enemies/mist-serpent.svg",
-    "root-tortoise": "assets/enemies/root-tortoise.svg",
-    "spirit-guardian": "assets/enemies/spirit-guardian.svg",
+    "moon-stag": "assets/art/character-enemy-atlas.jpg",
+    "shadow-wolf": "assets/art/character-enemy-atlas.jpg",
+    "crystal-mantis": "assets/art/character-enemy-atlas.jpg",
+    "mist-serpent": "assets/art/character-enemy-atlas.jpg",
+    "root-tortoise": "assets/art/character-enemy-atlas.jpg",
+    "spirit-guardian": "assets/art/character-enemy-atlas.jpg",
     "forest-overlord": "assets/enemies/forest-overlord.svg",
-    "worldtree-guardian": "assets/enemies/worldtree-guardian.svg",
+    "worldtree-guardian": "assets/art/character-enemy-atlas.jpg",
     "ice-golem": "assets/enemies/ice-golem.webp",
     "ice-dragon": "assets/enemies/ice-dragon.webp",
   };
@@ -92,8 +92,8 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.length, 33);
-  for (const [id, definition] of imageEntries) {
+  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 18);
+  for (const [id, definition] of imageEntries.filter(([, item]) => !Number.isInteger(item.spriteIndex))) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
     const image = readFileSync(path);
