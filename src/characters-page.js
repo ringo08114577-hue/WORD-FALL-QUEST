@@ -1,7 +1,7 @@
 import { createAccountScopedAppSession } from "./app-session.js";
 import { CHARACTERS } from "./characters.js";
 import { createGameIcon } from "./game-icons.js";
-import { setCharacterImage } from "./character-images.js";
+import { DEFAULT_CHARACTER_IMAGE, getCharacterImagePath, setCharacterImage } from "./character-images.js";
 const $=(id)=>document.getElementById(id);
 const session=await createAccountScopedAppSession();
 let selectedId=session.getSelectedCharacterId();
@@ -14,7 +14,11 @@ function updateCurrentCharacter(){
  const currentImage=document.createElement("img");
  currentImage.className="current-character-art";
  currentImage.alt="";
- setCharacterImage(currentImage,character.id,{alt:"",baseUrl:document.baseURI});
+ if(getCharacterImagePath(character.id)!==DEFAULT_CHARACTER_IMAGE){
+  setCharacterImage(currentImage,character.id,{alt:"",baseUrl:document.baseURI});
+ }else{
+  currentImage.hidden=true;
+ }
  currentIcon.append(currentImage);
  $("currentCharacterName").textContent=character.name+" / "+character.title;
  $("currentCharacterDescription").textContent=character.description;
@@ -27,7 +31,12 @@ function createCharacterCard(character){
  const art=document.createElement("div");art.className="character-art";art.setAttribute("aria-hidden","true");
  const icon=document.createElement("span");icon.append(createGameIcon(character.icon));
  const image=document.createElement("img");image.className="character-art-image";image.alt="";
- setCharacterImage(image,character.id,{alt:"",baseUrl:document.baseURI});
+ if(getCharacterImagePath(character.id)!==DEFAULT_CHARACTER_IMAGE){
+  art.classList.add("has-character-art");
+  setCharacterImage(image,character.id,{alt:"",baseUrl:document.baseURI});
+ }else{
+  image.hidden=true;
+ }
  art.append(icon,image);
  const body=document.createElement("div");body.className="character-card-body";
  const title=document.createElement("span");title.className="character-title";title.textContent=character.title;
