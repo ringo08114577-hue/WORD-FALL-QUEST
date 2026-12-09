@@ -487,7 +487,7 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
     case "elemental-passive":
       return "常時効果。対応する元素効果を +" + Math.round(effect.bonus * 100) + "%。";
     case "heal":
-      return "HPを「 + effect.amount + "」と「最大HPの " +
+      return "HPを「" + effect.amount + "」と「最大HPの " +
         Math.round(effect.hpRatio * 100) + "%」のうち、高い方だけ回復。";
     case "defense":
       return "防御力 +" + effect.bonus + "（敵の攻撃 " + effect.hits + " 回分）。";
