@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
@@ -40,6 +41,11 @@ test("新しい高精細スプライトシートは透明WebPとして完全に�
   assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
   assert.equal(bytes.toString("ascii", 12, 16), "VP8X");
   assert.equal(bytes[20] & 0x10, 0x10, "WebPのアルファチャンネルが有効");
+  assert.equal(
+    createHash("sha256").update(bytes).digest("hex"),
+    "2c2db5e52b8243408c5a8d9c3428668a6e86d701c27f58315882cbb274899160",
+    "結合した画像データが元の透過WebPと一致する",
+  );
   assert.deepEqual([...bytes.subarray(-8)], [0x16, 0x54, 0xe9, 0x18, 0, 0, 0, 0]);
 });
 
