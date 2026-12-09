@@ -38,7 +38,9 @@ test("新しい高精細スプライトシートは透明WebPとして完全に�
   assert.equal(bytes.length, 39144);
   assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
   assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
-  assert.deepEqual([...bytes.subarray(-8)], [0x52, 0x69, 0x70, 0x4b, 0x46, 0x78, 0x6b, 0x41]);
+  assert.equal(bytes.toString("ascii", 12, 16), "VP8X");
+  assert.equal(bytes[20] & 0x10, 0x10, "WebPのアルファチャンネルが有効");
+  assert.deepEqual([...bytes.subarray(-8)], [0x16, 0x54, 0xe9, 0x18, 0, 0, 0, 0]);
 });
 
 test("主人公を含む全キャラクターに画像登録枠がある", () => {
