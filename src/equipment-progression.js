@@ -46,6 +46,12 @@ export const EQUIPMENT_STAGE_CATALOG = Object.freeze({
     armor: Object.freeze(["spirit-guardian-armor", "worldroot-bastion", "moonlight-shroud"]),
     accessory: Object.freeze(["moon-stag-talisman", "shadow-hunt-seal", "spirit-crest-diadem"]),
   }),
+  6: Object.freeze({
+    weapon: Object.freeze(["worldtree-cleaver", "worldtree-oracle-staff", "worldtree-tempest-glaive"]),
+    shield: Object.freeze(["worldtree-aegis", "soulguard-mirror", "worldtree-mirage-ward"]),
+    armor: Object.freeze(["eternal-root-mail", "worldtree-regalia", "astral-bloom-robe"]),
+    accessory: Object.freeze(["worldtree-guardian-charm", "worldtree-soul-circlet", "eternal-grove-emblem"]),
+  }),
 });
 
 export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
