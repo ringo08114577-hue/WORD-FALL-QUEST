@@ -52,30 +52,44 @@ export function resolveEnemyDrops(enemyId, random = Math.random, {
 
 
 /**
- * Chests have an additional material roll based on the floor's final enemy.
- * Each material keeps its original relative rarity, at 60% of its normal rate.
+ * Chests give bonus materials from every normal enemy and the floor's boss.
+ * Normal-enemy chances are 75% of their usual rate; boss chances are 150%.
+ * These are independent rolls, so several different materials can drop.
  */
-export function resolveChestMaterialDrops(enemyId, random = Math.random) {
+export function resolveChestMaterialDrops(normalEnemyIds, bossEnemyId = null, random = Math.random) {
+  if (!Array.isArray(normalEnemyIds)) {
+    throw new TypeError("宝箱には雑魚敵IDの配列が必要です。");
+  }
+  if (bossEnemyId !== null && typeof bossEnemyId !== "string") {
+    throw new TypeError("宝箱のボス敵IDが正しくありません。");
+  }
   if (typeof random !== "function") {
     throw new TypeError("宝箱のドロップ抽選には乱数関数が必要です。");
   }
-  const table = typeof enemyId === "string" && Object.hasOwn(ENEMY_DROP_TABLES, enemyId)
-    ? ENEMY_DROP_TABLES[enemyId]
-    : [];
+
   const results = [];
-  for (const entry of table) {
-    const chanceRoll = random();
-    if (!Number.isFinite(chanceRoll) || chanceRoll < 0 || chanceRoll >= 1) {
+  const roll = () => {
+    const value = random();
+    if (!Number.isFinite(value) || value < 0 || value >= 1) {
       throw new RangeError("乱数関数は0以上1未満の数値を返してください。");
     }
-    if (chanceRoll >= entry.chance * 0.6) continue;
-    const quantityRoll = random();
-    if (!Number.isFinite(quantityRoll) || quantityRoll < 0 || quantityRoll >= 1) {
-      throw new RangeError("乱数関数は0以上1未満の数値を返してください。");
+    return value;
+  };
+  const addEnemyMaterials = (enemyId, chanceMultiplier) => {
+    const table = typeof enemyId === "string" && Object.hasOwn(ENEMY_DROP_TABLES, enemyId)
+      ? ENEMY_DROP_TABLES[enemyId]
+      : [];
+    for (const entry of table) {
+      if (roll() >= Math.min(1, entry.chance * chanceMultiplier)) continue;
+      const quantityRange = entry.maxQuantity - entry.minQuantity + 1;
+      const quantity = entry.minQuantity + Math.floor(roll() * quantityRange);
+      results.push({ itemId: entry.itemId, quantity });
     }
-    const quantityRange = entry.maxQuantity - entry.minQuantity + 1;
-    const quantity = entry.minQuantity + Math.floor(quantityRoll * quantityRange);
-    results.push({ itemId: entry.itemId, quantity });
+  };
+
+  for (const enemyId of normalEnemyIds) {
+    addEnemyMaterials(enemyId, 0.75);
   }
+  if (bossEnemyId !== null) addEnemyMaterials(bossEnemyId, 1.5);
   return results;
 }

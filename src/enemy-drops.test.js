@@ -178,18 +178,32 @@ test("装備素材の副素材も集めやすくなり、1〜2個ドロップす
 });
 
 
-test("宝箱は最後の敵の素材を通常ドロップ率の60%で追加抽選する", () => {
-  assert.deepEqual(resolveChestMaterialDrops("grandvel", () => 0), [
+test("宝箱は雑魚素材75%・ボス素材150%の別確率で追加抽選する", () => {
+  assert.deepEqual(resolveChestMaterialDrops(["slime"], "grandvel", () => 0), [
+    { itemId: "slime-gel", quantity: 1 },
+    { itemId: "green-slime-moss-mucus", quantity: 1 },
+    { itemId: "slime-core", quantity: 1 },
     { itemId: "grandvel-giant-horn", quantity: 1 },
     { itemId: "grandvel-guardian-fur", quantity: 1 },
     { itemId: "grandvel-deep-green-crystal", quantity: 1 },
   ]);
-  assert.deepEqual(resolveChestMaterialDrops("grandvel", () => 0.99), []);
-  assert.deepEqual(resolveChestMaterialDrops("forest-dragon", () => 0.59), [
-    { itemId: "forest-dragon-scale", quantity: 1 },
+  assert.deepEqual(resolveChestMaterialDrops(["slime"], "grandvel", () => 0.99), []);
+  assert.deepEqual(resolveChestMaterialDrops(["unknown-enemy"], null, () => 0), []);
+
+  const sequence = (values) => {
+    let index = 0;
+    return () => values[index++] ?? 0.99;
+  };
+  assert.deepEqual(resolveChestMaterialDrops(["slime"], null,
+    sequence([0.449, 0, 0.225, 0.038])), [
+    { itemId: "slime-gel", quantity: 1 },
   ]);
-  assert.deepEqual(resolveChestMaterialDrops("forest-dragon", () => 0.61), []);
-  assert.deepEqual(resolveChestMaterialDrops("unknown-enemy", () => 0), []);
+  assert.deepEqual(resolveChestMaterialDrops([], "grandvel",
+    sequence([0.89, 0, 0.45, 0.076])), [
+    { itemId: "grandvel-giant-horn", quantity: 1 },
+  ]);
+
   assert.throws(() => resolveChestMaterialDrops("slime", null), TypeError);
-  assert.throws(() => resolveChestMaterialDrops("slime", () => 1), RangeError);
+  assert.throws(() => resolveChestMaterialDrops(["slime"], null, null), TypeError);
+  assert.throws(() => resolveChestMaterialDrops(["slime"], null, () => 1), RangeError);
 });

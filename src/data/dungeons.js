@@ -56,8 +56,8 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
       Object.freeze(["moss-golem", "goblin", "forest-dragon"]),
     ]),
     reward: Object.freeze({
-      baseGold: 15,
-      goldPerFloor: 8,
+      baseGold: 20,
+      goldPerFloor: 10,
       itemQuantity: 1,
       oddFloorItemId: "small-potion",
       evenFloorItemId: "large-potion",
@@ -104,8 +104,8 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
       Object.freeze(["orc", "ice-golem", "ice-dragon"]),
     ]),
     reward: Object.freeze({
-      baseGold: 20,
-      goldPerFloor: 10,
+      baseGold: 25,
+      goldPerFloor: 12,
       itemQuantity: 1,
       oddFloorItemId: "large-potion",
       evenFloorItemId: "small-potion",

@@ -1353,13 +1353,13 @@ test("敵を倒すと一度だけゴールドを獲得し、討伐結果に表�
   const finalHit = combat.handle({
     eventId: "enemy-gold-final-hit", type: "word-complete", skillId: "gou-slash",
   });
-  assert.equal(finalHit.goldGained, 3);
-  assert.equal(store.getState().inventory.gold, 3);
-  assert.match(finalHit.message, /ゴールド \+3G/);
+  assert.equal(finalHit.goldGained, 4);
+  assert.equal(store.getState().inventory.gold, 4);
+  assert.match(finalHit.message, /ゴールド \+4G/);
 
   const duplicate = combat.handle({
     eventId: "enemy-gold-final-hit", type: "word-complete", skillId: "gou-slash",
   });
   assert.equal(duplicate.ignored, true);
-  assert.equal(store.getState().inventory.gold, 3);
+  assert.equal(store.getState().inventory.gold, 4);
 });

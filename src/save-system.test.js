@@ -92,7 +92,7 @@ test("フロアクリア後・報酬受取済みの状態も復元しショッ�
   assert.equal(second.controller.load().loaded, true);
   assert.equal(second.dungeon.getProgress().floorCleared, true);
   assert.equal(second.dungeon.getProgress().rewardClaimed, true);
-  assert.equal(second.store.getState().inventory.gold, 28);
+  assert.equal(second.store.getState().inventory.gold, 35);
 });
 
 test("壊れたセーブや不正なお題進行はゲーム状態を変更しない", () => {

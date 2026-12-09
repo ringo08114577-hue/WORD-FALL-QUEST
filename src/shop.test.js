@@ -22,13 +22,11 @@ test("フロアクリア後は宝箱報酬で得たゴールドをショップ�
 
   assert.equal(shop.buy("small-potion").reason, "not-enough-gold");
   dungeon.claimFloorReward();
-  assert.equal(shop.buy("small-potion").reason, "not-enough-gold");
-  store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 15 });
   const before = store.getState().inventory.items["small-potion"];
   const result = shop.buy("small-potion");
   assert.equal(result.purchased, true);
   assert.equal(result.cost, 30);
-  assert.equal(result.gold, 8);
+  assert.equal(result.gold, 0);
   assert.equal(store.getState().inventory.items["small-potion"], before + 1);
 });
 test("ゴールド不足・未知の商品・ショップ外の購入を拒否する", () => {
@@ -40,9 +38,9 @@ test("ゴールド不足・未知の商品・ショップ外の購入を拒否�
   assert.equal(shop.buy("small-potion").reason, "not-enough-gold");
   clearFloor(store, dungeon);
   dungeon.claimFloorReward();
-  assert.equal(store.getState().inventory.gold, 23);
+  assert.equal(store.getState().inventory.gold, 30);
   assert.equal(shop.buy("large-potion").reason, "not-enough-gold");
-  assert.equal(store.getState().inventory.gold, 23);
+  assert.equal(store.getState().inventory.gold, 30);
 });
 test("ショップで購入したアイテムとゴールドが正しく更新される", () => {
   const store = createGameStore();
@@ -53,7 +51,7 @@ test("ショップで購入したアイテムとゴールドが正しく更新�
   store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 40 });
   const result = shop.buy("large-potion");
   assert.equal(result.purchased, true);
-  assert.equal(result.gold, 13);
+  assert.equal(result.gold, 20);
   assert.equal(store.getState().inventory.items["large-potion"], 1);
 });
 
@@ -69,7 +67,7 @@ test("木の盾を30Gで購入でき、所持品に追加される", () => {
   const result = shop.buy("wooden-shield");
   assert.equal(result.purchased, true);
   assert.equal(result.cost, 30);
-  assert.equal(result.gold, 8);
+  assert.equal(result.gold, 15);
   assert.equal(store.getState().inventory.items["wooden-shield"], 1);
 });
 
@@ -86,7 +84,7 @@ test("ショップは追加された装備もカタログ定義から購入で�
   assert.equal(result.purchased, true);
   assert.equal(result.cost, 80);
   assert.equal(store.getState().inventory.items["iron-sword"], 1);
-  assert.equal(store.getState().inventory.gold, 8);
+  assert.equal(store.getState().inventory.gold, 15);
 });
 
 
