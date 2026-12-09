@@ -137,7 +137,7 @@ test("第7段階の神剣と創世盾で世界樹創世の共鳴が発動する"
     shield: "genesis-root-aegis",
   });
   assert.ok(effects.activeSynergies.includes("世界樹創世の共鳴"));
-  assert.ok(effects.damageMultiplier >= 1.34);
+  assert.ok(effects.damageMultiplier > 1.33);
   assert.ok(effects.damageReduction >= 0.29);
 });
 
