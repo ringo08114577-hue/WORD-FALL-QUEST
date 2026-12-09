@@ -7,9 +7,12 @@ import {
   clearCharacterImage,
   getCharacterImagePath,
   getCharacterImageFrame,
+  getCharacterImageAtlas,
   setCharacterImage,
   CHARACTER_ATLAS_BASE64,
   CHARACTER_ATLAS_DATA_URI,
+  HIGH_DETAIL_ATLAS_BASE64,
+  HIGH_DETAIL_ATLAS_DATA_URI,
 } from "./character-images.js";
 
 function createFakeImage() {
@@ -28,6 +31,16 @@ test("スプライトシートはJPEGデータとして完全に読み込まれ�
   assert.deepEqual([...bytes.subarray(-2)], [0xff, 0xd9]);
 });
 
+test("新しい高精細スプライトシートは透明WebPとして完全に読み込まれる", () => {
+  assert.equal(HIGH_DETAIL_ATLAS_BASE64.length, 52192);
+  assert.ok(HIGH_DETAIL_ATLAS_DATA_URI.startsWith("data:image/webp;base64,"));
+  const bytes = Buffer.from(HIGH_DETAIL_ATLAS_BASE64, "base64");
+  assert.equal(bytes.length, 39144);
+  assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+  assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  assert.deepEqual([...bytes.subarray(-8)], [0x52, 0x69, 0x70, 0x4b, 0x46, 0x78, 0x6b, 0x41]);
+});
+
 test("主人公を含む全キャラクターに画像登録枠がある", () => {
   assert.ok(Object.hasOwn(CHARACTER_IMAGE_CATALOG, "hero"));
   assert.ok(Object.isFrozen(CHARACTER_IMAGE_CATALOG));
@@ -37,52 +50,38 @@ test("主人公を含む全キャラクターに画像登録枠がある", () =>
   }
 });
 
-test("既存・追加キャラクターの専用画像パスが登録されている", () => {
+test("既存・追加キャラクターの専用画像パスとスプライト位置が正しく登録されている", () => {
   assert.equal(getCharacterImagePath("hero"), "assets/characters/hero.webp");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   assert.equal(getCharacterImagePath("ice-wolf"), "assets/enemies/ice-wolf.webp");
-  for (const id of [
-    "gou-swordsman", "regen-knight", "shadow-blade", "thorn-queen",
-    "slime", "emerald-lizard", "black-panther", "elder-ent", "moon-stag",
-    "amber-scorpion", "thorn-boar", "worldtree-guardian", "root-tortoise",
-    "spirit-guardian", "crystal-mantis", "mist-serpent", "forest-dragon",
+
+  const highDetailIds = [
+    "emerald-lizard", "black-panther", "elder-ent", "thorn-queen", "moon-stag",
+    "regen-knight", "shadow-blade", "worldtree-guardian", "root-tortoise",
+    "mist-serpent", "crystal-mantis", "spirit-guardian", "forest-dragon",
     "shadow-wolf", "glow-fairy",
-  ]) {
-    assert.equal(getCharacterImagePath(id), "assets/art/character-enemy-atlas.jpg");
-    assert.ok(Number.isInteger(getCharacterImageFrame(id)));
+  ];
+  for (const [index, id] of highDetailIds.entries()) {
+    assert.equal(getCharacterImagePath(id), "assets/art/high-detail-character-atlas.webp", id);
+    assert.equal(getCharacterImageFrame(id), index, id);
+    assert.equal(getCharacterImageAtlas(id), "high-detail", id);
   }
-  assert.deepEqual(
-    ["gou-swordsman", "regen-knight", "shadow-blade", "thorn-queen"].map(getCharacterImageFrame),
-    [0, 1, 2, 3],
-  );
-  assert.deepEqual(
-    ["slime", "emerald-lizard", "black-panther", "elder-ent", "moon-stag",
-      "amber-scorpion", "thorn-boar", "worldtree-guardian", "root-tortoise",
-      "spirit-guardian", "crystal-mantis", "mist-serpent", "forest-dragon",
-      "shadow-wolf", "glow-fairy"].map(getCharacterImageFrame),
-    Array.from({ length: 15 }, (_, index) => index + 4),
-  );
+
+  const legacyIds = {
+    "gou-swordsman": 0,
+    slime: 4,
+    "amber-scorpion": 9,
+    "thorn-boar": 10,
+  };
+  for (const [id, index] of Object.entries(legacyIds)) {
+    assert.equal(getCharacterImagePath(id), "assets/art/character-enemy-atlas.jpg", id);
+    assert.equal(getCharacterImageFrame(id), index, id);
+    assert.equal(getCharacterImageAtlas(id), "legacy", id);
+  }
+
   assert.equal(getCharacterImagePath("elemental-mage"), DEFAULT_CHARACTER_IMAGE);
   assert.equal(getCharacterImageFrame("elemental-mage"), null);
-  assert.equal(getCharacterImageFrame("thorn-queen"), 3);
-  assert.equal(getCharacterImageFrame("forest-dragon"), 16);
+  assert.equal(getCharacterImageAtlas("elemental-mage"), null);
+  assert.equal(getCharacterImageFrame("forest-dragon"), 12);
   assert.equal(getCharacterImagePath("goblin"), "assets/enemies/goblin.webp");
   assert.equal(getCharacterImagePath("moss-golem"), "assets/enemies/moss-golem.webp");
   assert.equal(getCharacterImagePath("poison-mushroom"), "assets/enemies/poison-mushroom.webp");
@@ -132,6 +131,22 @@ test("専用画像をGitHub Pagesのサブパス基準で読み込む", () => {
   assert.equal(image.style.backgroundSize, "500% 400%");
   assert.equal(image.style.backgroundPosition, "100% 0%");
   assert.equal(image.alt, "グリーンスライムの画像");
+  assert.equal(image.hidden, true);
+  image.onload();
+  assert.equal(image.hidden, false);
+});
+
+test("高精細の透過スプライトは4列のWebPシートから正しい位置で表示する", () => {
+  const image = createFakeImage();
+  setCharacterImage(image, "emerald-lizard", {
+    alt: "エメラルドリザード",
+    baseUrl: "https://example.com/WORD-FALL-QUEST/battle.html",
+  });
+  assert.equal(image.src, "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=");
+  assert.equal(image.style.backgroundImage, 'url("' + HIGH_DETAIL_ATLAS_DATA_URI + '")');
+  assert.equal(image.style.backgroundSize, "400% 400%");
+  assert.equal(image.style.backgroundPosition, "0% 0%");
+  assert.equal(image.dataset.characterImageAtlas, "high-detail");
   assert.equal(image.hidden, true);
   image.onload();
   assert.equal(image.hidden, false);
