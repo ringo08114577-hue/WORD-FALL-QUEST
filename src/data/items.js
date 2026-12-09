@@ -16,6 +16,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "HPを50回復する。",
   }),
   "wooden-sword": Object.freeze({
+    equipmentTier: 1,
     id: "wooden-sword", name: "木の剣", type: "weapon", slot: "weapon",
     attackBonus: 10, startingQuantity: 1, description: "攻撃力が10上がる。",
   }),
@@ -27,14 +28,17 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "魔力が15上がる。魔法スキルの威力を高める杖。",
   }),
   "wooden-shield": Object.freeze({
+    equipmentTier: 1,
     id: "wooden-shield", name: "木の盾", type: "shield", slot: "shield",
     defenseBonus: 10, shopPrice: 30, description: "防御力が10上がる。",
   }),
   "iron-sword": Object.freeze({
+    equipmentTier: 1,
     id: "iron-sword", name: "鉄の剣", type: "weapon", slot: "weapon",
     attackBonus: 20, shopPrice: 80, description: "攻撃力が20上がる。",
   }),
   "leather-armor": Object.freeze({
+    equipmentTier: 1,
     id: "leather-armor", name: "革の鎧", type: "armor", slot: "armor",
     defenseBonus: 15, maxHpBonus: 120, shopPrice: 65, description: "防御力が15、最大HPが120上がる。",
   }),
@@ -425,6 +429,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "グランヴェルの角と守護毛を重ねた序盤向けの盾。",
   }),
   "morgal-blade": Object.freeze({
+    equipmentTier: 1,
     id: "morgal-blade", name: "モルガルの毒牙剣", type: "weapon", slot: "weapon",
     attackBonus: 34, equipmentRank: 1,
     specialAbility: Object.freeze({ id: "morgal", name: "牙の追撃", description: "与ダメージが常時18%上昇する。" }),
