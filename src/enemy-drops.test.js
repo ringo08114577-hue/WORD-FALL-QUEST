@@ -107,3 +107,46 @@ test("不正な乱数関数や範囲外の戻り値は拒否する", () => {
   assert.throws(() => resolveEnemyDrops("slime", null), TypeError);
   assert.throws(() => resolveEnemyDrops("slime", () => 1), RangeError);
 });
+
+test("装備制作に使う希少素材の確率が上がり、1回に1〜2個入手できる", () => {
+  const findDrop = (enemyId, itemId) =>
+    ENEMY_DROP_TABLES[enemyId].find((entry) => entry.itemId === itemId);
+
+  for (const enemyId of ["leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"]) {
+    const entry = findDrop(enemyId, "forest-spirit-crystal");
+    assert.equal(entry.chance, 0.20);
+    assert.equal(entry.minQuantity, 1);
+    assert.equal(entry.maxQuantity, 2);
+  }
+  for (const [enemyId, itemId] of [
+    ["elder-ent", "forest-guardian-crystal"],
+    ["crystal-mantis", "crystal-mantis-prism"],
+    ["forest-spider", "forest-spider-queen-silkball"],
+    ["mist-serpent", "mist-serpent-orb"],
+    ["root-tortoise", "root-tortoise-core"],
+    ["spirit-guardian", "spirit-guardian-soulstone"],
+  ]) {
+    const entry = findDrop(enemyId, itemId);
+    assert.equal(entry.chance, 0.20);
+    assert.equal(entry.minQuantity, 1);
+    assert.equal(entry.maxQuantity, 2);
+  }
+  const overlordHeart = findDrop("forest-overlord", "forest-overlord-heart");
+  assert.equal(overlordHeart.chance, 0.25);
+  assert.equal(overlordHeart.maxQuantity, 2);
+  const worldtreeHeart = findDrop("worldtree-guardian", "worldtree-heart");
+  const worldtreeSoul = findDrop("worldtree-guardian", "worldtree-soul");
+  assert.equal(worldtreeHeart.chance, 1);
+  assert.equal(worldtreeHeart.maxQuantity, 2);
+  assert.equal(worldtreeSoul.chance, 0.20);
+  assert.equal(worldtreeSoul.maxQuantity, 2);
+});
+
+test("世界樹の守護竜から心核は確定、精魂は20%でドロップする", () => {
+  const drops = resolveEnemyDrops("worldtree-guardian", () => 0.19, { isBoss: true });
+  assert.deepEqual(drops.slice(0, 3), [
+    { itemId: "worldtree-heart", quantity: 1 },
+    { itemId: "worldtree-soul", quantity: 1 },
+    { itemId: "forest-guardian-crystal", quantity: 1 },
+  ]);
+});
