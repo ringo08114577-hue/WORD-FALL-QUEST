@@ -102,8 +102,8 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   if (!gameState.enemy) {
     return { ignored: true, reason: "enemy-missing" };
   }
-  const activeCharacterId = event.characterId ?? null;
-  const isElementalMage = activeCharacterId === "elemental-mage";
+  const eventCharacterId = event.characterId ?? null;
+  const isElementalMage = eventCharacterId === "elemental-mage";
   const elementalStateAtStart = isElementalMage
     ? normalizeElementalState(event.elementalState)
     : createInitialElementalState();
@@ -183,7 +183,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     const counterDamage = countered
       ? Math.max(1, Math.ceil(enemyPower * equipmentEffects.counterDamageRatio))
       : 0;
-    const isRegenKnight = activeCharacterId === "regen-knight";
+    const isRegenKnight = eventCharacterId === "regen-knight";
     const regenState = isRegenKnight ? normalizeRegenState(event.regenState) : createInitialRegenState();
     const absorbed = isRegenKnight
       ? absorbRegenOverHp(regenState, amount)
@@ -772,6 +772,8 @@ export function createCombatController(store, {
   setRegenState = null,
   getShadowState = null,
   setShadowState = null,
+  getElementalState = null,
+  setElementalState = null,
   getFloorKey = null,
 } = {}) {
   if (
@@ -790,12 +792,15 @@ export function createCombatController(store, {
       (setRegenState !== null && typeof setRegenState !== "function") ||
       (getShadowState !== null && typeof getShadowState !== "function") ||
       (setShadowState !== null && typeof setShadowState !== "function") ||
+      (getElementalState !== null && typeof getElementalState !== "function") ||
+      (setElementalState !== null && typeof setElementalState !== "function") ||
       (getFloorKey !== null && typeof getFloorKey !== "function")) {
     throw new TypeError("combat controllerには乱数関数が必要です。");
   }
 
   const processedEventIds = new Set();
   let localShadowState = createInitialShadowState();
+  let localElementalState = createInitialElementalState();
   let equipmentWordStreak = 0;
   let previousFloorKey = null;
 
@@ -838,6 +843,11 @@ export function createCombatController(store, {
         ...(activeCharacterId === "regen-knight" && typeof getRegenState === "function"
           ? { regenState: getRegenState() } : {}),
         ...(activeCharacterId === "shadow-blade" ? { shadowState: nextShadowState } : {}),
+        ...(activeCharacterId === "elemental-mage" ? {
+          elementalState: normalizeElementalState(
+            typeof getElementalState === "function" ? getElementalState() : localElementalState,
+          ),
+        } : {}),
       };
       const resolution = resolveCombatEvent(previousState, combatEvent, { random });
       if (resolution.ignored) return resolution;
@@ -862,6 +872,10 @@ export function createCombatController(store, {
       if (activeCharacterId === "shadow-blade") {
         localShadowState = normalizeShadowState(resolution.shadowState ?? nextShadowState);
         if (typeof setShadowState === "function") setShadowState(localShadowState);
+      }
+      if (activeCharacterId === "elemental-mage") {
+        localElementalState = normalizeElementalState(resolution.elementalState ?? localElementalState);
+        if (typeof setElementalState === "function") setElementalState(localElementalState);
       }
       for (const extraAction of extraActions) {
         store.dispatch(extraAction);
@@ -906,6 +920,10 @@ export function createCombatController(store, {
         if (activeCharacterId === "regen-knight" && typeof setRegenState === "function") {
           setRegenState(createInitialRegenState());
         }
+        if (activeCharacterId === "elemental-mage") {
+          localElementalState = clearElementalCombatEffects(localElementalState);
+          if (typeof setElementalState === "function") setElementalState(localElementalState);
+        }
         const defeatedEnemy = state.enemy;
         experienceGained = defeatedEnemy?.experienceReward ?? 0;
         levelUps = state.player.level - previousState.player.level;
@@ -944,6 +962,10 @@ export function createCombatController(store, {
         if (activeCharacterId === "shadow-blade") {
           localShadowState = createInitialShadowState();
           if (typeof setShadowState === "function") setShadowState(localShadowState);
+        }
+        if (activeCharacterId === "elemental-mage") {
+          localElementalState = createInitialElementalState();
+          if (typeof setElementalState === "function") setElementalState(localElementalState);
         }
         message = "HPがなくなった！冒険失敗……";
         tone = "bad";
