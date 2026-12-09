@@ -35,9 +35,9 @@ test("その他一覧は1列のコンパクトなタップ行で表示する", (
 });
 
 
-test("装備タブは鍛冶屋と同じ作りやすさ順で表示する", () => {
+test("装備タブは第1段階から第7段階の順で表示する", () => {
   const script = read("./inventory-page.js");
-  assert.match(script, /sortCraftingRecipesByEase/);
+  assert.match(script, /sortCraftingRecipesByTier/);
   assert.match(script, /activeCategory === "weapon"/);
-  assert.match(script, /CRAFTING_RECIPES\[item\.itemId\] \?\? null/);
+  assert.match(script, /第" \+ item\.equipmentTier \+ "段階/);
 });

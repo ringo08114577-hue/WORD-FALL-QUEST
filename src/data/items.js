@@ -436,6 +436,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "モルガルの牙を加工した、軽く扱いやすい剣。",
   }),
   "loggar-armor": Object.freeze({
+    equipmentTier: 1,
     id: "loggar-armor", name: "ログガルの古樹鎧", type: "armor", slot: "armor",
     defenseBonus: 34, maxHpBonus: 210, equipmentRank: 1,
     specialAbility: Object.freeze({ id: "loggar", name: "古樹の生命", description: "回復効果が25%上昇する。" }),
