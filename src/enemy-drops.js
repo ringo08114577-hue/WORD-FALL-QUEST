@@ -49,3 +49,33 @@ export function resolveEnemyDrops(enemyId, random = Math.random, {
 
   return results;
 }
+
+
+/**
+ * Chests have an additional material roll based on the floor's final enemy.
+ * Each material keeps its original relative rarity, at 60% of its normal rate.
+ */
+export function resolveChestMaterialDrops(enemyId, random = Math.random) {
+  if (typeof random !== "function") {
+    throw new TypeError("宝箱のドロップ抽選には乱数関数が必要です。");
+  }
+  const table = typeof enemyId === "string" && Object.hasOwn(ENEMY_DROP_TABLES, enemyId)
+    ? ENEMY_DROP_TABLES[enemyId]
+    : [];
+  const results = [];
+  for (const entry of table) {
+    const chanceRoll = random();
+    if (!Number.isFinite(chanceRoll) || chanceRoll < 0 || chanceRoll >= 1) {
+      throw new RangeError("乱数関数は0以上1未満の数値を返してください。");
+    }
+    if (chanceRoll >= entry.chance * 0.6) continue;
+    const quantityRoll = random();
+    if (!Number.isFinite(quantityRoll) || quantityRoll < 0 || quantityRoll >= 1) {
+      throw new RangeError("乱数関数は0以上1未満の数値を返してください。");
+    }
+    const quantityRange = entry.maxQuantity - entry.minQuantity + 1;
+    const quantity = entry.minQuantity + Math.floor(quantityRoll * quantityRange);
+    results.push({ itemId: entry.itemId, quantity });
+  }
+  return results;
+}
