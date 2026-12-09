@@ -1,6 +1,7 @@
 import { createAccountScopedAppSession } from "./app-session.js";
 import { JOBS } from "./jobs.js";
 import { createGameIcon } from "./game-icons.js";
+import { getCharacterImagePath } from "./character-images.js";
 
 const session = await createAccountScopedAppSession();
 
@@ -29,7 +30,14 @@ if (session.getSelectedJobId()) {
     const icon = document.createElement("div");
     icon.className = "job-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.append(createGameIcon(job.icon));
+    const portrait = document.createElement("img");
+    portrait.className = "job-portrait";
+    portrait.src = getCharacterImagePath(job.characterId ?? job.id);
+    portrait.alt = "";
+    portrait.loading = "lazy";
+    portrait.decoding = "async";
+    portrait.addEventListener("error", () => portrait.replaceWith(createGameIcon(job.icon)), { once: true });
+    icon.append(portrait);
 
     const copy = document.createElement("div");
     copy.className = "job-copy";
