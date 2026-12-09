@@ -58,7 +58,15 @@ test("再生騎士のドレイン・回復・オーバーHP技が専用スキル
     "shadow-finisher", "shadow-end-shade", "shadow-phantom-flurry",
     "shadow-hunter-instinct", "shadow-floor-critical", "shadow-mastery",
   ]);
-  assert.deepEqual(getSkillsForCharacter("elemental-mage").map(([id]) => id), ["elemental-basic"]);
+  assert.deepEqual(getSkillsForCharacter("elemental-mage").map(([id]) => id), [
+    "elemental-basic", "elemental-fire-ring", "elemental-inferno-cannon",
+    "elemental-water-shot", "elemental-healing-rain", "elemental-water-mirror",
+    "elemental-wind-blade", "elemental-gale", "elemental-tempest",
+    "elemental-rock-spear", "elemental-stone-wall", "elemental-earthquake",
+    "elemental-thunderbolt", "elemental-chain-lightning", "elemental-heaven-thunder",
+    "elemental-flame-remnant", "elemental-water-blessing", "elemental-wind-acceleration",
+    "elemental-earth-guardian", "elemental-thunder-resonance",
+  ]);
   assert.deepEqual(getSkillsForCharacter("unknown"), []);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "gou-swordsman"), true);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "regen-knight"), false);
@@ -80,7 +88,9 @@ test("通常技4枠とパッシブ専用1枠をキャラクターごとに持つ
   assert.deepEqual(createInitialEquippedSkillIds("shadow-blade"), [
     "shadow-basic", "shadow-pierce", "shadow-flurry", "shadow-focus", "shadow-mastery",
   ]);
-  assert.deepEqual(createInitialEquippedSkillIds("elemental-mage"), ["elemental-basic", null, null, null, null]);
+  assert.deepEqual(createInitialEquippedSkillIds("elemental-mage"), [
+    "elemental-basic", null, null, null, "elemental-flame-remnant",
+  ]);
 
   const loadouts = createInitialCharacterSkillLoadouts();
   assert.equal(isValidCharacterSkillLoadouts(loadouts), true);
