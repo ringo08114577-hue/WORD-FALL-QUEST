@@ -1,13 +1,29 @@
 import { createAccountScopedAppSession } from "./app-session.js";
 import { CHARACTERS } from "./characters.js";
 import { createGameIcon } from "./game-icons.js";
+import { getCharacterImagePath } from "./character-images.js";
 const $=(id)=>document.getElementById(id);
 const session=await createAccountScopedAppSession();
 let selectedId=session.getSelectedCharacterId();
 const isInTown=session.store.getState().phase==="title";
+function createCharacterImage(character,className){
+ const image=document.createElement("img");
+ image.className=className;
+ image.src=getCharacterImagePath(character.id);
+ image.alt="";
+ image.loading="lazy";
+ image.decoding="async";
+ image.addEventListener("error",()=>{
+  const fallback=document.createElement("span");
+  fallback.className="character-image-fallback";
+  fallback.append(createGameIcon(character.icon));
+  image.replaceWith(fallback);
+ },{once:true});
+ return image;
+}
 function updateCurrentCharacter(){
  const character=CHARACTERS.find((entry)=>entry.id===selectedId)||CHARACTERS[0];
- $("currentCharacterIcon").replaceChildren(createGameIcon(character.icon));
+ $("currentCharacterIcon").replaceChildren(createCharacterImage(character,"current-character-image"));
  $("currentCharacterIcon").style.background="linear-gradient(145deg,"+character.accent+"55,#26343a)";
  $("currentCharacterName").textContent=character.name+" / "+character.title;
  $("currentCharacterDescription").textContent=character.description;
@@ -18,7 +34,7 @@ function createCharacterCard(character){
  card.className="character-card"+(selected?" is-selected":"");
  card.style.setProperty("--character-accent",character.accent);
  const art=document.createElement("div");art.className="character-art";art.setAttribute("aria-hidden","true");
- const icon=document.createElement("span");icon.append(createGameIcon(character.icon));art.append(icon);
+ art.append(createCharacterImage(character,"character-art-image"));
  const body=document.createElement("div");body.className="character-card-body";
  const title=document.createElement("span");title.className="character-title";title.textContent=character.title;
  const name=document.createElement("h2");name.textContent=character.name;
