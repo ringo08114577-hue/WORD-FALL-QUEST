@@ -1,3 +1,5 @@
+import { didUseTutorialRecovery } from "./tutorial-battle-flow.js";
+
 const params = new URLSearchParams(window.location.search);
 const mode = params.get("mode") || (params.get("topic") === "battle" ? "battle" : "facility");
 const welcomeMode = mode === "welcome";
@@ -72,8 +74,8 @@ const battleSteps = {
   },
   heal: {
     title: "回復アイテムを使ってみよう",
-    description: "訓練用にHPを減らし、回復薬を2個用意してあるよ。HPが減ったときは、回復アイテム欄の「使う」で回復できるんだ。",
-    hint: "光っている「使う」をタップしてHPを回復してみよう。",
+    description: "訓練用にHPを減らし、回復薬を2個用意してあるよ。回復アイテム欄は画面の下にあるので、自動で見える位置まで移動するよ。",
+    hint: "光っている「使う」をタップして、HPを回復してみよう。",
     selector: '#inventoryItems button[data-item-action="use"]',
     count: 3,
   },
@@ -114,6 +116,7 @@ let boundDocument = null;
 let frameMutationObserver = null;
 let spotlightUpdateQueued = false;
 let hpBeforeHeal = null;
+let recoveryPotionQuantityBeforeHeal = null;
 
 function safeStorage(action, key, value) {
   try {
@@ -357,6 +360,29 @@ function readPlayerHp(doc) {
   return match ? Number(match[1]) : null;
 }
 
+function readRecoveryPotionQuantity(doc) {
+  const button = doc?.querySelector(
+    '#inventoryItems button[data-item-action="use"][data-item-id="small-potion"]',
+  );
+  const label = button?.closest(".inventory-row")
+    ?.querySelector(".inventory-value")?.textContent ?? "";
+  const match = label.match(/×\s*(\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
+function focusBattleTarget(selector) {
+  const doc = frameDocument();
+  const target = doc?.querySelector(selector) ?? doc?.getElementById("inventoryItems");
+  if (!target) return;
+  try {
+    target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+  } catch {
+    // Scrolling is an enhancement; the edge marker remains available.
+  }
+  window.setTimeout(() => updateSpotlight(selector), 180);
+  window.setTimeout(() => updateSpotlight(selector), 520);
+}
+
 function pollBattleState() {
   if (phase !== "battle" || framePage() !== "battle.html") return;
   const doc = frameDocument();
@@ -367,16 +393,25 @@ function pollBattleState() {
   const isSkillOpen = skillPanel && !skillPanel.hidden;
   const canType = typingInput && !typingInput.disabled;
   const currentHp = readPlayerHp(doc);
+  const currentPotionQuantity = readRecoveryPotionQuantity(doc);
 
   if (battleStage === "start" && isSkillOpen) {
     battleStage = "skill";
     renderBattleStage();
   } else if (battleStage === "skill" && !isSkillOpen && canType) {
     hpBeforeHeal = currentHp;
+    recoveryPotionQuantityBeforeHeal = currentPotionQuantity;
     battleStage = "heal";
     renderBattleStage();
-  } else if (battleStage === "heal" && hpBeforeHeal !== null &&
-      currentHp !== null && currentHp > hpBeforeHeal) {
+    window.requestAnimationFrame(() => focusBattleTarget(battleSteps.heal.selector));
+  } else if (battleStage === "heal" && didUseTutorialRecovery({
+    hpBefore: hpBeforeHeal,
+    hpAfter: currentHp,
+    potionQuantityBefore: recoveryPotionQuantityBeforeHeal,
+    potionQuantityAfter: currentPotionQuantity,
+  })) {
+    hpBeforeHeal = null;
+    recoveryPotionQuantityBeforeHeal = null;
     battleStage = "word";
     renderBattleStage();
   } else if (battleStage === "word" && nextButton && !nextButton.hidden) {
