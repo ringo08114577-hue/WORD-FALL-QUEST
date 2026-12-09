@@ -150,3 +150,29 @@ test("世界樹の守護竜から心核は確定、精魂は20%でドロップ�
     { itemId: "forest-guardian-crystal", quantity: 1 },
   ]);
 });
+
+test("装備素材の副素材も集めやすくなり、1〜2個ドロップする", () => {
+  const findDrop = (enemyId, itemId) =>
+    ENEMY_DROP_TABLES[enemyId].find((entry) => entry.itemId === itemId);
+  for (const enemyId of ["elder-ent", "thorn-queen", "moon-stag", "shadow-wolf"]) {
+    const entry = findDrop(enemyId, "guardian-root");
+    assert.equal(entry.chance, 0.60);
+    assert.equal(entry.maxQuantity, 2);
+  }
+  for (const [enemyId, itemId] of [
+    ["spirit-guardian", "spirit-guardian-emblem"],
+    ["root-tortoise", "root-tortoise-root"],
+    ["crystal-mantis", "crystal-mantis-sickle"],
+    ["mist-serpent", "mist-serpent-vapor-sac"],
+    ["forest-spider", "forest-spider-thread"],
+  ]) {
+    const entry = findDrop(enemyId, itemId);
+    assert.equal(entry.chance, 0.60);
+    assert.equal(entry.maxQuantity, 2);
+  }
+  for (const enemyId of ["leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"]) {
+    const entry = findDrop(enemyId, "thornwood-fragment");
+    assert.equal(entry.chance, 0.50);
+    assert.equal(entry.maxQuantity, 2);
+  }
+});
