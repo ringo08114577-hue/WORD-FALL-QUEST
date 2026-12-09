@@ -23,7 +23,7 @@ test("スプライトシートはJPEGデータとして完全に読み込まれ�
   assert.equal(CHARACTER_ATLAS_BASE64.length, 29608);
   assert.ok(CHARACTER_ATLAS_DATA_URI.startsWith("data:image/jpeg;base64,"));
   const bytes = Buffer.from(CHARACTER_ATLAS_BASE64, "base64");
-  assert.equal(bytes.length, 22206);
+  assert.equal(bytes.length, 22204);
   assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff]);
   assert.deepEqual([...bytes.subarray(-2)], [0xff, 0xd9]);
 });
