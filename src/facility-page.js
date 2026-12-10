@@ -5,6 +5,7 @@ import { ITEM_DEFINITIONS, EQUIPMENT_SLOTS } from "./items.js";
 import { createShopController, SHOP_CATALOG } from "./shop.js";
 import { createCraftingController, CRAFTING_RECIPES } from "./crafting.js";
 import { sortCraftingRecipesByTier } from "./crafting-order.js";
+import { getCraftingRecipesAvailableByUnlockedFloors } from "./crafting-availability.js";
 import {
   SKILL_DEFINITIONS, SKILL_CATEGORY_LABELS, SKILL_EQUIP_SLOT_COUNT,
   PASSIVE_SKILL_EQUIP_SLOT_COUNT, getSkillsForCharacter, getSkillUpgradeCost,
@@ -82,6 +83,10 @@ function getEquipmentEffectText(item) {
 function renderCrafting(state) {
   const root = $("facilityContent");
   root.replaceChildren();
+  const availableRecipes = getCraftingRecipesAvailableByUnlockedFloors(
+    CRAFTING_RECIPES,
+    dungeon.getAllProgress(),
+  );
 
   // Step 1: ask the player which equipment category they want to make.
   if (selectedCraftSlot === null) {
@@ -90,7 +95,7 @@ function renderCrafting(state) {
     categoryPanel.append(node("p", "muted", "最初に作りたい装備の種類を選んでね。次の画面で具体的な装備を選べるよ。"));
     const categoryGrid = node("div", "offer-grid");
     for (const slot of EQUIPMENT_SLOTS) {
-      const recipes = Object.entries(CRAFTING_RECIPES)
+      const recipes = Object.entries(availableRecipes)
         .filter(([itemId]) => ITEM_DEFINITIONS[itemId].slot === slot);
       const button = node("button", "primary-button", CRAFTING_CATEGORY_LABELS[slot] + "を選ぶ");
       button.type = "button";
@@ -119,16 +124,16 @@ function renderCrafting(state) {
   categoryPanel.append(backButton);
   categoryPanel.append(node("h2", "", CRAFTING_CATEGORY_LABELS[slot] + "を作る"));
   categoryPanel.append(node("p", "muted",
-    "作りたい" + CRAFTING_CATEGORY_LABELS[slot] + "を選んでね。必要素材とゴールド、装備の効果を確認できるよ。"));
+    "作りたい" + CRAFTING_CATEGORY_LABELS[slot] + "を選んでね。今挑戦できる階層の素材で作れる装備だけを表示しているよ。"));
   root.append(categoryPanel);
 
   const recipePanel = node("section", "subpanel");
   recipePanel.append(node("h2", "", CRAFTING_CATEGORY_LABELS[slot] + "のレシピ"));
   const recipeGrid = node("div", "offer-grid");
-  const recipes = sortCraftingRecipesByTier(Object.entries(CRAFTING_RECIPES)
+  const recipes = sortCraftingRecipesByTier(Object.entries(availableRecipes)
     .filter(([itemId]) => ITEM_DEFINITIONS[itemId].slot === slot));
   recipePanel.append(node("p", "muted",
-    "第1段階から第7段階の順に表示しているよ。段階が上がるほど強力な装備になるよ。"));
+    "解放済み階層で素材を入手できる装備だけを、第1段階から順に表示しているよ。"));
   for (const [itemId, recipe] of recipes) {
     const item = ITEM_DEFINITIONS[itemId];
     const materialLines = Object.entries(recipe.materials).map(([materialId, required]) => {
