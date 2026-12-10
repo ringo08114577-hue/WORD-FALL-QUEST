@@ -696,6 +696,17 @@ test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反�
   assert.match(battle, /if \(weakWordRepository\)/);
 });
 
+test("バトル編は攻撃スキルを光らせ、英字選択中だけ矢印を隠す", () => {
+  const tutorialPage = read("src/tutorial-page.js");
+  const battle = read("battle.html");
+  assert.equal((tutorialPage.match(/selector: "#skillPanel"/g) ?? []).length, 2);
+  assert.match(tutorialPage, /phase === "battle" && battleStage === "word"/);
+  assert.match(tutorialPage, /arrow\.style\.display = "none"/);
+  assert.match(battle, /tutorial-skill-glow/);
+  assert.match(battle, /@keyframes tutorialSkillGlow/);
+  assert.match(battle, /tutorialBattle && active && awaitingSkill && isEquipped && canAffordGouki/);
+});
+
 
 
 test("全画面の遷移中は前画面を隠し、初期化後に表示する", () => {
