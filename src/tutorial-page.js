@@ -69,7 +69,7 @@ const battleSteps = {
     title: "最初に使う技を選ぶ",
     description: "戦闘が始まると、装備中の技が表示されるよ。技によって攻撃の特徴や出題される単語の難易度が変わるんだ。",
     hint: "使ってみたい技を1つタップしてね。",
-    selector: "#skillPanel .skill-button:not([hidden])",
+    selector: "#skillPanel",
     count: 2,
   },
   heal: {
@@ -97,7 +97,7 @@ const battleSteps = {
     title: "2回目の技を選択",
     description: "さっきと同じ技でも、別の技でも選べるよ。敵のHPと自分のHPを見ながら、次の攻撃を決めよう。",
     hint: "もう一度、使う技を選んでね。",
-    selector: "#skillPanel .skill-button:not([hidden])",
+    selector: "#skillPanel",
     count: 6,
   },
   done: {
@@ -180,6 +180,10 @@ function scheduleSpotlightUpdate() {
 }
 
 function pointArrow(x, y, dx, dy) {
+  if (phase === "battle" && battleStage === "word") {
+    arrow.style.display = "none";
+    return;
+  }
   let length = Math.hypot(dx, dy);
   if (length < 0.001) {
     dx = 0;
