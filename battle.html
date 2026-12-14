@@ -434,9 +434,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
       color:#bae6fd; font-size:.66rem; font-weight:850;
     }
     .weak-word-debug-title span { color:#7186a3; font-weight:650; }
+    .weak-word-debug-help { margin:0 0 6px; color:#91a4be; font-size:.7rem; line-height:1.4; }
     .weak-word-debug-list {
       display:grid; gap:4px; max-height:112px; overflow-y:auto;
-      color:#cbd5e1; font-size:.64rem; line-height:1.4;
+      color:#cbd5e1; font-size:.68rem; line-height:1.4;
       font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
     }
     .weak-word-debug-entry { padding:4px 6px; border-radius:6px; background:#111d30; }
@@ -581,19 +582,53 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .skill-button span { font-size:.57rem; }
       .action-row { gap:6px; margin-top:5px; }
       .action-row button { flex:1; min-width:0; }
-      .footer { display:none; }
+
+      /* Keep supporting battle information readable on compact phones. */
+      .eyebrow { font-size:.68rem; }
+      .back-link { font-size:.72rem; }
+      .battle-status .message { font-size:.72rem; line-height:1.35; }
+      .battle-status .progression { font-size:.68rem; }
+      .enemy-traits { max-height:2.8em; font-size:.68rem; line-height:1.4; }
+      .enemy-attack-timer { font-size:.72rem; }
+      .shadow-status { font-size:.68rem; }
+      .phase { font-size:.7rem; }
+      .vital-head, .hp-text { font-size:.72rem; }
+      .question-label { font-size:.7rem; }
+      .stats { font-size:.7rem; }
+      .inventory-section-label { font-size:.72rem; }
+      .inventory-label { font-size:.68rem; }
+      .inventory-value { font-size:.72rem; }
+      .inventory-row button { font-size:.68rem; min-height:36px; }
+      .shop-items button { font-size:.68rem; }
+      .typing-label { font-size:.72rem; }
+      .typing-help { font-size:.7rem; line-height:1.4; }
+      .skill-button strong { font-size:.72rem; }
+      .skill-button span { font-size:.65rem; }
+      .battle-log-entry { font-size:.68rem; }
+      .battle-log-entry time { font-size:.62rem; }
+      .weak-word-debug-title { font-size:.7rem; }
+      .weak-word-debug-help { font-size:.68rem; }
+      .weak-word-debug-list { font-size:.68rem; }
+      .reward-summary-caption { font-size:.68rem; }
+      .reward-summary-metric span { font-size:.66rem; }
+      .reward-summary-label { font-size:.68rem; }
+      .reward-summary-value { font-size:.7rem; }
+      .reward-summary-help { font-size:.68rem; }
+      .inventory-section-label {
+        display:flex; align-items:center; gap:5px; margin:8px 0 5px;
+        color:#bae6fd; font-weight:850;
+      }
     }
     @media (max-height:700px) and (max-width:480px) {
       .subtitle { display:none; }
       .arena { height:clamp(180px, 30svh, 225px); min-height:180px; }
-      .enemy-traits { max-height:1em; overflow:hidden; }
     }
   </style>
 </head>
 <body>
   <main>
     <div class="topline">
-      <div class="eyebrow">WORD QUEST INFINITY · DEVELOPMENT BUILD</div>
+      <div class="eyebrow">WORD QUEST INFINITY</div>
       <div class="battle-nav-links">
         <button class="sound-toggle" id="soundToggleButton" type="button" aria-pressed="true"><span data-game-icon="sound" aria-hidden="true"></span><span>効果音 ON</span></button>
         <a class="back-link" href="./settings.html"><span data-game-icon="settings" aria-hidden="true"></span> 設定</a>
@@ -717,11 +752,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
       <div class="reward-summary-groups" id="rewardSummaryGroups"></div>
       <p class="reward-summary-help" id="rewardSummaryHelp"></p>
     </section>
-    <section class="panel" aria-label="回復アイテム">
+    <section class="panel" aria-label="装備・ステータスと回復アイテム">
       <div class="panel-title">
-        <h2><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム</h2>
+        <h2>装備・ステータス</h2>
         <strong class="inventory-value" id="equipmentSummary">ATK 20 · DEF 0</strong>
       </div>
+      <div class="inventory-section-label"><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム</div>
       <div class="inventory-items" id="inventoryItems"></div>
     </section>
     <section class="panel" aria-label="バトルログ">
@@ -733,16 +769,16 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="battle-log-empty">冒険を始めると、ここに行動が記録されるよ。</div>
       </div>
       <div class="weak-word-debug" aria-label="苦手単語の記録ログ">
-        <div class="weak-word-debug-title">苦手単語の記録ログ <span>直近6件</span></div>
+        <div class="weak-word-debug-title">苦手単語の記録 <span>直近6件</span></div>
+        <p class="weak-word-debug-help">間違えた単語を記録して復習できるよ。</p>
         <div class="weak-word-debug-list" id="weakWordDebugLog" role="log" aria-live="polite">
-          <div class="battle-log-empty">ミスが発生すると、検知と保存結果をここに表示するよ。</div>
+          <div class="battle-log-empty">まだ記録はないよ。</div>
         </div>
       </div>
     </section>
       </aside>
     </div>
 
-    <p class="footer">WORD QUEST INFINITY · STEP 22 · SKILL UPGRADES</p>
   </main>
 
   <script type="module">
