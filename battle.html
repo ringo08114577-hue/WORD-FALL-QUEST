@@ -140,6 +140,18 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .question-label { color:#91a4be; font-size:.72rem; font-weight:750; }
     .japanese { margin:3px 0 5px; font-size:clamp(1.5rem,5.5vw,2.1rem); font-weight:900; }
     .spelling { display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin:6px 0; }
+    .word-learning-detail {
+      margin:6px 0 0; color:#b8cbe3; font-size:.72rem; line-height:1.45;
+    }
+    .word-learning-related { display:block; margin-top:3px; color:#8fb4da; }
+    .word-learning-context {
+      margin:8px auto 4px; padding:9px 10px; width:min(100%,620px);
+      border:1px solid rgba(125,211,252,.24); border-radius:10px;
+      background:rgba(10,27,45,.72); text-align:left;
+    }
+    .word-learning-context[hidden], .word-learning-detail[hidden] { display:none; }
+    .learning-sentence { margin:0; color:#f0f9ff; font-size:1rem; font-weight:850; line-height:1.5; }
+    .learning-sentence-translation { margin:4px 0 0; color:#a8bdd7; font-size:.78rem; line-height:1.4; }
     .slot {
       display:grid; place-items:center; width:32px; height:37px;
       border:1px solid #425a78; border-bottom:3px solid #55718f;
@@ -161,6 +173,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
       background:radial-gradient(ellipse at 50% 0%, rgba(56,189,248,.12), transparent 75%);
       pointer-events:none;
     }
+    .arena.typing-mode {
+      background:linear-gradient(180deg,rgba(20,45,73,.75),rgba(13,25,43,.96));
+    }
+    .arena.typing-mode .lane-lines,
+    .arena.typing-mode .lane-focus,
+    .arena.typing-mode #lettersLayer { display:none; }
+    .arena.typing-mode .player { left:50% !important; opacity:.8; }
     .lane-lines { position:absolute; inset:0; display:grid; grid-template-columns:repeat(5,1fr); pointer-events:none; }
     .lane-lines span { border-right:1px solid rgba(148,173,202,.12); }
     .lane-lines span:last-child { border:0; }
@@ -267,6 +286,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .typing-input:disabled { opacity:.42; cursor:not-allowed; }
     .typing-input.typing-mistake { border-color:#fb923c; animation:typingInputShake .28s ease; }
     .typing-help { margin:0; color:#9eacc2; font-size:.72rem; line-height:1.4; }
+    .word-submit { width:100%; min-height:42px; margin-top:2px; }
+    .word-submit[hidden] { display:none; }
     @keyframes typingInputShake {
       0%,100% { transform:translateX(0); }
       20%,60% { transform:translateX(-5px); }
@@ -316,6 +337,21 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .home-button:hover:not(:disabled) { background:#15803d; }
     .next-button[hidden], .start-button[hidden], .home-button[hidden] { display:none; }
     .skill-panel[hidden] { display:none; }
+    .learning-mode-options {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:9px;
+    }
+    .learning-mode-button {
+      min-width:0; min-height:58px; padding:6px 4px; display:flex;
+      flex-direction:column; align-items:center; justify-content:center; gap:3px;
+      background:#17263b; border-color:#405675;
+    }
+    .learning-mode-button[aria-pressed="true"] {
+      border-color:#60a5fa; background:#1e3a5f;
+      box-shadow:0 0 0 2px rgba(96,165,250,.18);
+    }
+    .learning-mode-button strong { font-size:.74rem; }
+    .learning-mode-button span { color:#b8cbe3; font-size:.61rem; font-weight:650; line-height:1.25; }
+    .learning-mode-note { margin:6px 0 0; color:#9eacc2; font-size:.68rem; line-height:1.35; }
     .skill-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:9px; }
     .skill-button { min-width:0; min-height:62px; padding:8px 5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
     .skill-button.tutorial-skill-glow {
@@ -584,6 +620,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .skill-button { min-height:58px; padding:6px 3px; }
       .skill-button strong { font-size:.68rem; }
       .skill-button span { font-size:.57rem; }
+      .learning-mode-options { gap:4px; }
+      .learning-mode-button { min-height:54px; padding:5px 2px; }
+      .learning-mode-button strong { font-size:.67rem; }
+      .learning-mode-button span { font-size:.56rem; }
+      .learning-mode-note { font-size:.64rem; }
+      .word-learning-detail { font-size:.68rem; }
+      .learning-sentence { font-size:.9rem; }
+      .learning-sentence-translation { font-size:.7rem; }
       .action-row { gap:6px; margin-top:5px; }
       .action-row button { flex:1; min-width:0; }
 
@@ -645,6 +689,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="question-label" id="questionLabel">この日本語の英単語を完成させよう</div>
         <div class="japanese" id="japanesePrompt">りんご</div>
         <div class="spelling" id="spellingProgress" aria-label="スペルの進み具合"></div>
+        <div class="word-learning-context" id="wordLearningContext" hidden>
+          <p class="learning-sentence" id="learningSentence"></p>
+          <p class="learning-sentence-translation" id="learningSentenceTranslation"></p>
+        </div>
+        <p class="word-learning-detail" id="wordLearningDetail" hidden></p>
+        <p class="word-learning-related" id="wordLearningRelated" hidden></p>
       </div>
       <div class="stats">
         <span>スコア <strong id="score">0</strong></span>
@@ -657,8 +707,20 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <h2><span data-game-icon="character" aria-hidden="true"></span> 次に使う技を選ぼう</h2>
         <span class="phase">選択中は時間停止</span>
       </div>
+      <div class="learning-mode-options" id="learningModeOptions" role="group" aria-label="英語の出題方式">
+        <button class="learning-mode-button" type="button" data-learning-mode="choice" aria-pressed="true">
+          <strong>選択モード</strong><span>表示された英字から選ぶ</span>
+        </button>
+        <button class="learning-mode-button" type="button" data-learning-mode="spelling" aria-pressed="false">
+          <strong>スペル入力</strong><span>単語を全部入力する</span>
+        </button>
+        <button class="learning-mode-button" type="button" data-learning-mode="context" aria-pressed="false">
+          <strong>文脈モード</strong><span>英文の空欄を埋める</span>
+        </button>
+      </div>
+      <p class="learning-mode-note" id="learningModeNote">出題方式を選んでから技を選ぼう。技を選ぶ間は敵の時間が止まるよ。</p>
       <div class="skill-options" id="skillOptions"></div>
-      <p class="shop-note" style="grid-column:1 / -1">長い単語ほど強力。ただし完成まで敵の攻撃を受ける可能性があるよ。</p>
+      <p class="shop-note" style="grid-column:1 / -1">技ごとの難易度は維持されるよ。長い単語ほど完成までに時間がかかるので注意！</p>
     </section>
 
     <section class="panel arena-wrap">
@@ -681,7 +743,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="battle-effect" id="battleEffect" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="typing-panel">
-        <label class="typing-label" for="typingInput"><span data-game-icon="player" aria-hidden="true"></span> 英字をタップ／<span data-game-icon="skill" aria-hidden="true"></span> 入力</label>
+        <label class="typing-label" id="typingInputLabel" for="typingInput"><span data-game-icon="player" aria-hidden="true"></span> <span id="typingInputLabelText">英字をタップ／入力</span></label>
         <input
           class="typing-input"
           id="typingInput"
@@ -698,7 +760,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           aria-describedby="typingHelp"
           disabled
         >
-        <p class="typing-help" id="typingHelp">スマホは画面に並んだ英字を直接タップ！ PCは英字キーでも選べるよ。入力欄から手入力することもできます。</p>
+        <button class="primary word-submit" id="submitWordButton" type="button" hidden>答え合わせ</button>
+        <p class="typing-help" id="typingHelp">画面に並んだ英字をタップするか、PCは英字キーで選べるよ。</p>
       </div>
       <div class="action-row">
         <button class="primary start-button" id="startButton">冒険を始める</button>
