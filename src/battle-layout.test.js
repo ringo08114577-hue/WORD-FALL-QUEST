@@ -69,9 +69,9 @@ test("every DOM id is unique and every static script lookup resolves exactly onc
 test("orphaned duplicate battle markup is removed", () => {
   assert.equal(html.split('elling" id="spellingProgress"').length - 1, 1);
   const asideEnd = html.indexOf("</aside>");
-  const footerStart = html.indexOf('<p class="footer">');
-  assert.ok(asideEnd >= 0 && footerStart > asideEnd);
-  assert.match(html.slice(asideEnd, footerStart), /^<\/aside>\s*<\/div>\s*$/);
+  const mainEnd = html.indexOf("</main>");
+  assert.ok(asideEnd >= 0 && mainEnd > asideEnd);
+  assert.match(html.slice(asideEnd, mainEnd), /^<\/aside>\s*<\/div>\s*$/);
 });
 
 test("battle arena is compact at short-phone, phone, tablet, and desktop sizes", () => {
