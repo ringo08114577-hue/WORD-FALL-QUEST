@@ -300,8 +300,8 @@ function getSkillChallengeCandidates(
           challenge.targetNumber >= targetRange.min &&
           challenge.targetNumber <= targetRange.max)) &&
       (learningMode !== WORD_LEARNING_MODE.CONTEXT ||
-        (typeof challenge.exampleSentence === "string" &&
-          typeof challenge.sentenceTranslation === "string")),
+        (typeof challenge.sentenceTranslation === "string" &&
+          getContextSentencePrompt(challenge) !== null)),
     );
 }
 
