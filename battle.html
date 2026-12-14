@@ -1604,6 +1604,25 @@ html.wfq-booting::before,html.wfq-navigating::before {
       setKeyboardShortcut($("homeButton"), $("homeButton").hidden ? null : "Backspace");
       $("skillPanel").hidden = !(active && awaitingSkill);
       const equippedSkillIds = state.equippedSkillIds ?? [];
+      const floor = dungeonProgress.floor;
+      const equippedBattleSkills = equippedSkillIds.filter((id) =>
+        isSkillAvailableForCharacter(id, selectedCharacterId) &&
+        SKILL_DEFINITIONS[id]?.passive !== true
+      );
+      for (const modeButton of $("learningModeOptions").querySelectorAll("[data-learning-mode]")) {
+        const mode = modeButton.dataset.learningMode;
+        const available = equippedBattleSkills.some((id) =>
+          hasSkillChallenge(id, { floor, learningMode: mode })
+        );
+        modeButton.disabled = !(active && awaitingSkill && available);
+        modeButton.classList.toggle("is-selected", mode === selectedLearningMode);
+        modeButton.setAttribute("aria-pressed", String(mode === selectedLearningMode));
+      }
+      $("learningModeNote").textContent = selectedLearningMode === WORD_LEARNING_MODE.CONTEXT
+        ? "例文が登録されている単語だけが候補になるよ。意味と日本語訳も確認できるよ。"
+        : selectedLearningMode === WORD_LEARNING_MODE.SPELLING
+          ? "選択肢を見ずに、英単語のスペルを全部思い出して入力しよう。"
+          : "表示された英字から正しい文字を選ぶ、基本の出題方式だよ。";
       let visibleSkillCount = 0;
       for (const button of $("skillPanel").querySelectorAll("[data-skill]")) {
         const skillId = button.dataset.skill;
@@ -1614,17 +1633,25 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const requiredGouki = skillEffect?.type === "gouki-consume-attack" || skillEffect?.type === "gouki-defense"
           ? skillEffect.consumeAmount : skillEffect?.type === "gouki-consume-all" ? 1 : 0;
         const canAffordGouki = selectedCharacterId !== "gou-swordsman" || goukiState.stacks >= requiredGouki;
+        const hasQuestion = hasSkillChallenge(skillId, {
+          floor,
+          learningMode: selectedLearningMode,
+        });
         button.hidden = !isEquipped;
         button.style.display = isEquipped ? "" : "none";
-        button.disabled = !(active && awaitingSkill && isEquipped && canAffordGouki);
+        button.disabled = !(active && awaitingSkill && isEquipped && canAffordGouki && hasQuestion);
         button.classList.toggle(
           "tutorial-skill-glow",
-          tutorialBattle && active && awaitingSkill && isEquipped && canAffordGouki,
+          tutorialBattle && active && awaitingSkill && isEquipped && canAffordGouki && hasQuestion,
         );
         if (!isEquipped) continue;
-        visibleSkillCount += 1;
-        if (visibleSkillCount <= 4) {
-          button.dataset.keyboardShortcut = String(visibleSkillCount);
+        if (hasQuestion) {
+          visibleSkillCount += 1;
+          if (visibleSkillCount <= 4) {
+            button.dataset.keyboardShortcut = String(visibleSkillCount);
+          } else {
+            delete button.dataset.keyboardShortcut;
+          }
         } else {
           delete button.dataset.keyboardShortcut;
         }
@@ -1636,15 +1663,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const effectLabel = getSkillEffectLabel(effect);
         button.querySelector("strong").textContent =
           getSkillDisplayName(skillId, evolved) +
-          (visibleSkillCount <= 4 ? " [" + visibleSkillCount + "]" : "");
-        button.querySelector("span").textContent =
-          "Lv." + level + " · 難易度 " + range.min + "〜" + range.max +
-          " · " + effectLabel;
+          (hasQuestion && visibleSkillCount <= 4 ? " [" + visibleSkillCount + "]" : "");
+        button.querySelector("span").textContent = hasQuestion
+          ? "Lv." + level + " · 難易度 " + range.min + "〜" + range.max + " · " + effectLabel
+          : "Lv." + level + " · この出題方式の候補がないよ";
       }
       const skillNote = $("skillPanel").querySelector(".shop-note");
       skillNote.textContent = visibleSkillCount > 0
         ? "キャラクター専用の技から選ぼう。完成まで敵の攻撃に注意！"
-        : "このキャラクターの装備中の技がないよ。街のスキル工房で確認してね。";
+        : "この階層・出題方式に合う技がないよ。別の出題方式を選んでね。";
       $("arenaCover").hidden =
         active && !awaitingSkill && wordState.phase === "active";
 
