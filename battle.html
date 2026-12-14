@@ -1876,6 +1876,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       combat.reset();
       town.returnToTown();
       wordState = createWordBattleState();
+      selectedLearningMode = WORD_LEARNING_MODE.CHOICE;
+      $("typingInput").value = "";
       spawnElapsed = 0;
       attackElapsed = 0;
       enemyAttackCount = 0;
@@ -2580,7 +2582,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (store.getState().phase !== GAME_PHASE.BATTLE ||
           wordState.phase !== "word-complete") return;
       awaitingSkill = true;
-      setStatus("次の攻撃に使う技を選ぼう。選択中は敵の時間も止まるよ。");
+      selectedLearningMode = wordState.learningMode ?? selectedLearningMode;
+      $("typingInput").value = "";
+      setStatus("次の攻撃に使う出題方式と技を選ぼう。選択中は敵の時間も止まるよ。");
       render();
       saveProgress();
     });
