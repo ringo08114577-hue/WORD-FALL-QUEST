@@ -152,7 +152,7 @@ test("Enter, Backspace, and 1-4 only activate matching visible and labelled butt
 
 test("the first four visible equipped skills display matching number-key hints", () => {
   assert.match(html, /if \(visibleSkillCount <= 4\) \{\s*button\.dataset\.keyboardShortcut = String\(visibleSkillCount\)/);
-  assert.match(html, /getSkillDisplayName\(skillId, evolved\) \+\s*\(visibleSkillCount <= 4 \? " \[" \+ visibleSkillCount \+ "\]" : ""\)/);
+  assert.match(html, /getSkillDisplayName\(skillId, evolved\) \+\s*\(hasQuestion && visibleSkillCount <= 4 \? " \[" \+ visibleSkillCount \+ "\]" : ""\)/);
   assert.match(html, /button\.dataset\.keyboardShortcut === event\.key/);
 });
 
@@ -473,7 +473,7 @@ test("全単語入力モードは選択肢を表示せず、単語全体の正�
   assert.match(html, /answer === challenge\.word/);
   assert.match(html, /type: correct \? "word-complete" : "wrong"/);
   assert.match(html, /function handleTypingInput\(\)/);
-  assert.match(html, /input\.maxLength = isFullWordMode \? challenge\.word\.length : 1/);
+  assert.match(html, /typingInput\.maxLength = isFullWordMode \? challenge\.word\.length : 1/);
   assert.match(html, /\.arena\.typing-mode[\s\S]*?#lettersLayer \{ display:none/);
   assert.match(html, /handleWordEvents\(\[\{/);
   assert.match(html, /receiveWeakWordCodeFromBattle\([\s\S]*?getCurrentChallenge\(wordState\)\?\.code/);
