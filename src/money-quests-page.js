@@ -1,5 +1,5 @@
 import { createAccountScopedAppSession } from "./app-session.js";
-import { mountGameIcons } from "./game-icons.js";
+import { createGameIcon, mountGameIcons } from "./game-icons.js";
 import { getTokyoDateKey } from "./money-quests.js";
 
 mountGameIcons();
@@ -41,13 +41,14 @@ try {
         head.className = "quest-head";
         const icon = document.createElement("span");
         icon.className = "quest-icon";
-        icon.append({
-          defeat: createGlyph("⚔"),
-          materials: createGlyph("◆"),
-          gold: createGlyph("●"),
-          sell: createGlyph("⇧"),
-          floor: createGlyph("⌂"),
-        }[quest.type]);
+        const questIcons = {
+          defeat: "adventure",
+          materials: "gem",
+          gold: "coin",
+          sell: "shop",
+          floor: "forest",
+        };
+        icon.append(createGameIcon(questIcons[quest.type] ?? "coin"));
         const title = document.createElement("h3");
         title.className = "quest-title";
         title.textContent = quest.title;
