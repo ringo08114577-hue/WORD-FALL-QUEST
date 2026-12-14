@@ -19,6 +19,7 @@ const FACILITY_ITEMS = Object.freeze([
   { href: "./crafting.html", file: "crafting.html", icon: "forge", label: "鍛冶屋", note: "素材から装備を作成" },
   { href: "./characters.html", file: "characters.html", icon: "character", label: "戦闘スタイル", note: "戦い方を切り替える" },
   { href: "./skills.html", file: "skills.html", icon: "skill", label: "スキル工房", note: "技の装備・強化・進化" },
+  { href: "./money-quests.html", file: "money-quests.html", icon: "coin", label: "金策クエスト", note: "毎日の依頼でゴールド獲得" },
 ]);
 
 const NPC_PAGES = Object.freeze({
@@ -71,6 +72,11 @@ const NPC_PAGES = Object.freeze({
     name: "リリア", role: "冒険者ギルド受付", portrait: "./assets/npcs/guild-receptionist.webp",
     line: "戦い方を選んで、自分に合ったスタイルで冒険しましょう！",
     lines: ["戦い方を選んで、自分に合ったスタイルで冒険しましょう！", "4つのスタイルは、それぞれ得意な戦い方が違います。", "気分や相手に合わせて、町で自由に切り替えられますよ。"]
+  },
+  "money-quests.html": {
+    name: "リリア", role: "冒険者ギルド受付", portrait: "./assets/npcs/guild-receptionist.webp",
+    line: "今日の金策依頼を用意しました。達成して報酬を受け取ってくださいね！",
+    lines: ["今日の金策依頼を用意しました。達成して報酬を受け取ってくださいね！", "依頼は毎日切り替わります。冒険や素材集めでゴールドを稼ぎましょう。", "報酬の受け取り忘れに気をつけてくださいね！"]
   },
   "weak-words.html": {
     name: "リリア", role: "英単語の復習案内", portrait: "./assets/npcs/guild-receptionist.webp",
