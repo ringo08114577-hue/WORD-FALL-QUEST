@@ -1749,7 +1749,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
           : learningMode === WORD_LEARNING_MODE.SPELLING
             ? "スペル入力モード · 英単語を最初から最後まで入力しよう"
             : "単語難易度 Lv." + challenge.difficulty + " · この日本語の英単語を完成させよう";
-      $("japanesePrompt").textContent = choosingSkill ? "技を選択" : challenge.japanese;
+      $("japanesePrompt").textContent = choosingSkill
+        ? "技を選択"
+        : isContextMode
+          ? "英文の文脈から考えよう"
+          : challenge.japanese;
 
       const progress = $("spellingProgress");
       progress.hidden = isContextMode && !choosingSkill;
@@ -1762,11 +1766,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
         progress.append(slot);
       }
 
+      const revealContextSupport = !isContextMode ||
+        wordState.phase === "word-complete" ||
+        wordState.lastResult === "wrong";
       const learningDetail = $("wordLearningDetail");
       const detailParts = [];
       if (challenge.partOfSpeechLabel) detailParts.push("品詞：" + challenge.partOfSpeechLabel);
       if (challenge.pronunciation) detailParts.push("発音：" + challenge.pronunciation);
-      if (challenge.meaningNote) detailParts.push(challenge.meaningNote);
+      if (challenge.meaningNote && revealContextSupport) detailParts.push(challenge.meaningNote);
       learningDetail.textContent = detailParts.join(" · ");
       learningDetail.hidden = choosingSkill || detailParts.length === 0;
 
@@ -1774,7 +1781,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       related.textContent = Array.isArray(challenge.relatedWords) && challenge.relatedWords.length > 0
         ? "関連語：" + challenge.relatedWords.join("・")
         : "";
-      related.hidden = choosingSkill || !related.textContent;
+      related.hidden = choosingSkill || !related.textContent ||
+        (isContextMode && !revealContextSupport);
 
       const contextPanel = $("wordLearningContext");
       const sentencePrompt = isContextMode ? getContextSentencePrompt(challenge) : null;
@@ -1783,6 +1791,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       $("learningSentenceTranslation").textContent = isContextMode
         ? challenge.sentenceTranslation ?? ""
         : "";
+      $("learningSentenceTranslation").hidden = isContextMode && !revealContextSupport;
 
       $("typingInputLabelText").textContent = choosingSkill
         ? "技を選んでから入力しよう"
@@ -1800,11 +1809,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
         ? (isContextMode ? "英文の空欄に入る英単語を入力" : "英単語のスペルを入力")
         : "選択肢の英字を入力");
       typingInput.disabled = !canType;
-      $("submitWordButton").hidden = !isFullWordMode || !canType;
-      $("submitWordButton").disabled = !canType;
+      const fullWordReady = isFullWordMode && canType &&
+        typingInput.value.trim().length === challenge.word.length;
+      $("submitWordButton").hidden = !fullWordReady;
+      $("submitWordButton").disabled = !fullWordReady;
       $("typingHelp").textContent = !isFullWordMode
         ? "スマホは画面に並んだ英字を直接タップ！PCは英字キーでも選べるよ。"
-        : "A〜Zで入力してね。単語をすべて入力すると自動で答え合わせするよ。";
+        : "A〜Zで入力してね。すべて入力したら「答え合わせ」を押そう。";
 
       $("arena").classList.toggle("typing-mode", isFullWordMode);
       $("score").textContent = String(wordState.score);
@@ -2091,6 +2102,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
         setStatus("英単語を入力してね。");
         return;
       }
+      if (answer.length !== challenge.word.length) {
+        setStatus("すべての文字を入力してから答え合わせしてね。");
+        return;
+      }
 
       const correct = answer === challenge.word;
       const eventId = "typed-word-" +
@@ -2149,9 +2164,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const normalized = input.value.toUpperCase().replace(/[^A-Z]/g, "")
         .slice(0, challenge.word.length);
       input.value = normalized;
-      if (normalized.length === challenge.word.length) {
-        submitFullWord();
-      }
+      const fullWordReady = normalized.length === challenge.word.length;
+      $("submitWordButton").hidden = !fullWordReady;
+      $("submitWordButton").disabled = !fullWordReady;
     }
 
     function confirmLaneLetter() {
