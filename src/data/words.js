@@ -4,6 +4,7 @@
  * existing IDs but receive the Target 1400 Japanese meaning and source number.
  */
 import { TARGET1400_WORDS } from "./target1400-words.js";
+import { WORD_LEARNING_DETAILS } from "./word-learning-details.js";
 
 const EXISTING_WORD_CHALLENGES = Object.freeze([
   Object.freeze({ id: "apple", japanese: "りんご", word: "APPLE", difficulty: 2, partOfSpeech: "noun" }),
@@ -301,5 +302,6 @@ export const WORD_CHALLENGES = Object.freeze(ALL_WORD_CHALLENGES.map((challenge)
   const code = "WQI-" + challenge.id.toUpperCase();
   if (USED_WORD_CODES.has(code)) throw new Error("単語コードが重複しています: " + code);
   USED_WORD_CODES.add(code);
-  return Object.freeze({ ...challenge, code });
+  const learningDetails = WORD_LEARNING_DETAILS[challenge.id] ?? {};
+  return Object.freeze({ ...challenge, ...learningDetails, code });
 }));

@@ -140,6 +140,18 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .question-label { color:#91a4be; font-size:.72rem; font-weight:750; }
     .japanese { margin:3px 0 5px; font-size:clamp(1.5rem,5.5vw,2.1rem); font-weight:900; }
     .spelling { display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin:6px 0; }
+    .word-learning-detail {
+      margin:6px 0 0; color:#b8cbe3; font-size:.72rem; line-height:1.45;
+    }
+    .word-learning-related { display:block; margin-top:3px; color:#8fb4da; }
+    .word-learning-context {
+      margin:8px auto 4px; padding:9px 10px; width:min(100%,620px);
+      border:1px solid rgba(125,211,252,.24); border-radius:10px;
+      background:rgba(10,27,45,.72); text-align:left;
+    }
+    .word-learning-context[hidden], .word-learning-detail[hidden] { display:none; }
+    .learning-sentence { margin:0; color:#f0f9ff; font-size:1rem; font-weight:850; line-height:1.5; }
+    .learning-sentence-translation { margin:4px 0 0; color:#a8bdd7; font-size:.78rem; line-height:1.4; }
     .slot {
       display:grid; place-items:center; width:32px; height:37px;
       border:1px solid #425a78; border-bottom:3px solid #55718f;
@@ -161,6 +173,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
       background:radial-gradient(ellipse at 50% 0%, rgba(56,189,248,.12), transparent 75%);
       pointer-events:none;
     }
+    .arena.typing-mode {
+      background:linear-gradient(180deg,rgba(20,45,73,.75),rgba(13,25,43,.96));
+    }
+    .arena.typing-mode .lane-lines,
+    .arena.typing-mode .lane-focus,
+    .arena.typing-mode #lettersLayer { display:none; }
+    .arena.typing-mode .player { left:50% !important; opacity:.8; }
     .lane-lines { position:absolute; inset:0; display:grid; grid-template-columns:repeat(5,1fr); pointer-events:none; }
     .lane-lines span { border-right:1px solid rgba(148,173,202,.12); }
     .lane-lines span:last-child { border:0; }
@@ -267,6 +286,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .typing-input:disabled { opacity:.42; cursor:not-allowed; }
     .typing-input.typing-mistake { border-color:#fb923c; animation:typingInputShake .28s ease; }
     .typing-help { margin:0; color:#9eacc2; font-size:.72rem; line-height:1.4; }
+    .word-submit { width:100%; min-height:42px; margin-top:2px; }
+    .word-submit[hidden] { display:none; }
     @keyframes typingInputShake {
       0%,100% { transform:translateX(0); }
       20%,60% { transform:translateX(-5px); }
@@ -316,6 +337,21 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .home-button:hover:not(:disabled) { background:#15803d; }
     .next-button[hidden], .start-button[hidden], .home-button[hidden] { display:none; }
     .skill-panel[hidden] { display:none; }
+    .learning-mode-options {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:9px;
+    }
+    .learning-mode-button {
+      min-width:0; min-height:58px; padding:6px 4px; display:flex;
+      flex-direction:column; align-items:center; justify-content:center; gap:3px;
+      background:#17263b; border-color:#405675;
+    }
+    .learning-mode-button[aria-pressed="true"] {
+      border-color:#60a5fa; background:#1e3a5f;
+      box-shadow:0 0 0 2px rgba(96,165,250,.18);
+    }
+    .learning-mode-button strong { font-size:.74rem; }
+    .learning-mode-button span { color:#b8cbe3; font-size:.61rem; font-weight:650; line-height:1.25; }
+    .learning-mode-note { margin:6px 0 0; color:#9eacc2; font-size:.68rem; line-height:1.35; }
     .skill-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:9px; }
     .skill-button { min-width:0; min-height:62px; padding:8px 5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
     .skill-button.tutorial-skill-glow {
@@ -584,6 +620,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .skill-button { min-height:58px; padding:6px 3px; }
       .skill-button strong { font-size:.68rem; }
       .skill-button span { font-size:.57rem; }
+      .learning-mode-options { gap:4px; }
+      .learning-mode-button { min-height:54px; padding:5px 2px; }
+      .learning-mode-button strong { font-size:.67rem; }
+      .learning-mode-button span { font-size:.56rem; }
+      .learning-mode-note { font-size:.64rem; }
+      .word-learning-detail { font-size:.68rem; }
+      .learning-sentence { font-size:.9rem; }
+      .learning-sentence-translation { font-size:.7rem; }
       .action-row { gap:6px; margin-top:5px; }
       .action-row button { flex:1; min-width:0; }
 
@@ -645,6 +689,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="question-label" id="questionLabel">この日本語の英単語を完成させよう</div>
         <div class="japanese" id="japanesePrompt">りんご</div>
         <div class="spelling" id="spellingProgress" aria-label="スペルの進み具合"></div>
+        <div class="word-learning-context" id="wordLearningContext" hidden>
+          <p class="learning-sentence" id="learningSentence"></p>
+          <p class="learning-sentence-translation" id="learningSentenceTranslation"></p>
+        </div>
+        <p class="word-learning-detail" id="wordLearningDetail" hidden></p>
+        <p class="word-learning-related" id="wordLearningRelated" hidden></p>
       </div>
       <div class="stats">
         <span>スコア <strong id="score">0</strong></span>
@@ -657,8 +707,20 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <h2><span data-game-icon="character" aria-hidden="true"></span> 次に使う技を選ぼう</h2>
         <span class="phase">選択中は時間停止</span>
       </div>
+      <div class="learning-mode-options" id="learningModeOptions" role="group" aria-label="英語の出題方式">
+        <button class="learning-mode-button" type="button" data-learning-mode="choice" aria-pressed="true">
+          <strong>選択モード</strong><span>表示された英字から選ぶ</span>
+        </button>
+        <button class="learning-mode-button" type="button" data-learning-mode="spelling" aria-pressed="false">
+          <strong>スペル入力</strong><span>単語を全部入力する</span>
+        </button>
+        <button class="learning-mode-button" type="button" data-learning-mode="context" aria-pressed="false">
+          <strong>文脈モード</strong><span>英文の空欄を埋める</span>
+        </button>
+      </div>
+      <p class="learning-mode-note" id="learningModeNote">出題方式を選んでから技を選ぼう。技を選ぶ間は敵の時間が止まるよ。</p>
       <div class="skill-options" id="skillOptions"></div>
-      <p class="shop-note" style="grid-column:1 / -1">長い単語ほど強力。ただし完成まで敵の攻撃を受ける可能性があるよ。</p>
+      <p class="shop-note" style="grid-column:1 / -1">技ごとの難易度は維持されるよ。長い単語ほど完成までに時間がかかるので注意！</p>
     </section>
 
     <section class="panel arena-wrap">
@@ -681,7 +743,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="battle-effect" id="battleEffect" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="typing-panel">
-        <label class="typing-label" for="typingInput"><span data-game-icon="player" aria-hidden="true"></span> 英字をタップ／<span data-game-icon="skill" aria-hidden="true"></span> 入力</label>
+        <label class="typing-label" id="typingInputLabel" for="typingInput"><span data-game-icon="player" aria-hidden="true"></span> <span id="typingInputLabelText">英字をタップ／入力</span></label>
         <input
           class="typing-input"
           id="typingInput"
@@ -698,7 +760,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           aria-describedby="typingHelp"
           disabled
         >
-        <p class="typing-help" id="typingHelp">スマホは画面に並んだ英字を直接タップ！ PCは英字キーでも選べるよ。入力欄から手入力することもできます。</p>
+        <button class="primary word-submit" id="submitWordButton" type="button" hidden>答え合わせ</button>
+        <p class="typing-help" id="typingHelp">画面に並んだ英字をタップするか、PCは英字キーで選べるよ。</p>
       </div>
       <div class="action-row">
         <button class="primary start-button" id="startButton">冒険を始める</button>
@@ -792,6 +855,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
       setPlayerLane,
       collectCurrentLaneLetter,
       selectChallengeForSkill,
+      getSkillChallengeCount,
+      hasSkillChallenge,
+      getContextSentencePrompt,
+      WORD_LEARNING_MODE,
       isValidSavedWordBattleState,
       restoreWordBattleState,
     } from "./src/word-battle.js";
@@ -882,6 +949,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     let enemyAttackCount = 0;
     let awaitingSkill = false;
     let selectedSkillId = null;
+    let selectedLearningMode = WORD_LEARNING_MODE.CHOICE;
     let weakWords = [];
     let legacyWeakWordsBelongToAccount = false;
     let selectedCharacterId = DEFAULT_CHARACTER_ID;
@@ -942,6 +1010,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         (extra.elementalState === undefined || isValidElementalState(extra.elementalState)),
       restoreExtraData: (extra, context = {}) => {
         wordState = restoreWordBattleState(extra.wordState);
+        selectedLearningMode = wordState.learningMode ?? WORD_LEARNING_MODE.CHOICE;
         spawnElapsed = extra.spawnElapsed;
         attackElapsed = extra.attackElapsed ?? 0;
         awaitingSkill = extra.awaitingSkill ??
@@ -986,7 +1055,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           ? normalizeWeakWordEntries(extra.weakWords)
           : [];
         enemyAttackCount = 0;
-        if (wordState.phase === "active") {
+        if (wordState.phase === "active" &&
+            wordState.learningMode === WORD_LEARNING_MODE.CHOICE) {
           const savedLetters = wordState.letters;
           const looksLikeLaneWave =
             savedLetters.length === wordState.laneCount &&
@@ -999,6 +1069,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           if (wordState.letters.length === 0) {
             wordState = spawnLaneWave(wordState);
           }
+        } else if (wordState.learningMode !== WORD_LEARNING_MODE.CHOICE) {
+          wordState = { ...wordState, letters: [] };
         }
       },
     });
@@ -1532,6 +1604,25 @@ html.wfq-booting::before,html.wfq-navigating::before {
       setKeyboardShortcut($("homeButton"), $("homeButton").hidden ? null : "Backspace");
       $("skillPanel").hidden = !(active && awaitingSkill);
       const equippedSkillIds = state.equippedSkillIds ?? [];
+      const floor = dungeonProgress.floor;
+      const equippedBattleSkills = equippedSkillIds.filter((id) =>
+        isSkillAvailableForCharacter(id, selectedCharacterId) &&
+        SKILL_DEFINITIONS[id]?.passive !== true
+      );
+      for (const modeButton of $("learningModeOptions").querySelectorAll("[data-learning-mode]")) {
+        const mode = modeButton.dataset.learningMode;
+        const available = equippedBattleSkills.some((id) =>
+          hasSkillChallenge(id, { floor, learningMode: mode })
+        );
+        modeButton.disabled = !(active && awaitingSkill && available);
+        modeButton.classList.toggle("is-selected", mode === selectedLearningMode);
+        modeButton.setAttribute("aria-pressed", String(mode === selectedLearningMode));
+      }
+      $("learningModeNote").textContent = selectedLearningMode === WORD_LEARNING_MODE.CONTEXT
+        ? "例文が登録されている単語だけが候補になるよ。意味と日本語訳も確認できるよ。"
+        : selectedLearningMode === WORD_LEARNING_MODE.SPELLING
+          ? "選択肢を見ずに、英単語のスペルを全部思い出して入力しよう。"
+          : "表示された英字から正しい文字を選ぶ、基本の出題方式だよ。";
       let visibleSkillCount = 0;
       for (const button of $("skillPanel").querySelectorAll("[data-skill]")) {
         const skillId = button.dataset.skill;
@@ -1542,17 +1633,25 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const requiredGouki = skillEffect?.type === "gouki-consume-attack" || skillEffect?.type === "gouki-defense"
           ? skillEffect.consumeAmount : skillEffect?.type === "gouki-consume-all" ? 1 : 0;
         const canAffordGouki = selectedCharacterId !== "gou-swordsman" || goukiState.stacks >= requiredGouki;
+        const hasQuestion = hasSkillChallenge(skillId, {
+          floor,
+          learningMode: selectedLearningMode,
+        });
         button.hidden = !isEquipped;
         button.style.display = isEquipped ? "" : "none";
-        button.disabled = !(active && awaitingSkill && isEquipped && canAffordGouki);
+        button.disabled = !(active && awaitingSkill && isEquipped && canAffordGouki && hasQuestion);
         button.classList.toggle(
           "tutorial-skill-glow",
-          tutorialBattle && active && awaitingSkill && isEquipped && canAffordGouki,
+          tutorialBattle && active && awaitingSkill && isEquipped && canAffordGouki && hasQuestion,
         );
         if (!isEquipped) continue;
-        visibleSkillCount += 1;
-        if (visibleSkillCount <= 4) {
-          button.dataset.keyboardShortcut = String(visibleSkillCount);
+        if (hasQuestion) {
+          visibleSkillCount += 1;
+          if (visibleSkillCount <= 4) {
+            button.dataset.keyboardShortcut = String(visibleSkillCount);
+          } else {
+            delete button.dataset.keyboardShortcut;
+          }
         } else {
           delete button.dataset.keyboardShortcut;
         }
@@ -1564,15 +1663,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const effectLabel = getSkillEffectLabel(effect);
         button.querySelector("strong").textContent =
           getSkillDisplayName(skillId, evolved) +
-          (visibleSkillCount <= 4 ? " [" + visibleSkillCount + "]" : "");
-        button.querySelector("span").textContent =
-          "Lv." + level + " · 難易度 " + range.min + "〜" + range.max +
-          " · " + effectLabel;
+          (hasQuestion && visibleSkillCount <= 4 ? " [" + visibleSkillCount + "]" : "");
+        button.querySelector("span").textContent = hasQuestion
+          ? "Lv." + level + " · 難易度 " + range.min + "〜" + range.max + " · " + effectLabel
+          : "Lv." + level + " · この出題方式の候補がないよ";
       }
       const skillNote = $("skillPanel").querySelector(".shop-note");
       skillNote.textContent = visibleSkillCount > 0
         ? "キャラクター専用の技から選ぼう。完成まで敵の攻撃に注意！"
-        : "このキャラクターの装備中の技がないよ。街のスキル工房で確認してね。";
+        : "この階層・出題方式に合う技がないよ。別の出題方式を選んでね。";
       $("arenaCover").hidden =
         active && !awaitingSkill && wordState.phase === "active";
 
@@ -1637,19 +1736,88 @@ html.wfq-booting::before,html.wfq-navigating::before {
     function renderWordState() {
       const challenge = getCurrentChallenge(wordState);
       const choosingSkill = awaitingSkill && store.getState().phase === GAME_PHASE.BATTLE;
+      const learningMode = wordState.learningMode ?? WORD_LEARNING_MODE.CHOICE;
+      const isFullWordMode = learningMode !== WORD_LEARNING_MODE.CHOICE;
+      const isContextMode = learningMode === WORD_LEARNING_MODE.CONTEXT;
+      const canType = store.getState().phase === GAME_PHASE.BATTLE &&
+        !awaitingSkill && wordState.phase === "active";
+
       $("questionLabel").textContent = choosingSkill
-        ? "技を選ぶと、出題される英単語が決まるよ"
-        : "単語難易度 Lv." + challenge.difficulty + " · この日本語の英単語を完成させよう";
-      $("japanesePrompt").textContent = choosingSkill ? "技を選択" : challenge.japanese;
-      $("spellingProgress").replaceChildren();
+        ? "出題方式と次に使う技を選ぼう"
+        : learningMode === WORD_LEARNING_MODE.CONTEXT
+          ? "文脈モード · 英文の空欄に入る英単語を入力しよう"
+          : learningMode === WORD_LEARNING_MODE.SPELLING
+            ? "スペル入力モード · 英単語を最初から最後まで入力しよう"
+            : "単語難易度 Lv." + challenge.difficulty + " · この日本語の英単語を完成させよう";
+      $("japanesePrompt").textContent = choosingSkill
+        ? "技を選択"
+        : isContextMode
+          ? "英文の文脈から考えよう"
+          : challenge.japanese;
+
+      const progress = $("spellingProgress");
+      progress.hidden = isContextMode && !choosingSkill;
+      progress.replaceChildren();
       const parts = choosingSkill ? [] : getSpellingProgress(wordState).split(" ");
       for (const character of parts) {
         const slot = document.createElement("span");
         slot.className = "slot" + (character === "_" ? "" : " filled");
         slot.textContent = character;
-        $("spellingProgress").append(slot);
+        progress.append(slot);
       }
 
+      const revealContextSupport = !isContextMode ||
+        wordState.phase === "word-complete" ||
+        wordState.lastResult === "wrong";
+      const learningDetail = $("wordLearningDetail");
+      const detailParts = [];
+      if (challenge.partOfSpeechLabel) detailParts.push("品詞：" + challenge.partOfSpeechLabel);
+      if (challenge.pronunciation) detailParts.push("発音：" + challenge.pronunciation);
+      if (challenge.meaningNote && revealContextSupport) detailParts.push(challenge.meaningNote);
+      learningDetail.textContent = detailParts.join(" · ");
+      learningDetail.hidden = choosingSkill || detailParts.length === 0;
+
+      const related = $("wordLearningRelated");
+      related.textContent = Array.isArray(challenge.relatedWords) && challenge.relatedWords.length > 0
+        ? "関連語：" + challenge.relatedWords.join("・")
+        : "";
+      related.hidden = choosingSkill || !related.textContent ||
+        (isContextMode && !revealContextSupport);
+
+      const contextPanel = $("wordLearningContext");
+      const sentencePrompt = isContextMode ? getContextSentencePrompt(challenge) : null;
+      contextPanel.hidden = choosingSkill || !isContextMode || !sentencePrompt;
+      $("learningSentence").textContent = sentencePrompt ?? "";
+      $("learningSentenceTranslation").textContent = isContextMode
+        ? challenge.sentenceTranslation ?? ""
+        : "";
+      $("learningSentenceTranslation").hidden = isContextMode && !revealContextSupport;
+
+      $("typingInputLabelText").textContent = choosingSkill
+        ? "技を選んでから入力しよう"
+        : learningMode === WORD_LEARNING_MODE.CONTEXT
+          ? "英文の空欄に入る単語"
+          : learningMode === WORD_LEARNING_MODE.SPELLING
+            ? "英単語を全部入力"
+            : "英字をタップ／入力";
+      const typingInput = $("typingInput");
+      typingInput.maxLength = isFullWordMode ? challenge.word.length : 1;
+      typingInput.placeholder = isFullWordMode
+        ? challenge.word.length + "文字の英単語"
+        : "A〜Z";
+      typingInput.setAttribute("aria-label", isFullWordMode
+        ? (isContextMode ? "英文の空欄に入る英単語を入力" : "英単語のスペルを入力")
+        : "選択肢の英字を入力");
+      typingInput.disabled = !canType;
+      const fullWordReady = isFullWordMode && canType &&
+        typingInput.value.trim().length === challenge.word.length;
+      $("submitWordButton").hidden = !fullWordReady;
+      $("submitWordButton").disabled = !fullWordReady;
+      $("typingHelp").textContent = !isFullWordMode
+        ? "スマホは画面に並んだ英字を直接タップ！PCは英字キーでも選べるよ。"
+        : "A〜Zで入力してね。すべて入力したら「答え合わせ」を押そう。";
+
+      $("arena").classList.toggle("typing-mode", isFullWordMode);
       $("score").textContent = String(wordState.score);
       $("mistakes").textContent = String(wordState.mistakes);
 
@@ -1719,6 +1887,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       combat.reset();
       town.returnToTown();
       wordState = createWordBattleState();
+      selectedLearningMode = WORD_LEARNING_MODE.CHOICE;
+      $("typingInput").value = "";
       spawnElapsed = 0;
       attackElapsed = 0;
       enemyAttackCount = 0;
@@ -1806,6 +1976,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
       regenState = createInitialRegenState();
       wordState = createWordBattleState();
+      selectedLearningMode = WORD_LEARNING_MODE.CHOICE;
+      $("typingInput").value = "";
       spawnElapsed = 0;
       attackElapsed = 0;
       enemyAttackCount = 0;
@@ -1839,19 +2011,33 @@ html.wfq-booting::before,html.wfq-navigating::before {
         return;
       }
       const skillLevel = store.getState().skillLevels[skillId] ?? skill.startingLevel ?? 1;
+      const floor = dungeon.getProgress().floor;
+      if (!hasSkillChallenge(skillId, { floor, learningMode: selectedLearningMode })) {
+        setStatus("この技に合う例文付き単語はまだないよ。別の出題方式を選んでね。", "bad");
+        return;
+      }
       wordState = selectChallengeForSkill(wordState, skillId, {
         skillLevel,
-        floor: dungeon.getProgress().floor,
+        floor,
+        learningMode: selectedLearningMode,
       });
-      wordState = spawnLaneWave(wordState);
+      if (selectedLearningMode === WORD_LEARNING_MODE.CHOICE) {
+        wordState = spawnLaneWave(wordState);
+      }
+      $("typingInput").value = "";
       selectedSkillId = skillId;
       awaitingSkill = false;
       spawnElapsed = 0;
+      const challenge = getCurrentChallenge(wordState);
+      const instructions = selectedLearningMode === WORD_LEARNING_MODE.CHOICE
+        ? "表示された英字から必要な文字を順番に選ぼう。"
+        : selectedLearningMode === WORD_LEARNING_MODE.SPELLING
+          ? "選択肢はないよ。英単語のスペルを最初から最後まで入力しよう。"
+          : "英文の空欄に入る英単語を考えて、全部入力しよう。";
       setStatus(
         getSkillDisplayName(skillId, currentState.evolvedSkillIds?.includes(skillId) === true) +
-        " Lv." + skillLevel + "を選択！難易度Lv." +
-        getCurrentChallenge(wordState).difficulty + "の「" + getCurrentChallenge(wordState).japanese +
-        "」を英語にしよう。表示された英字から必要な文字を順番に入力してね。",
+        " Lv." + skillLevel + "を選択！難易度Lv." + challenge.difficulty +
+        " · " + challenge.japanese + " · " + instructions,
       );
       render();
       saveProgress();
@@ -1861,7 +2047,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (
         store.getState().phase !== GAME_PHASE.BATTLE ||
         awaitingSkill ||
-        wordState.phase !== "active"
+        wordState.phase !== "active" ||
+        wordState.learningMode !== WORD_LEARNING_MODE.CHOICE
       ) return;
 
       const selection = resolveTypedLetterSelection(wordState, rawLetter);
@@ -1900,6 +2087,88 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }, 900);
     }
 
+    function submitFullWord() {
+      if (
+        store.getState().phase !== GAME_PHASE.BATTLE ||
+        awaitingSkill ||
+        wordState.phase !== "active" ||
+        wordState.learningMode === WORD_LEARNING_MODE.CHOICE
+      ) return;
+
+      const challenge = getCurrentChallenge(wordState);
+      const input = $("typingInput");
+      const answer = input.value.trim().toUpperCase();
+      if (!answer) {
+        setStatus("英単語を入力してね。");
+        return;
+      }
+      if (answer.length !== challenge.word.length) {
+        setStatus("すべての文字を入力してから答え合わせしてね。");
+        return;
+      }
+
+      const correct = answer === challenge.word;
+      const eventId = "typed-word-" +
+        (store.getState().battle?.number ?? 0) + "-" +
+        wordState.challengeIndex + "-" + Date.now();
+      if (correct) {
+        wordState = {
+          ...wordState,
+          phase: "word-complete",
+          progressIndex: challenge.word.length,
+          score: wordState.score + challenge.word.length * 10 + 20,
+          letters: [],
+          lastResult: "word-complete",
+        };
+      } else {
+        wordState = {
+          ...wordState,
+          mistakes: wordState.mistakes + 1,
+          letters: [],
+          lastResult: "wrong",
+        };
+      }
+
+      input.value = "";
+      handleWordEvents([{
+        eventId,
+        type: correct ? "word-complete" : "wrong",
+        letter: answer,
+        expected: challenge.word,
+        skillId: selectedSkillId,
+        wordDifficulty: challenge.difficulty,
+        word: challenge.word,
+        japanese: challenge.japanese,
+      }]);
+      render();
+      saveProgress();
+    }
+
+    function handleTypingInput() {
+      if (
+        store.getState().phase !== GAME_PHASE.BATTLE ||
+        awaitingSkill ||
+        wordState.phase !== "active"
+      ) return;
+
+      const input = $("typingInput");
+      if (wordState.learningMode === WORD_LEARNING_MODE.CHOICE) {
+        const entered = input.value;
+        input.value = "";
+        const letter = entered.toUpperCase().match(/[A-Z]/)?.[0];
+        if (letter) typeSpellingLetter(letter);
+        return;
+      }
+
+      const challenge = getCurrentChallenge(wordState);
+      const normalized = input.value.toUpperCase().replace(/[^A-Z]/g, "")
+        .slice(0, challenge.word.length);
+      input.value = normalized;
+      const fullWordReady = normalized.length === challenge.word.length;
+      $("submitWordButton").hidden = !fullWordReady;
+      $("submitWordButton").disabled = !fullWordReady;
+    }
+
     function confirmLaneLetter() {
       if (store.getState().phase !== GAME_PHASE.BATTLE || awaitingSkill) return;
       const challengeAtSelection = getCurrentChallenge(wordState);
@@ -1933,7 +2202,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const feedback = $("judgementFeedback");
       feedback.textContent = isCorrect
         ? (type === "word-complete" ? "正解！ 単語完成！" : "正解！")
-        : "不正解！選んだ文字と引っかけ1つを無効にしたよ。並びはそのまま！";
+        : wordState.learningMode === WORD_LEARNING_MODE.CHOICE
+          ? "不正解！選んだ文字と引っかけ1つを無効にしたよ。並びはそのまま！"
+          : "スペルが違うよ。もう一度入力してみよう。";
       feedback.className = "judgement-feedback " + (isCorrect ? "good" : "bad");
       feedback.hidden = false;
       feedback.classList.remove("show");
@@ -2326,11 +2597,23 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (store.getState().phase !== GAME_PHASE.BATTLE ||
           wordState.phase !== "word-complete") return;
       awaitingSkill = true;
-      setStatus("次の攻撃に使う技を選ぼう。選択中は敵の時間も止まるよ。");
+      selectedLearningMode = wordState.learningMode ?? selectedLearningMode;
+      $("typingInput").value = "";
+      setStatus("次の攻撃に使う出題方式と技を選ぼう。選択中は敵の時間も止まるよ。");
       render();
       saveProgress();
     });
     $("skillPanel").addEventListener("click", (event) => {
+      const modeButton = event.target.closest("button[data-learning-mode]");
+      if (modeButton) {
+        if (modeButton.disabled || store.getState().phase !== GAME_PHASE.BATTLE || !awaitingSkill) return;
+        selectedLearningMode = modeButton.dataset.learningMode;
+        wordState = { ...wordState, learningMode: selectedLearningMode, letters: [] };
+        $("typingInput").value = "";
+        render();
+        saveProgress();
+        return;
+      }
       const button = event.target.closest("button[data-skill]");
       if (!button || button.disabled) return;
       selectSkill(button.dataset.skill);
@@ -2345,15 +2628,17 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
     const typingInput = $("typingInput");
     typingInput.addEventListener("keydown", (event) => {
-      // Let the first key produce an input event; suppress held-key repeats.
       if (/^[a-z]$/i.test(event.key) && event.repeat) event.preventDefault();
+      if (
+        event.key === "Enter" &&
+        wordState.learningMode !== WORD_LEARNING_MODE.CHOICE
+      ) {
+        event.preventDefault();
+        submitFullWord();
+      }
     });
-    typingInput.addEventListener("input", () => {
-      const entered = typingInput.value;
-      typingInput.value = "";
-      const letter = entered.toUpperCase().match(/[A-Z]/)?.[0];
-      if (letter) typeSpellingLetter(letter);
-    });
+    typingInput.addEventListener("input", handleTypingInput);
+    $("submitWordButton").addEventListener("click", submitFullWord);
 
     window.addEventListener("keydown", (event) => {
       const target = event.target;
@@ -2405,7 +2690,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
       if (!/^[a-z]$/i.test(event.key)) return;
       event.preventDefault();
-      typeSpellingLetter(event.key);
+      if (wordState.learningMode !== WORD_LEARNING_MODE.CHOICE) {
+        const input = $("typingInput");
+        if (input.disabled) return;
+        input.focus();
+        input.value = (input.value + event.key.toUpperCase()).slice(0, getCurrentChallenge(wordState).word.length);
+        handleTypingInput();
+      } else {
+        typeSpellingLetter(event.key);
+      }
     });
 
     store.subscribe((state, action) => {

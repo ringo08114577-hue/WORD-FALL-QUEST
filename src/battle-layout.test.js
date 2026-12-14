@@ -152,7 +152,7 @@ test("Enter, Backspace, and 1-4 only activate matching visible and labelled butt
 
 test("the first four visible equipped skills display matching number-key hints", () => {
   assert.match(html, /if \(visibleSkillCount <= 4\) \{\s*button\.dataset\.keyboardShortcut = String\(visibleSkillCount\)/);
-  assert.match(html, /getSkillDisplayName\(skillId, evolved\) \+\s*\(visibleSkillCount <= 4 \? " \[" \+ visibleSkillCount \+ "\]" : ""\)/);
+  assert.match(html, /getSkillDisplayName\(skillId, evolved\) \+\s*\(hasQuestion && visibleSkillCount <= 4 \? " \[" \+ visibleSkillCount \+ "\]" : ""\)/);
   assert.match(html, /button\.dataset\.keyboardShortcut === event\.key/);
 });
 
@@ -455,4 +455,40 @@ test("ダンジョン敗北時は最後に挑戦した単語の日本語と英�
   assert.match(renderer, /defeatAnswerWord.*textContent = challenge\.word/);
   assert.match(html, /function renderStore\(state\)\s*\{\s*renderDefeatAnswer\(state\)/);
   assert.match(html, /\.defeat-answer\[hidden\] \{ display:none; \}/);
+});
+
+
+test("戦闘画面は3種類の英語学習モードを選べる", () => {
+  assert.match(html, /id="learningModeOptions"/);
+  for (const mode of ["choice", "spelling", "context"]) {
+    assert.match(html, new RegExp('data-learning-mode="' + mode + '"'));
+  }
+  assert.match(html, /WORD_LEARNING_MODE/);
+  assert.match(html, /selectedLearningMode/);
+  assert.match(html, /hasSkillChallenge\(skillId,\s*\{\s*floor,\s*learningMode: selectedLearningMode/);
+});
+
+test("全単語入力モードは選択肢を表示せず、単語全体の正誤を共通戦闘処理へ渡す", () => {
+  assert.match(html, /function submitFullWord\(\)/);
+  assert.match(html, /answer === challenge\.word/);
+  assert.match(html, /type: correct \? "word-complete" : "wrong"/);
+  assert.match(html, /function handleTypingInput\(\)/);
+  assert.match(html, /typingInput\.maxLength = isFullWordMode \? challenge\.word\.length : 1/);
+  assert.match(html, /answer\.length !== challenge\.word\.length/);
+  assert.match(html, /fullWordReady = normalized\.length === challenge\.word\.length/);
+  assert.doesNotMatch(html, /if \(normalized\.length === challenge\.word\.length\)\s*\{\s*submitFullWord\(\)/);
+  assert.match(html, /\.arena\.typing-mode[\s\S]*?#lettersLayer \{ display:none/);
+  assert.match(html, /handleWordEvents\(\[\{/);
+  assert.match(html, /receiveWeakWordCodeFromBattle\([\s\S]*?getCurrentChallenge\(wordState\)\?\.code/);
+  assert.match(html, /id="submitWordButton"/);
+});
+
+test("文脈モードは単語の例文・日本語訳と空欄を表示する", () => {
+  assert.match(html, /getContextSentencePrompt\(challenge\)/);
+  assert.match(html, /id="learningSentence"/);
+  assert.match(html, /id="learningSentenceTranslation"/);
+  assert.match(html, /learningSentenceTranslation"\)\.hidden = isContextMode && !revealContextSupport/);
+  assert.match(html, /英文の文脈から考えよう/);
+  assert.match(html, /id="wordLearningDetail"/);
+  assert.match(html, /id="wordLearningRelated"/);
 });

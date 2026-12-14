@@ -17,6 +17,14 @@ export const WORD_BATTLE_PHASE = Object.freeze({
   WORD_COMPLETE: "word-complete",
 });
 
+export const WORD_LEARNING_MODE = Object.freeze({
+  CHOICE: "choice",
+  SPELLING: "spelling",
+  CONTEXT: "context",
+});
+
+const VALID_LEARNING_MODES = new Set(Object.values(WORD_LEARNING_MODE));
+
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const DEFAULT_LANES = 5;
 
@@ -48,7 +56,8 @@ export function isValidSavedWordBattleState(saved) {
     saved.challengeIndex < 0 || saved.challengeIndex >= WORD_CHALLENGES.length ||
     !Number.isInteger(saved.laneCount) || saved.laneCount < 3 || saved.laneCount > 9 ||
     !Number.isInteger(saved.playerLane) || saved.playerLane < 0 || saved.playerLane >= saved.laneCount ||
-    !Number.isInteger(saved.progressIndex) || saved.progressIndex < 0
+    !Number.isInteger(saved.progressIndex) || saved.progressIndex < 0 ||
+    (saved.learningMode !== undefined && !VALID_LEARNING_MODES.has(saved.learningMode))
   ) return false;
   const challenge = WORD_CHALLENGES[saved.challengeIndex];
   if (saved.progressIndex > challenge.word.length) return false;
@@ -88,19 +97,27 @@ export function restoreWordBattleState(saved) {
   if (!isValidSavedWordBattleState(saved)) return null;
   return {
     ...saved,
+    learningMode: saved.learningMode ?? WORD_LEARNING_MODE.CHOICE,
     letters: saved.letters.map((letter) => ({ ...letter })),
   };
 }
 
-export function createWordBattleState({ laneCount = DEFAULT_LANES } = {}) {
+export function createWordBattleState({
+  laneCount = DEFAULT_LANES,
+  learningMode = WORD_LEARNING_MODE.CHOICE,
+} = {}) {
   if (!Number.isInteger(laneCount) || laneCount < 3 || laneCount > 9) {
     throw new RangeError("laneCountは3以上9以下の整数にしてください。");
+  }
+  if (!VALID_LEARNING_MODES.has(learningMode)) {
+    throw new RangeError("learningModeの指定が正しくありません。");
   }
 
   return {
     phase: WORD_BATTLE_PHASE.ACTIVE,
     challengeIndex: 0,
     progressIndex: 0,
+    learningMode,
     laneCount,
     playerLane: Math.floor(laneCount / 2),
     letters: [],
@@ -251,11 +268,13 @@ export function getTarget1400RangeForFloor(floor) {
  * Select a spelling challenge whose length matches the chosen skill.
  * The existing score, mistakes, lane position, and event counter are retained.
  */
-export function selectChallengeForSkill(
-  state,
+function getSkillChallengeCandidates(
   skillId,
-  { random = Math.random, floor = null } = {},
+  { floor = null, learningMode = WORD_LEARNING_MODE.CHOICE } = {},
 ) {
+  if (!VALID_LEARNING_MODES.has(learningMode)) {
+    throw new RangeError("learningModeの指定が正しくありません。");
+  }
   const targetRange = floor === null ? null : getTarget1400RangeForFloor(floor);
   if (floor !== null && targetRange === null) {
     throw new RangeError("floorは1〜15の整数にしてください。");
@@ -264,11 +283,11 @@ export function selectChallengeForSkill(
   const skill = Object.hasOwn(SKILL_DEFINITIONS, skillId)
     ? SKILL_DEFINITIONS[skillId]
     : null;
-  if (!skill) throw new RangeError("登録されていない技です: " + skillId);
+  if (!skill) return [];
 
-  // This range belongs to the technique and never changes with skill upgrades.
+  // Skill length and difficulty rules remain the same in every learning mode.
   const difficultyRange = getSkillWordDifficultyRange(skillId);
-  const candidates = WORD_CHALLENGES
+  return WORD_CHALLENGES
     .map((challenge, index) => ({ challenge, index }))
     .filter(({ challenge }) =>
       challenge.word.length >= skill.minWordLength &&
@@ -279,13 +298,50 @@ export function selectChallengeForSkill(
       (targetRange === null ||
         (Number.isInteger(challenge.targetNumber) &&
           challenge.targetNumber >= targetRange.min &&
-          challenge.targetNumber <= targetRange.max)),
+          challenge.targetNumber <= targetRange.max)) &&
+      (learningMode !== WORD_LEARNING_MODE.CONTEXT ||
+        (typeof challenge.sentenceTranslation === "string" &&
+          getContextSentencePrompt(challenge) !== null)),
     );
+}
 
+export function getSkillChallengeCount(skillId, options = {}) {
+  return getSkillChallengeCandidates(skillId, options).length;
+}
+
+export function hasSkillChallenge(skillId, options = {}) {
+  return getSkillChallengeCount(skillId, options) > 0;
+}
+
+/** Replace the answer word in a curated example with a learner-facing blank. */
+export function getContextSentencePrompt(challenge) {
+  if (!challenge || typeof challenge.exampleSentence !== "string" ||
+      typeof challenge.word !== "string" || !/^[A-Z]+$/.test(challenge.word)) return null;
+  const answerPattern = new RegExp("\\b" + challenge.word + "\\b", "i");
+  if (!answerPattern.test(challenge.exampleSentence)) return null;
+  return challenge.exampleSentence.replace(answerPattern, () => "＿＿＿");
+}
+
+export function selectChallengeForSkill(
+  state,
+  skillId,
+  {
+    random = Math.random,
+    floor = null,
+    learningMode = WORD_LEARNING_MODE.CHOICE,
+  } = {},
+) {
+  const skill = Object.hasOwn(SKILL_DEFINITIONS, skillId)
+    ? SKILL_DEFINITIONS[skillId]
+    : null;
+  if (!skill) throw new RangeError("登録されていない技です: " + skillId);
+
+  const candidates = getSkillChallengeCandidates(skillId, { floor, learningMode });
   if (candidates.length === 0) {
-    throw new Error(
-      skill.name + "に対応する単語がありません。単語データを追加してください。",
-    );
+    const modeMessage = learningMode === WORD_LEARNING_MODE.CONTEXT
+      ? "例文付きの単語がありません。別の出題方式を選んでください。"
+      : "対応する単語がありません。単語データを追加してください。";
+    throw new Error(skill.name + "：" + modeMessage);
   }
 
   // All matching words have the same selection chance; difficulty gives no damage bonus.
@@ -296,6 +352,7 @@ export function selectChallengeForSkill(
     phase: WORD_BATTLE_PHASE.ACTIVE,
     challengeIndex: selected.index,
     progressIndex: 0,
+    learningMode,
     letters: [],
     lastResult: null,
   };

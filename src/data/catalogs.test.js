@@ -193,7 +193,7 @@ test("単語データはID・英単語の重複がなく、文字数に応じた
     assert.match(challenge.word, /^[A-Z]{3,14}$/);
     assert.ok(challenge.japanese.length > 0);
     assert.ok(Number.isInteger(challenge.difficulty) && challenge.difficulty >= 1 && challenge.difficulty <= 5);
-    assert.ok(["noun", "verb", "adjective", "adverb", "preposition", "conjunction", "unknown"].includes(challenge.partOfSpeech));
+    assert.ok(["noun", "verb", "adjective", "adverb", "preposition", "conjunction", "pronoun", "determiner", "interjection", "other", "unknown"].includes(challenge.partOfSpeech));
   }
   assert.deepEqual(
     Object.fromEntries([1, 2, 3, 4, 5].map((difficulty) => [
