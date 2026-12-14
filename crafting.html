@@ -59,14 +59,23 @@ h1{margin:7px 0 2px;font-size:clamp(1.6rem,5vw,2.3rem)}.subtitle{margin:0 0 14px
 .offer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .offer-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #263a56;border-radius:12px;background:#111d30}
 .offer-name{font-size:.88rem}.offer-description{margin:0;color:#a9bad0;font-size:.72rem;line-height:1.5;overflow-wrap:anywhere}
-.offer-meta{margin:0;color:#fcd34d;font-size:.7rem;font-weight:800;line-height:1.5;overflow-wrap:anywhere}\n.crafting-material-list{display:grid;gap:5px;min-width:0}\n.crafting-material{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;padding:7px 9px;border:1px solid #304653;border-radius:8px;background:#101f2b;font-size:.72rem;line-height:1.45}\n.crafting-material-name{min-width:0;overflow-wrap:anywhere;color:#dce8e3}\n.crafting-material-count{flex:0 0 auto;text-align:right;font-size:.69rem;font-weight:850;font-variant-numeric:tabular-nums}\n.crafting-material.is-enough{border-color:rgba(52,211,153,.48);background:rgba(20,83,61,.22);color:#86efac}\n.crafting-material.is-enough .crafting-material-count{color:#86efac}\n.crafting-material.is-short{border-color:rgba(248,113,113,.5);background:rgba(127,29,29,.2);color:#fca5a5}\n.crafting-material.is-short .crafting-material-count{color:#fca5a5}\n.crafting-recipe-meta{color:#9fb2be}
+.offer-meta{margin:0;color:#fcd34d;font-size:.7rem;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.crafting-material-list{display:grid;gap:5px;min-width:0}
+.crafting-material{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;padding:7px 9px;border:1px solid #304653;border-radius:8px;background:#101f2b;font-size:.72rem;line-height:1.45}
+.crafting-material-name{min-width:0;overflow-wrap:anywhere;color:#dce8e3}
+.crafting-material-count{flex:0 0 auto;text-align:right;font-size:.69rem;font-weight:850;font-variant-numeric:tabular-nums}
+.crafting-material.is-enough{border-color:rgba(52,211,153,.48);background:rgba(20,83,61,.22);color:#86efac}
+.crafting-material.is-enough .crafting-material-count{color:#86efac}
+.crafting-material.is-short{border-color:rgba(248,113,113,.5);background:rgba(127,29,29,.2);color:#fca5a5}
+.crafting-material.is-short .crafting-material-count{color:#fca5a5}
+.crafting-recipe-meta{color:#9fb2be}
 button{font:inherit;color:#eef4ff;cursor:pointer}.primary-button,.secondary-button{width:100%;min-height:42px;border-radius:10px;padding:9px 12px;font-size:.76rem;font-weight:850;border:1px solid #3b82f6;background:#2563eb}
 .secondary-button{background:#22334c;border-color:#3b506e}.primary-button:disabled,.secondary-button:disabled{opacity:.42;cursor:not-allowed}.offer-card button{margin-top:auto}
-@media(max-width:620px){body{padding:10px 8px 20px}.panel,.subpanel{padding:11px;margin:7px 0}.offer-grid{gap:7px}.offer-card{padding:10px}.equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:480px){.crafting-recipe-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){body{padding:10px 8px 20px}.panel,.subpanel{padding:11px;margin:7px 0}.offer-grid{gap:7px}.offer-card{padding:10px}.equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.crafting-recipe-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.offer-grid{grid-template-columns:1fr}.topline{align-items:flex-start}.back{font-size:.68rem}}
 </style>
   <link rel="stylesheet" href="./src/shared-layout.css">
-  <link rel="stylesheet" href="./src/field-guide-theme.css">
 </head>
 <body data-facility="crafting">
 <main>
