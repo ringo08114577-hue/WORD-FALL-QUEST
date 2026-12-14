@@ -13,7 +13,7 @@ import { DEFAULT_CHARACTER_ID, getCharacterDefinition, isValidCharacterId, norma
 import { DEFAULT_JOB_ID, getJobDefinition, isValidJobId } from "./jobs.js";
 import {
   buildDailyMoneyQuestState, createDefaultMoneyQuestClaims,
-  getDailyMoneyQuestDefinitions, getTokyoDateKey, isValidMoneyQuestClaims,
+  getTokyoDateKey, isValidMoneyQuestClaims,
   MONEY_QUEST_REWARD_SOURCE, normalizeMoneyQuestClaims,
 } from "./money-quests.js";
 import {
