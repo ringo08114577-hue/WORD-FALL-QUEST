@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   WORD_CHALLENGES,
   WORD_BATTLE_PHASE,
+  WORD_LEARNING_MODE,
   createWordBattleState,
   getCurrentChallenge,
   getExpectedLetter,
@@ -18,6 +19,9 @@ import {
   isValidSavedWordBattleState,
   restoreWordBattleState,
   selectChallengeForSkill,
+  getSkillChallengeCount,
+  hasSkillChallenge,
+  getContextSentencePrompt,
   getTarget1400RangeForFloor,
   spawnLaneWave,
   advanceLaneWave,
@@ -455,4 +459,82 @@ test("轟剣士の溜め技・必殺技は技ごとの文字数範囲を選ぶ",
     skillLevel: 1, random: () => 0,
   });
   assert.ok(getCurrentChallenge(finisher).word.length >= 7 && getCurrentChallenge(finisher).word.length <= 14);
+});
+
+
+test("選択・スペル入力・文脈モードは同じ技の単語長と階層の制限を守る", () => {
+  for (const [floor, words] of [
+    [1, ["PAY", "GROW", "FILL"]],
+    [6, ["MIX", "FIX", "RELY"]],
+    [11, ["DIG", "NOD", "YELL"]],
+  ]) {
+    assert.ok(hasSkillChallenge("gou-slash", {
+      floor,
+      learningMode: WORD_LEARNING_MODE.CHOICE,
+    }));
+    assert.ok(hasSkillChallenge("gou-slash", {
+      floor,
+      learningMode: WORD_LEARNING_MODE.SPELLING,
+    }));
+    assert.ok(hasSkillChallenge("gou-slash", {
+      floor,
+      learningMode: WORD_LEARNING_MODE.CONTEXT,
+    }));
+    const selected = selectChallengeForSkill(createWordBattleState(), "gou-slash", {
+      floor,
+      learningMode: WORD_LEARNING_MODE.CONTEXT,
+      random: () => 0,
+    });
+    const challenge = getCurrentChallenge(selected);
+    assert.equal(selected.learningMode, WORD_LEARNING_MODE.CONTEXT);
+    assert.ok(words.includes(challenge.word));
+    assert.ok(getContextSentencePrompt(challenge).includes("＿＿＿"));
+  }
+});
+
+test("長い技にも例文付きの単語があり、文脈モードでは空欄のある英文を返す", () => {
+  assert.ok(getSkillChallengeCount("gou-heaven-one-flash", {
+    floor: 1,
+    learningMode: WORD_LEARNING_MODE.CONTEXT,
+  }) > 0);
+  const selected = selectChallengeForSkill(createWordBattleState(), "gou-heaven-one-flash", {
+    floor: 1,
+    learningMode: WORD_LEARNING_MODE.CONTEXT,
+    random: () => 0,
+  });
+  const challenge = getCurrentChallenge(selected);
+  assert.ok(challenge.word.length >= 7 && challenge.word.length <= 14);
+  assert.ok(getContextSentencePrompt(challenge));
+  assert.equal(
+    selectChallengeForSkill(createWordBattleState(), "gou-heaven-one-flash", {
+      floor: 1,
+      learningMode: WORD_LEARNING_MODE.SPELLING,
+      random: () => 0,
+    }).learningMode,
+    WORD_LEARNING_MODE.SPELLING,
+  );
+});
+
+test("学習モードはセーブから復元でき、旧セーブは選択モードとして扱う", () => {
+  const contextState = createWordBattleState({
+    learningMode: WORD_LEARNING_MODE.CONTEXT,
+  });
+  assert.equal(isValidSavedWordBattleState(contextState), true);
+  assert.equal(
+    restoreWordBattleState(contextState).learningMode,
+    WORD_LEARNING_MODE.CONTEXT,
+  );
+
+  const legacyState = { ...createWordBattleState() };
+  delete legacyState.learningMode;
+  assert.equal(isValidSavedWordBattleState(legacyState), true);
+  assert.equal(
+    restoreWordBattleState(legacyState).learningMode,
+    WORD_LEARNING_MODE.CHOICE,
+  );
+  assert.equal(
+    isValidSavedWordBattleState({ ...contextState, learningMode: "unknown" }),
+    false,
+  );
+  assert.throws(() => createWordBattleState({ learningMode: "unknown" }), RangeError);
 });
