@@ -171,8 +171,9 @@ test("旧セーブが一時停止状態ならロード時に自動でバトル�
 
 
 test("英語バトルの所持品欄には所持している回復アイテムだけを表示する", () => {
-  assert.match(html, /aria-label="回復アイテム"/);
-  assert.match(html, /<h2><span data-game-icon="recovery" aria-hidden="true"><\/span> 回復アイテム<\/h2>/);
+  assert.match(html, /aria-label="装備・ステータスと回復アイテム"/);
+  assert.match(html, /<h2>装備・ステータス<\/h2>/);
+  assert.match(html, /class="inventory-section-label"><span data-game-icon="recovery" aria-hidden="true"><\/span> 回復アイテム<\/div>/);
   assert.match(html, /import \{ getBattleRecoveryItems \} from "\.\/src\/battle-inventory\.js"/);
   assert.match(html, /const recoveryItems = getBattleRecoveryItems\(state\.inventory\)/);
   assert.match(html, /回復アイテムを持っていないよ。/);
@@ -184,6 +185,20 @@ test("バトルで選べる技はステータス画面で装備したスキル�
   assert.match(html, /const equippedSkillIds = state\.equippedSkillIds/);
   assert.match(html, /button\.hidden = !isEquipped/);
   assert.match(html, /currentState\.equippedSkillIds\.includes\(skillId\)/);
+});
+
+test("戦闘画面から開発者向け表示をなくし、苦手単語の説明をプレイヤー向けにする", () => {
+  assert.doesNotMatch(html, /DEVELOPMENT BUILD|STEP 22 · SKILL UPGRADES|検知と保存結果/);
+  assert.match(html, /WORD QUEST INFINITY<\/div>/);
+  assert.match(html, /間違えた単語を記録して復習できるよ。/);
+  assert.match(html, /まだ記録はないよ。/);
+});
+
+test("スマホの戦闘補助文字は小さすぎないサイズで表示する", () => {
+  assert.match(html, /\.enemy-traits \{ max-height:2\.8em; font-size:\.68rem/);
+  assert.match(html, /\.typing-help \{ font-size:\.7rem; line-height:1\.4; \}/);
+  assert.match(html, /\.skill-button span \{ font-size:\.65rem; \}/);
+  assert.match(html, /\.battle-log-entry time \{ font-size:\.62rem; \}/);
 });
 
 test("バトルのスキル選択ボタンは4キャラクターの専用技をカタログから生成する", () => {
