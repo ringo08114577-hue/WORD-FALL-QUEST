@@ -1803,7 +1803,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       $("submitWordButton").hidden = !isFullWordMode || !canType;
       $("submitWordButton").disabled = !canType;
       $("typingHelp").textContent = !isFullWordMode
-        ? "スマホは画面に並んだ英字をタップ！PCは英字キーでも選べるよ。"
+        ? "スマホは画面に並んだ英字を直接タップ！PCは英字キーでも選べるよ。"
         : "A〜Zで入力してね。単語をすべて入力すると自動で答え合わせするよ。";
 
       $("arena").classList.toggle("typing-mode", isFullWordMode);
@@ -2051,6 +2051,31 @@ html.wfq-booting::before,html.wfq-navigating::before {
       confirmLaneLetter();
     }
 
+    function showTypingMistake(letter, wasDisabled = false) {
+      const feedback = $("judgementFeedback");
+      feedback.textContent = wasDisabled
+        ? "「" + letter + "」は使用済み！"
+        : "タイプミス！「" + letter + "」は選択肢にないよ";
+      feedback.className = "judgement-feedback typing-error";
+      feedback.hidden = false;
+      feedback.classList.remove("show");
+      void feedback.offsetWidth;
+      feedback.classList.add("show");
+
+      const input = $("typingInput");
+      input.classList.remove("typing-mistake");
+      void input.offsetWidth;
+      input.classList.add("typing-mistake");
+
+      if (judgementFeedbackTimer !== null) window.clearTimeout(judgementFeedbackTimer);
+      judgementFeedbackTimer = window.setTimeout(() => {
+        feedback.hidden = true;
+        feedback.classList.remove("show");
+        input.classList.remove("typing-mistake");
+        judgementFeedbackTimer = null;
+      }, 900);
+    }
+
     function submitFullWord() {
       if (
         store.getState().phase !== GAME_PHASE.BATTLE ||
@@ -2127,31 +2152,6 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (normalized.length === challenge.word.length) {
         submitFullWord();
       }
-    }
-
-    function showTypingMistake(letter, wasDisabled = false) {
-      const feedback = $("judgementFeedback");
-      feedback.textContent = wasDisabled
-        ? "「" + letter + "」は使用済み！"
-        : "タイプミス！「" + letter + "」は選択肢にないよ";
-      feedback.className = "judgement-feedback typing-error";
-      feedback.hidden = false;
-      feedback.classList.remove("show");
-      void feedback.offsetWidth;
-      feedback.classList.add("show");
-
-      const input = $("typingInput");
-      input.classList.remove("typing-mistake");
-      void input.offsetWidth;
-      input.classList.add("typing-mistake");
-
-      if (judgementFeedbackTimer !== null) window.clearTimeout(judgementFeedbackTimer);
-      judgementFeedbackTimer = window.setTimeout(() => {
-        feedback.hidden = true;
-        feedback.classList.remove("show");
-        input.classList.remove("typing-mistake");
-        judgementFeedbackTimer = null;
-      }, 900);
     }
 
     function confirmLaneLetter() {
