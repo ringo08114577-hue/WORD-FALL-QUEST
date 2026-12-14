@@ -463,23 +463,17 @@ test("轟剣士の溜め技・必殺技は技ごとの文字数範囲を選ぶ",
 
 
 test("選択・スペル入力・文脈モードは同じ技の単語長と階層の制限を守る", () => {
-  for (const [floor, words] of [
-    [1, ["PAY", "GROW", "FILL"]],
-    [6, ["MIX", "FIX", "RELY"]],
-    [11, ["DIG", "NOD", "YELL"]],
-  ]) {
-    assert.ok(hasSkillChallenge("gou-slash", {
-      floor,
-      learningMode: WORD_LEARNING_MODE.CHOICE,
-    }));
-    assert.ok(hasSkillChallenge("gou-slash", {
-      floor,
-      learningMode: WORD_LEARNING_MODE.SPELLING,
-    }));
-    assert.ok(hasSkillChallenge("gou-slash", {
+  for (const floor of [1, 6, 11]) {
+    const band = getTarget1400RangeForFloor(floor);
+    const contextCount = getSkillChallengeCount("gou-slash", {
       floor,
       learningMode: WORD_LEARNING_MODE.CONTEXT,
-    }));
+    });
+    assert.ok(contextCount > 0);
+    assert.equal(
+      getSkillChallengeCount("gou-slash", { floor, learningMode: WORD_LEARNING_MODE.SPELLING }),
+      getSkillChallengeCount("gou-slash", { floor, learningMode: WORD_LEARNING_MODE.CHOICE }),
+    );
     const selected = selectChallengeForSkill(createWordBattleState(), "gou-slash", {
       floor,
       learningMode: WORD_LEARNING_MODE.CONTEXT,
@@ -487,7 +481,8 @@ test("選択・スペル入力・文脈モードは同じ技の単語長と階�
     });
     const challenge = getCurrentChallenge(selected);
     assert.equal(selected.learningMode, WORD_LEARNING_MODE.CONTEXT);
-    assert.ok(words.includes(challenge.word));
+    assert.ok(challenge.word.length >= 3 && challenge.word.length <= 4);
+    assert.ok(challenge.targetNumber >= band.min && challenge.targetNumber <= band.max);
     assert.ok(getContextSentencePrompt(challenge).includes("＿＿＿"));
   }
 });
