@@ -397,6 +397,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .shop-panel { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .shop-panel button { width:100%; }
     .shop-note { grid-column:1 / -1; color:#9eacc2; font-size:.72rem; margin:0; }
+    .inventory-section-label {
+      display:flex; align-items:center; gap:5px; margin:8px 0 5px;
+      color:#bae6fd; font-size:.78rem; font-weight:850;
+    }
     .inventory-items { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px; }
     .inventory-empty { padding:8px 6px; color:#9eacc2; font-size:.78rem; }
     .inventory-row { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; padding:7px; border-radius:10px; background:#111d30; }
@@ -614,10 +618,6 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .reward-summary-label { font-size:.68rem; }
       .reward-summary-value { font-size:.7rem; }
       .reward-summary-help { font-size:.68rem; }
-      .inventory-section-label {
-        display:flex; align-items:center; gap:5px; margin:8px 0 5px;
-        color:#bae6fd; font-weight:850;
-      }
     }
     @media (max-height:700px) and (max-width:480px) {
       .subtitle { display:none; }
