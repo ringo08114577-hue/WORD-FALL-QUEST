@@ -474,6 +474,9 @@ test("全単語入力モードは選択肢を表示せず、単語全体の正�
   assert.match(html, /type: correct \? "word-complete" : "wrong"/);
   assert.match(html, /function handleTypingInput\(\)/);
   assert.match(html, /typingInput\.maxLength = isFullWordMode \? challenge\.word\.length : 1/);
+  assert.match(html, /answer\.length !== challenge\.word\.length/);
+  assert.match(html, /fullWordReady = normalized\.length === challenge\.word\.length/);
+  assert.doesNotMatch(html, /if \(normalized\.length === challenge\.word\.length\)\s*\{\s*submitFullWord\(\)/);
   assert.match(html, /\.arena\.typing-mode[\s\S]*?#lettersLayer \{ display:none/);
   assert.match(html, /handleWordEvents\(\[\{/);
   assert.match(html, /receiveWeakWordCodeFromBattle\([\s\S]*?getCurrentChallenge\(wordState\)\?\.code/);
@@ -484,6 +487,8 @@ test("文脈モードは単語の例文・日本語訳と空欄を表示する",
   assert.match(html, /getContextSentencePrompt\(challenge\)/);
   assert.match(html, /id="learningSentence"/);
   assert.match(html, /id="learningSentenceTranslation"/);
+  assert.match(html, /learningSentenceTranslation"\)\.hidden = isContextMode && !revealContextSupport/);
+  assert.match(html, /英文の文脈から考えよう/);
   assert.match(html, /id="wordLearningDetail"/);
   assert.match(html, /id="wordLearningRelated"/);
 });
