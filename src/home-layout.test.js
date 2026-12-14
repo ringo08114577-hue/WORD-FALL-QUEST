@@ -541,13 +541,15 @@ test("戦闘スタイルはホーム準備メニューではなく施設一覧�
 
 test("通常の施設画面はフィールドガイドの共通テーマを読み込む", () => {
   const pages = [
-    "shop.html","crafting.html","inventory.html","skills.html","status.html",
+    "shop.html","inventory.html","skills.html","status.html",
     "characters.html","dungeons.html","weak-words.html","settings.html","account.html",
   ];
   for (const page of pages) {
     const html = read(page);
     assert.ok(html.includes('href="./src/field-guide-theme.css"'), page + " field guide theme");
   }
+  assert.ok(!read("crafting.html").includes('href="./src/field-guide-theme.css"'),
+    "鍛冶屋は元のダーク配色を保つ");
   const theme = read("src/field-guide-theme.css");
   assert.match(theme, /--wfq-page: #f1ecdf/);
   assert.match(theme, /--wfq-green-deep: #244a36/);
@@ -608,9 +610,11 @@ test("各施設ページの施設ボタンは共通レイアウトの施設メ�
   ]) {
     assert.ok(facilityTheme.includes(rule), rule);
   }
-  for (const page of ["shop.html","crafting.html","inventory.html","skills.html","status.html","dungeons.html","characters.html","weak-words.html","settings.html","account.html"]) {
+  for (const page of ["shop.html","inventory.html","skills.html","status.html","dungeons.html","characters.html","weak-words.html","settings.html","account.html"]) {
     assert.ok(read(page).includes('href="./src/field-guide-theme.css"'), page + " uses the shared facility menu style");
   }
+  assert.ok(!read("crafting.html").includes('href="./src/field-guide-theme.css"'),
+    "鍛冶屋はshared-layout.cssの暗色レイアウトを使う");
 });
 
 
