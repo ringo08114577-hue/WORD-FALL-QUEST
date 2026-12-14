@@ -36,6 +36,8 @@ const SHOP_CATEGORY_OPTIONS = Object.freeze([
 ]);
 let selectedCraftSlot = null;
 let selectedShopCategory = null;
+let lastCraftClickAt = Number.NEGATIVE_INFINITY;
+const CRAFT_CLICK_LOCK_MS = 250;
 const titleByPage = {
   shop: ["ショップ", "武器・防具・アクセサリー・道具をまとめて購入できるよ。"],
   crafting: ["鍛冶屋", "モンスターから集めた素材とゴールドで、自分だけの装備を作ろう。"],
@@ -67,6 +69,19 @@ function addCard(root, heading, description, footer, button) {
   root.append(card);
 }
 
+
+function canCraftRecipe(recipe, state) {
+  const hasMaterials = Object.entries(recipe?.materials ?? {}).every(([materialId, required]) =>
+    Number.isSafeInteger(required) && required > 0 &&
+    (state.inventory.items[materialId] ?? 0) >= required
+  );
+  return state.phase === GAME_PHASE.TITLE &&
+    hasMaterials &&
+    Number.isSafeInteger(recipe?.gold) &&
+    recipe.gold >= 0 &&
+    state.inventory.gold >= recipe.gold;
+}
+
 function getEquipmentEffectText(item) {
   const effects = [];
   if (item.attackBonus) effects.push("攻撃力 +" + item.attackBonus);
@@ -95,11 +110,15 @@ function renderCrafting(state) {
     categoryPanel.append(node("p", "muted", "最初に作りたい装備の種類を選んでね。次の画面で具体的な装備を選べるよ。"));
     const categoryGrid = node("div", "offer-grid");
     for (const slot of EQUIPMENT_SLOTS) {
+      // Unknown recipe IDs are ignored safely instead of crashing the whole page.
       const recipes = Object.entries(availableRecipes)
-        .filter(([itemId]) => ITEM_DEFINITIONS[itemId].slot === slot);
-      const button = node("button", "primary-button", CRAFTING_CATEGORY_LABELS[slot] + "を選ぶ");
+        .filter(([itemId]) => ITEM_DEFINITIONS[itemId]?.slot === slot);
+      const immediatelyCraftable = recipes.filter(([, recipe]) => canCraftRecipe(recipe, state)).length;
+      const button = node("button", recipes.length > 0 ? "primary-button" : "secondary-button",
+        recipes.length > 0 ? CRAFTING_CATEGORY_LABELS[slot] + "を見る" : "現在レシピなし");
       button.type = "button";
       button.dataset.craftCategory = slot;
+      button.disabled = recipes.length === 0 || state.phase !== GAME_PHASE.TITLE;
       const card = node("article", "offer-card");
       card.append(node("strong", "offer-name", CRAFTING_CATEGORY_LABELS[slot]));
       card.append(node("p", "offer-description",
@@ -107,7 +126,8 @@ function renderCrafting(state) {
           slot === "shield" ? "敵の攻撃から身を守る盾を作る。" :
             slot === "armor" ? "防御力や最大HPを高める鎧を作る。" :
               "攻撃力・防御力などを補うアクセサリーを作る。"));
-      card.append(node("p", "offer-meta", "作れる装備 " + recipes.length + "種類"));
+      card.append(node("p", "offer-meta",
+        "レシピ " + recipes.length + "件 · 今すぐ " + immediatelyCraftable + "件"));
       card.append(button);
       categoryGrid.append(card);
     }
@@ -129,38 +149,58 @@ function renderCrafting(state) {
 
   const recipePanel = node("section", "subpanel");
   recipePanel.append(node("h2", "", CRAFTING_CATEGORY_LABELS[slot] + "のレシピ"));
-  const recipeGrid = node("div", "offer-grid");
+  const recipeGrid = node("div", "offer-grid crafting-recipe-grid");
+  // Optional chaining keeps invalid recipe IDs from breaking the full screen.
   const recipes = sortCraftingRecipesByTier(Object.entries(availableRecipes)
-    .filter(([itemId]) => ITEM_DEFINITIONS[itemId].slot === slot));
+    .filter(([itemId]) => ITEM_DEFINITIONS[itemId]?.slot === slot));
   recipePanel.append(node("p", "muted",
     "解放済み階層で素材を入手できる装備だけを、第1段階から順に表示しているよ。"));
   for (const [itemId, recipe] of recipes) {
     const item = ITEM_DEFINITIONS[itemId];
-    const materialLines = Object.entries(recipe.materials).map(([materialId, required]) => {
-      const material = ITEM_DEFINITIONS[materialId];
-      const owned = state.inventory.items[materialId] ?? 0;
-      return material.name + " ×" + required + "（所持 " + owned + "）";
-    });
-    const hasMaterials = Object.entries(recipe.materials).every(([materialId, required]) =>
+    const canCraft = canCraftRecipe(recipe, state);
+    const hasMaterials = Object.entries(recipe.materials ?? {}).every(([materialId, required]) =>
       (state.inventory.items[materialId] ?? 0) >= required
     );
-    const hasGold = state.inventory.gold >= recipe.gold;
-    const canCraft = state.phase === GAME_PHASE.TITLE && hasMaterials && hasGold;
+    const hasGold = Number.isSafeInteger(recipe.gold) && state.inventory.gold >= recipe.gold;
     const button = node("button", canCraft ? "primary-button" : "secondary-button",
       state.phase !== GAME_PHASE.TITLE ? "街に戻ると作成できるよ" :
         !hasMaterials ? "素材が足りない" : !hasGold ? "ゴールドが足りない" : "この装備を作る");
     button.type = "button";
     button.dataset.craftItem = itemId;
     button.disabled = !canCraft;
-    const description = item.description + " 効果：" + getEquipmentEffectText(item);
+    const description = (item.description ?? "") + " 効果：" + getEquipmentEffectText(item);
     const recipeType = recipe.category === "boss-only" ? "ボス素材限定" :
       recipe.category === "mixed" ? "雑魚＋ボス素材" : "通常レシピ";
     const tierLabel = Number.isSafeInteger(item.equipmentTier) && item.equipmentTier > 0
       ? "第" + item.equipmentTier + "段階"
       : "旧装備";
-    const footer = tierLabel + " · " + recipeType + " · 必要素材：" + materialLines.join("・") +
-      " · " + recipe.gold + "G · 所持 " + (state.inventory.items[itemId] ?? 0);
-    addCard(recipeGrid, item.name, description, footer, button);
+
+    const materialList = node("div", "crafting-material-list");
+    for (const [materialId, required] of Object.entries(recipe.materials ?? {})) {
+      const material = ITEM_DEFINITIONS[materialId];
+      const owned = state.inventory.items[materialId] ?? 0;
+      const isEnough = owned >= required;
+      const row = node("div", "crafting-material " + (isEnough ? "is-enough" : "is-short"));
+      row.append(
+        node("span", "crafting-material-name", material?.name ?? materialId),
+        node("strong", "crafting-material-count",
+          "所持 " + owned + " / " + required + " · " + (isEnough ? "足りている" : "不足")),
+      );
+      row.setAttribute("aria-label",
+        (material?.name ?? materialId) + "：所持 " + owned + "、必要 " + required +
+        (isEnough ? "、足りています" : "、不足しています"));
+      materialList.append(row);
+    }
+
+    const card = node("article", "offer-card");
+    card.append(node("strong", "offer-name", item.name));
+    card.append(node("p", "offer-description", description));
+    card.append(materialList);
+    card.append(node("p", "offer-meta crafting-recipe-meta",
+      tierLabel + " · " + recipeType + " · 必要ゴールド " + recipe.gold +
+      "G · 所持 " + (state.inventory.items[itemId] ?? 0)));
+    card.append(button);
+    recipeGrid.append(card);
   }
   if (recipes.length === 0) recipeGrid.append(node("p", "muted", "この種類のレシピはまだないよ。"));
   recipePanel.append(recipeGrid);
@@ -267,8 +307,16 @@ function renderSkills(state) {
           equippedIndex !== slotIndex && equippedId === skillId);
         select.append(option);
       }
-      select.value = skillList.some(([id]) => id === equippedSkillIds[slotIndex])
-        ? equippedSkillIds[slotIndex] : "";
+      // Keep a saved equipped ID visible even when it is not in this filtered list.
+      const equippedId = equippedSkillIds[slotIndex] ?? null;
+      if (equippedId && !skillList.some(([id]) => id === equippedId)) {
+        const equippedDefinition = SKILL_DEFINITIONS[equippedId];
+        const option = node("option", "",
+          (equippedDefinition?.name ?? equippedId) + "（現在の装備）");
+        option.value = equippedId;
+        select.append(option);
+      }
+      select.value = equippedId ?? "";
       const hasAvailableSkill = skillList.some(([id]) =>
         !equippedSkillIds.some((equippedId, equippedIndex) =>
           equippedIndex !== slotIndex && equippedId === id));
@@ -455,7 +503,10 @@ $("facilityContent").addEventListener("click", (event) => {
   }
 
   const craftButton = event.target.closest("button[data-craft-item]");
-  if (craftButton && !craftButton.disabled) {
+  if (craftButton && page === "crafting" && !craftButton.disabled) {
+    const now = Date.now();
+    if (now - lastCraftClickAt < CRAFT_CLICK_LOCK_MS) return;
+    lastCraftClickAt = now;
     const result = crafting.craft(craftButton.dataset.craftItem);
     if (!result.crafted) {
       $("feedback").textContent = {
@@ -468,7 +519,7 @@ $("facilityContent").addEventListener("click", (event) => {
     const saved = saves.save();
     $("feedback").textContent = result.item.name + "を作成したよ！所持品から装備できるよ。" +
       (saved.saved ? " 自動保存したよ。" : " 保存に失敗したよ。");
-    render();
+    // store.subscribe(render) has already refreshed the screen exactly once.
     return;
   }
 
