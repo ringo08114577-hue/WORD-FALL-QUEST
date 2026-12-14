@@ -792,6 +792,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
       setPlayerLane,
       collectCurrentLaneLetter,
       selectChallengeForSkill,
+      getSkillChallengeCount,
+      hasSkillChallenge,
+      getContextSentencePrompt,
+      WORD_LEARNING_MODE,
       isValidSavedWordBattleState,
       restoreWordBattleState,
     } from "./src/word-battle.js";
@@ -882,6 +886,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     let enemyAttackCount = 0;
     let awaitingSkill = false;
     let selectedSkillId = null;
+    let selectedLearningMode = WORD_LEARNING_MODE.CHOICE;
     let weakWords = [];
     let legacyWeakWordsBelongToAccount = false;
     let selectedCharacterId = DEFAULT_CHARACTER_ID;
@@ -942,6 +947,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         (extra.elementalState === undefined || isValidElementalState(extra.elementalState)),
       restoreExtraData: (extra, context = {}) => {
         wordState = restoreWordBattleState(extra.wordState);
+        selectedLearningMode = wordState.learningMode ?? WORD_LEARNING_MODE.CHOICE;
         spawnElapsed = extra.spawnElapsed;
         attackElapsed = extra.attackElapsed ?? 0;
         awaitingSkill = extra.awaitingSkill ??
@@ -986,7 +992,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           ? normalizeWeakWordEntries(extra.weakWords)
           : [];
         enemyAttackCount = 0;
-        if (wordState.phase === "active") {
+        if (wordState.phase === "active" &&
+            wordState.learningMode === WORD_LEARNING_MODE.CHOICE) {
           const savedLetters = wordState.letters;
           const looksLikeLaneWave =
             savedLetters.length === wordState.laneCount &&
@@ -999,6 +1006,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
           if (wordState.letters.length === 0) {
             wordState = spawnLaneWave(wordState);
           }
+        } else if (wordState.learningMode !== WORD_LEARNING_MODE.CHOICE) {
+          wordState = { ...wordState, letters: [] };
         }
       },
     });
@@ -1806,6 +1815,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
       regenState = createInitialRegenState();
       wordState = createWordBattleState();
+      selectedLearningMode = WORD_LEARNING_MODE.CHOICE;
+      $("typingInput").value = "";
       spawnElapsed = 0;
       attackElapsed = 0;
       enemyAttackCount = 0;
@@ -1839,19 +1850,33 @@ html.wfq-booting::before,html.wfq-navigating::before {
         return;
       }
       const skillLevel = store.getState().skillLevels[skillId] ?? skill.startingLevel ?? 1;
+      const floor = dungeon.getProgress().floor;
+      if (!hasSkillChallenge(skillId, { floor, learningMode: selectedLearningMode })) {
+        setStatus("この技に合う例文付き単語はまだないよ。別の出題方式を選んでね。", "bad");
+        return;
+      }
       wordState = selectChallengeForSkill(wordState, skillId, {
         skillLevel,
-        floor: dungeon.getProgress().floor,
+        floor,
+        learningMode: selectedLearningMode,
       });
-      wordState = spawnLaneWave(wordState);
+      if (selectedLearningMode === WORD_LEARNING_MODE.CHOICE) {
+        wordState = spawnLaneWave(wordState);
+      }
+      $("typingInput").value = "";
       selectedSkillId = skillId;
       awaitingSkill = false;
       spawnElapsed = 0;
+      const challenge = getCurrentChallenge(wordState);
+      const instructions = selectedLearningMode === WORD_LEARNING_MODE.CHOICE
+        ? "表示された英字から必要な文字を順番に選ぼう。"
+        : selectedLearningMode === WORD_LEARNING_MODE.SPELLING
+          ? "選択肢はないよ。英単語のスペルを最初から最後まで入力しよう。"
+          : "英文の空欄に入る英単語を考えて、全部入力しよう。";
       setStatus(
         getSkillDisplayName(skillId, currentState.evolvedSkillIds?.includes(skillId) === true) +
-        " Lv." + skillLevel + "を選択！難易度Lv." +
-        getCurrentChallenge(wordState).difficulty + "の「" + getCurrentChallenge(wordState).japanese +
-        "」を英語にしよう。表示された英字から必要な文字を順番に入力してね。",
+        " Lv." + skillLevel + "を選択！難易度Lv." + challenge.difficulty +
+        " · " + challenge.japanese + " · " + instructions,
       );
       render();
       saveProgress();
