@@ -316,59 +316,10 @@ export function hasSkillChallenge(skillId, options = {}) {
 /** Replace the answer word in a curated example with a learner-facing blank. */
 export function getContextSentencePrompt(challenge) {
   if (!challenge || typeof challenge.exampleSentence !== "string" ||
-      typeof challenge.word !== "string" || !challenge.word) return null;
-  const escapedWord = challenge.word.replace(/[.*+?^${}()|[\]\\]/g, "\\export function selectChallengeForSkill(
-  state,
-  skillId,
-  { random = Math.random, floor = null } = {},
-) {
-  const targetRange = floor === null ? null : getTarget1400RangeForFloor(floor);
-  if (floor !== null && targetRange === null) {
-    throw new RangeError("floorは1〜15の整数にしてください。");
-  }
-
-  const skill = Object.hasOwn(SKILL_DEFINITIONS, skillId)
-    ? SKILL_DEFINITIONS[skillId]
-    : null;
-  if (!skill) throw new RangeError("登録されていない技です: " + skillId);
-
-  // This range belongs to the technique and never changes with skill upgrades.
-  const difficultyRange = getSkillWordDifficultyRange(skillId);
-  const candidates = WORD_CHALLENGES
-    .map((challenge, index) => ({ challenge, index }))
-    .filter(({ challenge }) =>
-      challenge.word.length >= skill.minWordLength &&
-      challenge.word.length <= skill.maxWordLength &&
-      Number.isInteger(challenge.difficulty) &&
-      challenge.difficulty >= difficultyRange.min &&
-      challenge.difficulty <= difficultyRange.max &&
-      (targetRange === null ||
-        (Number.isInteger(challenge.targetNumber) &&
-          challenge.targetNumber >= targetRange.min &&
-          challenge.targetNumber <= targetRange.max)),
-    );
-
-  if (candidates.length === 0) {
-    throw new Error(
-      skill.name + "に対応する単語がありません。単語データを追加してください。",
-    );
-  }
-
-  // All matching words have the same selection chance; difficulty gives no damage bonus.
-  const selected = candidates[Math.floor(randomUnit(random) * candidates.length)];
-
-  return {
-    ...state,
-    phase: WORD_BATTLE_PHASE.ACTIVE,
-    challengeIndex: selected.index,
-    progressIndex: 0,
-    letters: [],
-    lastResult: null,
-  };
-}");
-  const answerPattern = new RegExp("\\b" + escapedWord + "\\b", "i");
+      typeof challenge.word !== "string" || !/^[A-Z]+$/.test(challenge.word)) return null;
+  const answerPattern = new RegExp("\\b" + challenge.word + "\\b", "i");
   if (!answerPattern.test(challenge.exampleSentence)) return null;
-  return challenge.exampleSentence.replace(answerPattern, "＿＿＿");
+  return challenge.exampleSentence.replace(answerPattern, () => "＿＿＿");
 }
 
 export function selectChallengeForSkill(
