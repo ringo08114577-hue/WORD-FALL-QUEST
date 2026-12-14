@@ -2,9 +2,59 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppSession } from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
+import { getDailyMoneyQuestDefinitions } from "./money-quests.js";
+import { ITEM_DEFINITIONS } from "./items.js";
 
 const APPLE_CODE = WORD_CHALLENGES.find((word) => word.id === "apple").code;
 const JOURNEY_CODE = WORD_CHALLENGES.find((word) => word.id === "journey").code;
+
+test("日替わり金策クエストは達成報酬を一度だけ渡し、セーブから受取状況を復元する", () => {
+  const storage = memoryStorage();
+  const session = createAppSession({ storage });
+  const now = new Date("2026-12-14T12:00:00+09:00");
+  const quest = session.getDailyMoneyQuestState(now).quests[0];
+  const timestamp = Date.parse("2026-12-14T12:00:00+09:00");
+  const material = Object.values(ITEM_DEFINITIONS).find((item) => item.type === "material");
+  let message = "";
+  let category = "";
+
+  if (quest.type === "defeat") {
+    category = "combat";
+    message = "スライムを撃破！ EXP +1";
+  } else if (quest.type === "materials") {
+    category = "reward";
+    message = material.name + " ×" + quest.goal + "を手に入れた！";
+  } else if (quest.type === "gold") {
+    category = "reward";
+    message = quest.goal + "Gを手に入れた！";
+  } else if (quest.type === "sell") {
+    category = "item";
+    message = material.name + "を売却（+" + quest.goal + "G）";
+  } else {
+    category = "progress";
+    message = "はじまりの森 2階が解放された";
+  }
+
+  session.store.dispatch({
+    type: GAME_ACTION.LOG_EVENT,
+    category,
+    message,
+    timestamp,
+  });
+  const beforeGold = session.store.getState().inventory.gold;
+  const claimed = session.claimDailyMoneyQuest(quest.id, now);
+  assert.equal(claimed.claimed, true);
+  assert.equal(claimed.saved, true);
+  assert.equal(session.store.getState().inventory.gold, beforeGold + quest.reward);
+
+  const duplicate = session.claimDailyMoneyQuest(quest.id, now);
+  assert.deepEqual(duplicate, { claimed: false, reason: "already-claimed" });
+
+  const restored = createAppSession({ storage });
+  const restoredQuest = restored.getDailyMoneyQuestState(now).quests.find((item) => item.id === quest.id);
+  assert.equal(restoredQuest.claimed, true);
+  assert.equal(restored.store.getState().inventory.gold, beforeGold + quest.reward);
+});
 import { GAME_ACTION, GAME_PHASE, createInitialGameState } from "./game-state.js";
 
 function memoryStorage() {

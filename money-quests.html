@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  if (params.get("tutorialFrame") === "1" || params.get("tutorial") === "1") return;
+  root.classList.add("wfq-booting");
+  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove("wfq-booting", "wfq-navigating");
+  }));
+  document.addEventListener("DOMContentLoaded", reveal, { once: true });
+  window.addEventListener("pageshow", reveal);
+  window.addEventListener("pagehide", () => root.classList.add("wfq-navigating"));
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const link = origin?.closest("a[href]");
+    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    let destination;
+    try { destination = new URL(link.href, location.href); } catch { return; }
+    if (destination.origin !== location.origin) return;
+    const current = new URL(location.href);
+    if (destination.pathname === current.pathname && destination.search === current.search) return;
+    root.classList.add("wfq-navigating");
+  }, true);
+})();
+</script>
+<style>
+html.wfq-booting,html.wfq-navigating{background:#f1ecdf!important}
+html.wfq-booting body,html.wfq-navigating body{visibility:hidden!important}
+html.wfq-booting::before,html.wfq-navigating::before{content:"";position:fixed;inset:0;z-index:2147483647;background:#f1ecdf;pointer-events:none}
+:root{color-scheme:dark;font-family:Inter,"Noto Sans JP",system-ui,sans-serif;background:#0b1220;color:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px 10px 28px;background:radial-gradient(circle at 50% 0%,rgba(56,117,201,.23),transparent 38rem),#0b1220}
+main{width:min(100%,900px);margin:0 auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eyebrow{font-size:.68rem;letter-spacing:.14em;font-weight:850;color:#7dd3fc}
+.back{color:#bfdbfe;text-decoration:none;font-size:.78rem;font-weight:800}
+h1{margin:7px 0 2px;font-size:clamp(1.6rem,5vw,2.3rem)}
+.subtitle{margin:0 0 14px;color:#9eacc2;font-size:.84rem;line-height:1.5}
+.panel,.subpanel{padding:14px;margin:10px 0;border:1px solid #29384f;border-radius:16px;background:rgba(18,29,47,.94)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wallet{display:flex;gap:8px;flex-wrap:wrap}
+.stat{padding:8px 11px;border-radius:10px;background:#111d30;color:#a9bad0;font-size:.76rem}
+.stat strong{color:#eef4ff}
+.quest-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quest-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:13px;border:1px solid #314662;border-radius:14px;background:linear-gradient(145deg,#1a2b43,#111d30)}
+.quest-head{display:flex;align-items:center;gap:9px}
+.quest-icon{display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:11px;background:#273b54;color:#f4d38c}
+.quest-title{margin:0;font-size:.92rem}
+.quest-description{margin:0;color:#a9bad0;font-size:.74rem;line-height:1.5}
+.quest-meta{display:flex;justify-content:space-between;gap:8px;color:#fcd34d;font-size:.74rem;font-weight:850}
+.progress-track{height:8px;overflow:hidden;border-radius:99px;background:#26364a}
+.progress-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,#60a5fa,#34d399);transition:width .2s ease}
+.progress-text{margin:0;color:#b9c7d8;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums}
+.primary-button,.secondary-button{width:100%;min-height:43px;border-radius:10px;padding:9px 12px;font:inherit;font-size:.77rem;font-weight:850;color:#eef4ff;cursor:pointer;border:1px solid #3b82f6;background:#2563eb}
+.secondary-button{background:#22334c;border-color:#3b506e}
+.primary-button:disabled,.secondary-button:disabled{opacity:.44;cursor:not-allowed}
+.quest-card.is-claimed{border-color:#517b68}
+.quest-card.is-claimed .progress-fill{background:#6e9d7b}
+.notice{margin:10px 0;padding:10px 12px;border-left:3px solid #b18b4e;background:#18293b;color:#b9c7d8;font-size:.75rem;line-height:1.6}
+.feedback{min-height:1.2em;color:#86efac;font-size:.76rem}
+.footer{margin-top:20px;text-align:center;color:#64748b;font-size:.68rem}
+@media(max-width:620px){body{padding:10px 8px 20px}.panel,.subpanel{padding:11px;margin:7px 0}.quest-list{grid-template-columns:1fr}.quest-card{padding:11px}}
+</style>
+<link rel="stylesheet" href="./src/shared-layout.css">
+<link rel="stylesheet" href="./src/field-guide-theme.css">
+<title>WORD QUEST INFINITY | 金策クエスト</title>
+<meta name="theme-color" content="#f6f2e7">
+</head>
+<body>
+<main>
+  <div class="topline"><div class="eyebrow">WORD QUEST INFINITY · GUILD REQUESTS</div><a class="back" href="./index.html">← ホームへ戻る</a></div>
+  <h1>金策クエスト</h1>
+  <p class="subtitle">毎日の依頼を達成して、冒険に役立つゴールドを獲得しよう。</p>
+  <section class="panel">
+    <div class="panel-head">
+      <div class="wallet"><div class="stat" id="levelValue">LV.1</div><div class="stat" id="hpValue">HP 100 / 100</div></div>
+      <strong id="goldValue">0 G</strong>
+    </div>
+  </section>
+  <section class="subpanel">
+    <div class="panel-head"><h2 style="margin:0;font-size:.98rem">本日の依頼</h2><span class="stat" id="questDate">--</span></div>
+    <p class="notice">依頼は毎日0:00（日本時間）に更新されるよ。達成した依頼は、日付が変わる前に報酬を受け取ろう。</p>
+    <div id="questList" class="quest-list" aria-live="polite"></div>
+  </section>
+  <p id="feedback" class="feedback" aria-live="polite"></p>
+  <p class="footer">WORD QUEST INFINITY · ADVENTURER GUILD</p>
+</main>
+<script type="module" src="./src/money-quests-page.js"></script>
+<script type="module" src="./src/shared-layout.js"></script>
+</body>
+</html>

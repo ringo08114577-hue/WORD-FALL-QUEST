@@ -12,6 +12,11 @@ import { SKILL_DEFINITIONS, createInitialCharacterSkillLoadouts, isValidCharacte
 import { DEFAULT_CHARACTER_ID, getCharacterDefinition, isValidCharacterId, normalizeCharacterId } from "./characters.js";
 import { DEFAULT_JOB_ID, getJobDefinition, isValidJobId } from "./jobs.js";
 import {
+  buildDailyMoneyQuestState, createDefaultMoneyQuestClaims,
+  getTokyoDateKey, isValidMoneyQuestClaims,
+  MONEY_QUEST_REWARD_SOURCE, normalizeMoneyQuestClaims,
+} from "./money-quests.js";
+import {
   isValidWeakWordEntries,
   normalizeWeakWordEntries,
   receiveWeakWordCode as receiveWeakWordCodeEntry,
@@ -31,6 +36,7 @@ function createDefaultExtraData() {
     jobId: null,
     characterSkillLoadouts: createInitialCharacterSkillLoadouts(),
     goukiState: createInitialGoukiState(),
+    moneyQuestClaims: createDefaultMoneyQuestClaims(),
   };
 }
 
@@ -55,7 +61,8 @@ function isValidExtraData(value) {
     (value.characterId === undefined || isValidCharacterId(value.characterId)) &&
     (value.jobId === undefined || value.jobId === null || isValidJobId(value.jobId)) &&
     (value.characterSkillLoadouts === undefined || isValidCharacterSkillLoadouts(value.characterSkillLoadouts)) &&
-    (value.goukiState === undefined || isValidGoukiState(value.goukiState))
+    (value.goukiState === undefined || isValidGoukiState(value.goukiState)) &&
+    (value.moneyQuestClaims === undefined || isValidMoneyQuestClaims(value.moneyQuestClaims))
   );
 }
 
@@ -139,6 +146,7 @@ export function createAppSession({
           jobId: value.jobId === undefined ? DEFAULT_JOB_ID : value.jobId,
           characterSkillLoadouts: normalizeCharacterSkillLoadouts(value.characterSkillLoadouts),
           goukiState: normalizeGoukiState(value.goukiState),
+          moneyQuestClaims: normalizeMoneyQuestClaims(value.moneyQuestClaims),
         };
       if (typeof weakWordAccountId === "string" && weakWordAccountId) {
         extraData.weakWordsAccountId = weakWordAccountId;
@@ -218,6 +226,52 @@ export function createAppSession({
       extraData = { ...extraData, goukiState: createInitialGoukiState() };
       if (result.returned || store.getState().phase === "title") saves.save();
       return result;
+    },
+    getDailyMoneyQuestState(now = new Date()) {
+      const dateKey = getTokyoDateKey(now);
+      const claims = normalizeMoneyQuestClaims(extraData.moneyQuestClaims);
+      const claimedQuestIds = claims.dateKey === dateKey ? claims.claimedQuestIds : [];
+      return buildDailyMoneyQuestState({
+        dateKey,
+        actionLog: store.getState().actionLog,
+        claimedQuestIds,
+      });
+    },
+    claimDailyMoneyQuest(questId, now = new Date()) {
+      if (store.getState().phase !== GAME_PHASE.TITLE) {
+        return { claimed: false, reason: "not-in-town" };
+      }
+      const daily = this.getDailyMoneyQuestState(now);
+      const quest = daily.quests.find((entry) => entry.id === questId);
+      if (!quest) return { claimed: false, reason: "invalid-quest" };
+      if (quest.claimed) return { claimed: false, reason: "already-claimed" };
+      if (!quest.completed) return { claimed: false, reason: "not-complete" };
+
+      const before = store.getState();
+      const after = store.dispatch({
+        type: GAME_ACTION.ADD_GOLD,
+        amount: quest.reward,
+        sourceLabel: MONEY_QUEST_REWARD_SOURCE,
+      });
+      if (after === before) return { claimed: false, reason: "reward-failed" };
+
+      const claims = normalizeMoneyQuestClaims(extraData.moneyQuestClaims);
+      const claimedQuestIds = claims.dateKey === daily.dateKey ? claims.claimedQuestIds : [];
+      extraData = {
+        ...extraData,
+        moneyQuestClaims: {
+          dateKey: daily.dateKey,
+          claimedQuestIds: [...new Set([...claimedQuestIds, quest.id])],
+        },
+      };
+      const saved = saves.save();
+      return {
+        claimed: true,
+        questId: quest.id,
+        reward: quest.reward,
+        gold: after.inventory.gold,
+        saved: saved.saved,
+      };
     },
     save() { return saves.save(); },
     getSelectedJobId() {
