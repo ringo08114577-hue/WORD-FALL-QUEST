@@ -2007,7 +2007,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (
         store.getState().phase !== GAME_PHASE.BATTLE ||
         awaitingSkill ||
-        wordState.phase !== "active"
+        wordState.phase !== "active" ||
+        wordState.learningMode !== WORD_LEARNING_MODE.CHOICE
       ) return;
 
       const selection = resolveTypedLetterSelection(wordState, rawLetter);
@@ -2019,6 +2020,84 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
       wordState = setPlayerLane(wordState, selection.lane);
       confirmLaneLetter();
+    }
+
+    function submitFullWord() {
+      if (
+        store.getState().phase !== GAME_PHASE.BATTLE ||
+        awaitingSkill ||
+        wordState.phase !== "active" ||
+        wordState.learningMode === WORD_LEARNING_MODE.CHOICE
+      ) return;
+
+      const challenge = getCurrentChallenge(wordState);
+      const input = $("typingInput");
+      const answer = input.value.trim().toUpperCase();
+      if (!answer) {
+        setStatus("英単語を入力してね。");
+        return;
+      }
+
+      const correct = answer === challenge.word;
+      const eventId = "typed-word-" +
+        (store.getState().battle?.number ?? 0) + "-" +
+        wordState.challengeIndex + "-" + Date.now();
+      if (correct) {
+        wordState = {
+          ...wordState,
+          phase: "word-complete",
+          progressIndex: challenge.word.length,
+          score: wordState.score + challenge.word.length * 10 + 20,
+          letters: [],
+          lastResult: "word-complete",
+        };
+      } else {
+        wordState = {
+          ...wordState,
+          mistakes: wordState.mistakes + 1,
+          letters: [],
+          lastResult: "wrong",
+        };
+      }
+
+      input.value = "";
+      handleWordEvents([{
+        eventId,
+        type: correct ? "word-complete" : "wrong",
+        letter: answer,
+        expected: challenge.word,
+        skillId: selectedSkillId,
+        wordDifficulty: challenge.difficulty,
+        word: challenge.word,
+        japanese: challenge.japanese,
+      }]);
+      render();
+      saveProgress();
+    }
+
+    function handleTypingInput() {
+      if (
+        store.getState().phase !== GAME_PHASE.BATTLE ||
+        awaitingSkill ||
+        wordState.phase !== "active"
+      ) return;
+
+      const input = $("typingInput");
+      if (wordState.learningMode === WORD_LEARNING_MODE.CHOICE) {
+        const entered = input.value;
+        input.value = "";
+        const letter = entered.toUpperCase().match(/[A-Z]/)?.[0];
+        if (letter) typeSpellingLetter(letter);
+        return;
+      }
+
+      const challenge = getCurrentChallenge(wordState);
+      const normalized = input.value.toUpperCase().replace(/[^A-Z]/g, "")
+        .slice(0, challenge.word.length);
+      input.value = normalized;
+      if (normalized.length === challenge.word.length) {
+        submitFullWord();
+      }
     }
 
     function showTypingMistake(letter, wasDisabled = false) {
@@ -2079,7 +2158,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const feedback = $("judgementFeedback");
       feedback.textContent = isCorrect
         ? (type === "word-complete" ? "正解！ 単語完成！" : "正解！")
-        : "不正解！選んだ文字と引っかけ1つを無効にしたよ。並びはそのまま！";
+        : wordState.learningMode === WORD_LEARNING_MODE.CHOICE
+          ? "不正解！選んだ文字と引っかけ1つを無効にしたよ。並びはそのまま！"
+          : "スペルが違うよ。もう一度入力してみよう。";
       feedback.className = "judgement-feedback " + (isCorrect ? "good" : "bad");
       feedback.hidden = false;
       feedback.classList.remove("show");
@@ -2477,6 +2558,16 @@ html.wfq-booting::before,html.wfq-navigating::before {
       saveProgress();
     });
     $("skillPanel").addEventListener("click", (event) => {
+      const modeButton = event.target.closest("button[data-learning-mode]");
+      if (modeButton) {
+        if (modeButton.disabled || store.getState().phase !== GAME_PHASE.BATTLE || !awaitingSkill) return;
+        selectedLearningMode = modeButton.dataset.learningMode;
+        wordState = { ...wordState, learningMode: selectedLearningMode, letters: [] };
+        $("typingInput").value = "";
+        render();
+        saveProgress();
+        return;
+      }
       const button = event.target.closest("button[data-skill]");
       if (!button || button.disabled) return;
       selectSkill(button.dataset.skill);
@@ -2491,15 +2582,17 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
     const typingInput = $("typingInput");
     typingInput.addEventListener("keydown", (event) => {
-      // Let the first key produce an input event; suppress held-key repeats.
       if (/^[a-z]$/i.test(event.key) && event.repeat) event.preventDefault();
+      if (
+        event.key === "Enter" &&
+        wordState.learningMode !== WORD_LEARNING_MODE.CHOICE
+      ) {
+        event.preventDefault();
+        submitFullWord();
+      }
     });
-    typingInput.addEventListener("input", () => {
-      const entered = typingInput.value;
-      typingInput.value = "";
-      const letter = entered.toUpperCase().match(/[A-Z]/)?.[0];
-      if (letter) typeSpellingLetter(letter);
-    });
+    typingInput.addEventListener("input", handleTypingInput);
+    $("submitWordButton").addEventListener("click", submitFullWord);
 
     window.addEventListener("keydown", (event) => {
       const target = event.target;
@@ -2551,7 +2644,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
       if (!/^[a-z]$/i.test(event.key)) return;
       event.preventDefault();
-      typeSpellingLetter(event.key);
+      if (wordState.learningMode !== WORD_LEARNING_MODE.CHOICE) {
+        const input = $("typingInput");
+        if (input.disabled) return;
+        input.focus();
+        input.value = (input.value + event.key.toUpperCase()).slice(0, getCurrentChallenge(wordState).word.length);
+        handleTypingInput();
+      } else {
+        typeSpellingLetter(event.key);
+      }
     });
 
     store.subscribe((state, action) => {
