@@ -1709,19 +1709,77 @@ html.wfq-booting::before,html.wfq-navigating::before {
     function renderWordState() {
       const challenge = getCurrentChallenge(wordState);
       const choosingSkill = awaitingSkill && store.getState().phase === GAME_PHASE.BATTLE;
+      const learningMode = wordState.learningMode ?? WORD_LEARNING_MODE.CHOICE;
+      const isFullWordMode = learningMode !== WORD_LEARNING_MODE.CHOICE;
+      const isContextMode = learningMode === WORD_LEARNING_MODE.CONTEXT;
+      const canType = store.getState().phase === GAME_PHASE.BATTLE &&
+        !awaitingSkill && wordState.phase === "active";
+
       $("questionLabel").textContent = choosingSkill
-        ? "技を選ぶと、出題される英単語が決まるよ"
-        : "単語難易度 Lv." + challenge.difficulty + " · この日本語の英単語を完成させよう";
+        ? "出題方式と次に使う技を選ぼう"
+        : learningMode === WORD_LEARNING_MODE.CONTEXT
+          ? "文脈モード · 英文の空欄に入る英単語を入力しよう"
+          : learningMode === WORD_LEARNING_MODE.SPELLING
+            ? "スペル入力モード · 英単語を最初から最後まで入力しよう"
+            : "単語難易度 Lv." + challenge.difficulty + " · この日本語の英単語を完成させよう";
       $("japanesePrompt").textContent = choosingSkill ? "技を選択" : challenge.japanese;
-      $("spellingProgress").replaceChildren();
+
+      const progress = $("spellingProgress");
+      progress.hidden = isContextMode && !choosingSkill;
+      progress.replaceChildren();
       const parts = choosingSkill ? [] : getSpellingProgress(wordState).split(" ");
       for (const character of parts) {
         const slot = document.createElement("span");
         slot.className = "slot" + (character === "_" ? "" : " filled");
         slot.textContent = character;
-        $("spellingProgress").append(slot);
+        progress.append(slot);
       }
 
+      const learningDetail = $("wordLearningDetail");
+      const detailParts = [];
+      if (challenge.partOfSpeechLabel) detailParts.push("品詞：" + challenge.partOfSpeechLabel);
+      if (challenge.pronunciation) detailParts.push("発音：" + challenge.pronunciation);
+      if (challenge.meaningNote) detailParts.push(challenge.meaningNote);
+      learningDetail.textContent = detailParts.join(" · ");
+      learningDetail.hidden = choosingSkill || detailParts.length === 0;
+
+      const related = $("wordLearningRelated");
+      related.textContent = Array.isArray(challenge.relatedWords) && challenge.relatedWords.length > 0
+        ? "関連語：" + challenge.relatedWords.join("・")
+        : "";
+      related.hidden = choosingSkill || !related.textContent;
+
+      const contextPanel = $("wordLearningContext");
+      const sentencePrompt = isContextMode ? getContextSentencePrompt(challenge) : null;
+      contextPanel.hidden = choosingSkill || !isContextMode || !sentencePrompt;
+      $("learningSentence").textContent = sentencePrompt ?? "";
+      $("learningSentenceTranslation").textContent = isContextMode
+        ? challenge.sentenceTranslation ?? ""
+        : "";
+
+      $("typingInputLabelText").textContent = choosingSkill
+        ? "技を選んでから入力しよう"
+        : learningMode === WORD_LEARNING_MODE.CONTEXT
+          ? "英文の空欄に入る単語"
+          : learningMode === WORD_LEARNING_MODE.SPELLING
+            ? "英単語を全部入力"
+            : "英字をタップ／入力";
+      const typingInput = $("typingInput");
+      typingInput.maxLength = isFullWordMode ? challenge.word.length : 1;
+      typingInput.placeholder = isFullWordMode
+        ? challenge.word.length + "文字の英単語"
+        : "A〜Z";
+      typingInput.setAttribute("aria-label", isFullWordMode
+        ? (isContextMode ? "英文の空欄に入る英単語を入力" : "英単語のスペルを入力")
+        : "選択肢の英字を入力");
+      typingInput.disabled = !canType;
+      $("submitWordButton").hidden = !isFullWordMode || !canType;
+      $("submitWordButton").disabled = !canType;
+      $("typingHelp").textContent = !isFullWordMode
+        ? "スマホは画面に並んだ英字をタップ！PCは英字キーでも選べるよ。"
+        : "A〜Zで入力してね。単語をすべて入力すると自動で答え合わせするよ。";
+
+      $("arena").classList.toggle("typing-mode", isFullWordMode);
       $("score").textContent = String(wordState.score);
       $("mistakes").textContent = String(wordState.mistakes);
 
