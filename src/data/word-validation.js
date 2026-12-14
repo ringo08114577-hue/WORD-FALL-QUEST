@@ -28,6 +28,20 @@ const ALLOWED_FIELDS = new Set([
   "partOfSpeech",
   "alternateMeanings",
   "targetNumber",
+  "partOfSpeechLabel",
+  "meaningNote",
+  "pronunciation",
+  "exampleSentence",
+  "sentenceTranslation",
+  "relatedWords",
+]);
+const learningMetaFields = Object.freeze([
+  "partOfSpeechLabel",
+  "meaningNote",
+  "pronunciation",
+  "exampleSentence",
+  "sentenceTranslation",
+  "relatedWords",
 ]);
 
 function isRecord(value) {
@@ -121,6 +135,32 @@ export function validateWordCatalog(catalog) {
       errors.push(`${prefix} 品詞「${entry.partOfSpeech ?? ""}」は登録されていません。`);
     } else {
       byPartOfSpeech[entry.partOfSpeech] += 1;
+    }
+
+    const hasLearningDetails = learningMetaFields.some((field) =>
+      Object.hasOwn(entry, field),
+    );
+    if (hasLearningDetails) {
+      for (const field of learningMetaFields.slice(0, 5)) {
+        if (typeof entry[field] !== "string" || entry[field].trim().length === 0) {
+          errors.push(`${prefix} 学習情報「${field}」は空でない文字列にしてください。`);
+        }
+      }
+      if (typeof entry.pronunciation === "string" &&
+          !/^\\/.+\\/$/.test(entry.pronunciation)) {
+        errors.push(`${prefix} 発音はIPAなどの表記を/…/で囲んでください。`);
+      }
+      if (!Array.isArray(entry.relatedWords) ||
+          entry.relatedWords.length === 0 ||
+          entry.relatedWords.some((word) => typeof word !== "string" || word.trim().length === 0) ||
+          new Set(entry.relatedWords.map((word) => word.trim().toLowerCase())).size !== entry.relatedWords.length) {
+        errors.push(`${prefix} relatedWordsは重複のない空でない英単語の配列にしてください。`);
+      }
+      if (typeof entry.word === "string" && /^[A-Z]+$/.test(entry.word) &&
+          typeof entry.exampleSentence === "string" &&
+          !new RegExp("\\\\b" + entry.word + "\\\\b", "i").test(entry.exampleSentence)) {
+        errors.push(`${prefix} exampleSentenceに見出し語「${entry.word}」がありません。`);
+      }
     }
 
     if (entry.targetNumber !== undefined) {
