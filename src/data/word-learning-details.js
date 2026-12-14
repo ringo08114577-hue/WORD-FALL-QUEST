@@ -30,7 +30,7 @@ export const WORD_LEARNING_DETAILS = Object.freeze({
   follow: detail("verb", "動詞", "人や指示、道筋の後についていくこと。", "/ˈfɑːloʊ/", "Please follow the signs to the station.", "駅まで案内標識に従って進んでください。", ["lead", "obey"]),
   believe: detail("verb", "動詞", "人の話や考えを本当だと思うこと。", "/bɪˈliːv/", "I believe your explanation.", "私はあなたの説明を信じています。", ["trust", "think"]),
   suggest: detail("verb", "動詞", "考えや方法を提案すること。", "/səˈdʒest/", "I suggest a short break.", "私は短い休憩を提案します。", ["recommend", "propose"]),
-  support: detail("verb-noun", "動詞・名詞", "動詞では「支援する」、名詞では「支援・支持」。人や考えを支える意味で使う。", "/səˈpɔːrt/", "My friends support my plan.", "友達は私の計画を応援してくれます。", ["help", "assist"]),
+  support: detail("verb", "動詞", "人や考えを支えたり、支持したりすること。名詞では「支援・支持」を表す。", "/səˈpɔːrt/", "My friends support my plan.", "友達は私の計画を応援してくれます。", ["help", "assist"]),
   include: detail("verb", "動詞", "全体の一部として、何かを含めること。", "/ɪnˈkluːd/", "Please include breakfast in the plan.", "その料金には朝食が含まれています。", ["contain", "involve"]),
   contain: detail("verb", "動詞", "箱や範囲などの中に、何かが入っていること。INCLUDEより「中に入っている状態」に注目する。", "/kənˈteɪn/", "This box can contain old maps.", "この箱には古い地図が入っています。", ["include", "hold"]),
   technology: detail("noun", "名詞", "科学の知識を使った技術や、その技術を利用する仕組み。", "/tekˈnɑːlədʒi/", "Technology changes how we work.", "技術は私たちの働き方を変えます。", ["science", "device"]),
