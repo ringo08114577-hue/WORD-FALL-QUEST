@@ -147,7 +147,9 @@ export function validateWordCatalog(catalog) {
         }
       }
       if (typeof entry.pronunciation === "string" &&
-          !/^\\/.+\\/$/.test(entry.pronunciation)) {
+          !(entry.pronunciation.length > 2 &&
+            entry.pronunciation.startsWith("/") &&
+            entry.pronunciation.endsWith("/"))) {
         errors.push(`${prefix} 発音はIPAなどの表記を/…/で囲んでください。`);
       }
       if (!Array.isArray(entry.relatedWords) ||
@@ -158,9 +160,10 @@ export function validateWordCatalog(catalog) {
       }
       if (typeof entry.word === "string" && /^[A-Z]+$/.test(entry.word) &&
           typeof entry.exampleSentence === "string" &&
-          !new RegExp("\\\\b" + entry.word + "\\\\b", "i").test(entry.exampleSentence)) {
+          !(entry.exampleSentence.toUpperCase().match(/[A-Z]+/g) ?? []).includes(entry.word)) {
         errors.push(`${prefix} exampleSentenceに見出し語「${entry.word}」がありません。`);
       }
+
     }
 
     if (entry.targetNumber !== undefined) {
