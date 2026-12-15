@@ -41,6 +41,9 @@ let queueIndex = 0;
 let wordState = null;
 let answered = false;
 let active = false;
+let practiceCorrectCount = 0;
+let practiceWrongCount = 0;
+let earnedExperience = 0;
 
 function setFeedback(message, tone = "") {
   const target = $("practiceFeedback");
@@ -71,6 +74,24 @@ function updateModeHeader() {
   $("practiceCount").textContent = queue.length
     ? "対象 " + queue.length + "語 · " + (queueIndex + 1) + " / " + queue.length + "語目"
     : "対象単語なし";
+}
+
+function updateCharacterProgress() {
+  const player = session.store.getState().player;
+  $("practiceCharacterProgress").textContent =
+    "冒険者 Lv." + player.level + " · EXP " + player.experience + " / " + player.nextLevelXp;
+}
+
+function updatePracticeHistory() {
+  const entry = currentEntry();
+  if (!entry) {
+    $("practiceHistory").textContent = "このモードの復習記録";
+    return;
+  }
+  const stats = session.getWeakPracticeStats(entry.wordCode, mode);
+  $("practiceHistory").textContent =
+    "このモード 正解 " + stats.correct + " / ミス " + stats.incorrect +
+    " · 連続 " + stats.streak;
 }
 
 function makeLetterButton(letter) {
@@ -106,6 +127,8 @@ function renderQuestion() {
   $("practiceResult").hidden = true;
   $("practicePanel").hidden = false;
   updateModeHeader();
+  updateCharacterProgress();
+  updatePracticeHistory();
 
   $("practiceDifficulty").textContent = "難易度 Lv." + challenge.difficulty;
   $("practiceMistakes").textContent = "これまでのミス " + entry.mistakes + "回";
@@ -164,6 +187,12 @@ function renderQuestion() {
 function recordMiss() {
   const entry = currentEntry();
   if (!entry || !repository) return;
+  practiceWrongCount += 1;
+  const practiceResult = session.recordWeakPracticeResult(entry.wordCode, mode, false);
+  if (!practiceResult.recorded) {
+    console.warn("[WQI][WEAK_PRACTICE] 復習ミスの成績記録を保留しました", practiceResult.reason);
+  }
+  updatePracticeHistory();
   try {
     const result = repository.record(entry.wordCode, Date.now());
     const latest = result.entries.find((item) => item.wordCode === entry.wordCode);
@@ -188,6 +217,28 @@ function completeCurrentWord() {
   const challenge = currentChallenge();
   if (!challenge || answered) return;
   answered = true;
+  const entry = currentEntry();
+  let rewardMessage = "";
+  if (entry) {
+    const practiceResult = session.recordWeakPracticeResult(entry.wordCode, mode, true);
+    if (!practiceResult.recorded) {
+      console.warn("[WQI][WEAK_PRACTICE] 正解の成績記録を保留しました", practiceResult.reason);
+    }
+    practiceCorrectCount += 1;
+    const rewardAmount = Math.max(1, Math.ceil((challenge.difficulty ?? 1) / 2));
+    const reward = session.awardWeakPracticeExperience(entry.wordCode, rewardAmount);
+    if (reward.awarded > 0) {
+      earnedExperience += reward.awarded;
+      rewardMessage = " EXP +" + reward.awarded;
+      if (!reward.saved) rewardMessage += "（保存待ち）";
+    } else if (reward.reason === "already-rewarded") {
+      rewardMessage = "（この単語の本日分EXPは受取済み）";
+    } else if (reward.reason === "daily-limit") {
+      rewardMessage = "（本日の復習EXP上限に到達）";
+    } else {
+      rewardMessage = "（EXPの保存を確認してね）";
+    }
+  }
   wordState = {
     ...wordState,
     phase: "word-complete",
@@ -198,15 +249,13 @@ function completeCurrentWord() {
   $("practiceAnswerInput").disabled = true;
   $("practiceTranslation").hidden = mode !== WORD_LEARNING_MODE.CONTEXT;
   $("practiceTranslation").textContent = challenge.sentenceTranslation ?? "";
-  setFeedback(
-    "正解！ " + challenge.word + " を覚えられたね。単語帳からはまだ消えていないよ。",
-    "good",
-  );
+  const successMessage =
+    "正解！ " + challenge.word + " を覚えられたね。" + rewardMessage +
+    " 単語帳からはまだ消えていないよ。";
   renderQuestion();
-  setFeedback(
-    "正解！ " + challenge.word + " を覚えられたね。単語帳からはまだ消えていないよ。",
-    "good",
-  );
+  updateCharacterProgress();
+  updatePracticeHistory();
+  setFeedback(successMessage, "good");
 }
 
 function startWord(index) {
@@ -241,7 +290,9 @@ function finishPractice() {
   $("practiceResult").hidden = false;
   $("practiceCount").textContent = "全 " + queue.length + "語 完了";
   $("practiceResultMessage").textContent =
-    "苦手単語 " + queue.length + "語の復習が終わったよ。正解した単語も苦手単語帳には残してあるので、覚えた単語は単語帳で「覚えた！」を押してね。";
+    "今回の復習：正解 " + practiceCorrectCount + "回・ミス " + practiceWrongCount +
+    "回。キャラクターにEXP +" + earnedExperience + "。正解した単語も苦手単語帳には残してあるので、覚えた単語は単語帳で「覚えた！」を押してね。";
+  updateCharacterProgress();
 }
 
 function continuePractice() {
