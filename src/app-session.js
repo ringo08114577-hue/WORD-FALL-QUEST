@@ -96,7 +96,7 @@ function normalizeWeakPracticeStats(value) {
 function isValidWeakPracticeRewardClaims(value) {
   if (value === undefined) return true;
   if (!isPracticeRecord(value) ||
-      !(value.dateKey === "" || /^\\d{4}-\\d{2}-\\d{2}$/.test(value.dateKey)) ||
+      !(value.dateKey === "" || /^\d{4}-\d{2}-\d{2}$/.test(value.dateKey)) ||
       !Array.isArray(value.wordCodes) ||
       value.wordCodes.length > WEAK_PRACTICE_DAILY_REWARD_LIMIT ||
       new Set(value.wordCodes).size !== value.wordCodes.length ||
@@ -478,7 +478,7 @@ export function createAppSession({
       }
       if (typeof wordCode !== "string" || !WEAK_PRACTICE_WORD_CODE.test(wordCode) ||
           !Number.isSafeInteger(amount) || amount <= 0 || amount > 100 ||
-          typeof dateKey !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateKey)) {
+          typeof dateKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
         return { awarded: 0, saved: false, reason: "invalid-practice-reward" };
       }
 
