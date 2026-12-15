@@ -40,8 +40,6 @@ let queue = [];
 let queueIndex = 0;
 let wordState = null;
 let answered = false;
-let currentMissCount = 0;
-let accountVerified = false;
 let active = false;
 
 function setFeedback(message, tone = "") {
@@ -170,7 +168,6 @@ function recordMiss() {
     const result = repository.record(entry.wordCode, Date.now());
     const latest = result.entries.find((item) => item.wordCode === entry.wordCode);
     if (latest) {
-      currentMissCount = latest.mistakes;
       queue[queueIndex] = { ...entry, mistakes: latest.mistakes };
     }
     $("practiceMistakes").textContent = "これまでのミス " +
@@ -216,7 +213,6 @@ function startWord(index) {
   if (!Number.isInteger(index) || index < 0 || index >= queue.length) return;
   queueIndex = index;
   const entry = currentEntry();
-  currentMissCount = entry.mistakes;
   const base = createWordBattleState({ learningMode: mode });
   wordState = {
     ...base,
@@ -305,6 +301,7 @@ function submitAnswer(event) {
     return;
   }
 
+  wordState = { ...wordState, mistakes: wordState.mistakes + 1, lastResult: "wrong" };
   recordMiss();
   input.value = "";
   input.focus();
@@ -347,8 +344,8 @@ $("practiceResultBackButton").addEventListener("click", () => {
 
 document.addEventListener("keydown", (event) => {
   if (!active || answered || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (!/^[a-z]$/i.test(event.key)) return;
   if (mode === WORD_LEARNING_MODE.CHOICE) {
+    if (!/^[a-z]$/i.test(event.key)) return;
     const letter = wordState?.letters.find((item) =>
       item.value === event.key.toUpperCase() && item.disabled !== true);
     if (letter) {
@@ -397,7 +394,6 @@ async function initialize() {
   }
 
   repository = createWeakWordRepository({ accountId, client: supabaseClient });
-  accountVerified = true;
 
   try {
     const cloudHandle = await session.startAutoCloudSync();
