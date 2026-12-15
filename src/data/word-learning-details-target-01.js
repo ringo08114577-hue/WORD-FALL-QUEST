@@ -58,6 +58,7 @@ export const TARGET_01_LEARNING_DETAILS = Object.freeze({
   situation: detail("noun","名詞","ある時点での物事の状態や周囲の事情。","/ˌsɪtʃuˈeɪʃən/","We should stay calm in a difficult situation.","難しい状況でも落ち着いているべきです。",["condition","circumstance"]),
   condition: detail("noun","名詞","人・物・場所などが置かれている状態や条件。","/kənˈdɪʃən/","The car is in good condition.","その車は良い状態です。",["state","situation"]),
   position: detail("noun","名詞","物の位置、または集団の中での立場・役割。","/pəˈzɪʃən/","Please write your position on the form.","用紙にあなたの役職を記入してください。",["place","role"]),
+  nature: detail("noun","名詞","自然界全体や、人・物が本来持つ性質を表す語。","/ˈneɪtʃər/","We should protect nature for future generations.","私たちは将来の世代のために自然を守るべきです。",["environment","wildlife"]),
   research: detail("noun","名詞","新しい事実や知識を得るために行う調査・研究。","/ˈriːsɜːrtʃ/","The students are doing research on space.","生徒たちは宇宙について研究しています。",["study","investigation"]),
   rule: detail("noun","名詞","集団や活動の中で守るべき決まり。","/ruːl/","Everyone must follow the safety rules.","全員が安全規則を守らなければなりません。",["law","regulation"]),
   interest: detail("noun","名詞","何かを知りたい・したいと思う気持ち。","/ˈɪntrəst/","She has a strong interest in science.","彼女は科学に強い興味を持っています。",["curiosity","attention"]),
