@@ -430,7 +430,13 @@ export function canCollectCurrentLaneLetter(state) {
  * and disables itself plus one other random distractor. Correct choices clear
  * the old row so the next spelling letter can be shown in a fresh row.
  */
-export function collectCurrentLaneLetter(state, { random = Math.random } = {}) {
+export function collectCurrentLaneLetter(
+  state,
+  { random = Math.random, eliminateDistractors = true } = {},
+) {
+  if (typeof eliminateDistractors !== "boolean") {
+    throw new TypeError("eliminateDistractorsはbooleanにしてください。");
+  }
   if (state.phase !== WORD_BATTLE_PHASE.ACTIVE) {
     return { state, result: "waiting", event: null, letter: null };
   }
@@ -444,19 +450,24 @@ export function collectCurrentLaneLetter(state, { random = Math.random } = {}) {
   const picked = collectLetter(state, letter.id);
   let nextState;
   if (picked.result === "wrong") {
-    const remainingDistractors = state.letters.filter((item) =>
-      item.id !== letter.id && item.role === "distractor" && item.disabled !== true,
-    );
-    const extraDisabled = remainingDistractors.length > 0
-      ? remainingDistractors[Math.floor(randomUnit(random) * remainingDistractors.length)]
-      : null;
-    const disabledIds = new Set([letter.id, extraDisabled?.id].filter((id) => id !== undefined));
-    nextState = {
-      ...picked.state,
-      letters: state.letters.map((item) =>
-        disabledIds.has(item.id) ? { ...item, disabled: true } : { ...item },
-      ),
-    };
+    if (!eliminateDistractors) {
+      // Advanced choice mode keeps every option available after a mistake.
+      nextState = picked.state;
+    } else {
+      const remainingDistractors = state.letters.filter((item) =>
+        item.id !== letter.id && item.role === "distractor" && item.disabled !== true,
+      );
+      const extraDisabled = remainingDistractors.length > 0
+        ? remainingDistractors[Math.floor(randomUnit(random) * remainingDistractors.length)]
+        : null;
+      const disabledIds = new Set([letter.id, extraDisabled?.id].filter((id) => id !== undefined));
+      nextState = {
+        ...picked.state,
+        letters: state.letters.map((item) =>
+          disabledIds.has(item.id) ? { ...item, disabled: true } : { ...item },
+        ),
+      };
+    }
   } else {
     nextState = { ...picked.state, letters: [] };
   }
