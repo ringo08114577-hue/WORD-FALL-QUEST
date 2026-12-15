@@ -104,7 +104,7 @@ export const TARGET_02_LEARNING_DETAILS = Object.freeze({
   wild: detail("adjective","形容詞","人に飼われたり管理されたりせず、自然の中にいる様子。","/waɪld/","We saw wild birds near the lake.","湖の近くで野生の鳥を見ました。",["untamed","natural"]),
   eventually: detail("adverb","副詞","時間がたった後、最後にはという意味。","/ɪˈventʃuəli/","After several tries, we eventually found the answer.","何度か試した後、私たちはついに答えを見つけました。",["finally","ultimately"]),
   unfortunately: detail("adverb","副詞","残念な結果や望ましくない状況を伝える語。","/ʌnˈfɔːrtʃənətli/","Unfortunately, the museum is closed today.","残念ながら、その博物館は今日は閉まっています。",["regrettably","sadly"]),
-  seemingly: detail("adverb","副詞","実際はどうか分からないが、見たところはそうであること。","/ˈsiːmɪŋli/","The task is seemingly simple, but it takes time.","その課題は一見簡単そうですが、時間がかかります。",["apparently","apparently"]),
+  seemingly: detail("adverb","副詞","実際はどうか分からないが、見たところはそうであること。","/ˈsiːmɪŋli/","The task is seemingly simple, but it takes time.","その課題は一見簡単そうですが、時間がかかります。",["apparently","ostensibly"]),
   afterward: detail("adverb","副詞","ある出来事や時点が終わった後でという意味。","/ˈæftərwərd/","We had lunch and went to the library afterward.","私たちは昼食を食べ、その後で図書館へ行きました。",["later","afterwards"]),
   altogether: detail("adverb","副詞","全部合わせて、または完全にという意味。","/ˌɔːltəˈɡeðər/","Altogether, the trip took three hours.","全部で、その旅行には3時間かかりました。",["in total","completely"]),
   assume: detail("verb","動詞","確かな証拠がないまま、そうだと考えること。","/əˈsuːm/","Do not assume that everyone knows the rule.","全員がその規則を知っていると思い込まないでください。",["suppose","presume"]),
