@@ -43,3 +43,15 @@ test("similar Japanese meanings are distinguished by usage notes and example sen
   assert.match(include.meaningNote, /全体の一部/);
   assert.match(contain.meaningNote, /中に入っている状態/);
 });
+
+
+test("Target 1400 entries 1-200 all have contextual learning details", () => {
+  const earlyWords = WORD_CHALLENGES.filter((challenge) =>
+    Number.isInteger(challenge.targetNumber) && challenge.targetNumber >= 1 && challenge.targetNumber <= 200,
+  );
+  assert.equal(earlyWords.length, 200);
+  const missing = earlyWords.filter((challenge) =>
+    !challenge.exampleSentence || !challenge.sentenceTranslation || !challenge.pronunciation,
+  );
+  assert.deepEqual(missing.map((challenge) => challenge.targetNumber), []);
+});
