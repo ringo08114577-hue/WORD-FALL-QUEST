@@ -63,7 +63,7 @@ export const TARGET_05_LEARNING_DETAILS = Object.freeze({
   mass: detail("noun", "名詞", "多くの人や物が集まった大きなまとまり。", "/mæs/", "A mass of clouds covered the sky before the rain.", "雨の前に大量の雲が空を覆いました。", ["crowd", "group"]),
   quarter: detail("noun", "名詞", "全体を4つに分けたうちの一つ、つまり4分の1。", "/ˈkwɔːrtər/", "A quarter of the students chose the art course.", "生徒の4分の1が美術の講座を選びました。", ["fourth", "portion"]),
   era: detail("noun", "名詞", "歴史上の特徴によって区切られる、ある時代や時期。", "/ˈɪrə/", "The invention marked the beginning of a new era.", "その発明は新しい時代の始まりを示しました。", ["age", "period"]),
-  circumstance: detail("noun", "名詞", "ある出来事や判断に関係する状況や事情。", "/ˈsɜːrkəmstæns/", "Under these circumstances, changing the schedule is reasonable.", "このような状況では、予定を変更するのが妥当です。", ["situation", "condition"]),
+  circumstance: detail("noun", "名詞", "ある出来事や判断に関係する状況や事情。", "/ˈsɜːrkəmstæns/", "Under this circumstance, changing the schedule is reasonable.", "このような状況では、予定を変更するのが妥当です。", ["situation", "condition"]),
   phenomenon: detail("noun", "名詞", "観察したり経験したりできる、特別な現象や出来事。", "/fəˈnɑːmɪnɑːn/", "A rainbow is a natural phenomenon caused by light and water.", "虹は光と水によって起こる自然現象です。", ["event", "occurrence"]),
   custom: detail("noun", "名詞", "ある社会や地域で長く受け継がれている習慣。", "/ˈkʌstəm/", "It is a custom to greet guests with a warm welcome.", "客を温かく迎えるのが習慣です。", ["tradition", "practice"]),
   religion: detail("noun", "名詞", "神や超自然的な存在、人生の意味などに関する信仰や体系。", "/rɪˈlɪdʒən/", "The class studied how religion has influenced art and history.", "クラスは宗教が芸術や歴史にどのような影響を与えてきたかを学びました。", ["belief", "faith"]),
