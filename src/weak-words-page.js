@@ -6,6 +6,7 @@ import {
   getWeakWordDebugStorageKey,
 } from "./weak-words.js";
 import { createGameIcon } from "./game-icons.js";
+import { getContextSentencePrompt } from "./word-battle.js";
 import { createWeakWordRepository } from "./weak-word-repository.js";
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +14,7 @@ const list = $("weakWordList");
 const empty = $("weakWordEmpty");
 const feedback = $("weakWordFeedback");
 const diagnostic = $("weakWordDiagnostic");
+const practiceAll = $("weakWordPracticeAll");
 const definitions = new Map(WORD_CHALLENGES.map((challenge) => [challenge.code, challenge]));
 const emptyTitle = empty.querySelector("strong").textContent;
 const emptyDescription = empty.querySelector("p").textContent;
@@ -34,6 +36,13 @@ const headingIcon = $("weakWordsHeadingIcon");
 if (headingIcon) headingIcon.append(createGameIcon("weak-words"));
 const summaryIcon = $("weakWordSummaryIcon");
 if (summaryIcon) summaryIcon.append(createGameIcon("book"));
+
+function startPractice(mode, wordCode = null) {
+  if (!["choice", "spelling", "context"].includes(mode)) return;
+  const params = new URLSearchParams({ mode });
+  if (wordCode) params.set("word", wordCode);
+  window.location.assign("./weak-practice.html?" + params.toString());
+}
 
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -75,6 +84,14 @@ function render() {
   const entries = sortWeakWordEntries(repository?.getEntries() ?? [])
     .filter((entry) => definitions.has(entry.wordCode));
   const totalMistakes = entries.reduce((total, entry) => total + entry.mistakes, 0);
+  practiceAll.hidden = entries.length === 0;
+  const allContextButton = practiceAll.querySelector('button[data-mode="context"]');
+  if (allContextButton) {
+    allContextButton.disabled = !entries.some((entry) => {
+      const challenge = definitions.get(entry.wordCode);
+      return challenge && getContextSentencePrompt(challenge) !== null;
+    });
+  }
   let latestDebug = null;
   try {
     const logs = JSON.parse(window.localStorage.getItem(debugStorageKey) || "[]");
@@ -116,6 +133,24 @@ function render() {
       makeElement("span", "weak-part", challenge.partOfSpeech ?? "英単語"),
     );
     main.append(meta, japanese, answer);
+    const actionStack = makeElement("div", "weak-card-action-stack");
+    const practiceActions = makeElement("div", "weak-practice-actions");
+    for (const [mode, label] of [
+      ["choice", "選択"],
+      ["spelling", "スペル"],
+      ["context", "文脈"],
+    ]) {
+      const practiceButton = makeElement("button", "", label);
+      practiceButton.type = "button";
+      practiceButton.dataset.action = "practice";
+      practiceButton.dataset.mode = mode;
+      practiceButton.title = label + "モードでこの単語を復習";
+      if (mode === "context" && getContextSentencePrompt(challenge) === null) {
+        practiceButton.disabled = true;
+        practiceButton.title = "この単語には例文がありません";
+      }
+      practiceActions.append(practiceButton);
+    }
     const actions = makeElement("div", "weak-actions");
     const revealButton = makeElement("button", "primary", "答えを見る");
     revealButton.type = "button";
@@ -125,17 +160,23 @@ function render() {
     masteredButton.dataset.action = "mastered";
     masteredButton.hidden = true;
     actions.append(revealButton, masteredButton);
-    card.append(main, actions);
+    actionStack.append(practiceActions, actions);
+    card.append(main, actionStack);
     list.append(card);
   }
 }
 
 list.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
-  if (!button || !accountVerified) return;
+  if (!button || !accountVerified || button.disabled) return;
   const card = button.closest(".weak-card");
   const wordCode = card?.dataset.wordCode;
   if (!wordCode) return;
+
+  if (button.dataset.action === "practice") {
+    startPractice(button.dataset.mode, wordCode);
+    return;
+  }
 
   if (button.dataset.action === "reveal") {
     const answer = card.querySelector(".weak-answer");
@@ -156,6 +197,12 @@ list.addEventListener("click", (event) => {
       : "端末に保存できなかったため、もう一度試してね。";
     render();
   }
+});
+
+practiceAll.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-mode]");
+  if (!button || !accountVerified || button.disabled) return;
+  startPractice(button.dataset.mode);
 });
 
 render();

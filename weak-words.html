@@ -110,11 +110,38 @@ html.wfq-booting::before,html.wfq-navigating::before {
     #weakWordsPage .weak-diagnostic[data-result="error"] { border-color:rgba(251,113,133,.4); color:#fecaca; }
     #weakWordsPage .weak-feedback { min-height:1.4em; margin:9px 2px 0; color:#86efac; font-size:.72rem; }
     #weakWordsPage .back-home { display:inline-flex; align-items:center; min-height:40px; margin-top:14px; padding:7px 12px; border:1px solid #3b506e; border-radius:9px; color:#c4d5ed; text-decoration:none; font-size:.72rem; font-weight:850; }
+    #weakWordsPage .weak-practice-all {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin:10px 0 14px; padding:11px 13px;
+      border:1px solid #45566e; border-radius:12px;
+      background:linear-gradient(120deg,rgba(35,54,76,.95),rgba(20,31,49,.96));
+    }
+    #weakWordsPage .weak-practice-all[hidden] { display:none; }
+    #weakWordsPage .weak-practice-all-copy { display:grid; gap:3px; }
+    #weakWordsPage .weak-practice-all-copy strong { color:#f2f5ff; font-size:.78rem; }
+    #weakWordsPage .weak-practice-all-copy span { color:#9fb2ca; font-size:.65rem; }
+    #weakWordsPage .weak-practice-all-buttons,
+    #weakWordsPage .weak-practice-actions { display:flex; flex-wrap:wrap; gap:5px; }
+    #weakWordsPage .weak-practice-all-buttons button,
+    #weakWordsPage .weak-practice-actions button {
+      min-height:34px; padding:6px 9px; border-color:#675b91;
+      background:#302c4b; color:#e8e2ff; font-size:.65rem;
+    }
+    #weakWordsPage .weak-practice-all-buttons button:disabled,
+    #weakWordsPage .weak-practice-actions button:disabled { opacity:.42; cursor:not-allowed; }
+    #weakWordsPage .weak-card-action-stack { display:grid; justify-items:end; gap:7px; }
+    #weakWordsPage .weak-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
     @media(max-width:540px) {
       body[data-wfq-page="weak-words.html"] .wfq-content { padding:9px 8px calc(96px + env(safe-area-inset-bottom)); }
       #weakWordsPage .weak-card { grid-template-columns:minmax(0,1fr); gap:9px; padding:11px; }
       #weakWordsPage .weak-actions { justify-content:stretch; }
       #weakWordsPage .weak-actions button { flex:1 1 0; }
+      #weakWordsPage .weak-card-action-stack { justify-items:stretch; }
+      #weakWordsPage .weak-practice-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #weakWordsPage .weak-practice-actions button { padding:6px 5px; }
+      #weakWordsPage .weak-practice-all { align-items:stretch; flex-direction:column; }
+      #weakWordsPage .weak-practice-all-buttons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #weakWordsPage .weak-practice-all-buttons button { padding:6px 5px; }
       #weakWordsPage .weak-summary { padding:11px 12px; }
     }
     @media(prefers-reduced-motion:reduce) {
@@ -136,6 +163,18 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <span class="weak-summary-note" id="weakMistakeTotal">バトルでのミスを記録</span>
       </div>
       <span class="weak-summary-icon" id="weakWordSummaryIcon" aria-hidden="true"></span>
+    </section>
+
+    <section class="weak-practice-all" id="weakWordPracticeAll" hidden aria-label="苦手単語をまとめて復習">
+      <div class="weak-practice-all-copy">
+        <strong>まとめて復習</strong>
+        <span>ミスが多い単語から順番に出題</span>
+      </div>
+      <div class="weak-practice-all-buttons">
+        <button type="button" data-mode="choice">選択</button>
+        <button type="button" data-mode="spelling">スペル入力</button>
+        <button type="button" data-mode="context">文脈</button>
+      </div>
     </section>
 
     <section id="weakWordList" class="weak-list" aria-label="復習する単語" aria-live="polite"></section>
