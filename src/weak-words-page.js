@@ -124,6 +124,19 @@ function render() {
       makeElement("span", "weak-tag", "難易度 Lv." + challenge.difficulty),
       makeElement("span", "weak-tag weak-tag--miss", "ミス " + entry.mistakes + "回"),
     );
+    const practiceStats = session.getWeakPracticeStats(entry.wordCode);
+    const practiceTotals = Object.values(practiceStats).reduce((total, modeStats) => ({
+      attempts: total.attempts + modeStats.attempts,
+      correct: total.correct + modeStats.correct,
+      incorrect: total.incorrect + modeStats.incorrect,
+    }), { attempts: 0, correct: 0, incorrect: 0 });
+    if (practiceTotals.attempts > 0) {
+      meta.append(makeElement(
+        "span",
+        "weak-tag",
+        "復習 正解 " + practiceTotals.correct + " / ミス " + practiceTotals.incorrect,
+      ));
+    }
     const japanese = makeElement("strong", "weak-japanese", challenge.japanese);
     japanese.lang = "ja";
     const answer = makeElement("div", "weak-answer");
