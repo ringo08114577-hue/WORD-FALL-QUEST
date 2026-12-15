@@ -451,8 +451,11 @@ export function collectCurrentLaneLetter(
   let nextState;
   if (picked.result === "wrong") {
     if (!eliminateDistractors) {
-      // Advanced choice mode keeps every option available after a mistake.
-      nextState = picked.state;
+      // Advanced choice mode keeps the complete row available after a mistake.
+      nextState = {
+        ...picked.state,
+        letters: state.letters.map((item) => ({ ...item })),
+      };
     } else {
       const remainingDistractors = state.letters.filter((item) =>
         item.id !== letter.id && item.role === "distractor" && item.disabled !== true,
