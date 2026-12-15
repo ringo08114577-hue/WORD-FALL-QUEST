@@ -488,3 +488,85 @@ test("所有者不明の古い苦手単語はアカウント確認後に表示�
   assert.equal(identity.preserved, false);
   assert.deepEqual(pending.getWeakWords(), []);
 });
+
+test("苦手単語の復習成績と日次EXP報酬はアカウント別セーブに保存される", () => {
+  const storage = memoryStorage();
+  const session = createAppSession({
+    storage,
+    weakWordAccountId: "account-a",
+    autoCloudSync: false,
+  });
+
+  const wrong = session.recordWeakPracticeResult(APPLE_CODE, "choice", false, 100);
+  const right = session.recordWeakPracticeResult(APPLE_CODE, "choice", true, 200);
+  assert.equal(wrong.recorded, true);
+  assert.equal(right.recorded, true);
+  assert.deepEqual(session.getWeakPracticeStats(APPLE_CODE, "choice"), {
+    attempts: 2,
+    correct: 1,
+    incorrect: 1,
+    lastPracticedAt: 200,
+    streak: 1,
+    bestStreak: 1,
+  });
+
+  const reward = session.awardWeakPracticeExperience(APPLE_CODE, 3, "2026-12-15");
+  assert.equal(reward.awarded, 3);
+  assert.equal(session.store.getState().player.experience, 3);
+  assert.equal(session.store.getState().stats.totalExperienceEarned, 3);
+  assert.equal(
+    session.awardWeakPracticeExperience(APPLE_CODE, 3, "2026-12-15").reason,
+    "already-rewarded",
+  );
+
+  const restored = createAppSession({
+    storage,
+    weakWordAccountId: "account-a",
+    autoCloudSync: false,
+  });
+  assert.deepEqual(restored.getWeakPracticeStats(APPLE_CODE, "choice"), {
+    attempts: 2,
+    correct: 1,
+    incorrect: 1,
+    lastPracticedAt: 200,
+    streak: 1,
+    bestStreak: 1,
+  });
+  assert.equal(restored.store.getState().player.experience, 3);
+
+  const otherAccount = createAppSession({
+    storage,
+    weakWordAccountId: "account-b",
+    autoCloudSync: false,
+  });
+  assert.deepEqual(otherAccount.getWeakPracticeStats(APPLE_CODE, "choice"), {
+    attempts: 0,
+    correct: 0,
+    incorrect: 0,
+    lastPracticedAt: 0,
+    streak: 0,
+    bestStreak: 0,
+  });
+  assert.equal(otherAccount.awardWeakPracticeExperience(APPLE_CODE, 3, "2026-12-15").awarded, 3);
+});
+
+test("復習EXPは1日20単語までで、日付が変わると再び受け取れる", () => {
+  const session = createAppSession({
+    storage: memoryStorage(),
+    weakWordAccountId: "account-a",
+    autoCloudSync: false,
+  });
+  for (let index = 0; index < 20; index += 1) {
+    const result = session.awardWeakPracticeExperience("WQI-TEST-" + index, 1, "2026-12-15");
+    assert.equal(result.awarded, 1);
+  }
+  assert.equal(
+    session.awardWeakPracticeExperience("WQI-TEST-20", 1, "2026-12-15").reason,
+    "daily-limit",
+  );
+  assert.equal(
+    session.awardWeakPracticeExperience("WQI-TEST-20", 1, "2026-12-16").awarded,
+    1,
+  );
+});
+

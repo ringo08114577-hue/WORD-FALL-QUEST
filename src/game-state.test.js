@@ -1107,3 +1107,22 @@ test("元素術師の新スキル追加後も、旧セーブのスキルレベ�
   assert.equal(store.getState().skillLevels["elemental-heaven-thunder"], 1);
   assert.equal(store.getState().skillLevels["elemental-basic"], 1);
 });
+
+test("学習復習などから追加する経験値も通常のレベル成長へ反映される", () => {
+  let state = createTestGameState();
+  state = gameReducer(state, { type: GAME_ACTION.ADD_EXPERIENCE, amount: 60 });
+
+  assert.equal(state.player.level, 1);
+  assert.equal(state.player.experience, 60);
+  assert.equal(state.player.nextLevelXp, 100);
+  assert.equal(state.stats.totalExperienceEarned, 60);
+
+  state = gameReducer(state, { type: GAME_ACTION.ADD_EXPERIENCE, amount: 50 });
+  assert.equal(state.player.level, 2);
+  assert.equal(state.player.experience, 10);
+  assert.equal(state.player.nextLevelXp, 200);
+  assert.equal(state.stats.totalExperienceEarned, 110);
+  assert.equal(state.player.maxHp, 83);
+  assert.equal(state.player.attackPower, 11);
+});
+

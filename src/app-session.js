@@ -24,6 +24,92 @@ import {
   resolveWeakWordAccountId,
 } from "./weak-words.js";
 
+const WEAK_PRACTICE_MODES = Object.freeze(["choice", "spelling", "context"]);
+const WEAK_PRACTICE_MODE_SET = new Set(WEAK_PRACTICE_MODES);
+const WEAK_PRACTICE_WORD_CODE = /^WQI-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
+const WEAK_PRACTICE_DAILY_REWARD_LIMIT = 20;
+
+function isPracticeRecord(value) {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function createEmptyWeakPracticeModeStats() {
+  return {
+    attempts: 0,
+    correct: 0,
+    incorrect: 0,
+    lastPracticedAt: 0,
+    streak: 0,
+    bestStreak: 0,
+  };
+}
+
+function createDefaultWeakPracticeRewardClaims() {
+  return { dateKey: "", wordCodes: [] };
+}
+
+function isValidWeakPracticeStats(value) {
+  if (value === undefined) return true;
+  if (!isPracticeRecord(value) || Object.keys(value).length > 1516) return false;
+  for (const [wordCode, modes] of Object.entries(value)) {
+    if (!WEAK_PRACTICE_WORD_CODE.test(wordCode) || !isPracticeRecord(modes)) return false;
+    for (const [mode, stats] of Object.entries(modes)) {
+      if (!WEAK_PRACTICE_MODE_SET.has(mode) || !isPracticeRecord(stats)) return false;
+      const { attempts, correct, incorrect, lastPracticedAt, streak, bestStreak } = stats;
+      if (![attempts, correct, incorrect, lastPracticedAt, streak, bestStreak]
+        .every((number) => Number.isSafeInteger(number) && number >= 0) ||
+        attempts !== correct + incorrect || streak > correct || bestStreak < streak) return false;
+    }
+  }
+  return true;
+}
+
+function normalizeWeakPracticeStats(value) {
+  if (!isPracticeRecord(value)) return {};
+  const normalized = {};
+  for (const [wordCode, modes] of Object.entries(value).slice(0, 1516)) {
+    if (!WEAK_PRACTICE_WORD_CODE.test(wordCode) || !isPracticeRecord(modes)) continue;
+    const normalizedModes = {};
+    for (const mode of WEAK_PRACTICE_MODES) {
+      const stats = modes[mode];
+      if (!isPracticeRecord(stats)) continue;
+      const candidate = {
+        attempts: stats.attempts,
+        correct: stats.correct,
+        incorrect: stats.incorrect,
+        lastPracticedAt: stats.lastPracticedAt,
+        streak: stats.streak,
+        bestStreak: stats.bestStreak,
+      };
+      if (![candidate.attempts, candidate.correct, candidate.incorrect,
+        candidate.lastPracticedAt, candidate.streak, candidate.bestStreak]
+        .every((number) => Number.isSafeInteger(number) && number >= 0) ||
+        candidate.attempts !== candidate.correct + candidate.incorrect ||
+        candidate.streak > candidate.correct || candidate.bestStreak < candidate.streak) continue;
+      normalizedModes[mode] = candidate;
+    }
+    if (Object.keys(normalizedModes).length > 0) normalized[wordCode] = normalizedModes;
+  }
+  return normalized;
+}
+
+function isValidWeakPracticeRewardClaims(value) {
+  if (value === undefined) return true;
+  if (!isPracticeRecord(value) ||
+      !(value.dateKey === "" || /^\d{4}-\d{2}-\d{2}$/.test(value.dateKey)) ||
+      !Array.isArray(value.wordCodes) ||
+      value.wordCodes.length > WEAK_PRACTICE_DAILY_REWARD_LIMIT ||
+      new Set(value.wordCodes).size !== value.wordCodes.length ||
+      value.wordCodes.some((wordCode) => typeof wordCode !== "string" ||
+        !WEAK_PRACTICE_WORD_CODE.test(wordCode))) return false;
+  return value.dateKey !== "" || value.wordCodes.length === 0;
+}
+
+function normalizeWeakPracticeRewardClaims(value) {
+  if (!isValidWeakPracticeRewardClaims(value)) return createDefaultWeakPracticeRewardClaims();
+  return { dateKey: value.dateKey, wordCodes: [...value.wordCodes] };
+}
+
 function createDefaultExtraData() {
   return {
     wordState: createWordBattleState(),
@@ -37,6 +123,8 @@ function createDefaultExtraData() {
     characterSkillLoadouts: createInitialCharacterSkillLoadouts(),
     goukiState: createInitialGoukiState(),
     moneyQuestClaims: createDefaultMoneyQuestClaims(),
+    weakPracticeStats: {},
+    weakPracticeRewardClaims: createDefaultWeakPracticeRewardClaims(),
   };
 }
 
@@ -62,7 +150,9 @@ function isValidExtraData(value) {
     (value.jobId === undefined || value.jobId === null || isValidJobId(value.jobId)) &&
     (value.characterSkillLoadouts === undefined || isValidCharacterSkillLoadouts(value.characterSkillLoadouts)) &&
     (value.goukiState === undefined || isValidGoukiState(value.goukiState)) &&
-    (value.moneyQuestClaims === undefined || isValidMoneyQuestClaims(value.moneyQuestClaims))
+    (value.moneyQuestClaims === undefined || isValidMoneyQuestClaims(value.moneyQuestClaims)) &&
+    isValidWeakPracticeStats(value.weakPracticeStats) &&
+    isValidWeakPracticeRewardClaims(value.weakPracticeRewardClaims)
   );
 }
 
@@ -147,6 +237,11 @@ export function createAppSession({
           characterSkillLoadouts: normalizeCharacterSkillLoadouts(value.characterSkillLoadouts),
           goukiState: normalizeGoukiState(value.goukiState),
           moneyQuestClaims: normalizeMoneyQuestClaims(value.moneyQuestClaims),
+          weakPracticeStats: snapshotBelongsToAccount
+            ? normalizeWeakPracticeStats(value.weakPracticeStats) : {},
+          weakPracticeRewardClaims: snapshotBelongsToAccount
+            ? normalizeWeakPracticeRewardClaims(value.weakPracticeRewardClaims)
+            : createDefaultWeakPracticeRewardClaims(),
         };
       if (typeof weakWordAccountId === "string" && weakWordAccountId) {
         extraData.weakWordsAccountId = weakWordAccountId;
@@ -213,6 +308,11 @@ export function createAppSession({
         weakWords: ownsLoadedWords
           ? normalizeWeakWordEntries(extraData.weakWords ?? [])
           : [],
+        weakPracticeStats: ownsLoadedWords
+          ? normalizeWeakPracticeStats(extraData.weakPracticeStats) : {},
+        weakPracticeRewardClaims: ownsLoadedWords
+          ? normalizeWeakPracticeRewardClaims(extraData.weakPracticeRewardClaims)
+          : createDefaultWeakPracticeRewardClaims(),
         weakWordsAccountId: accountId,
       };
       weakWordAccountId = accountId;
@@ -326,6 +426,89 @@ export function createAppSession({
     },
     getWeakWords() {
       return weakWordsAccessible ? normalizeWeakWordEntries(extraData.weakWords ?? []) : [];
+    },
+    getWeakPracticeStats(wordCode = null, mode = null) {
+      if (!weakWordsAccessible || !weakWordAccountId) {
+        return wordCode === null ? {} : (mode === null ? {} : createEmptyWeakPracticeModeStats());
+      }
+      const stats = normalizeWeakPracticeStats(extraData.weakPracticeStats);
+      if (wordCode === null) return stats;
+      if (typeof wordCode !== "string" || !WEAK_PRACTICE_WORD_CODE.test(wordCode)) return {};
+      if (mode === null) return stats[wordCode] ?? {};
+      if (!WEAK_PRACTICE_MODE_SET.has(mode)) return createEmptyWeakPracticeModeStats();
+      return stats[wordCode]?.[mode] ?? createEmptyWeakPracticeModeStats();
+    },
+    recordWeakPracticeResult(wordCode, mode, correct, timestamp = Date.now()) {
+      if (!weakWordsAccessible || !weakWordAccountId) {
+        return { recorded: false, saved: false, reason: "weak-word-account-unverified" };
+      }
+      if (typeof wordCode !== "string" || !WEAK_PRACTICE_WORD_CODE.test(wordCode) ||
+          !WEAK_PRACTICE_MODE_SET.has(mode) || typeof correct !== "boolean" ||
+          !Number.isSafeInteger(timestamp) || timestamp < 0) {
+        return { recorded: false, saved: false, reason: "invalid-practice-result" };
+      }
+
+      const allStats = normalizeWeakPracticeStats(extraData.weakPracticeStats);
+      const previous = allStats[wordCode]?.[mode] ?? createEmptyWeakPracticeModeStats();
+      const streak = correct ? previous.streak + 1 : 0;
+      const nextStats = {
+        attempts: previous.attempts + 1,
+        correct: previous.correct + (correct ? 1 : 0),
+        incorrect: previous.incorrect + (correct ? 0 : 1),
+        lastPracticedAt: timestamp,
+        streak,
+        bestStreak: Math.max(previous.bestStreak, streak),
+      };
+      extraData = {
+        ...extraData,
+        weakPracticeStats: {
+          ...allStats,
+          [wordCode]: {
+            ...(allStats[wordCode] ?? {}),
+            [mode]: nextStats,
+          },
+        },
+      };
+      const saved = saves.save();
+      return { recorded: true, saved: saved.saved, stats: { ...nextStats } };
+    },
+    awardWeakPracticeExperience(wordCode, amount, dateKey = getTokyoDateKey()) {
+      if (!weakWordsAccessible || !weakWordAccountId) {
+        return { awarded: 0, saved: false, reason: "weak-word-account-unverified" };
+      }
+      if (typeof wordCode !== "string" || !WEAK_PRACTICE_WORD_CODE.test(wordCode) ||
+          !Number.isSafeInteger(amount) || amount <= 0 || amount > 100 ||
+          typeof dateKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        return { awarded: 0, saved: false, reason: "invalid-practice-reward" };
+      }
+
+      const previousClaims = normalizeWeakPracticeRewardClaims(extraData.weakPracticeRewardClaims);
+      const claimedWords = previousClaims.dateKey === dateKey ? previousClaims.wordCodes : [];
+      if (claimedWords.includes(wordCode)) {
+        return { awarded: 0, saved: true, reason: "already-rewarded" };
+      }
+      if (claimedWords.length >= WEAK_PRACTICE_DAILY_REWARD_LIMIT) {
+        return { awarded: 0, saved: true, reason: "daily-limit" };
+      }
+
+      const previousState = store.getState();
+      const nextState = store.dispatch({ type: GAME_ACTION.ADD_EXPERIENCE, amount });
+      if (nextState === previousState) {
+        return { awarded: 0, saved: false, reason: "experience-not-awarded" };
+      }
+      const nextClaims = [...claimedWords, wordCode];
+      extraData = {
+        ...extraData,
+        weakPracticeRewardClaims: { dateKey, wordCodes: nextClaims },
+      };
+      const saved = saves.save();
+      return {
+        awarded: amount,
+        saved: saved.saved,
+        reason: "awarded",
+        dailyCount: nextClaims.length,
+        player: { ...nextState.player },
+      };
     },
     receiveWeakWordCode(wordCode, timestamp = Date.now()) {
       if (!weakWordsAccessible) {

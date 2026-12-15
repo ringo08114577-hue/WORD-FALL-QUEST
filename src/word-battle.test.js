@@ -533,3 +533,28 @@ test("学習モードはセーブから復元でき、旧セーブは選択モ�
   );
   assert.throws(() => createWordBattleState({ learningMode: "unknown" }), RangeError);
 });
+
+test("上級選択モードでは誤答後も選択肢が減らず、何度でも選び直せる", () => {
+  let state = spawnLaneWave(createWordBattleState(), { random: () => 0.2 });
+  const initialLetterCount = state.letters.length;
+  const wrongLane = state.letters.find((letter) => letter.role === "distractor").lane;
+  state = setPlayerLane(state, wrongLane);
+  const result = collectCurrentLaneLetter(state, {
+    random: () => 0,
+    eliminateDistractors: false,
+  });
+
+  assert.equal(result.event.type, "wrong");
+  assert.equal(result.state.letters.length, initialLetterCount);
+  assert.equal(result.state.letters.some((letter) => letter.disabled === true), false);
+  assert.equal(result.state.mistakes, 1);
+});
+
+test("選択肢を維持する設定にはbooleanのみ指定できる", () => {
+  const state = spawnLaneWave(createWordBattleState(), { random: () => 0.2 });
+  assert.throws(
+    () => collectCurrentLaneLetter(state, { eliminateDistractors: "false" }),
+    TypeError,
+  );
+});
+
