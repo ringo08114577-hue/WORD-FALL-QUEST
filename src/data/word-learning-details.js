@@ -1,3 +1,5 @@
+import { TARGET_01_LEARNING_DETAILS } from "./word-learning-details-target-01.js";
+
 /**
  * Curated learning support for selected Target 1400 vocabulary.
  * Each entry adds a part of speech, a usage note, IPA, an original example,
@@ -21,7 +23,7 @@ const detail = (
   relatedWords: Object.freeze(relatedWords),
 });
 
-export const WORD_LEARNING_DETAILS = Object.freeze({
+const CORE_WORD_LEARNING_DETAILS = Object.freeze({
   pay: detail("verb", "動詞", "お金を支払うこと。", "/peɪ/", "I pay for lunch with cash.", "私は昼食代を現金で支払います。", ["spend", "cost"]),
   grow: detail("verb", "動詞", "植物や人、物事が成長したり大きくなったりすること。", "/ɡroʊ/", "Plants grow faster in warm weather.", "植物は暖かい天気のとき、より速く育ちます。", ["increase", "develop"]),
   fill: detail("verb", "動詞", "空いている場所や容器をいっぱいにすること。", "/fɪl/", "Please fill the glass with water.", "そのグラスに水を入れてください。", ["contain", "complete"]),
@@ -71,4 +73,11 @@ export const WORD_LEARNING_DETAILS = Object.freeze({
   institution: detail("noun", "名詞", "学校や銀行など、社会の中で決まった役割を持つ組織や施設。", "/ˌɪnstɪˈtuːʃən/", "The institution offers free classes.", "その機関は無料の講座を提供しています。", ["organization", "establishment"]),
   cooperation: detail("noun", "名詞", "共通の目的のために、力や考えを合わせること。", "/koʊˌɑːpəˈreɪʃən/", "Cooperation helps the whole team.", "協力はチーム全体の助けになります。", ["teamwork", "collaboration"]),
   fundamental: detail("adjective", "形容詞", "物事の土台となる、とても基本的で重要な様子。", "/ˌfʌndəˈmentəl/", "Trust is fundamental to friendship.", "信頼は友情にとって基本となる大切なものです。", ["basic", "essential"]),
+});
+
+
+// Merge curated vocabulary in a deterministic order; existing details take precedence.
+export const WORD_LEARNING_DETAILS = Object.freeze({
+  ...TARGET_01_LEARNING_DETAILS,
+  ...CORE_WORD_LEARNING_DETAILS,
 });
