@@ -45,12 +45,12 @@ test("similar Japanese meanings are distinguished by usage notes and example sen
 });
 
 
-test("Target 1400 entries 1-200 all have contextual learning details", () => {
-  const earlyWords = WORD_CHALLENGES.filter((challenge) =>
-    Number.isInteger(challenge.targetNumber) && challenge.targetNumber >= 1 && challenge.targetNumber <= 200,
+test("Target 1400 entries 1-400 all have contextual learning details", () => {
+  const targetWords = WORD_CHALLENGES.filter((challenge) =>
+    Number.isInteger(challenge.targetNumber) && challenge.targetNumber >= 1 && challenge.targetNumber <= 400,
   );
-  assert.equal(earlyWords.length, 200);
-  const missing = earlyWords.filter((challenge) =>
+  assert.equal(targetWords.length, 400);
+  const missing = targetWords.filter((challenge) =>
     !challenge.exampleSentence || !challenge.sentenceTranslation || !challenge.pronunciation,
   );
   assert.deepEqual(missing.map((challenge) => challenge.targetNumber), []);
