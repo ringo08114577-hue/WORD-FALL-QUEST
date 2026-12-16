@@ -108,7 +108,7 @@ export const TARGET_08_LEARNING_DETAILS = Object.freeze({
   remote: detail("adjective", "形容詞", "場所が遠く離れていて、簡単には行けない様子。また、直接つながっていない状態。", "/rɪˈmoʊt/", "They live in a remote village in the mountains.", "彼らは山の中の人里離れた村に住んでいます。", ["distant", "isolated"]),
   solid: detail("adjective", "形容詞", "液体や気体ではなく固体の。また、しっかりしていて安定した様子。", "/ˈsɑːlɪd/", "The table is made of solid wood.", "そのテーブルは無垢材でできています。", ["firm", "hard"]),
   raw: detail("adjective", "形容詞", "調理・加工・処理されていない、生の状態。", "/rɔː/", "The salad contains raw vegetables.", "そのサラダには生野菜が入っています。", ["uncooked", "unprocessed"]),
-  plain: detail("adjective", "形容詞", "飾りや複雑さがなく、簡素な様子。また、分かりやすく平易なこと。", "/pleɪn/", "Please explain the rule in plain language.", "その規則を分かりやすい言葉で説明してください。", ["simple", "clear"]),
+  plain: detail("adjective", "形容詞", "飾りや複雑さがなく、簡素な様子。また、分かりやすく平易なこと。", "/pleɪn/", "The directions are plain and easy to follow.", "その説明は平易で分かりやすいです。", ["simple", "clear"]),
   primitive: detail("adjective", "形容詞", "発展の初期段階にある、原始的・未発達な様子。", "/ˈprɪmətɪv/", "The museum displays primitive tools from ancient times.", "その博物館は古代の原始的な道具を展示しています。", ["ancient", "basic"]),
   steady: detail("adjective", "形容詞", "急な変化がなく、安定して一定の状態が続く様子。", "/ˈstedi/", "Keep a steady pace during the long walk.", "長い散歩の間、一定のペースを保ってください。", ["stable", "constant"]),
   slight: detail("adjective", "形容詞", "量・程度・差などがごくわずかな様子。", "/slaɪt/", "There was a slight change in the schedule.", "予定にわずかな変更がありました。", ["small", "minor"]),
