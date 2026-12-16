@@ -104,7 +104,7 @@ export const TARGET_08_LEARNING_DETAILS = Object.freeze({
   grand: detail("adjective", "形容詞", "規模が大きく、豪華で印象的な様子。", "/ɡrænd/", "The museum held a grand opening last spring.", "その博物館は昨年の春、盛大な開館式を行いました。", ["magnificent", "splendid"]),
   adequate: detail("adjective", "形容詞", "必要な条件を満たしていて、量や質が十分な様子。", "/ˈædɪkwət/", "We have adequate time to finish the project.", "私たちにはその計画を終えるのに十分な時間があります。", ["sufficient", "enough"]),
   apparent: detail("adjective", "形容詞", "見たり情報を確認したりすると、明らかだと分かる様子。また、見たところそう思われること。", "/əˈperənt/", "The difference was apparent after we checked the numbers.", "数字を確認すると、その違いは明らかでした。", ["obvious", "evident"]),
-  classic: detail("adjective", "形容詞", "長く高く評価されている作品や、典型的で代表的なものを表す。", "/ˈklæsɪk/", "This book is a classic example of adventure fiction.", "この本は冒険小説の典型的な例です。", ["traditional", "典型的な"]),
+  classic: detail("adjective", "形容詞", "長く高く評価されている作品や、典型的で代表的なものを表す。", "/ˈklæsɪk/", "This book is a classic example of adventure fiction.", "この本は冒険小説の典型的な例です。", ["traditional", "typical"]),
   remote: detail("adjective", "形容詞", "場所が遠く離れていて、簡単には行けない様子。また、直接つながっていない状態。", "/rɪˈmoʊt/", "They live in a remote village in the mountains.", "彼らは山の中の人里離れた村に住んでいます。", ["distant", "isolated"]),
   solid: detail("adjective", "形容詞", "液体や気体ではなく固体の。また、しっかりしていて安定した様子。", "/ˈsɑːlɪd/", "The table is made of solid wood.", "そのテーブルは無垢材でできています。", ["firm", "hard"]),
   raw: detail("adjective", "形容詞", "調理・加工・処理されていない、生の状態。", "/rɔː/", "The salad contains raw vegetables.", "そのサラダには生野菜が入っています。", ["uncooked", "unprocessed"]),
