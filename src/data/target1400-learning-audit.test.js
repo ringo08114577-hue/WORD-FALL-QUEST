@@ -36,7 +36,7 @@ test("Target 1400の全1400語に学習情報と文脈問題がそろってい�
       typeof word === "string" && word.trim().length > 0
     ), label + " 関連語の内容");
 
-    const headwordPattern = new RegExp("\\\\b" + entry.word + "\\\\b", "i");
+    const headwordPattern = new RegExp("\\b" + entry.word + "\\b", "i");
     assert.match(entry.exampleSentence, headwordPattern,
       label + " 例文に見出し語が原形で含まれること");
 
