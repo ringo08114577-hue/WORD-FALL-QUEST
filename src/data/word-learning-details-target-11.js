@@ -102,7 +102,7 @@ export const TARGET_11_LEARNING_DETAILS = Object.freeze({
   ridiculous: detail("adjective", "形容詞", "あまりにもばかげていて、真剣に受け止められない様子。", "/rɪˈdɪkjələs/", "The idea sounded ridiculous at first, but it worked well.", "その考えは最初ばかげているように聞こえましたが、うまくいきました。", ["absurd", "silly"]),
   ugly: detail("adjective", "形容詞", "見た目が美しくない様子。また、状況や行動が不快で望ましくない意味もある。", "/ˈʌɡli/", "The old wall looked ugly before it was painted.", "その古い壁は塗装される前は見た目がよくありませんでした。", ["unattractive", "unpleasant"]),
   pale: detail("adjective", "形容詞", "色が薄い、または顔色などが青白い様子。", "/peɪl/", "The sky turned pale pink just before sunrise.", "日の出の直前、空は薄いピンク色になりました。", ["light", "faint"]),
-  male: detail("adjective", "形容詞", "男性または雄に関係することを表す語。female と対になる。", "/meɪl/", "The report compares male and female birds of the same species.", "その報告書は同じ種の雄と雌の鳥を比較しています。", ["masculine", "man"]),
+  male: detail("adjective", "形容詞", "男性または雄に関係することを表す語。female と対になる。", "/meɪl/", "Researchers observed a male bird near the lake.", "研究者たちは湖の近くで雄の鳥を観察しました。", ["masculine", "man"]),
   manual: detail("adjective", "形容詞", "機械ではなく、人の手や手作業によって行われる様子。名詞では「説明書・手引き」。", "/ˈmænjuəl/", "The workers still use manual tools for this task.", "作業員たちはこの作業に今も手動の道具を使っています。", ["hand-operated", "physical"]),
   mutual: detail("adjective", "形容詞", "二人以上の間で、同じように共有されたり、互いに向けられたりする様子。", "/ˈmjuːtʃuəl/", "Mutual respect is important in every friendship.", "相互の尊重は、どのような友情においても大切です。", ["reciprocal", "shared"]),
   delicate: detail("adjective", "形容詞", "壊れやすい、細やかな注意が必要な、または繊細で上品な様子。", "/ˈdelɪkət/", "This delicate glass should be handled with care.", "この壊れやすいガラスは注意して扱う必要があります。", ["fragile", "fine"]),
