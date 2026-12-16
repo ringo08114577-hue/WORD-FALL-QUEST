@@ -7,6 +7,7 @@ import { TARGET_06_LEARNING_DETAILS } from "./word-learning-details-target-06.js
 import { TARGET_07_LEARNING_DETAILS } from "./word-learning-details-target-07.js";
 import { TARGET_08_LEARNING_DETAILS } from "./word-learning-details-target-08.js";
 import { TARGET_09_LEARNING_DETAILS } from "./word-learning-details-target-09.js";
+import { TARGET_10_LEARNING_DETAILS } from "./word-learning-details-target-10.js";
 
 /**
  * Curated learning support for selected Target 1400 vocabulary.
@@ -95,5 +96,6 @@ export const WORD_LEARNING_DETAILS = Object.freeze({
   ...TARGET_07_LEARNING_DETAILS,
   ...TARGET_08_LEARNING_DETAILS,
   ...TARGET_09_LEARNING_DETAILS,
+  ...TARGET_10_LEARNING_DETAILS,
   ...CORE_WORD_LEARNING_DETAILS,
 });
