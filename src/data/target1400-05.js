@@ -190,7 +190,7 @@ export const TARGET1400_BATCH_05 = Object.freeze([
   Object.freeze([988,"PURE","純粋な"]),
   Object.freeze([989,"GRAND","豪華な、雄大な"]),
   Object.freeze([990,"ADEQUATE","十分な"]),
-  Object.freeze([991,"APPARENT","（見て）明らかな、見たところ?らしい"]),
+  Object.freeze([991,"APPARENT","（見て）明らかな、見たところ～らしい"]),
   Object.freeze([992,"CLASSIC","（芸術などが）最高水準の、典型的な"]),
   Object.freeze([993,"REMOTE","遠く離れた"]),
   Object.freeze([994,"SOLID","固体の、しっかりした"]),
