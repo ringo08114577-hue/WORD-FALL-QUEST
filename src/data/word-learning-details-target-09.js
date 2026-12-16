@@ -33,7 +33,7 @@ export const TARGET_09_LEARNING_DETAILS = Object.freeze({
   bully: detail("verb", "動詞", "弱い立場の人などを、繰り返し脅したり嫌がらせをしたりすること。", "/ˈbʊli/", "Schools should act quickly when students bully others.", "生徒がほかの人をいじめたとき、学校は迅速に対応すべきです。", ["harass", "intimidate"]),
   defend: detail("verb", "動詞", "人・場所・考えなどを攻撃や批判から守ること。", "/dɪˈfend/", "The lawyer will defend her client in court.", "その弁護士は法廷で依頼人を弁護します。", ["protect", "guard"]),
   rescue: detail("verb", "動詞", "危険や困難な状況にいる人や動物を助け出すこと。", "/ˈreskjuː/", "Firefighters rescue people from dangerous buildings.", "消防士は危険な建物から人々を救出します。", ["save", "assist"]),
-  accuse: detail("verb", "動詞", "人が悪いことをしたと主張して非難すること。accuse A of B の形で使う。", "/əˈkjuːz/", "They accused the company of breaking the agreement.", "彼らはその会社が契約を破ったと非難しました。", ["blame", "charge"]),
+  accuse: detail("verb", "動詞", "人が悪いことをしたと主張して非難すること。accuse A of B の形で使う。", "/əˈkjuːz/", "They accuse the manager of ignoring the rules.", "彼らはマネージャーが規則を無視したと非難します。", ["blame", "charge"]),
   sue: detail("verb", "動詞", "損害や権利などをめぐって、裁判で相手を訴えること。", "/suː/", "The family decided to sue the company over the damage.", "その家族は損害をめぐって会社を訴えることにしました。", ["prosecute", "take to court"]),
   wander: detail("verb", "動詞", "特に決まった目的地や方向を持たず、あちこち歩き回ること。", "/ˈwɑːndər/", "Tourists sometimes wander through the old streets after lunch.", "観光客は昼食後、古い通りを歩き回ることがあります。", ["roam", "stroll"]),
   chase: detail("verb", "動詞", "人や動物などを追いかけること。また、目標を追い求める意味もある。", "/tʃeɪs/", "The dog likes to chase a ball in the garden.", "その犬は庭でボールを追いかけるのが好きです。", ["pursue", "follow"]),
