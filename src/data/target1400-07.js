@@ -128,7 +128,7 @@ export const TARGET1400_BATCH_07 = Object.freeze([
   Object.freeze([1326,"STARVE","飢えに苦しむ、渇望する"]),
   Object.freeze([1327,"DIGEST","を消化する"]),
   Object.freeze([1328,"DISGUISE","を変装させる"]),
-  Object.freeze([1329,"STRIP","から?奪する、取り去る"]),
+  Object.freeze([1329,"STRIP","を取り去る、から奪う"]),
   Object.freeze([1330,"SCRATCH","をかく"]),
   Object.freeze([1331,"BATHE","を入浴させる"]),
   Object.freeze([1332,"SOAK","を浸す"]),
