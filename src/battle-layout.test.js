@@ -48,6 +48,14 @@ test("戦闘中に必要な情報を優先し、詳細情報は折りたたん�
   assert.doesNotMatch(html, /<details[^>]*\sopen(?:\s|>)/);
 });
 
+test("圧縮後もパネル・敵味方HP・戦闘エリアの枠が見分けやすい", () => {
+  assert.match(html, /\.battle-layout \.panel\s*\{[\s\S]*?border-color:rgba\(112,145,184,\.62\)/);
+  assert.match(html, /\.battle-status \.vital\s*\{[\s\S]*?border:1px solid rgba\(104,137,177,\.48\)/);
+  assert.match(html, /\.battle-status \.enemy-vital\s*\{[\s\S]*?border-color:rgba\(202,126,91,\.62\)/);
+  assert.match(html, /\.game-column > \.arena-wrap \.arena\s*\{[\s\S]*?border:1px solid rgba\(103,144,189,\.62\)/);
+  assert.match(html, /\.battle-support-disclosure\s*\{[\s\S]*?border-color:rgba\(112,145,184,\.62\)/);
+});
+
 test("戦闘画面は街の案内やスマホ下部ナビを隠し、1画面向けに圧縮する", () => {
   assert.match(html, /body\[data-wfq-page="battle\.html"\] \.wfq-npc-stage \{ display:none !important; \}/);
   assert.match(html, /body\[data-wfq-page="battle\.html"\] \.wfq-mobile-nav \{ display:none !important; \}/);
