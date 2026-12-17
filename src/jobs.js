@@ -41,8 +41,8 @@ export const JOBS = Object.freeze([
     name: "元素術師",
     title: "属性・魔法連鎖",
     icon: "elemental-mage",
-    description: "炎・雷・水・風・土の魔法を使い分ける職業。",
-    strength: "属性魔法と魔力",
+    description: "最大100の共通元素エネルギーを蓄え、炎・雷・水・風・土の魔法を使い分ける職業。",
+    strength: "難易度Lv.1〜5の正解で5・8・12・16・20を獲得。敵の弱点属性を突くとさらに+5。",
     note: "選択可能",
   }),
 ]);
