@@ -20,6 +20,7 @@ import {
   restoreWordBattleState,
   selectChallengeForSkill,
   getSkillChallengeCount,
+  getSkillChallengeDifficulties,
   hasSkillChallenge,
   getContextSentencePrompt,
   getTarget1400RangeForFloor,
@@ -558,3 +559,20 @@ test("選択肢を維持する設定にはbooleanのみ指定できる", () => {
   );
 });
 
+
+test("技の戦闘予測に使う難易度候補は階層と出題方式に合った重複なしの一覧になる", () => {
+  const choice = getSkillChallengeDifficulties("gou-slash", {
+    floor: 1,
+    learningMode: WORD_LEARNING_MODE.CHOICE,
+  });
+  const context = getSkillChallengeDifficulties("gou-slash", {
+    floor: 1,
+    learningMode: WORD_LEARNING_MODE.CONTEXT,
+  });
+
+  assert.ok(choice.length > 0);
+  assert.deepEqual(choice, [...new Set(choice)].sort((a, b) => a - b));
+  assert.ok(choice.every((level) => Number.isInteger(level) && level >= 1 && level <= 5));
+  assert.ok(context.every((level) => choice.includes(level)));
+  assert.deepEqual(getSkillChallengeDifficulties("missing-skill"), []);
+});
