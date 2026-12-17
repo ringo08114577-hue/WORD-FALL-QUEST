@@ -309,6 +309,14 @@ export function getSkillChallengeCount(skillId, options = {}) {
   return getSkillChallengeCandidates(skillId, options).length;
 }
 
+/** Return the distinct difficulty levels available to a skill in the selected floor and mode. */
+export function getSkillChallengeDifficulties(skillId, options = {}) {
+  return [...new Set(
+    getSkillChallengeCandidates(skillId, options)
+      .map(({ challenge }) => challenge.difficulty),
+  )].sort((a, b) => a - b);
+}
+
 export function hasSkillChallenge(skillId, options = {}) {
   return getSkillChallengeCount(skillId, options) > 0;
 }
