@@ -1,4 +1,6 @@
 export const ELEMENTAL_ENERGY_MAX = 100;
+// A fresh floor starts with enough shared energy to use the mage's basic spell.
+export const ELEMENTAL_ENERGY_START = 10;
 export const ELEMENTAL_ENERGY_BY_DIFFICULTY = Object.freeze({
   1: 5,
   2: 8,
@@ -9,7 +11,7 @@ export const ELEMENTAL_ENERGY_BY_DIFFICULTY = Object.freeze({
 
 export function createInitialElementalState() {
   return {
-    energy: 0,
+    energy: ELEMENTAL_ENERGY_START,
     burnDamage: 0,
     burnTurns: 0,
     damageReductionRatio: 0,
