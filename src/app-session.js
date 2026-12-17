@@ -28,6 +28,13 @@ const WEAK_PRACTICE_MODES = Object.freeze(["choice", "spelling", "context"]);
 const WEAK_PRACTICE_MODE_SET = new Set(WEAK_PRACTICE_MODES);
 const WEAK_PRACTICE_WORD_CODE = /^WQI-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
 const WEAK_PRACTICE_DAILY_REWARD_LIMIT = 20;
+export const WEAK_WORD_MASTERY_REQUIRED_STREAK = 3;
+
+/** Difficulty-scaled one-time bonus for fully mastering a weak word. */
+export function getWeakWordMasteryExperienceReward(difficulty) {
+  if (!Number.isSafeInteger(difficulty) || difficulty < 1) return 0;
+  return Math.min(30, 10 + difficulty * 2);
+}
 
 function isPracticeRecord(value) {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
@@ -110,6 +117,46 @@ function normalizeWeakPracticeRewardClaims(value) {
   return { dateKey: value.dateKey, wordCodes: [...value.wordCodes] };
 }
 
+function isValidWeakWordMasteryProgress(value) {
+  if (value === undefined) return true;
+  if (!isPracticeRecord(value) || Object.keys(value).length > 1516) return false;
+  return Object.entries(value).every(([wordCode, streak]) =>
+    WEAK_PRACTICE_WORD_CODE.test(wordCode) &&
+    Number.isSafeInteger(streak) &&
+    streak >= 0 &&
+    streak <= WEAK_WORD_MASTERY_REQUIRED_STREAK
+  );
+}
+
+function normalizeWeakWordMasteryProgress(value) {
+  if (!isPracticeRecord(value)) return {};
+  const normalized = {};
+  for (const [wordCode, streak] of Object.entries(value).slice(0, 1516)) {
+    if (WEAK_PRACTICE_WORD_CODE.test(wordCode) &&
+        Number.isSafeInteger(streak) &&
+        streak >= 0 &&
+        streak <= WEAK_WORD_MASTERY_REQUIRED_STREAK) {
+      normalized[wordCode] = streak;
+    }
+  }
+  return normalized;
+}
+
+function isValidWeakWordMasteryClaims(value) {
+  if (value === undefined) return true;
+  return Array.isArray(value) &&
+    value.length <= 1516 &&
+    new Set(value).size === value.length &&
+    value.every((wordCode) =>
+      typeof wordCode === "string" && WEAK_PRACTICE_WORD_CODE.test(wordCode)
+    );
+}
+
+function normalizeWeakWordMasteryClaims(value) {
+  if (!isValidWeakWordMasteryClaims(value)) return [];
+  return [...value];
+}
+
 function createDefaultExtraData() {
   return {
     wordState: createWordBattleState(),
@@ -125,6 +172,8 @@ function createDefaultExtraData() {
     moneyQuestClaims: createDefaultMoneyQuestClaims(),
     weakPracticeStats: {},
     weakPracticeRewardClaims: createDefaultWeakPracticeRewardClaims(),
+    weakWordMasteryProgress: {},
+    weakWordMasteryClaims: [],
   };
 }
 
@@ -152,7 +201,9 @@ function isValidExtraData(value) {
     (value.goukiState === undefined || isValidGoukiState(value.goukiState)) &&
     (value.moneyQuestClaims === undefined || isValidMoneyQuestClaims(value.moneyQuestClaims)) &&
     isValidWeakPracticeStats(value.weakPracticeStats) &&
-    isValidWeakPracticeRewardClaims(value.weakPracticeRewardClaims)
+    isValidWeakPracticeRewardClaims(value.weakPracticeRewardClaims) &&
+    isValidWeakWordMasteryProgress(value.weakWordMasteryProgress) &&
+    isValidWeakWordMasteryClaims(value.weakWordMasteryClaims)
   );
 }
 
@@ -242,6 +293,10 @@ export function createAppSession({
           weakPracticeRewardClaims: snapshotBelongsToAccount
             ? normalizeWeakPracticeRewardClaims(value.weakPracticeRewardClaims)
             : createDefaultWeakPracticeRewardClaims(),
+          weakWordMasteryProgress: snapshotBelongsToAccount
+            ? normalizeWeakWordMasteryProgress(value.weakWordMasteryProgress) : {},
+          weakWordMasteryClaims: snapshotBelongsToAccount
+            ? normalizeWeakWordMasteryClaims(value.weakWordMasteryClaims) : [],
         };
       if (typeof weakWordAccountId === "string" && weakWordAccountId) {
         extraData.weakWordsAccountId = weakWordAccountId;
@@ -313,6 +368,10 @@ export function createAppSession({
         weakPracticeRewardClaims: ownsLoadedWords
           ? normalizeWeakPracticeRewardClaims(extraData.weakPracticeRewardClaims)
           : createDefaultWeakPracticeRewardClaims(),
+        weakWordMasteryProgress: ownsLoadedWords
+          ? normalizeWeakWordMasteryProgress(extraData.weakWordMasteryProgress) : {},
+        weakWordMasteryClaims: ownsLoadedWords
+          ? normalizeWeakWordMasteryClaims(extraData.weakWordMasteryClaims) : [],
         weakWordsAccountId: accountId,
       };
       weakWordAccountId = accountId;
@@ -451,6 +510,10 @@ export function createAppSession({
       const allStats = normalizeWeakPracticeStats(extraData.weakPracticeStats);
       const previous = allStats[wordCode]?.[mode] ?? createEmptyWeakPracticeModeStats();
       const streak = correct ? previous.streak + 1 : 0;
+      const masteryProgress = normalizeWeakWordMasteryProgress(extraData.weakWordMasteryProgress);
+      const masteryStreak = correct
+        ? Math.min(WEAK_WORD_MASTERY_REQUIRED_STREAK, (masteryProgress[wordCode] ?? 0) + 1)
+        : 0;
       const nextStats = {
         attempts: previous.attempts + 1,
         correct: previous.correct + (correct ? 1 : 0),
@@ -468,9 +531,44 @@ export function createAppSession({
             [mode]: nextStats,
           },
         },
+        weakWordMasteryProgress: {
+          ...masteryProgress,
+          [wordCode]: masteryStreak,
+        },
       };
       const saved = saves.save();
-      return { recorded: true, saved: saved.saved, stats: { ...nextStats } };
+      const rewardClaims = normalizeWeakWordMasteryClaims(extraData.weakWordMasteryClaims);
+      return {
+        recorded: true,
+        saved: saved.saved,
+        stats: { ...nextStats },
+        masteryProgress: {
+          streak: masteryStreak,
+          required: WEAK_WORD_MASTERY_REQUIRED_STREAK,
+          ready: masteryStreak >= WEAK_WORD_MASTERY_REQUIRED_STREAK,
+          rewardClaimed: rewardClaims.includes(wordCode),
+        },
+      };
+    },
+    getWeakWordMasteryProgress(wordCode) {
+      if (!weakWordsAccessible || !weakWordAccountId ||
+          typeof wordCode !== "string" || !WEAK_PRACTICE_WORD_CODE.test(wordCode)) {
+        return {
+          streak: 0,
+          required: WEAK_WORD_MASTERY_REQUIRED_STREAK,
+          ready: false,
+          rewardClaimed: false,
+        };
+      }
+      const progress = normalizeWeakWordMasteryProgress(extraData.weakWordMasteryProgress);
+      const claims = normalizeWeakWordMasteryClaims(extraData.weakWordMasteryClaims);
+      const streak = progress[wordCode] ?? 0;
+      return {
+        streak,
+        required: WEAK_WORD_MASTERY_REQUIRED_STREAK,
+        ready: streak >= WEAK_WORD_MASTERY_REQUIRED_STREAK,
+        rewardClaimed: claims.includes(wordCode),
+      };
     },
     awardWeakPracticeExperience(wordCode, amount, dateKey = getTokyoDateKey()) {
       if (!weakWordsAccessible || !weakWordAccountId) {
@@ -510,6 +608,62 @@ export function createAppSession({
         player: { ...nextState.player },
       };
     },
+    claimWeakWordMasteryExperience(wordCode, amount) {
+      if (!weakWordsAccessible || !weakWordAccountId) {
+        return { claimed: false, awarded: 0, saved: false, reason: "weak-word-account-unverified" };
+      }
+      if (typeof wordCode !== "string" || !WEAK_PRACTICE_WORD_CODE.test(wordCode) ||
+          !Number.isSafeInteger(amount) || amount <= 0 || amount > 100) {
+        return { claimed: false, awarded: 0, saved: false, reason: "invalid-mastery-reward" };
+      }
+
+      const progress = normalizeWeakWordMasteryProgress(extraData.weakWordMasteryProgress);
+      const streak = progress[wordCode] ?? 0;
+      if (streak < WEAK_WORD_MASTERY_REQUIRED_STREAK) {
+        return {
+          claimed: false,
+          awarded: 0,
+          saved: true,
+          reason: "mastery-not-ready",
+          progress: streak,
+          required: WEAK_WORD_MASTERY_REQUIRED_STREAK,
+        };
+      }
+
+      const previousClaims = normalizeWeakWordMasteryClaims(extraData.weakWordMasteryClaims);
+      const alreadyClaimed = previousClaims.includes(wordCode);
+      const nextProgress = { ...progress, [wordCode]: 0 };
+      if (alreadyClaimed) {
+        extraData = { ...extraData, weakWordMasteryProgress: nextProgress };
+        const saved = saves.save();
+        return {
+          claimed: true,
+          awarded: 0,
+          saved: saved.saved,
+          reason: "already-claimed",
+          player: { ...store.getState().player },
+        };
+      }
+
+      const previousState = store.getState();
+      const nextState = store.dispatch({ type: GAME_ACTION.ADD_EXPERIENCE, amount });
+      if (nextState === previousState) {
+        return { claimed: false, awarded: 0, saved: false, reason: "experience-not-awarded" };
+      }
+      extraData = {
+        ...extraData,
+        weakWordMasteryProgress: nextProgress,
+        weakWordMasteryClaims: [...previousClaims, wordCode],
+      };
+      const saved = saves.save();
+      return {
+        claimed: true,
+        awarded: amount,
+        saved: saved.saved,
+        reason: "awarded",
+        player: { ...nextState.player },
+      };
+    },
     receiveWeakWordCode(wordCode, timestamp = Date.now()) {
       if (!weakWordsAccessible) {
         return { words: [], saved: false, snapshotSaved: false, reason: "weak-word-account-unverified" };
@@ -528,6 +682,10 @@ export function createAppSession({
     markWeakWordMastered(wordCode) {
       if (!weakWordsAccessible) {
         return { removed: false, saved: false, reason: "weak-word-account-unverified" };
+      }
+      const masteryClaims = normalizeWeakWordMasteryClaims(extraData.weakWordMasteryClaims);
+      if (!masteryClaims.includes(wordCode)) {
+        return { removed: false, saved: false, reason: "mastery-reward-not-claimed" };
       }
       const current = this.getWeakWords();
       const next = removeWeakWordEntry(current, wordCode);
