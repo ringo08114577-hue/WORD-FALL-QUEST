@@ -632,14 +632,11 @@ export function createAppSession({
 
       const previousClaims = normalizeWeakWordMasteryClaims(extraData.weakWordMasteryClaims);
       const alreadyClaimed = previousClaims.includes(wordCode);
-      const nextProgress = { ...progress, [wordCode]: 0 };
       if (alreadyClaimed) {
-        extraData = { ...extraData, weakWordMasteryProgress: nextProgress };
-        const saved = saves.save();
         return {
           claimed: true,
           awarded: 0,
-          saved: saved.saved,
+          saved: true,
           reason: "already-claimed",
           player: { ...store.getState().player },
         };
@@ -652,7 +649,6 @@ export function createAppSession({
       }
       extraData = {
         ...extraData,
-        weakWordMasteryProgress: nextProgress,
         weakWordMasteryClaims: [...previousClaims, wordCode],
       };
       const saved = saves.save();
@@ -691,7 +687,12 @@ export function createAppSession({
       const next = removeWeakWordEntry(current, wordCode);
       const removed = next.length !== current.length;
       if (!removed) return { removed: false, saved: false };
-      extraData = { ...extraData, weakWords: next };
+      const masteryProgress = normalizeWeakWordMasteryProgress(extraData.weakWordMasteryProgress);
+      extraData = {
+        ...extraData,
+        weakWords: next,
+        weakWordMasteryProgress: { ...masteryProgress, [wordCode]: 0 },
+      };
       const snapshot = saves.save();
       return {
         removed: true,
