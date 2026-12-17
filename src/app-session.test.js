@@ -222,6 +222,10 @@ test("苦手単語帳はバトルの記録を施設ページ間で保存し、�
   assert.equal(second.initialLoad.loaded, true);
   assert.equal(second.getWeakWords()[0].wordCode, APPLE_CODE);
   assert.equal(second.getWeakWords()[0].mistakes, 2);
+  assert.equal(
+    second.markWeakWordMastered(APPLE_CODE).reason,
+    "mastery-reward-not-claimed",
+  );
   for (const [index, mode] of ["choice", "spelling", "context"].entries()) {
     second.recordWeakPracticeResult(APPLE_CODE, mode, true, 300 + index);
   }
