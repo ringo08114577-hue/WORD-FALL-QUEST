@@ -127,14 +127,22 @@ test("単語完成時はプレイヤーのattackPowerぶん敵にダメージを
 
 test("技の予測ダメージは実戦と同じ計算を使い、状態を変更しない", () => {
   const store = startBattle({ playerAttackPower: 12, enemy: { ...testSlime, maxHp: 100 } });
-  const skillId = store.getState().equippedSkillIds.find((id) =>
-    SKILL_DEFINITIONS[id] && !SKILL_DEFINITIONS[id].passive
-  );
-  assert.ok(skillId, "テスト用の装備中スキル");
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["gou-slash", null, null, null, null],
+    characterId: "gou-swordsman",
+  });
 
-  const combat = createCombatController(store);
+  const combat = createCombatController(store, {
+    getCharacterId: () => "gou-swordsman",
+  });
   const before = store.getState();
-  const event = { type: "word-complete", skillId, wordDifficulty: 1 };
+  const event = {
+    type: "word-complete",
+    skillId: "gou-slash",
+    characterId: "gou-swordsman",
+    wordDifficulty: 1,
+  };
   const preview = combat.preview(event, { wordDifficulties: [1, 2, 3] });
 
   const minimumResult = resolveCombatEvent(
