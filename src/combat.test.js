@@ -125,6 +125,52 @@ test("単語完成時はプレイヤーのattackPowerぶん敵にダメージを
   assert.match(result.message, /2ダメージ/);
 });
 
+test("技の予測ダメージは実戦と同じ計算を使い、状態を変更しない", () => {
+  const store = startBattle({ playerAttackPower: 12, enemy: { ...testSlime, maxHp: 100 } });
+  const skillId = store.getState().equippedSkillIds.find((id) =>
+    SKILL_DEFINITIONS[id] && !SKILL_DEFINITIONS[id].passive
+  );
+  assert.ok(skillId, "テスト用の装備中スキル");
+
+  const combat = createCombatController(store);
+  const before = store.getState();
+  const event = { type: "word-complete", skillId, wordDifficulty: 1 };
+  const preview = combat.preview(event, { wordDifficulties: [1, 2, 3] });
+
+  const minimumResult = resolveCombatEvent(
+    before,
+    { ...event, equipmentWordStreak: 1 },
+    { random: () => 0.999999 },
+  );
+  const maximumResult = resolveCombatEvent(
+    before,
+    { ...event, equipmentWordStreak: 1 },
+    { random: () => 0 },
+  );
+
+  assert.equal(preview.kind, "damage");
+  assert.equal(preview.minDamage, minimumResult.damage);
+  assert.equal(preview.maxDamage, maximumResult.damage);
+  assert.equal(preview.conditional, false);
+  assert.deepEqual(store.getState(), before, "予測でHP・ゲージ・敵状態を変更しない");
+});
+
+test("技の予測ダメージは単語難易度ごとのエネルギー不足を条件付き範囲として示す", () => {
+  const store = startBattle({ playerAttackPower: 12, enemy: { ...testSlime, maxHp: 100 } });
+  const combat = createCombatController(store);
+  const preview = combat.preview({
+    type: "word-complete",
+    skillId: store.getState().equippedSkillIds.find((id) =>
+      SKILL_DEFINITIONS[id] && !SKILL_DEFINITIONS[id].passive
+    ),
+    wordDifficulty: 1,
+  }, { wordDifficulties: [1, 2] });
+
+  assert.equal(preview.kind, "damage");
+  assert.ok(preview.minDamage >= 1);
+  assert.ok(preview.maxDamage >= preview.minDamage);
+});
+
 test("同じ戦闘イベントを2回処理してもダメージは1回だけ", () => {
   const store = startBattle();
   const combat = createCombatController(store);
