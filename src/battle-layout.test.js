@@ -33,6 +33,29 @@ test("battle layout keeps gameplay, HP, and inventory while hiding manual save c
   assert.match(html, /function saveProgress\(\)\s*\{\s*return saveController\.save\(\);\s*\}/);
 });
 
+test("戦闘中に必要な情報を優先し、詳細情報は折りたたんで残す", () => {
+  for (const id of [
+    "playerHp", "playerHpBar", "enemyHp", "enemyHpBar", "playerProgression",
+    "elementalEnergyStatus", "elementalEnergyBar", "japanesePrompt", "spellingProgress",
+    "arena", "typingInput", "enemyAttackTimer",
+  ]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /<details class="enemy-details">\s*<summary>敵の能力・属性の詳細<\/summary>/);
+  assert.match(html, /<details class="battle-mini-details">\s*<summary>能力・戦闘効果の詳細<\/summary>/);
+  assert.match(html, /<details class="battle-support-disclosure">\s*<summary>[^<]*回復アイテム・装備情報/);
+  assert.match(html, /<details class="battle-support-disclosure">\s*<summary>[^<]*バトルログ・苦手単語の記録/);
+  assert.doesNotMatch(html, /<details[^>]*\sopen(?:\s|>)/);
+});
+
+test("戦闘画面は街の案内やスマホ下部ナビを隠し、1画面向けに圧縮する", () => {
+  assert.match(html, /body\[data-wfq-page="battle\.html"\] \.wfq-npc-stage \{ display:none !important; \}/);
+  assert.match(html, /body\[data-wfq-page="battle\.html"\] \.wfq-mobile-nav \{ display:none !important; \}/);
+  assert.match(html, /\.game-column > \.arena-wrap \.arena \{ height:clamp\(128px,21svh,174px\); min-height:118px; \}/);
+  assert.match(html, /\.is-choosing-skill \.game-column > \.arena-wrap \.arena \{ height:76px; min-height:70px; \}/);
+  assert.match(html, /document\.body\.classList\.toggle\("is-choosing-skill", !\$\("skillPanel"\)\.hidden\)/);
+});
+
 test("主人公と敵は共通画像ローダーを使い、画像未登録時は仮画像へ切り替える", () => {
   assert.match(html, /<img class="enemy-image" id="enemyImage" alt="" hidden>/);
   assert.match(html, /<img class="player" id="playerSprite" alt="主人公" hidden>/);
