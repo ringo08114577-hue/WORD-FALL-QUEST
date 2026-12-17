@@ -829,6 +829,21 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .game-column > .question-panel .japanese { font-size:1rem; }
     }
 
+
+    /* The shared town chrome is intentionally omitted on the focused battle screen. */
+    body[data-wfq-page="battle.html"] .wfq-npc-stage { display:none !important; }
+    body[data-wfq-page="battle.html"] .wfq-content { padding:7px 10px 8px !important; }
+    body[data-wfq-page="battle.html"] .wfq-mobile-nav { display:none !important; }
+    body[data-wfq-page="battle.html"] .wfq-content > main { width:100%; max-width:1320px; }
+    .is-choosing-skill .game-column > .arena-wrap .arena { height:100px; min-height:92px; }
+    .is-choosing-skill .battle-status .message { -webkit-line-clamp:1; }
+    @media (max-width:719px) {
+      body[data-wfq-page="battle.html"] .wfq-content { padding:4px 6px 6px !important; }
+      .is-choosing-skill .game-column > .arena-wrap .arena { height:76px; min-height:70px; }
+      .is-choosing-skill .game-column > .arena-wrap { padding:4px; }
+      .is-choosing-skill .game-column > .arena-wrap .typing-help { display:none; }
+    }
+
 </style>
 </head>
 <body>
