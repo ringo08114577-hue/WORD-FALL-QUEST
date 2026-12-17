@@ -901,6 +901,16 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { attachAutoCloudSync } from "./src/auto-cloud-sync.js";
     import { supabase } from "./src/supabase-auth.js";
     import { createWeakWordRepository } from "./src/weak-word-repository.js";
+    import {
+      isValidWeakPracticeStats,
+      normalizeWeakPracticeStats,
+      isValidWeakPracticeRewardClaims,
+      normalizeWeakPracticeRewardClaims,
+      isValidWeakWordMasteryProgress,
+      normalizeWeakWordMasteryProgress,
+      isValidWeakWordMasteryClaims,
+      normalizeWeakWordMasteryClaims,
+    } from "./src/app-session.js";
     import { ITEM_DEFINITIONS } from "./src/items.js";
     import { getBattleRecoveryItems } from "./src/battle-inventory.js";
     import { COMBAT_EVENT, createCombatController } from "./src/combat.js";
@@ -986,6 +996,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
       catch { return false; }
     })();
     let weakWords = [];
+    let weakPracticeStats = {};
+    let weakPracticeRewardClaims = { dateKey: "", wordCodes: [] };
+    let weakWordMasteryProgress = {};
+    let weakWordMasteryClaims = [];
     let legacyWeakWordsBelongToAccount = false;
     let selectedCharacterId = DEFAULT_CHARACTER_ID;
     let characterSkillLoadouts = createInitialCharacterSkillLoadouts();
@@ -1010,6 +1024,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
       dungeon,
       getExtraData: () => ({
         wordState, spawnElapsed, attackElapsed, awaitingSkill, selectedSkillId, weakWords,
+        weakPracticeStats,
+        weakPracticeRewardClaims,
+        weakWordMasteryProgress,
+        weakWordMasteryClaims,
         ...(weakWordAccountId ? { weakWordsAccountId: weakWordAccountId } : {}),
         characterId: selectedCharacterId,
         characterSkillLoadouts: {
@@ -1037,6 +1055,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
           (Array.isArray(extra.weakWords) &&
             isValidWeakWordEntries(normalizeWeakWordEntries(extra.weakWords)))) &&
         (extra.weakWordsAccountId === undefined || typeof extra.weakWordsAccountId === "string") &&
+        isValidWeakPracticeStats(extra.weakPracticeStats) &&
+        isValidWeakPracticeRewardClaims(extra.weakPracticeRewardClaims) &&
+        isValidWeakWordMasteryProgress(extra.weakWordMasteryProgress) &&
+        isValidWeakWordMasteryClaims(extra.weakWordMasteryClaims) &&
         (extra.characterId === undefined || isValidCharacterId(extra.characterId)) &&
         (extra.characterSkillLoadouts === undefined || isValidCharacterSkillLoadouts(extra.characterSkillLoadouts)) &&
         (extra.goukiState === undefined || isValidGoukiState(extra.goukiState)) &&
@@ -1089,6 +1111,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
         weakWords = snapshotBelongsToAccount && Array.isArray(extra.weakWords)
           ? normalizeWeakWordEntries(extra.weakWords)
           : [];
+        weakPracticeStats = snapshotBelongsToAccount
+          ? normalizeWeakPracticeStats(extra.weakPracticeStats) : {};
+        weakPracticeRewardClaims = snapshotBelongsToAccount
+          ? normalizeWeakPracticeRewardClaims(extra.weakPracticeRewardClaims)
+          : { dateKey: "", wordCodes: [] };
+        weakWordMasteryProgress = snapshotBelongsToAccount
+          ? normalizeWeakWordMasteryProgress(extra.weakWordMasteryProgress) : {};
+        weakWordMasteryClaims = snapshotBelongsToAccount
+          ? normalizeWeakWordMasteryClaims(extra.weakWordMasteryClaims) : [];
         enemyAttackCount = 0;
         if (wordState.phase === "active" &&
             wordState.learningMode === WORD_LEARNING_MODE.CHOICE) {
