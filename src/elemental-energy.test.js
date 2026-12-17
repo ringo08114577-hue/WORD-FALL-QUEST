@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  ELEMENTAL_ENERGY_MAX, ELEMENTAL_ENERGY_BY_DIFFICULTY,
+  ELEMENTAL_ENERGY_MAX, ELEMENTAL_ENERGY_START, ELEMENTAL_ENERGY_BY_DIFFICULTY,
   createInitialElementalState, isValidElementalState, normalizeElementalState,
   gainElementalEnergy, spendElementalEnergy, clearElementalCombatEffects,
 } from "./elemental-energy.js";
@@ -9,11 +9,13 @@ import {
 test("元素エネルギーの難易度別獲得量と100上限を守る", () => {
   assert.deepEqual(ELEMENTAL_ENERGY_BY_DIFFICULTY, { 1: 5, 2: 8, 3: 12, 4: 16, 5: 20 });
   let state = createInitialElementalState();
+  assert.equal(ELEMENTAL_ENERGY_START, 10);
+  assert.equal(state.energy, ELEMENTAL_ENERGY_START);
   for (const difficulty of [1, 2, 3, 4, 5]) {
     const result = gainElementalEnergy(state, ELEMENTAL_ENERGY_BY_DIFFICULTY[difficulty]);
     state = result.state;
   }
-  assert.equal(state.energy, 61);
+  assert.equal(state.energy, 71);
   const capped = gainElementalEnergy({ ...state, energy: 98 }, 20);
   assert.equal(capped.gained, 2);
   assert.equal(capped.state.energy, ELEMENTAL_ENERGY_MAX);
