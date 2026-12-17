@@ -190,7 +190,7 @@ function render() {
     masteredButton.disabled = !mastery.ready;
     masteredButton.title = mastery.ready
       ? (mastery.rewardClaimed ? "3回連続正解したよ。単語帳から卒業させよう。" : "克服ボーナスEXPを受け取って単語帳から卒業しよう。")
-      : "3つの復習モードを通して、同じ単語を3回連続で正解すると受け取れるよ。";
+      : "選択・スペル・文脈のどのモードでも、同じ単語を3回連続で正解すると受け取れるよ。";
     actions.append(revealButton, masteredButton);
     actionStack.append(practiceActions, actions);
     card.append(main, actionStack);
@@ -225,7 +225,7 @@ list.addEventListener("click", (event) => {
       ? (mastery.rewardClaimed
           ? "3回連続正解したよ。単語帳から卒業させよう。"
           : "克服ボーナスEXPを受け取って単語帳から卒業しよう。")
-      : "連続正解 " + mastery.streak + " / " + mastery.required + "。3回連続正解を目指そう。";
+      : "連続正解 " + mastery.streak + " / " + mastery.required + "。モードを問わず3回連続正解を目指そう。";
     feedback.textContent = mastery.ready
       ? (mastery.rewardClaimed
           ? "再び3回連続正解！この単語は前に克服済みなので、ボーナスEXPなしで卒業できるよ。"
@@ -277,9 +277,12 @@ list.addEventListener("click", (event) => {
       console.warn("[WQI][WEAK_WORDS] 克服した単語の同期を保留しました", error);
     });
 
+    const player = claim.player ?? session.store.getState().player;
+    const playerProgress = "（現在 Lv." + player.level + "・EXP " +
+      player.experience + " / " + player.nextLevelXp + "）";
     feedback.textContent = claim.awarded > 0
-      ? "克服達成！ ボーナスEXP +" + claim.awarded +
-        "。冒険者のレベルアップに役立つよ。単語も苦手単語帳から卒業したよ！"
+      ? "克服達成！ ボーナスEXP +" + claim.awarded + "。" + playerProgress +
+        "単語も苦手単語帳から卒業したよ！"
       : "再克服達成！この単語のボーナスEXPは前に受取済みだよ。単語帳から卒業したよ！";
     if (!mirror.saved) {
       feedback.textContent += "（ゲームセーブは保存待ち）";
