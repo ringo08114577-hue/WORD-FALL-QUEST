@@ -10,7 +10,12 @@ import { createInitialGoukiState, isValidGoukiState, normalizeGoukiState } from 
 import { createWordBattleState, isValidSavedWordBattleState } from "./word-battle.js";
 import { SKILL_DEFINITIONS, createInitialCharacterSkillLoadouts, isValidCharacterSkillLoadouts, normalizeCharacterSkillLoadouts, normalizeEquippedSkillIds } from "./skills.js";
 import { DEFAULT_CHARACTER_ID, getCharacterDefinition, isValidCharacterId, normalizeCharacterId } from "./characters.js";
-import { DEFAULT_JOB_ID, getJobDefinition, isValidJobId } from "./jobs.js";
+import {
+  DEFAULT_JOB_ID,
+  getJobDefinition,
+  getJobIdForCharacter,
+  isValidJobId,
+} from "./jobs.js";
 import {
   buildDailyMoneyQuestState, createDefaultMoneyQuestClaims,
   getTokyoDateKey, isValidMoneyQuestClaims,
@@ -274,6 +279,12 @@ export function createAppSession({
         (snapshotBelongsToAccount || preserveUnverifiedWords)
         ? normalizeWeakWordEntries(value.weakWords)
         : [];
+      const restoredCharacterId = normalizeCharacterId(value.characterId);
+      const restoredJobId = value.jobId === null
+        ? null
+        : isValidJobId(value.jobId)
+          ? value.jobId
+          : getJobIdForCharacter(value.characterId) ?? DEFAULT_JOB_ID;
       extraData = Object.keys(value).length === 0
         ? {
           ...createDefaultExtraData(),
@@ -283,8 +294,8 @@ export function createAppSession({
         : {
           ...value,
           weakWords,
-          characterId: normalizeCharacterId(value.characterId),
-          jobId: value.jobId === undefined ? DEFAULT_JOB_ID : value.jobId,
+          characterId: restoredCharacterId,
+          jobId: restoredJobId,
           characterSkillLoadouts: normalizeCharacterSkillLoadouts(value.characterSkillLoadouts),
           goukiState: normalizeGoukiState(value.goukiState),
           moneyQuestClaims: normalizeMoneyQuestClaims(value.moneyQuestClaims),
@@ -480,7 +491,12 @@ export function createAppSession({
         return { selected: false, changed: false, reason: "skill-loadout-switch-failed" };
       }
       loadouts[characterId] = [...nextLoadout];
-      extraData = { ...extraData, characterId, characterSkillLoadouts: loadouts };
+      extraData = {
+        ...extraData,
+        characterId,
+        jobId: getJobIdForCharacter(characterId) ?? extraData.jobId ?? null,
+        characterSkillLoadouts: loadouts,
+      };
       return { selected: true, changed: true, character: getCharacterDefinition(characterId), ...saves.save() };
     },
     getWeakWords() {
