@@ -56,3 +56,8 @@ export function isValidJobId(value) {
 export function getJobDefinition(value) {
   return isValidJobId(value) ? JOB_BY_ID[value] : null;
 }
+
+/** Resolve the one-to-one profession for a playable character. */
+export function getJobIdForCharacter(characterId) {
+  return JOBS.find((job) => job.characterId === characterId)?.id ?? null;
+}
