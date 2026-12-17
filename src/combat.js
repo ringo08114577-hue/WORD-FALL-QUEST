@@ -758,6 +758,99 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
         (elementalCriticalCount > 0 ? "・会心 " + elementalCriticalCount + "回" : "") + "] " + elementalGainNote : ""),
     tone:"good",
   };
+
+}
+
+/**
+ * Preview a word-complete event without applying actions or mutating combat state.
+ * Damage bounds are calculated by running the real resolver with critical rolls
+ * forced off and on. Difficulty variants cover conditional elemental-energy costs.
+ */
+export function previewCombatEvent(gameState, event, { wordDifficulties } = {}) {
+  const requestedDifficulties = Array.isArray(wordDifficulties)
+    ? wordDifficulties
+    : [event?.wordDifficulty ?? 1];
+  const difficulties = [...new Set(requestedDifficulties.filter((difficulty) =>
+    Number.isInteger(difficulty) && Object.hasOwn(WORD_DIFFICULTY_DEFINITIONS, difficulty)
+  ))].sort((a, b) => a - b);
+
+  if (difficulties.length === 0) {
+    return { kind: "unavailable", reason: "no-word-difficulty" };
+  }
+
+  const outcomes = [];
+  for (const wordDifficulty of difficulties) {
+    for (const randomValue of [0.999999, 0]) {
+      const resolution = resolveCombatEvent(
+        gameState,
+        { ...event, wordDifficulty },
+        { random: () => randomValue },
+      );
+      outcomes.push({ wordDifficulty, resolution });
+    }
+  }
+
+  const damageOutcomes = outcomes.filter(({ resolution }) =>
+    !resolution.ignored &&
+    resolution.damageTarget === "enemy" &&
+    Number.isFinite(resolution.damage)
+  );
+  if (damageOutcomes.length > 0) {
+    const damages = damageOutcomes.map(({ resolution }) => resolution.damage);
+    const conditional = outcomes.some(({ resolution }) =>
+      resolution.ignored || resolution.damageTarget !== "enemy"
+    );
+    return {
+      kind: "damage",
+      minDamage: conditional ? 0 : Math.min(...damages),
+      maxDamage: Math.max(...damages),
+      conditional,
+      wordDifficulties: Object.freeze(difficulties),
+    };
+  }
+
+  const healOutcomes = outcomes
+    .map(({ resolution }) => resolution.action?.type === GAME_ACTION.HEAL_PLAYER
+      ? Math.min(
+        resolution.action.amount,
+        Math.max(0, (gameState.player?.maxHp ?? 0) - (gameState.player?.hp ?? 0)),
+      )
+      : null)
+    .filter((amount) => amount !== null);
+  if (healOutcomes.length > 0) {
+    const conditional = outcomes.some(({ resolution }) =>
+      resolution.ignored || resolution.action?.type !== GAME_ACTION.HEAL_PLAYER
+    );
+    return {
+      kind: "heal",
+      minHeal: conditional ? 0 : Math.min(...healOutcomes),
+      maxHeal: Math.max(...healOutcomes),
+      conditional,
+      wordDifficulties: Object.freeze(difficulties),
+    };
+  }
+
+  const availableOutcome = outcomes.find(({ resolution }) => !resolution.ignored);
+  if (!availableOutcome) {
+    return {
+      kind: "unavailable",
+      reason: outcomes[0]?.resolution.reason ?? "combat-preview-unavailable",
+    };
+  }
+  if (outcomes.some(({ resolution }) =>
+    typeof resolution.message === "string" && resolution.message.includes("元素エネルギーが不足")
+  )) {
+    return {
+      kind: "unavailable",
+      reason: "elemental-energy-may-be-insufficient",
+    };
+  }
+
+  return {
+    kind: "effect",
+    message: availableOutcome.resolution.message ?? "",
+    wordDifficulties: Object.freeze(difficulties),
+  };
 }
 
 /**
@@ -806,6 +899,48 @@ export function createCombatController(store, {
   let previousFloorKey = null;
 
   return {
+    preview(event, { wordDifficulties } = {}) {
+      const previousState = store.getState();
+      const floorKey = typeof getFloorKey === "function" ? getFloorKey() : null;
+      let previewWordStreak = equipmentWordStreak;
+      if (floorKey !== null && floorKey !== undefined &&
+          previousFloorKey !== null && floorKey !== previousFloorKey) {
+        previewWordStreak = 0;
+      }
+      if (event?.type === COMBAT_EVENT.WRONG) previewWordStreak = 0;
+      else if (event?.type === COMBAT_EVENT.WORD_COMPLETE) {
+        previewWordStreak = Math.min(20, previewWordStreak + 1);
+      }
+
+      const activeCharacterId = typeof getCharacterId === "function"
+        ? getCharacterId() : null;
+      let nextShadowState = activeCharacterId === "shadow-blade"
+        ? normalizeShadowState(typeof getShadowState === "function"
+          ? getShadowState() : localShadowState)
+        : createInitialShadowState();
+      if (activeCharacterId === "shadow-blade" &&
+          event?.type === COMBAT_EVENT.WORD_COMPLETE) {
+        nextShadowState = registerShadowWordComplete(nextShadowState);
+      }
+
+      const previewEvent = {
+        ...event,
+        equipmentWordStreak: previewWordStreak,
+        ...(activeCharacterId ? { characterId: activeCharacterId } : {}),
+        ...(activeCharacterId === "gou-swordsman" && typeof getGoukiState === "function"
+          ? { goukiState: getGoukiState() } : {}),
+        ...(activeCharacterId === "regen-knight" && typeof getRegenState === "function"
+          ? { regenState: getRegenState() } : {}),
+        ...(activeCharacterId === "shadow-blade" ? { shadowState: nextShadowState } : {}),
+        ...(activeCharacterId === "elemental-mage" ? {
+          elementalState: normalizeElementalState(
+            typeof getElementalState === "function" ? getElementalState() : localElementalState,
+          ),
+        } : {}),
+      };
+      return previewCombatEvent(previousState, previewEvent, { wordDifficulties });
+    },
+
     handle(event) {
       if (!event || typeof event.eventId !== "string" || event.eventId === "") {
         return { ignored: true, reason: "event-id-missing" };
