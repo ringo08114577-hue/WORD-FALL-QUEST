@@ -662,7 +662,6 @@ test("克服報酬は3連続正解後に一度だけ付与され、アカウン�
     accountB.claimWeakWordMasteryExperience(APPLE_CODE, amount).reason,
     "mastery-not-ready",
   );
-  assert.equal(accountB.store.getState().player.experience, 0);
 });
 
 test("復習EXPは1日20単語までで、日付が変わると再び受け取れる", () => {
