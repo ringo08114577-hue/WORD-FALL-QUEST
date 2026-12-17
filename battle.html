@@ -1687,20 +1687,23 @@ html.wfq-booting::before,html.wfq-navigating::before {
         : "";
       $("playerProgression").textContent =
         "LV." + state.player.level + " · EXP " +
-        state.player.experience + " / " + state.player.nextLevelXp +
-        " · MAG " + state.player.magicPower +
-        " · DEF " + state.player.defensePower + goukiLabel +
-        (activeBuffs.length > 0 ? " · " + activeBuffs.join(" / ") : "");
+        state.player.experience + " / " + state.player.nextLevelXp;
+      $("playerDetailStatus").textContent =
+        "MAG " + state.player.magicPower + " · DEF " + state.player.defensePower +
+        goukiLabel + (activeBuffs.length > 0 ? " · " + activeBuffs.join(" / ") : "");
 
       const elementalEnergyStatus = $("elementalEnergyStatus");
       const elementalEnergyBar = $("elementalEnergyBar");
       const showElementalEnergy = selectedCharacterId === "elemental-mage";
       elementalEnergyStatus.hidden = !showElementalEnergy;
       elementalEnergyBar.hidden = !showElementalEnergy;
-      elementalEnergyStatus.textContent = "元素エネルギー " + elementalState.energy + " / 100" +
-        (elementalState.burnTurns > 0 ? " · 燃焼 " + elementalState.burnTurns + "回" : "") +
-        (elementalState.damageReductionHits > 0 ? " · 結界 あと" + elementalState.damageReductionHits + "回" : "") +
-        (elementalState.enemyDefenseDownHits > 0 ? " · 敵弱体 あと" + elementalState.enemyDefenseDownHits + "回" : "");
+      elementalEnergyStatus.textContent = "元素エネルギー " + elementalState.energy + " / 100";
+      const elementalEffects = [];
+      if (elementalState.burnTurns > 0) elementalEffects.push("燃焼 " + elementalState.burnTurns + "回");
+      if (elementalState.damageReductionHits > 0) elementalEffects.push("結界 あと" + elementalState.damageReductionHits + "回");
+      if (elementalState.enemyDefenseDownHits > 0) elementalEffects.push("敵弱体 あと" + elementalState.enemyDefenseDownHits + "回");
+      $("elementalEffectsStatus").hidden = !showElementalEnergy || elementalEffects.length === 0;
+      $("elementalEffectsStatus").textContent = elementalEffects.join(" · ");
       setBar("elementalEnergyBar", "elementalEnergyFill", elementalState.energy, 100);
 
       const shadowStatus = $("shadowStatus");
@@ -2121,6 +2124,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
     function render() {
       renderStore(store.getState());
+      document.body.classList.toggle("is-choosing-skill", !$("skillPanel").hidden);
       renderWordState();
     }
 
