@@ -55,7 +55,7 @@ function createDefaultWeakPracticeRewardClaims() {
   return { dateKey: "", wordCodes: [] };
 }
 
-function isValidWeakPracticeStats(value) {
+export function isValidWeakPracticeStats(value) {
   if (value === undefined) return true;
   if (!isPracticeRecord(value) || Object.keys(value).length > 1516) return false;
   for (const [wordCode, modes] of Object.entries(value)) {
@@ -71,7 +71,7 @@ function isValidWeakPracticeStats(value) {
   return true;
 }
 
-function normalizeWeakPracticeStats(value) {
+export function normalizeWeakPracticeStats(value) {
   if (!isPracticeRecord(value)) return {};
   const normalized = {};
   for (const [wordCode, modes] of Object.entries(value).slice(0, 1516)) {
@@ -100,7 +100,7 @@ function normalizeWeakPracticeStats(value) {
   return normalized;
 }
 
-function isValidWeakPracticeRewardClaims(value) {
+export function isValidWeakPracticeRewardClaims(value) {
   if (value === undefined) return true;
   if (!isPracticeRecord(value) ||
       !(value.dateKey === "" || /^\d{4}-\d{2}-\d{2}$/.test(value.dateKey)) ||
@@ -112,12 +112,12 @@ function isValidWeakPracticeRewardClaims(value) {
   return value.dateKey !== "" || value.wordCodes.length === 0;
 }
 
-function normalizeWeakPracticeRewardClaims(value) {
+export function normalizeWeakPracticeRewardClaims(value) {
   if (!isValidWeakPracticeRewardClaims(value)) return createDefaultWeakPracticeRewardClaims();
   return { dateKey: value.dateKey, wordCodes: [...value.wordCodes] };
 }
 
-function isValidWeakWordMasteryProgress(value) {
+export function isValidWeakWordMasteryProgress(value) {
   if (value === undefined) return true;
   if (!isPracticeRecord(value) || Object.keys(value).length > 1516) return false;
   return Object.entries(value).every(([wordCode, streak]) =>
@@ -128,7 +128,7 @@ function isValidWeakWordMasteryProgress(value) {
   );
 }
 
-function normalizeWeakWordMasteryProgress(value) {
+export function normalizeWeakWordMasteryProgress(value) {
   if (!isPracticeRecord(value)) return {};
   const normalized = {};
   for (const [wordCode, streak] of Object.entries(value).slice(0, 1516)) {
@@ -142,7 +142,7 @@ function normalizeWeakWordMasteryProgress(value) {
   return normalized;
 }
 
-function isValidWeakWordMasteryClaims(value) {
+export function isValidWeakWordMasteryClaims(value) {
   if (value === undefined) return true;
   return Array.isArray(value) &&
     value.length <= 1516 &&
@@ -152,7 +152,7 @@ function isValidWeakWordMasteryClaims(value) {
     );
 }
 
-function normalizeWeakWordMasteryClaims(value) {
+export function normalizeWeakWordMasteryClaims(value) {
   if (!isValidWeakWordMasteryClaims(value)) return [];
   return [...value];
 }
