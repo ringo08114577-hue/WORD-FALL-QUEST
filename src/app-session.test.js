@@ -620,11 +620,12 @@ test("克服報酬は3連続正解後に一度だけ付与され、アカウン�
   assert.equal(claim.awarded, 20);
   assert.equal(accountA.store.getState().player.experience, 20);
   assert.equal(accountA.getWeakWordMasteryProgress(APPLE_CODE).rewardClaimed, true);
-  assert.equal(
-    accountA.claimWeakWordMasteryExperience(APPLE_CODE, amount).reason,
-    "mastery-not-ready",
-  );
+  const duplicateClaim = accountA.claimWeakWordMasteryExperience(APPLE_CODE, amount);
+  assert.equal(duplicateClaim.reason, "already-claimed");
+  assert.equal(duplicateClaim.awarded, 0);
+  assert.equal(accountA.getWeakWordMasteryProgress(APPLE_CODE).streak, 3);
   assert.equal(accountA.markWeakWordMastered(APPLE_CODE).removed, true);
+  assert.equal(accountA.getWeakWordMasteryProgress(APPLE_CODE).streak, 0);
 
   // Re-learning a word that was already mastered can remove it again, but
   // cannot grant a second permanent mastery bonus.
