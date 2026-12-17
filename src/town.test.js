@@ -57,6 +57,41 @@ test("敗北から街へ戻っても育成・所持品を保持し、同じ階�
   assert.equal(dungeon.start().enemy.id, "slime");
 });
 
+
+test("ダンジョン制覇後に街へ戻ると全回復し、次のダンジョンへ連続挑戦できる", () => {
+  const store = createGameStore();
+  const dungeon = createDungeonController(store, { random: () => 0 });
+  const town = createTownController(store, dungeon);
+  dungeon.start();
+
+  for (let floor = 1; floor <= dungeon.getProgress().maxFloors; floor += 1) {
+    const enemies = dungeon.getProgress().enemiesPerFloor;
+    for (let index = 0; index < enemies; index += 1) {
+      if (floor === 1 && index === 0) {
+        store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 35 });
+      }
+      store.dispatch({
+        type: GAME_ACTION.DAMAGE_ENEMY,
+        amount: store.getState().enemy.hp,
+      });
+      if (index < enemies - 1) dungeon.advance();
+    }
+    dungeon.claimFloorReward();
+    if (floor < dungeon.getProgress().maxFloors) dungeon.advance();
+  }
+
+  assert.equal(dungeon.getProgress().dungeonCleared, true);
+  assert.equal(store.getState().player.hp, store.getState().player.maxHp - 35);
+
+  const returned = town.returnToTown();
+  assert.equal(returned.restoredHp, 35);
+  assert.equal(store.getState().player.hp, store.getState().player.maxHp);
+
+  assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
+  assert.equal(dungeon.start().started, true);
+  assert.equal(store.getState().player.hp, store.getState().player.maxHp);
+});
+
 test("ホームにいるときに戻ってもデータを不必要に変更しない", () => {
   const store = createGameStore();
   const dungeon = createDungeonController(store, { random: () => 0 });
