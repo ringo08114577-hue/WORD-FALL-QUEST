@@ -344,10 +344,12 @@ test("選択したキャラクターは共通セーブに保存され、別ペ�
   assert.equal(changed.selected, true);
   assert.equal(changed.changed, true);
   assert.equal(changed.saved, true);
+  assert.equal(first.getSelectedJobId(), "shadow-blade");
   const restored = createAppSession({ storage });
   assert.equal(restored.initialLoad.loaded, true);
   assert.equal(restored.getSelectedCharacterId(), "shadow-blade");
   assert.equal(restored.getSelectedCharacter().name, "影刃");
+  assert.equal(restored.getSelectedJobId(), "shadow-blade");
 });
 
 test("キャラクターは町にいるときだけ変更できる", () => {
@@ -374,6 +376,44 @@ test("旧セーブにキャラクターIDがなくても初期キャラクター
   assert.equal(restored.getSelectedJobId(), "swordsman");
 });
 
+
+test("職業IDがない旧セーブでも選択済みキャラクターから職業を復元する", () => {
+  const storage = memoryStorage();
+  const first = createAppSession({ storage });
+  assert.equal(first.selectJob("elemental-mage").selected, true);
+  const snapshot = JSON.parse(storage.getItem("word-fall-quest.save.v1"));
+  delete snapshot.extra.jobId;
+  storage.setItem("word-fall-quest.save.v1", JSON.stringify(snapshot));
+
+  const restored = createAppSession({ storage });
+  assert.equal(restored.initialLoad.loaded, true);
+  assert.equal(restored.getSelectedCharacterId(), "elemental-mage");
+  assert.equal(restored.getSelectedJobId(), "elemental-mage");
+  assert.equal(restored.getSelectedJob().name, "元素術師");
+});
+
+test("職業選択画面に戻った古い進行中セーブは街へ戻せば選び直せる", () => {
+  const storage = memoryStorage();
+  const first = createAppSession({ storage });
+  first.dungeon.start();
+  first.store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 1 });
+  assert.equal(first.save().saved, true);
+
+  const restored = createAppSession({ storage });
+  assert.equal(restored.initialLoad.loaded, true);
+  assert.equal(restored.getSelectedJobId(), null);
+  assert.notEqual(restored.store.getState().phase, GAME_PHASE.TITLE);
+
+  const returned = restored.returnToTown();
+  assert.equal(returned.phase, GAME_PHASE.TITLE);
+  assert.equal(restored.store.getState().player.hp, restored.store.getState().player.maxHp);
+
+  const selected = restored.selectJob("elemental-mage");
+  assert.equal(selected.selected, true);
+  assert.equal(selected.saved, true);
+  assert.equal(restored.getSelectedJobId(), "elemental-mage");
+  assert.equal(restored.getSelectedCharacterId(), "elemental-mage");
+});
 
 test("キャラクターごとのスキル装備は切り替え後も別々に保存される", () => {
   const storage = memoryStorage();
