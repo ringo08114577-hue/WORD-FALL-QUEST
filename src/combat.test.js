@@ -1271,12 +1271,33 @@ test("元素術師は正解難易度に応じて共通ゲージを得て、弱�
 
   assert.equal(result.ignored, false);
   assert.equal(result.damage, 42);
-  assert.equal(result.elementalState.energy, 7);
+  assert.equal(result.elementalState.energy, 17);
   assert.match(result.message, /元素エネルギー -10/);
   assert.match(result.message, /弱点ボーナス \+5/);
 });
 
-test("元素エネルギーが足りないと魔法は発動せず、正解分のゲージだけ貯まる", () => {
+test("元素エネルギーが足りない大技は発動せず、正解分のゲージだけ貯まる", () => {
+  const store = createTestStore({ playerMagicPower: 20 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["elemental-fire-ring", null, null, null, "elemental-flame-remnant"],
+    characterId: "elemental-mage",
+  });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100 } });
+  const result = resolveCombatEvent(store.getState(), {
+    type: "word-complete", skillId: "elemental-fire-ring",
+    characterId: "elemental-mage", wordDifficulty: 1,
+    elementalState: createInitialElementalState(),
+  });
+
+  assert.equal(result.ignored, false);
+  assert.equal(result.action, null);
+  assert.equal(result.elementalState.energy, 15);
+  assert.match(result.message, /元素エネルギーが不足/);
+  assert.equal(store.getState().enemy.hp, 100);
+});
+
+test("元素術師は初期ゲージで最初の基本魔法をすぐに使える", () => {
   const store = createTestStore({ playerMagicPower: 20 });
   store.dispatch({
     type: GAME_ACTION.SET_EQUIPPED_SKILLS,
@@ -1290,11 +1311,10 @@ test("元素エネルギーが足りないと魔法は発動せず、正解分�
     elementalState: createInitialElementalState(),
   });
 
-  assert.equal(result.ignored, false);
-  assert.equal(result.action, null);
+  assert.ok(result.damage > 0);
+  assert.equal(result.action?.type, GAME_ACTION.DAMAGE_ENEMY);
   assert.equal(result.elementalState.energy, 5);
-  assert.match(result.message, /元素エネルギーが不足/);
-  assert.equal(store.getState().enemy.hp, 100);
+  assert.match(result.message, /元素エネルギー -10/);
 });
 
 test("風刃は元素エネルギーを消費して3回分の魔法ダメージを与える", () => {
@@ -1312,7 +1332,7 @@ test("風刃は元素エネルギーを消費して3回分の魔法ダメージ�
   });
 
   assert.equal(result.damage, 21);
-  assert.equal(result.elementalState.energy, 2);
+  assert.equal(result.elementalState.energy, 12);
   assert.match(result.message, /風属性/);
 });
 
