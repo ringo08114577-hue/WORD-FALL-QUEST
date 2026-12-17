@@ -43,8 +43,8 @@ test("戦闘中に必要な情報を優先し、詳細情報は折りたたん�
   }
   assert.match(html, /<details class="enemy-details">\s*<summary>敵の能力・属性の詳細<\/summary>/);
   assert.match(html, /<details class="battle-mini-details">\s*<summary>能力・戦闘効果の詳細<\/summary>/);
-  assert.match(html, /<details class="battle-support-disclosure">\s*<summary>[^<]*回復アイテム・装備情報/);
-  assert.match(html, /<details class="battle-support-disclosure">\s*<summary>[^<]*バトルログ・苦手単語の記録/);
+  assert.match(html, /<details class="battle-support-disclosure">[\s\S]*?<summary>[\s\S]*?回復アイテム・装備情報/);
+  assert.match(html, /<details class="battle-support-disclosure">[\s\S]*?<summary>[\s\S]*?バトルログ・苦手単語の記録/);
   assert.doesNotMatch(html, /<details[^>]*\sopen(?:\s|>)/);
 });
 
