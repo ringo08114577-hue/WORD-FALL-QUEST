@@ -690,6 +690,145 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .learning-mode-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .learning-mode-button:last-child { grid-column:1 / -1; }
     }
+
+    /* Compact one-screen battle layout: keep the live loop visible, fold reference panels. */
+    .battle-mini-details { margin-top:5px; color:#a9bfd9; font-size:.66rem; }
+    .battle-mini-details summary,.enemy-details summary {
+      min-height:28px; display:flex; align-items:center; cursor:pointer;
+      color:#93b9da; font-size:.65rem; font-weight:800; list-style:none;
+    }
+    .battle-mini-details summary::-webkit-details-marker,.enemy-details summary::-webkit-details-marker,
+    .battle-support-disclosure > summary::-webkit-details-marker { display:none; }
+    .battle-mini-details summary::before,.enemy-details summary::before,
+    .battle-support-disclosure > summary::before {
+      content:"＋"; display:inline-grid; place-items:center; width:17px; height:17px;
+      margin-right:5px; border-radius:5px; background:#22364f; color:#bfdbfe;
+    }
+    .battle-mini-details[open] summary::before,.enemy-details[open] summary::before,
+    .battle-support-disclosure[open] > summary::before { content:"−"; }
+    .battle-mini-details > .progression { margin:3px 0; }
+    .enemy-details { margin-top:3px; }
+    .enemy-details .enemy-traits { max-height:none; overflow:visible; margin:2px 0 4px; }
+    .battle-support-disclosure { margin:5px 0; border:1px solid #29384f; border-radius:11px; background:rgba(18,29,47,.78); }
+    .battle-support-disclosure > summary {
+      min-height:36px; display:flex; align-items:center; padding:6px 10px;
+      color:#b9cbe2; font-size:.7rem; font-weight:800; cursor:pointer; list-style:none;
+    }
+    .battle-support-disclosure > section.panel { margin:0; border:0; border-top:1px solid #29384f; border-radius:0 0 11px 11px; box-shadow:none; }
+    .battle-support-disclosure[open] { background:rgba(18,29,47,.94); }
+    .battle-status .vitals { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:7px; }
+    .battle-status .vital { min-width:0; padding:7px; }
+    .battle-status .enemy-vital { order:initial; }
+    .battle-status .enemy-image { width:44px; height:48px; }
+    .battle-status .vital-head { font-size:.7rem; }
+    .battle-status .hp-text { font-size:.7rem; }
+    .battle-status .bar { height:7px; }
+    .battle-status .message { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+    .battle-status #dungeonProgress { font-size:.65rem; }
+    .battle-status #playerProgression { font-size:.64rem; white-space:nowrap; }
+    .battle-status #elementalEnergyStatus { font-size:.65rem; font-weight:850; color:#a5d8ff; }
+    .battle-status .enemy-attack-timer { margin-top:3px; font-size:.66rem; }
+    .battle-status .enemy-attack-meter { margin-top:3px; }
+    .battle-status .enemy-details summary { min-height:24px; font-size:.6rem; }
+    .game-column > .question-panel { padding:7px 9px; }
+    .game-column > .question-panel .question { padding:0 0 3px; }
+    .game-column > .question-panel .japanese { margin:2px 0 4px; }
+    .game-column > .arena-wrap { padding:8px; }
+    .game-column > .arena-wrap .arena { height:clamp(145px,24svh,205px); min-height:135px; }
+    .game-column > .arena-wrap .typing-panel { margin-top:6px; }
+    .game-column > .arena-wrap .typing-help { margin:2px 0 0; }
+    .skill-panel { padding:8px; }
+    .skill-panel .panel-title { margin-bottom:4px; }
+    .skill-panel .learning-mode-note { margin:4px 0; }
+    .skill-panel .skill-options { gap:5px; }
+    @media (min-width:720px) {
+      body { min-height:100svh; padding:6px 12px 12px; }
+      main { width:min(100%,1320px); }
+      h1 { margin:2px 0; font-size:1.4rem; }
+      .subtitle { margin:0 0 5px; font-size:.72rem; }
+      .battle-layout { gap:10px; }
+      .game-column > .panel { margin-bottom:7px; }
+      .info-column > .panel,.info-column > details { margin-bottom:7px; }
+      .battle-status { padding:9px; }
+      .battle-status .vitals { display:grid; grid-template-columns:1fr 1fr; }
+      .battle-status .enemy-vital { order:initial; }
+      .battle-status .vital { padding:7px; }
+      .battle-status .enemy-image { width:40px; height:44px; }
+      .game-column > .arena-wrap .arena { height:clamp(170px,26svh,235px); min-height:155px; }
+    }
+    @media (max-width:719px) {
+      body { min-height:100svh; padding:3px 6px 6px; }
+      main { width:100%; }
+      h1 { margin:0; font-size:1.08rem; line-height:1.2; }
+      .subtitle { display:none; }
+      .topline { min-height:25px; margin-bottom:1px; }
+      .battle-nav-links { gap:7px; }
+      .battle-layout { gap:0; }
+      .battle-status { padding:5px 7px; margin:3px 0 4px; }
+      .battle-status > .panel-title { margin-bottom:2px; }
+      .battle-status > .panel-title h2 { font-size:.7rem; }
+      .battle-status .phase { padding:2px 6px; font-size:.59rem; }
+      .battle-status .message { margin:2px 0; font-size:.64rem; line-height:1.25; }
+      .battle-status #dungeonProgress { margin:1px 0 3px; font-size:.6rem; }
+      .battle-status .vitals { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px; }
+      .battle-status .vital { padding:5px; border-radius:8px; }
+      .battle-status .enemy-vital { order:initial; }
+      .battle-status .enemy-vital-content { align-items:center; gap:4px; }
+      .battle-status .enemy-image { width:31px; height:34px; }
+      .battle-status .vital-head { margin-bottom:3px; font-size:.59rem; gap:3px; }
+      .battle-status .hp-text { font-size:.58rem; }
+      .battle-status .bar { height:6px; }
+      .battle-status .progression { margin:1px 0; }
+      .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.57rem; line-height:1.2; }
+      .battle-mini-details { margin-top:2px; font-size:.57rem; }
+      .battle-mini-details summary { min-height:22px; font-size:.56rem; }
+      .battle-status .enemy-attack-timer { margin-top:2px; font-size:.58rem; line-height:1.1; }
+      .battle-status .enemy-attack-meter { height:3px; margin-top:2px; }
+      .enemy-details { margin-top:1px; }
+      .battle-status .enemy-details summary { min-height:20px; font-size:.55rem; }
+      .game-column > .question-panel { margin:3px 0; padding:5px 7px; }
+      .game-column > .question-panel .question-label { font-size:.59rem; }
+      .game-column > .question-panel .japanese { font-size:1.12rem; margin:1px 0 2px; }
+      .game-column > .question-panel .spelling { gap:3px; margin:2px 0; }
+      .game-column > .question-panel .slot { width:23px; height:25px; font-size:.77rem; }
+      .game-column > .question-panel .stats { margin:2px 0 0; font-size:.58rem; }
+      .game-column > .skill-panel { margin:3px 0; padding:6px; }
+      .game-column > .skill-panel .panel-title h2 { font-size:.72rem; }
+      .game-column > .skill-panel .phase { font-size:.56rem; }
+      .game-column > .skill-panel .learning-mode-button { min-height:42px; padding:3px; }
+      .game-column > .skill-panel .learning-mode-button strong { font-size:.6rem; }
+      .game-column > .skill-panel .learning-mode-button span { font-size:.52rem; }
+      .game-column > .skill-panel .learning-mode-note { font-size:.56rem; line-height:1.2; }
+      .game-column > .skill-panel .skill-button { min-height:54px; padding:4px 3px; }
+      .game-column > .skill-panel .skill-button strong { font-size:.62rem; }
+      .game-column > .skill-panel .skill-button span,.game-column > .skill-panel .skill-button .skill-preview { font-size:.52rem; }
+      .game-column > .arena-wrap { margin:3px 0; padding:5px; }
+      .game-column > .arena-wrap .arena { height:clamp(128px,21svh,174px); min-height:118px; }
+      .game-column > .arena-wrap .typing-panel { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 6px; margin-top:4px; }
+      .game-column > .arena-wrap .typing-label { font-size:.59rem; }
+      .game-column > .arena-wrap .typing-input { grid-column:1; min-height:35px; padding:4px 8px; font-size:.9rem; }
+      .game-column > .arena-wrap .word-submit { grid-column:2; grid-row:2; min-height:35px; padding:4px 8px; }
+      .game-column > .arena-wrap .typing-help { display:none; }
+      .game-column > .arena-wrap .action-row { margin-top:4px; gap:4px; }
+      .game-column > .arena-wrap .action-row button { min-height:34px; padding:5px 7px; font-size:.68rem; }
+      .battle-support-disclosure { margin:3px 0; }
+      .battle-support-disclosure > summary { min-height:30px; padding:4px 8px; font-size:.62rem; }
+      .battle-support-disclosure > section.panel { padding:7px; }
+      .reward-summary { padding:7px; margin:3px 0; }
+      .reward-summary .panel-title h2 { font-size:.72rem; }
+      .reward-summary-metric { padding:5px; }
+      .reward-summary-metric strong { font-size:.75rem; }
+      .reward-summary-groups { gap:3px; margin-top:4px; }
+      .reward-summary-help { margin-top:4px; }
+      .battle-log-list { max-height:120px; }
+    }
+    @media (max-width:719px) and (max-height:620px) {
+      .battle-status .message { -webkit-line-clamp:1; }
+      .game-column > .arena-wrap .arena { height:116px; min-height:108px; }
+      .battle-status .enemy-image { width:26px; height:28px; }
+      .game-column > .question-panel .japanese { font-size:1rem; }
+    }
+
 </style>
 </head>
 <body>
@@ -812,9 +951,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
           <div class="bar overhp-bar" id="playerOverHpBar" role="progressbar" aria-label="再生騎士のオーバーHP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar-fill overhp" id="playerOverHpFill"></div></div>
           <div class="progression regen-overhp-label" id="playerOverHpLabel" hidden>オーバーHP 0 / 100</div>
           <div class="progression" id="playerProgression">LV.1 · EXP 0 / 100</div>
-          <div class="progression shadow-status" id="shadowStatus" hidden>会心率 5% · 連続正解 0問</div>
-          <div class="progression" id="elementalEnergyStatus" hidden>元素エネルギー 0 / 100</div>
-          <div class="bar" id="elementalEnergyBar" hidden role="progressbar" aria-label="元素エネルギー" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill" id="elementalEnergyFill"></div></div>
+          <div class="progression" id="elementalEnergyStatus" hidden>元素エネルギー 10 / 100</div>
+          <div class="bar" id="elementalEnergyBar" hidden role="progressbar" aria-label="元素エネルギー" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><div class="bar-fill" id="elementalEnergyFill"></div></div>
+          <details class="battle-mini-details">
+            <summary>能力・戦闘効果の詳細</summary>
+            <div class="progression" id="playerDetailStatus">MAG 20 · DEF 0</div>
+            <div class="progression shadow-status" id="shadowStatus" hidden>会心率 5% · 連続正解 0問</div>
+            <div class="progression" id="elementalEffectsStatus" hidden></div>
+          </details>
         </div>
         <div class="vital enemy-vital" id="enemyVital">
           <div class="enemy-vital-content">
@@ -822,7 +966,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
             <div class="enemy-info">
               <div class="vital-head"><span id="enemyName">敵</span><span class="hp-text" id="enemyHp">HP 3 / 3</span></div>
               <div class="bar" id="enemyHpBar" role="progressbar" aria-label="敵HP" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"><div class="bar-fill enemy" id="enemyHpFill"></div></div>
-              <div class="enemy-traits" id="enemyTraits" aria-live="polite"></div>
+              <details class="enemy-details">
+                <summary>敵の能力・属性の詳細</summary>
+                <div class="enemy-traits" id="enemyTraits" aria-live="polite"></div>
+              </details>
               <div class="enemy-attack-timer" id="enemyAttackTimer">技を選んで戦闘開始</div>
               <div class="enemy-attack-meter" id="enemyAttackMeter" aria-hidden="true"><div class="enemy-attack-meter-fill" id="enemyAttackMeterFill"></div></div>
             </div>
@@ -842,30 +989,36 @@ html.wfq-booting::before,html.wfq-navigating::before {
       <div class="reward-summary-groups" id="rewardSummaryGroups"></div>
       <p class="reward-summary-help" id="rewardSummaryHelp"></p>
     </section>
-    <section class="panel" aria-label="装備・ステータスと回復アイテム">
-      <div class="panel-title">
-        <h2>装備・ステータス</h2>
-        <strong class="inventory-value" id="equipmentSummary">ATK 20 · DEF 0</strong>
-      </div>
-      <div class="inventory-section-label"><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム</div>
-      <div class="inventory-items" id="inventoryItems"></div>
-    </section>
-    <section class="panel" aria-label="バトルログ">
-      <div class="panel-title">
-        <h2><span data-game-icon="log" aria-hidden="true"></span> バトルログ</h2>
-        <span class="phase">最新8件</span>
-      </div>
-      <div class="battle-log-list" id="battleLogList" aria-live="polite" aria-relevant="additions text">
-        <div class="battle-log-empty">冒険を始めると、ここに行動が記録されるよ。</div>
-      </div>
-      <div class="weak-word-debug" aria-label="苦手単語の記録ログ">
-        <div class="weak-word-debug-title">苦手単語の記録 <span>直近6件</span></div>
-        <p class="weak-word-debug-help">間違えた単語を記録して復習できるよ。</p>
-        <div class="weak-word-debug-list" id="weakWordDebugLog" role="log" aria-live="polite">
-          <div class="battle-log-empty">まだ記録はないよ。</div>
+    <details class="battle-support-disclosure">
+      <summary><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム・装備情報</summary>
+      <section class="panel" aria-label="装備・ステータスと回復アイテム">
+        <div class="panel-title">
+          <h2>装備・ステータス</h2>
+          <strong class="inventory-value" id="equipmentSummary">ATK 20 · DEF 0</strong>
         </div>
-      </div>
-    </section>
+        <div class="inventory-section-label"><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム</div>
+        <div class="inventory-items" id="inventoryItems"></div>
+      </section>
+    </details>
+    <details class="battle-support-disclosure">
+      <summary><span data-game-icon="log" aria-hidden="true"></span> バトルログ・苦手単語の記録</summary>
+      <section class="panel" aria-label="バトルログ">
+        <div class="panel-title">
+          <h2><span data-game-icon="log" aria-hidden="true"></span> バトルログ</h2>
+          <span class="phase">最新8件</span>
+        </div>
+        <div class="battle-log-list" id="battleLogList" aria-live="polite" aria-relevant="additions text">
+          <div class="battle-log-empty">冒険を始めると、ここに行動が記録されるよ。</div>
+        </div>
+        <div class="weak-word-debug" aria-label="苦手単語の記録ログ">
+          <div class="weak-word-debug-title">苦手単語の記録 <span>直近6件</span></div>
+          <p class="weak-word-debug-help">間違えた単語を記録して復習できるよ。</p>
+          <div class="weak-word-debug-list" id="weakWordDebugLog" role="log" aria-live="polite">
+            <div class="battle-log-empty">まだ記録はないよ。</div>
+          </div>
+        </div>
+      </section>
+    </details>
       </aside>
     </div>
 
