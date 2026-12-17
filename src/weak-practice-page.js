@@ -89,9 +89,11 @@ function updatePracticeHistory() {
     return;
   }
   const stats = session.getWeakPracticeStats(entry.wordCode, mode);
+  const mastery = session.getWeakWordMasteryProgress(entry.wordCode);
   $("practiceHistory").textContent =
     "このモード 正解 " + stats.correct + " / ミス " + stats.incorrect +
-    " · 連続 " + stats.streak;
+    " · 連続 " + stats.streak + " · 全モード " +
+    mastery.streak + " / " + mastery.required;
 }
 
 function makeLetterButton(letter) {
@@ -219,12 +221,20 @@ function completeCurrentWord() {
   answered = true;
   const entry = currentEntry();
   let rewardMessage = "";
+  let masteryMessage = "";
   if (entry) {
     const practiceResult = session.recordWeakPracticeResult(entry.wordCode, mode, true);
     if (!practiceResult.recorded) {
       console.warn("[WQI][WEAK_PRACTICE] 正解の成績記録を保留しました", practiceResult.reason);
     }
     practiceCorrectCount += 1;
+    const mastery = practiceResult.masteryProgress ??
+      session.getWeakWordMasteryProgress(entry.wordCode);
+    if (mastery.ready) {
+      masteryMessage = mastery.rewardClaimed
+        ? " 3回連続正解！この単語は前に克服済みだよ。"
+        : " 3回連続正解！克服達成。苦手単語帳でボーナスEXPを受け取ろう！";
+    }
     const rewardAmount = Math.max(1, Math.ceil((challenge.difficulty ?? 1) / 2));
     const reward = session.awardWeakPracticeExperience(entry.wordCode, rewardAmount);
     if (reward.awarded > 0) {
@@ -251,7 +261,7 @@ function completeCurrentWord() {
   $("practiceTranslation").textContent = challenge.sentenceTranslation ?? "";
   const successMessage =
     "正解！ " + challenge.word + " を覚えられたね。" + rewardMessage +
-    " 単語帳からはまだ消えていないよ。";
+    masteryMessage + " 単語帳からはまだ消えていないよ。";
   renderQuestion();
   updateCharacterProgress();
   updatePracticeHistory();
@@ -291,7 +301,8 @@ function finishPractice() {
   $("practiceCount").textContent = "全 " + queue.length + "語 完了";
   $("practiceResultMessage").textContent =
     "今回の復習：正解 " + practiceCorrectCount + "回・ミス " + practiceWrongCount +
-    "回。キャラクターにEXP +" + earnedExperience + "。正解した単語も苦手単語帳には残してあるので、覚えた単語は単語帳で「覚えた！」を押してね。";
+    "回。キャラクターにEXP +" + earnedExperience +
+    "。単語ごとに3回連続正解すると克服達成。苦手単語帳で「克服報酬を受け取る」を押すと、一度だけボーナスEXPを受け取って卒業できるよ。";
   updateCharacterProgress();
 }
 
