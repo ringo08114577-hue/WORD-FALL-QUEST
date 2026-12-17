@@ -1,4 +1,7 @@
-import { createAppSession } from "./app-session.js";
+import {
+  createAppSession,
+  getWeakWordMasteryExperienceReward,
+} from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
 import {
   resolveWeakWordAccountId,
@@ -137,6 +140,14 @@ function render() {
         "復習 正解 " + practiceTotals.correct + " / ミス " + practiceTotals.incorrect,
       ));
     }
+    const mastery = session.getWeakWordMasteryProgress(entry.wordCode);
+    meta.append(makeElement(
+      "span",
+      "weak-tag",
+      mastery.ready
+        ? (mastery.rewardClaimed ? "再克服達成" : "克服達成 · 報酬待ち")
+        : "連続正解 " + mastery.streak + " / " + mastery.required,
+    ));
     const japanese = makeElement("strong", "weak-japanese", challenge.japanese);
     japanese.lang = "ja";
     const answer = makeElement("div", "weak-answer");
@@ -168,10 +179,18 @@ function render() {
     const revealButton = makeElement("button", "primary", "答えを見る");
     revealButton.type = "button";
     revealButton.dataset.action = "reveal";
-    const masteredButton = makeElement("button", "mastered", "覚えた！");
+    const masteredButton = makeElement(
+      "button",
+      "mastered",
+      mastery.rewardClaimed ? "克服して卒業" : "克服報酬を受け取る",
+    );
     masteredButton.type = "button";
     masteredButton.dataset.action = "mastered";
     masteredButton.hidden = true;
+    masteredButton.disabled = !mastery.ready;
+    masteredButton.title = mastery.ready
+      ? (mastery.rewardClaimed ? "3回連続正解したよ。単語帳から卒業させよう。" : "克服ボーナスEXPを受け取って単語帳から卒業しよう。")
+      : "3つの復習モードを通して、同じ単語を3回連続で正解すると受け取れるよ。";
     actions.append(revealButton, masteredButton);
     actionStack.append(practiceActions, actions);
     card.append(main, actionStack);
@@ -195,19 +214,76 @@ list.addEventListener("click", (event) => {
     const answer = card.querySelector(".weak-answer");
     answer.hidden = false;
     button.hidden = true;
-    card.querySelector('button[data-action="mastered"]').hidden = false;
-    feedback.textContent = "答えを確認して、覚えたら「覚えた！」を押そう。";
+    const masteredButton = card.querySelector('button[data-action="mastered"]');
+    const mastery = session.getWeakWordMasteryProgress(wordCode);
+    masteredButton.hidden = false;
+    masteredButton.disabled = !mastery.ready;
+    masteredButton.textContent = mastery.rewardClaimed
+      ? "克服して卒業"
+      : "克服報酬を受け取る";
+    masteredButton.title = mastery.ready
+      ? (mastery.rewardClaimed
+          ? "3回連続正解したよ。単語帳から卒業させよう。"
+          : "克服ボーナスEXPを受け取って単語帳から卒業しよう。")
+      : "連続正解 " + mastery.streak + " / " + mastery.required + "。3回連続正解を目指そう。";
+    feedback.textContent = mastery.ready
+      ? (mastery.rewardClaimed
+          ? "再び3回連続正解！この単語は前に克服済みなので、ボーナスEXPなしで卒業できるよ。"
+          : "克服達成！ボーナスEXPを受け取れるよ。")
+      : "連続正解 " + mastery.streak + " / " + mastery.required +
+        "。3つの復習モードを使って、同じ単語を3回連続で正解しよう。";
     return;
   }
 
   if (button.dataset.action === "mastered") {
+    const challenge = definitions.get(wordCode);
+    if (!challenge) return;
+    const mastery = session.getWeakWordMasteryProgress(wordCode);
+    if (!mastery.ready) {
+      feedback.textContent = "まだ克服条件に届いていないよ。連続正解 " +
+        mastery.streak + " / " + mastery.required + "。";
+      button.disabled = true;
+      return;
+    }
+
+    const claim = session.claimWeakWordMasteryExperience(
+      wordCode,
+      getWeakWordMasteryExperienceReward(challenge.difficulty),
+    );
+    if (!claim.claimed) {
+      feedback.textContent = claim.reason === "mastery-not-ready"
+        ? "3回連続正解すると克服報酬を受け取れるよ。"
+        : "克服報酬を保存できなかったよ。通信状態を確認してね。";
+      return;
+    }
+    if (!claim.saved) {
+      feedback.textContent = "克服報酬の保存に失敗したため、単語帳からはまだ削除していないよ。再読み込み後にもう一度確認してね。";
+      return;
+    }
+
     const result = repository?.markMastered(wordCode);
-    if (!result?.removed) return;
+    if (!result?.removed) {
+      feedback.textContent = "克服報酬は記録したけれど、単語帳の更新ができなかったよ。保存状態を確認してね。";
+      return;
+    }
+    if (!result.saved) {
+      feedback.textContent = "単語帳の削除を端末に保存できなかったよ。通信状態を確認してね。";
+      return;
+    }
+
     // Keep the old game snapshot in step during the one-time migration period.
-    session.markWeakWordMastered(wordCode);
-    feedback.textContent = result.saved
-      ? "単語を苦手単語帳から卒業させたよ！"
-      : "端末に保存できなかったため、もう一度試してね。";
+    const mirror = session.markWeakWordMastered(wordCode);
+    void repository.sync().catch((error) => {
+      console.warn("[WQI][WEAK_WORDS] 克服した単語の同期を保留しました", error);
+    });
+
+    feedback.textContent = claim.awarded > 0
+      ? "克服達成！ ボーナスEXP +" + claim.awarded +
+        "。冒険者のレベルアップに役立つよ。単語も苦手単語帳から卒業したよ！"
+      : "再克服達成！この単語のボーナスEXPは前に受取済みだよ。単語帳から卒業したよ！";
+    if (!mirror.saved) {
+      feedback.textContent += "（ゲームセーブは保存待ち）";
+    }
     render();
   }
 });
