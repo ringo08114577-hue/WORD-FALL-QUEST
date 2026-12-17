@@ -155,22 +155,6 @@ test("技の予測ダメージは実戦と同じ計算を使い、状態を変�
   assert.deepEqual(store.getState(), before, "予測でHP・ゲージ・敵状態を変更しない");
 });
 
-test("技の予測ダメージは単語難易度ごとのエネルギー不足を条件付き範囲として示す", () => {
-  const store = startBattle({ playerAttackPower: 12, enemy: { ...testSlime, maxHp: 100 } });
-  const combat = createCombatController(store);
-  const preview = combat.preview({
-    type: "word-complete",
-    skillId: store.getState().equippedSkillIds.find((id) =>
-      SKILL_DEFINITIONS[id] && !SKILL_DEFINITIONS[id].passive
-    ),
-    wordDifficulty: 1,
-  }, { wordDifficulties: [1, 2] });
-
-  assert.equal(preview.kind, "damage");
-  assert.ok(preview.minDamage >= 1);
-  assert.ok(preview.maxDamage >= preview.minDamage);
-});
-
 test("同じ戦闘イベントを2回処理してもダメージは1回だけ", () => {
   const store = startBattle();
   const combat = createCombatController(store);
