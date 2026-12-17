@@ -18,6 +18,12 @@ const status = document.getElementById("jobStatus");
 if (session.getSelectedJobId()) {
   window.location.replace("./index.html");
 } else {
+  // A legacy save can reach this page while a battle/victory state is still
+  // active. Job selection only works in town, so safely end that stale run
+  // before enabling the profession buttons.
+  if (session.store.getState().phase !== "title") {
+    session.returnToTown();
+  }
   let selectedJobId = null;
 
   for (const job of JOBS) {
