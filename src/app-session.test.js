@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createAppSession } from "./app-session.js";
+import {
+  createAppSession,
+  getWeakWordMasteryExperienceReward,
+} from "./app-session.js";
 import { WORD_CHALLENGES } from "./data/words.js";
 import { getDailyMoneyQuestDefinitions } from "./money-quests.js";
 import { ITEM_DEFINITIONS } from "./items.js";
@@ -210,20 +213,25 @@ test("ホームへ戻ると轟気と次回獲得倍率が0・初期値に戻っ�
 
 test("苦手単語帳はバトルの記録を施設ページ間で保存し、覚えた単語を削除できる", () => {
   const storage = memoryStorage();
-  const first = createAppSession({ storage });
+  const first = createAppSession({ storage, weakWordAccountId: "account-a" });
   first.receiveWeakWordCode(APPLE_CODE, 100);
   first.receiveWeakWordCode(APPLE_CODE, 200);
   assert.equal(first.getWeakWords()[0].mistakes, 2);
 
-  const second = createAppSession({ storage });
+  const second = createAppSession({ storage, weakWordAccountId: "account-a" });
   assert.equal(second.initialLoad.loaded, true);
   assert.equal(second.getWeakWords()[0].wordCode, APPLE_CODE);
   assert.equal(second.getWeakWords()[0].mistakes, 2);
+  for (const [index, mode] of ["choice", "spelling", "context"].entries()) {
+    second.recordWeakPracticeResult(APPLE_CODE, mode, true, 300 + index);
+  }
+  const masteryReward = second.claimWeakWordMasteryExperience(APPLE_CODE, 12);
+  assert.equal(masteryReward.awarded, 12);
 
   const removed = second.markWeakWordMastered(APPLE_CODE);
   assert.equal(removed.removed, true);
   assert.equal(removed.saved, true);
-  const third = createAppSession({ storage });
+  const third = createAppSession({ storage, weakWordAccountId: "account-a" });
   assert.deepEqual(third.getWeakWords(), []);
 });
 
@@ -243,13 +251,13 @@ test("苦手単語帳は古いセーブデータに苦手単語の項目がな�
 
 test("アカウント別セーブの苦手単語は古い共有ブラウザーキャッシュより優先する", () => {
   const storage = memoryStorage();
-  const first = createAppSession({ storage });
+  const first = createAppSession({ storage, weakWordAccountId: "account-a" });
   first.receiveWeakWordCode(APPLE_CODE, 1234);
 
   // Simulate another account's stale, empty dedicated cache on the same device.
   storage.setItem("word-quest-infinity.weak-words.v1", "[]");
 
-  const restored = createAppSession({ storage });
+  const restored = createAppSession({ storage, weakWordAccountId: "account-a" });
   assert.equal(restored.initialLoad.loaded, true);
   assert.deepEqual(restored.getWeakWords(), [{
     wordCode: APPLE_CODE,
@@ -257,9 +265,12 @@ test("アカウント別セーブの苦手単語は古い共有ブラウザー�
     firstMissedAt: 1234,
     lastMissedAt: 1234,
   }]);
-
-  restored.markWeakWordMastered(APPLE_CODE);
-  const reopened = createAppSession({ storage });
+  for (const [index, mode] of ["choice", "spelling", "context"].entries()) {
+    restored.recordWeakPracticeResult(APPLE_CODE, mode, true, 1400 + index);
+  }
+  assert.equal(restored.claimWeakWordMasteryExperience(APPLE_CODE, 12).awarded, 12);
+  assert.equal(restored.markWeakWordMastered(APPLE_CODE).removed, true);
+  const reopened = createAppSession({ storage, weakWordAccountId: "account-a" });
   assert.deepEqual(reopened.getWeakWords(), []);
 });
 
@@ -501,6 +512,12 @@ test("苦手単語の復習成績と日次EXP報酬はアカウント別セー�
   const right = session.recordWeakPracticeResult(APPLE_CODE, "choice", true, 200);
   assert.equal(wrong.recorded, true);
   assert.equal(right.recorded, true);
+  assert.deepEqual(session.getWeakWordMasteryProgress(APPLE_CODE), {
+    streak: 1,
+    required: 3,
+    ready: false,
+    rewardClaimed: false,
+  });
   assert.deepEqual(session.getWeakPracticeStats(APPLE_CODE, "choice"), {
     attempts: 2,
     correct: 1,
@@ -548,6 +565,104 @@ test("苦手単語の復習成績と日次EXP報酬はアカウント別セー�
     bestStreak: 0,
   });
   assert.equal(otherAccount.awardWeakPracticeExperience(APPLE_CODE, 3, "2026-12-15").awarded, 3);
+});
+
+test("苦手単語の克服条件は3モード共通の連続正解で進み、誤答でリセットされる", () => {
+  const storage = memoryStorage();
+  const session = createAppSession({
+    storage,
+    weakWordAccountId: "account-mastery",
+    autoCloudSync: false,
+  });
+
+  const first = session.recordWeakPracticeResult(APPLE_CODE, "choice", true, 100);
+  assert.equal(first.masteryProgress.streak, 1);
+  const second = session.recordWeakPracticeResult(APPLE_CODE, "spelling", true, 200);
+  assert.equal(second.masteryProgress.streak, 2);
+  const third = session.recordWeakPracticeResult(APPLE_CODE, "context", true, 300);
+  assert.deepEqual(third.masteryProgress, {
+    streak: 3,
+    required: 3,
+    ready: true,
+    rewardClaimed: false,
+  });
+
+  const restored = createAppSession({
+    storage,
+    weakWordAccountId: "account-mastery",
+    autoCloudSync: false,
+  });
+  assert.equal(restored.getWeakWordMasteryProgress(APPLE_CODE).ready, true);
+  const wrong = restored.recordWeakPracticeResult(APPLE_CODE, "choice", false, 400);
+  assert.equal(wrong.masteryProgress.streak, 0);
+  assert.equal(wrong.masteryProgress.ready, false);
+});
+
+test("克服報酬は3連続正解後に一度だけ付与され、アカウントごとに独立する", () => {
+  const storage = memoryStorage();
+  const accountA = createAppSession({
+    storage,
+    weakWordAccountId: "account-a",
+    autoCloudSync: false,
+  });
+  accountA.receiveWeakWordCode(APPLE_CODE, 100);
+  for (const [index, mode] of ["choice", "spelling", "context"].entries()) {
+    accountA.recordWeakPracticeResult(APPLE_CODE, mode, true, 200 + index);
+  }
+
+  const amount = getWeakWordMasteryExperienceReward(5);
+  assert.equal(amount, 20);
+  assert.equal(getWeakWordMasteryExperienceReward(1), 12);
+  assert.equal(getWeakWordMasteryExperienceReward(10), 30);
+  assert.equal(getWeakWordMasteryExperienceReward(0), 0);
+  const claim = accountA.claimWeakWordMasteryExperience(APPLE_CODE, amount);
+  assert.equal(claim.claimed, true);
+  assert.equal(claim.awarded, 20);
+  assert.equal(accountA.store.getState().player.experience, 20);
+  assert.equal(accountA.getWeakWordMasteryProgress(APPLE_CODE).rewardClaimed, true);
+  assert.equal(
+    accountA.claimWeakWordMasteryExperience(APPLE_CODE, amount).reason,
+    "mastery-not-ready",
+  );
+  assert.equal(accountA.markWeakWordMastered(APPLE_CODE).removed, true);
+
+  // Re-learning a word that was already mastered can remove it again, but
+  // cannot grant a second permanent mastery bonus.
+  accountA.receiveWeakWordCode(APPLE_CODE, 500);
+  for (const [index, mode] of ["choice", "spelling", "context"].entries()) {
+    accountA.recordWeakPracticeResult(APPLE_CODE, mode, true, 600 + index);
+  }
+  const repeatClaim = accountA.claimWeakWordMasteryExperience(APPLE_CODE, amount);
+  assert.equal(repeatClaim.claimed, true);
+  assert.equal(repeatClaim.awarded, 0);
+  assert.equal(repeatClaim.reason, "already-claimed");
+  assert.equal(accountA.store.getState().player.experience, 20);
+  assert.equal(accountA.markWeakWordMastered(APPLE_CODE).removed, true);
+
+  const restored = createAppSession({
+    storage,
+    weakWordAccountId: "account-a",
+    autoCloudSync: false,
+  });
+  assert.equal(restored.getWeakWordMasteryProgress(APPLE_CODE).rewardClaimed, true);
+  assert.equal(restored.store.getState().player.experience, 20);
+
+  const accountB = createAppSession({
+    storage,
+    weakWordAccountId: "account-b",
+    autoCloudSync: false,
+  });
+  assert.deepEqual(accountB.getWeakWordMasteryProgress(APPLE_CODE), {
+    streak: 0,
+    required: 3,
+    ready: false,
+    rewardClaimed: false,
+  });
+  assert.equal(
+    accountB.claimWeakWordMasteryExperience(APPLE_CODE, amount).reason,
+    "mastery-not-ready",
+  );
+  assert.equal(accountB.store.getState().player.experience, 0);
 });
 
 test("復習EXPは1日20単語までで、日付が変わると再び受け取れる", () => {
