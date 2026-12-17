@@ -21,9 +21,9 @@ export const CHARACTERS = Object.freeze([
       description:"会心・会心の重撃で与えたダメージの5%をHPとして吸収する。常時発動。",
     }) }),
   Object.freeze({ id:"elemental-mage", name:"元素術師", title:"属性・魔法連鎖", icon:"elemental-mage", accent:"#75a9dc",
-    description:"炎・雷・水・風・土の魔法を組み合わせ、属性の連鎖で攻める。",
-    strength:"敵の属性に合わせて戦い方を変えられ、魔法の組み合わせが強力。",
-    challenge:"魔力や属性の相性を考えてスキルを選ぶ必要がある。" }),
+    description:"最大100の共通元素エネルギーを正解で蓄え、炎・雷・水・風・土の魔法を使い分ける。",
+    strength:"難易度Lv.1〜5で5・8・12・16・20を獲得。敵の弱点属性を突くとさらに+5。",
+    challenge:"魔法は元素エネルギーを消費するため、蓄積・属性相性・技のコスト管理が重要。" }),
 ]);
 const CHARACTER_BY_ID=Object.freeze(Object.fromEntries(CHARACTERS.map((entry)=>[entry.id,entry])));
 export function isValidCharacterId(value){return typeof value==="string"&&Object.hasOwn(CHARACTER_BY_ID,value);}
