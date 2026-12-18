@@ -919,13 +919,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
       </div>
     </div>
     <h1>英単語バトル</h1>
-    <p class="subtitle">PC・タブレットでは英単語ゲームを広く表示。スマホでは縦並びで操作しやすく表示。</p>
 
     <div class="battle-layout">
       <div class="game-column">
     <section class="panel question-panel">
       <div class="question">
-        <div class="question-label" id="questionLabel">この日本語の英単語を完成させよう</div>
+        <div class="question-label" id="questionLabel" hidden></div>
         <div class="japanese" id="japanesePrompt">りんご</div>
         <div class="spelling" id="spellingProgress" aria-label="スペルの進み具合"></div>
         <div class="word-learning-context" id="wordLearningContext" hidden>
@@ -948,22 +947,22 @@ html.wfq-booting::before,html.wfq-navigating::before {
       </div>
       <div class="learning-mode-options" id="learningModeOptions" role="group" aria-label="英語の出題方式">
         <button class="learning-mode-button" type="button" data-learning-mode="choice" aria-pressed="true">
-          <strong>選択モード</strong><span>表示された英字から選ぶ</span>
+          <strong>選択モード</strong>
         </button>
         <button class="learning-mode-button" type="button" data-learning-mode="spelling" aria-pressed="false">
-          <strong>スペル入力</strong><span>単語を全部入力する</span>
+          <strong>スペル入力</strong>
         </button>
         <button class="learning-mode-button" type="button" data-learning-mode="context" aria-pressed="false">
-          <strong>文脈モード</strong><span>英文の空欄を埋める</span>
+          <strong>文脈モード</strong>
         </button>
       </div>
-      <p class="learning-mode-note" id="learningModeNote">出題方式を選んでから技を選ぼう。技を選ぶ間は敵の時間が止まるよ。</p>
+      <p class="learning-mode-note" id="learningModeNote" hidden></p>
       <label class="choice-advanced-toggle" id="choiceAdvancedSetting" hidden>
         <input type="checkbox" id="choiceAdvancedToggle">
-        <span><strong>上級設定：</strong>間違えても選択肢を減らさない</span>
+        <span>選択肢を減らさない</span>
       </label>
       <div class="skill-options" id="skillOptions"></div>
-      <p class="shop-note" style="grid-column:1 / -1">技ごとの難易度は維持されるよ。長い単語ほど完成までに時間がかかるので注意！</p>
+      <p class="shop-note" hidden></p>
     </section>
 
     <section class="panel arena-wrap">
@@ -975,7 +974,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <img class="player" id="playerSprite" alt="主人公" hidden>
         <div class="arena-cover" id="arenaCover">
           <div class="cover-title" id="coverTitle">冒険の準備はできた？</div>
-          <div class="cover-note" id="coverNote">表示された英字を順番に入力しよう。</div>
+          <div class="cover-note" id="coverNote" hidden aria-hidden="true"></div>
           <section class="defeat-answer" id="defeatAnswer" hidden aria-live="polite" aria-label="最後に挑戦した単語の答え">
             <div class="defeat-answer-label">最後に挑戦した単語</div>
             <div class="defeat-answer-japanese" id="defeatAnswerJapanese"></div>
@@ -1000,11 +999,10 @@ html.wfq-booting::before,html.wfq-navigating::before {
           maxlength="1"
           placeholder="A〜Z"
           aria-label="選択肢の英字を入力"
-          aria-describedby="typingHelp"
           disabled
         >
         <button class="primary word-submit" id="submitWordButton" type="button" hidden>答え合わせ</button>
-        <p class="typing-help" id="typingHelp">画面に並んだ英字をタップするか、PCは英字キーで選べるよ。</p>
+        <p class="typing-help" id="typingHelp" hidden></p>
       </div>
       <div class="action-row">
         <button class="primary start-button" id="startButton">冒険を始める</button>
@@ -1064,7 +1062,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <div class="reward-summary-metric"><span>GOLD</span><strong id="rewardGold">なし</strong></div>
       </div>
       <div class="reward-summary-groups" id="rewardSummaryGroups"></div>
-      <p class="reward-summary-help" id="rewardSummaryHelp"></p>
+      <p class="reward-summary-help" id="rewardSummaryHelp" hidden></p>
     </section>
     <details class="battle-support-disclosure">
       <summary><span data-game-icon="recovery" aria-hidden="true"></span> 回復アイテム・装備情報</summary>
@@ -1089,8 +1087,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         </div>
         <div class="weak-word-debug" aria-label="苦手単語の記録ログ">
           <div class="weak-word-debug-title">苦手単語の記録 <span>直近6件</span></div>
-          <p class="weak-word-debug-help">間違えた単語を記録して復習できるよ。</p>
-          <div class="weak-word-debug-list" id="weakWordDebugLog" role="log" aria-live="polite">
+            <div class="weak-word-debug-list" id="weakWordDebugLog" role="log" aria-live="polite">
             <div class="battle-log-empty">まだ記録はないよ。</div>
           </div>
         </div>
@@ -1194,6 +1191,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const name = document.createElement("strong");
         name.textContent = skill.name;
         const detail = document.createElement("span");
+        detail.className = "skill-detail";
         const preview = document.createElement("span");
         preview.className = "skill-preview";
         button.append(name, detail, preview);
@@ -1974,7 +1972,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         button.querySelector("strong").textContent =
           getSkillDisplayName(skillId, evolved) +
           (hasQuestion && visibleSkillCount <= 4 ? " [" + visibleSkillCount + "]" : "");
-        button.querySelector("span:not(.skill-preview)").textContent = hasQuestion
+        button.querySelector(".skill-detail").textContent = hasQuestion
           ? "Lv." + level + " · 難易度 " + range.min + "〜" + range.max + " · " + effectLabel
           : "Lv." + level + " · この出題方式の候補がないよ";
         const previewNode = button.querySelector(".skill-preview");
