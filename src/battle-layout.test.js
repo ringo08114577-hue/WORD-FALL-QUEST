@@ -21,7 +21,7 @@ test("battle layout keeps gameplay, HP, and inventory while hiding manual save c
     "japanesePrompt", "spellingProgress", "arena", "lettersLayer", "typingInput",
     "startButton",
     "nextButton", "homeButton", "enemyImage", "enemyHp", "enemyHpFill", "playerHp", "playerHpFill",
-    "enemyAttackTimer", "inventoryItems", "townBackLink",
+    "enemyAttackTimer", "skipQuestionButton", "inventoryItems", "townBackLink",
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
@@ -565,4 +565,30 @@ test("文脈モードは発音を隠し、日本語訳の全文を解答前か�
   assert.match(renderer, /if \(challenge\.pronunciation && !isContextMode\)/);
   assert.match(renderer, /\$\("learningSentenceTranslation"\)\.hidden = !isContextMode \|\| !challenge\.sentenceTranslation/);
   assert.doesNotMatch(renderer, /learningSentenceTranslation"\)\.hidden = isContextMode && !revealContextSupport/);
+});
+
+
+test("分からない問題をスキップすると敵が1回攻撃し、生き残れば技選択へ戻る", () => {
+  assert.match(html, /id="skipQuestionButton"[^>]*hidden>スキップ（敵が攻撃）/);
+  assert.match(html, /\$\("skipQuestionButton"\)\.hidden = !canType/);
+  assert.match(html, /function performTimedEnemyAttack\(statusPrefix = ""\)/);
+  const attackStart = html.indexOf("function performTimedEnemyAttack(statusPrefix = \"\")");
+  const attackEnd = html.indexOf("function selectSkill(skillId)", attackStart);
+  const attackHelper = html.slice(attackStart, attackEnd);
+  assert.ok(attackStart >= 0 && attackEnd > attackStart);
+  assert.match(attackHelper, /type: "timed-attack"/);
+  assert.match(attackHelper, /enemyAttackCount \+= 1/);
+  assert.match(attackHelper, /attackElapsed = 0/);
+
+  const skipStart = html.indexOf('$("skipQuestionButton").addEventListener("click"');
+  const skipEnd = html.indexOf('$("nextButton").addEventListener("click"', skipStart);
+  const skipHandler = html.slice(skipStart, skipEnd);
+  assert.ok(skipStart >= 0 && skipEnd > skipStart);
+  assert.match(skipHandler, /awaitingSkill \|\| wordState\.phase !== "active"/);
+  assert.match(skipHandler, /performTimedEnemyAttack\(\)/);
+  assert.match(skipHandler, /if \(attack && !attack\.ignored && store\.getState\(\)\.phase === GAME_PHASE\.BATTLE\)/);
+  assert.match(skipHandler, /awaitingSkill = true/);
+  assert.match(skipHandler, /selectedSkillId = null/);
+  assert.match(skipHandler, /次の技を選ぼう/);
+  assert.match(html, /if \(attackElapsed >= attackInterval\) \{\s*const attack = performTimedEnemyAttack\(\)/);
 });
