@@ -1350,6 +1350,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
     const WAVE_RESPAWN_INTERVAL_MS = 250;
     const ENEMY_ATTACK_INTERVAL_MS = 9000;
     const BOSS_ATTACK_INTERVAL_MS = 7000;
+    const LEARNING_MODE_BALANCE = Object.freeze({
+      [WORD_LEARNING_MODE.CHOICE]: Object.freeze({ damageMultiplier: 1, enemyAttackIntervalMultiplier: 1 }),
+      [WORD_LEARNING_MODE.SPELLING]: Object.freeze({ damageMultiplier: 1.05, enemyAttackIntervalMultiplier: 1 }),
+      [WORD_LEARNING_MODE.CONTEXT]: Object.freeze({ damageMultiplier: 1.2, enemyAttackIntervalMultiplier: 1.2 }),
+    });
+    const getLearningModeBalance = (mode) =>
+      LEARNING_MODE_BALANCE[mode] ?? LEARNING_MODE_BALANCE[WORD_LEARNING_MODE.CHOICE];
 
     let wordState = createWordBattleState();
     let spawnElapsed = 0;
@@ -1418,7 +1425,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         (extra.attackElapsed === undefined ||
           (Number.isFinite(extra.attackElapsed) &&
             extra.attackElapsed >= 0 &&
-            extra.attackElapsed < ENEMY_ATTACK_INTERVAL_MS)) &&
+            extra.attackElapsed < ENEMY_ATTACK_INTERVAL_MS *
+              LEARNING_MODE_BALANCE[WORD_LEARNING_MODE.CONTEXT].enemyAttackIntervalMultiplier)) &&
         (extra.awaitingSkill === undefined || typeof extra.awaitingSkill === "boolean") &&
         (extra.selectedSkillId === undefined || extra.selectedSkillId === null || typeof extra.selectedSkillId === "string") &&
         (extra.weakWords === undefined ||
@@ -2118,7 +2126,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
         previewNode.textContent = "";
         if (hasQuestion && canAffordGouki && active && awaitingSkill) {
           const forecast = combat.preview(
-            { type: COMBAT_EVENT.WORD_COMPLETE, skillId },
+            {
+              type: COMBAT_EVENT.WORD_COMPLETE,
+              skillId,
+              learningModeDamageMultiplier: getLearningModeBalance(selectedLearningMode).damageMultiplier,
+            },
             { wordDifficulties: getSkillChallengeDifficulties(skillId, {
               floor,
               learningMode: selectedLearningMode,
@@ -2147,9 +2159,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       $("arenaCover").hidden =
         active && !awaitingSkill && wordState.phase === "active";
 
-      const attackInterval = state.enemy?.isBoss
-        ? BOSS_ATTACK_INTERVAL_MS
-        : ENEMY_ATTACK_INTERVAL_MS;
+      const attackInterval = getEnemyAttackInterval(state);
       const attackClock = getEnemyAttackWarningState(attackElapsed, attackInterval);
       const attackClockRunning = active && !awaitingSkill && wordState.phase === "active";
       $("enemyAttackMeterFill").style.width =
@@ -2467,7 +2477,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
     function getEnemyAttackInterval(state = store.getState()) {
       if (tutorialBattle) return 30000;
-      return state.enemy?.isBoss ? BOSS_ATTACK_INTERVAL_MS : ENEMY_ATTACK_INTERVAL_MS;
+      const baseInterval = state.enemy?.isBoss ? BOSS_ATTACK_INTERVAL_MS : ENEMY_ATTACK_INTERVAL_MS;
+      return baseInterval * getLearningModeBalance(wordState.learningMode).enemyAttackIntervalMultiplier;
     }
 
     function selectSkill(skillId) {
@@ -2967,7 +2978,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
           );
         }
         const previousState = store.getState();
-        const result = combat.handle(event);
+        const combatEvent = event.type === "word-complete"
+          ? {
+            ...event,
+            learningModeDamageMultiplier: getLearningModeBalance(wordState.learningMode).damageMultiplier,
+          }
+          : event;
+        const result = combat.handle(combatEvent);
         if (result.ignored) continue;
 
         // 轟気と影刃の会心回数は同じ階層の連戦中だけ保持し、階層クリア・敗北で0に戻す。
