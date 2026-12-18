@@ -534,7 +534,13 @@ test("文脈モードは単語の例文・日本語訳と空欄を表示する",
   assert.match(html, /getContextSentencePrompt\(challenge\)/);
   assert.match(html, /id="learningSentence"/);
   assert.match(html, /id="learningSentenceTranslation"/);
-  assert.match(html, /learningSentenceTranslation"\)\.hidden = isContextMode && !revealContextSupport/);
+  assert.match(html, /learningSentenceTranslation"\)\.hidden = !isContextMode \|\| !challenge\.sentenceTranslation/);
+  const rendererStart = html.indexOf("const revealContextSupport = !isContextMode");
+  const rendererEnd = html.indexOf('$("typingInputLabelText")', rendererStart);
+  const renderer = html.slice(rendererStart, rendererEnd);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  assert.match(renderer, /challenge\.pronunciation && !isContextMode/);
+  assert.match(renderer, /learningSentenceTranslation"\)\.hidden = !isContextMode \|\| !challenge\.sentenceTranslation/);
   assert.match(html, /英文の文脈から考えよう/);
   assert.match(html, /id="wordLearningDetail"/);
   assert.match(html, /id="wordLearningRelated"/);
@@ -548,4 +554,15 @@ test("文脈モードは敵の時間攻撃間隔と与ダメージを20%上げ�
   assert.match(html, /return baseInterval \* getLearningModeBalance\(wordState\.learningMode\)\.enemyAttackIntervalMultiplier/);
   assert.match(html, /learningModeDamageMultiplier: getLearningModeBalance\(wordState\.learningMode\)\.damageMultiplier/);
   assert.match(html, /learningModeDamageMultiplier: getLearningModeBalance\(selectedLearningMode\)\.damageMultiplier/);
+});
+
+
+test("文脈モードは発音を隠し、日本語訳の全文を解答前から表示する", () => {
+  const start = html.indexOf("const revealContextSupport = !isContextMode");
+  const end = html.indexOf('$("typingInputLabelText")', start);
+  const renderer = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(renderer, /if \(challenge\.pronunciation && !isContextMode\)/);
+  assert.match(renderer, /\$\("learningSentenceTranslation"\)\.hidden = !isContextMode \|\| !challenge\.sentenceTranslation/);
+  assert.doesNotMatch(renderer, /learningSentenceTranslation"\)\.hidden = isContextMode && !revealContextSupport/);
 });
