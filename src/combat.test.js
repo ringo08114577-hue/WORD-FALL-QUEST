@@ -1421,3 +1421,20 @@ test("敵を倒すと一度だけゴールドを獲得し、討伐結果に表�
   assert.equal(duplicate.ignored, true);
   assert.equal(store.getState().inventory.gold, 4);
 });
+
+
+test("スペル入力と文脈モードの与ダメージ倍率が実戦計算に反映される", () => {
+  const store = startBattle({ playerAttackPower: 20, enemy: { ...testSlime, maxHp: 100 } });
+  const baseEvent = { type: "word-complete", wordDifficulty: 1 };
+  const standard = resolveCombatEvent(store.getState(), baseEvent, { random: () => 0.999999 });
+  const spelling = resolveCombatEvent(store.getState(), {
+    ...baseEvent, learningModeDamageMultiplier: 1.05,
+  }, { random: () => 0.999999 });
+  const context = resolveCombatEvent(store.getState(), {
+    ...baseEvent, learningModeDamageMultiplier: 1.2,
+  }, { random: () => 0.999999 });
+
+  assert.equal(standard.damage, 20);
+  assert.equal(spelling.damage, 21);
+  assert.equal(context.damage, 24);
+});
