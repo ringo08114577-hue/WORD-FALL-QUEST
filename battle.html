@@ -906,6 +906,103 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .is-choosing-skill .game-column > .arena-wrap .typing-help { display:none; }
     }
 
+
+    /* Larger type and controls use the space freed by removing helper paragraphs. */
+    .question-panel { padding:10px 12px; }
+    .question { padding:2px 0 6px; }
+    .japanese { font-size:clamp(1.8rem,4.4vw,2.45rem); margin:5px 0 7px; }
+    .stats { font-size:.86rem; gap:20px; }
+    .learning-mode-options { gap:8px; margin-top:6px; }
+    .learning-mode-button { min-height:58px; padding:9px 8px; }
+    .learning-mode-button strong { font-size:.9rem; }
+    .skill-options { gap:8px; margin-top:7px; }
+    .skill-button { min-height:82px; padding:10px 8px; gap:6px; }
+    .skill-button strong { font-size:.9rem; }
+    .skill-button .skill-detail { color:#d4e4f4; font-size:.76rem; font-weight:700; line-height:1.35; }
+    .skill-button .skill-preview { font-size:.78rem; line-height:1.3; }
+    .typing-label { font-size:.82rem; }
+    .typing-input { min-height:48px; font-size:1.08rem; }
+    .action-row button { min-height:40px; font-size:.86rem; }
+    .battle-status > .panel-title h2,.panel-title h2 { font-size:.9rem; }
+    .battle-status .message { font-size:.78rem; line-height:1.4; }
+    .battle-status #dungeonProgress { font-size:.72rem; }
+    .battle-status .vital-head { font-size:.78rem; }
+    .battle-status .hp-text { font-size:.78rem; }
+    .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.72rem; }
+    .battle-status .enemy-attack-timer { font-size:.72rem; }
+    .battle-mini-details summary,.enemy-details summary { font-size:.68rem; }
+    .battle-support-disclosure > summary { font-size:.76rem; }
+    .inventory-section-label { font-size:.82rem; }
+    .inventory-label,.inventory-value { font-size:.76rem; }
+    .inventory-row button { min-height:38px; font-size:.75rem; }
+    .reward-summary-caption,.reward-summary-label { font-size:.74rem; }
+    .reward-summary-metric span { font-size:.7rem; }
+    .reward-summary-metric strong { font-size:1rem; }
+    .reward-summary-value { font-size:.78rem; }
+    .battle-log-entry { font-size:.76rem; }
+    .battle-log-entry time { font-size:.68rem; }
+    .weak-word-debug-title { font-size:.76rem; }
+    .weak-word-debug-list { font-size:.74rem; }
+    .enemy-traits { font-size:.78rem; }
+    .word-learning-detail,.word-learning-related { font-size:.82rem; line-height:1.5; }
+
+    @media (min-width:720px) {
+      .game-column > .arena-wrap .arena { height:clamp(195px,29svh,270px); min-height:180px; }
+      .game-column > .arena-wrap .typing-panel { margin-top:9px; }
+      .game-column > .arena-wrap .typing-input { min-height:54px; font-size:1.2rem; }
+      .battle-status .vital { padding:9px; }
+      .battle-status .enemy-image { width:48px; height:52px; }
+    }
+    @media (max-width:719px) {
+      .question-panel { padding:7px 9px; }
+      .question { padding:1px 0 4px; }
+      .japanese { font-size:1.35rem; margin:3px 0 5px; }
+      .spelling { gap:4px; margin:4px 0; }
+      .slot { width:27px; height:30px; font-size:.9rem; }
+      .stats { font-size:.72rem; gap:16px; margin-top:3px; }
+      .battle-status .message { font-size:.72rem; line-height:1.35; }
+      .battle-status #dungeonProgress { font-size:.68rem; }
+      .battle-status .vital { padding:7px; }
+      .battle-status .vital-head,.battle-status .hp-text { font-size:.68rem; }
+      .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.66rem; }
+      .battle-status .enemy-attack-timer { font-size:.68rem; }
+      .battle-mini-details summary,.enemy-details summary { min-height:25px; font-size:.64rem; }
+      .learning-mode-options { gap:6px; margin-top:5px; }
+      .learning-mode-button { min-height:49px; padding:6px 4px; }
+      .learning-mode-button strong { font-size:.76rem; }
+      .skill-panel { padding:8px; }
+      .skill-panel .panel-title h2 { font-size:.82rem; }
+      .skill-panel .phase { font-size:.66rem; }
+      .skill-options { gap:7px; margin-top:6px; }
+      .skill-button { min-height:68px; padding:7px 5px; gap:4px; }
+      .skill-button strong { font-size:.76rem; }
+      .skill-button .skill-detail { font-size:.66rem; }
+      .skill-button .skill-preview { font-size:.7rem; }
+      .game-column > .arena-wrap { padding:7px; }
+      .game-column > .arena-wrap .arena { height:clamp(148px,23svh,198px); min-height:132px; }
+      .game-column > .arena-wrap .typing-panel { margin-top:6px; }
+      .game-column > .arena-wrap .typing-label { font-size:.72rem; }
+      .game-column > .arena-wrap .typing-input { min-height:42px; font-size:1rem; }
+      .game-column > .arena-wrap .action-row { margin-top:6px; gap:6px; }
+      .game-column > .arena-wrap .action-row button { min-height:38px; font-size:.76rem; }
+      .battle-support-disclosure > summary { min-height:34px; font-size:.7rem; }
+      .inventory-label,.inventory-value,.inventory-row button { font-size:.72rem; }
+      .reward-summary-caption,.reward-summary-label { font-size:.72rem; }
+      .reward-summary-metric span { font-size:.68rem; }
+      .reward-summary-value { font-size:.74rem; }
+      .battle-log-entry { font-size:.72rem; }
+      .battle-log-entry time { font-size:.65rem; }
+      .weak-word-debug-title,.weak-word-debug-list { font-size:.72rem; }
+      .enemy-traits { font-size:.72rem; }
+      .word-learning-detail,.word-learning-related { font-size:.76rem; }
+      .is-choosing-skill .game-column > .arena-wrap .arena { height:78px; min-height:70px; }
+    }
+    @media (max-width:719px) and (max-height:620px) {
+      .game-column > .arena-wrap .arena { height:132px; min-height:118px; }
+      .is-choosing-skill .game-column > .arena-wrap .arena { height:68px; min-height:62px; }
+      .japanese { font-size:1.22rem; }
+    }
+
 </style>
 </head>
 <body>
