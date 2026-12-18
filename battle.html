@@ -335,7 +335,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .action-row button { min-width:130px; }
     .home-button { background:#166534; border-color:#22c55e; }
     .home-button:hover:not(:disabled) { background:#15803d; }
-    .next-button[hidden], .start-button[hidden], .home-button[hidden] { display:none; }
+    .skip-button { background:#713f12; border-color:#d97706; }
+    .skip-button:hover:not(:disabled) { background:#854d0e; }
+    .skip-button[hidden], .next-button[hidden], .start-button[hidden], .home-button[hidden] { display:none; }
     .skill-panel[hidden] { display:none; }
     .learning-mode-options {
       display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:9px;
@@ -1144,6 +1146,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         <p class="typing-help" id="typingHelp" hidden></p>
       </div>
       <div class="action-row">
+        <button class="skip-button" id="skipQuestionButton" type="button" hidden>スキップ（敵が攻撃）</button>
         <button class="primary start-button" id="startButton">冒険を始める</button>
         <button class="primary next-button" id="nextButton" hidden>次のお題へ</button>
         <button class="home-button" id="homeButton" hidden>ホームへ戻る</button>
@@ -2028,6 +2031,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const inBattle = active;
       const canType = active && !awaitingSkill && wordState.phase === "active";
       $("typingInput").disabled = !canType;
+      $("skipQuestionButton").hidden = !canType;
       $("startButton").hidden = inBattle ||
         (state.phase === GAME_PHASE.VICTORY && dungeonProgress.dungeonCleared);
       $("homeButton").hidden = !(
@@ -2479,6 +2483,23 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (tutorialBattle) return 30000;
       const baseInterval = state.enemy?.isBoss ? BOSS_ATTACK_INTERVAL_MS : ENEMY_ATTACK_INTERVAL_MS;
       return baseInterval * getLearningModeBalance(wordState.learningMode).enemyAttackIntervalMultiplier;
+    }
+
+    function performTimedEnemyAttack(statusPrefix = "") {
+      const gameState = store.getState();
+      if (gameState.phase !== GAME_PHASE.BATTLE) return null;
+      attackElapsed = 0;
+      enemyAttackCount += 1;
+      const previousState = store.getState();
+      const attack = combat.handle({
+        eventId: "timed-attack-" + gameState.battle.number + "-" + enemyAttackCount,
+        type: "timed-attack",
+      });
+      if (!attack.ignored) {
+        showCombatFeedback(attack, previousState);
+        setStatus(statusPrefix + attack.message, attack.tone);
+      }
+      return attack;
     }
 
     function selectSkill(skillId) {
@@ -3083,6 +3104,25 @@ html.wfq-booting::before,html.wfq-navigating::before {
       startGame();
     });
     $("homeButton").addEventListener("click", returnHome);
+    $("skipQuestionButton").addEventListener("click", () => {
+      if (store.getState().phase !== GAME_PHASE.BATTLE ||
+          awaitingSkill || wordState.phase !== "active") return;
+      const attack = performTimedEnemyAttack("問題をスキップ！ ");
+      $("typingInput").value = "";
+      $("submitWordButton").hidden = true;
+      $("submitWordButton").disabled = true;
+      if (attack && !attack.ignored && store.getState().phase === GAME_PHASE.BATTLE) {
+        wordState = { ...wordState, letters: [] };
+        awaitingSkill = true;
+        selectedSkillId = null;
+        $("coverTitle").textContent = "次の技を選ぼう";
+        $("coverNote").textContent = "問題をスキップしたよ。";
+        $("arenaCover").hidden = false;
+        setStatus("問題をスキップ！敵の攻撃を受けた。次の技を選ぼう。", attack.tone);
+      }
+      render();
+      saveProgress();
+    });
     $("nextButton").addEventListener("click", () => {
       if (store.getState().phase !== GAME_PHASE.BATTLE ||
           wordState.phase !== "word-complete") return;
@@ -3229,18 +3269,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         attackElapsed += TICK_MS;
         const attackInterval = getEnemyAttackInterval(gameState);
         if (attackElapsed >= attackInterval) {
-          attackElapsed = 0;
-          enemyAttackCount += 1;
-          const previousState = store.getState();
-          const attack = combat.handle({
-            eventId: "timed-attack-" + gameState.battle.number + "-" + enemyAttackCount,
-            type: "timed-attack",
-          });
-          if (!attack.ignored) {
-            showCombatFeedback(attack, previousState);
-            setStatus(attack.message, attack.tone);
-            saveProgress();
-          }
+          const attack = performTimedEnemyAttack();
+          if (attack && !attack.ignored) saveProgress();
         }
         render();
       }
