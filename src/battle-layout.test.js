@@ -218,18 +218,25 @@ test("バトルで選べる技はステータス画面で装備したスキル�
   assert.match(html, /currentState\.equippedSkillIds\.includes\(skillId\)/);
 });
 
-test("戦闘画面から開発者向け表示をなくし、苦手単語の説明をプレイヤー向けにする", () => {
+test("戦闘画面から開発者向け表示と小さな操作説明をなくす", () => {
   assert.doesNotMatch(html, /DEVELOPMENT BUILD|STEP 22 · SKILL UPGRADES|検知と保存結果/);
   assert.match(html, /WORD QUEST INFINITY<\/div>/);
-  assert.match(html, /間違えた単語を記録して復習できるよ。/);
+  assert.doesNotMatch(html, /間違えた単語を記録して復習できるよ。/);
   assert.match(html, /まだ記録はないよ。/);
+  for (const id of ["questionLabel", "learningModeNote", "coverNote", "typingHelp", "rewardSummaryHelp"]) {
+    assert.match(html, new RegExp('id="' + id + '"[^>]*hidden'));
+  }
+  assert.doesNotMatch(html, /表示された英字から選ぶ|単語を全部入力する|英文の空欄を埋める/);
+  assert.doesNotMatch(html, /技ごとの難易度は維持されるよ。|長い単語ほど完成までに時間がかかるので注意！/);
 });
 
-test("スマホの戦闘補助文字は小さすぎないサイズで表示する", () => {
-  assert.match(html, /\.enemy-traits \{ max-height:2\.8em; font-size:\.68rem/);
-  assert.match(html, /\.typing-help \{ font-size:\.7rem; line-height:1\.4; \}/);
-  assert.match(html, /\.skill-button span \{ font-size:\.65rem; \}/);
-  assert.match(html, /\.battle-log-entry time \{ font-size:\.62rem; \}/);
+test("小さな説明文を減らした分、単語・技・入力欄を大きく表示する", () => {
+  assert.match(html, /\.japanese \{ font-size:clamp\(1\.8rem,4\.4vw,2\.45rem\)/);
+  assert.match(html, /\.skill-button \.skill-detail \{ color:#d4e4f4; font-size:\.76rem/);
+  assert.match(html, /\.skill-button \.skill-preview \{ font-size:\.78rem/);
+  assert.match(html, /\.typing-input \{ min-height:48px; font-size:1\.08rem; \}/);
+  assert.match(html, /\.game-column > \.arena-wrap \.arena \{ height:clamp\(148px,23svh,198px\); min-height:132px; \}/);
+  assert.match(html, /\.battle-log-entry \{ font-size:\.76rem; \}/);
 });
 
 test("バトルのスキル選択ボタンは4キャラクターの専用技をカタログから生成する", () => {
