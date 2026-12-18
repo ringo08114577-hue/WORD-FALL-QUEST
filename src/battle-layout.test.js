@@ -539,3 +539,13 @@ test("文脈モードは単語の例文・日本語訳と空欄を表示する",
   assert.match(html, /id="wordLearningDetail"/);
   assert.match(html, /id="wordLearningRelated"/);
 });
+
+
+test("文脈モードは敵の時間攻撃間隔と与ダメージを20%上げ、スペル入力は与ダメージを5%上げる", () => {
+  assert.match(html, /\[WORD_LEARNING_MODE\.SPELLING\]: Object\.freeze\(\{ damageMultiplier: 1\.05, enemyAttackIntervalMultiplier: 1 \}\)/);
+  assert.match(html, /\[WORD_LEARNING_MODE\.CONTEXT\]: Object\.freeze\(\{ damageMultiplier: 1\.2, enemyAttackIntervalMultiplier: 1\.2 \}\)/);
+  assert.match(html, /const attackInterval = getEnemyAttackInterval\(state\)/);
+  assert.match(html, /return baseInterval \* getLearningModeBalance\(wordState\.learningMode\)\.enemyAttackIntervalMultiplier/);
+  assert.match(html, /learningModeDamageMultiplier: getLearningModeBalance\(wordState\.learningMode\)\.damageMultiplier/);
+  assert.match(html, /learningModeDamageMultiplier: getLearningModeBalance\(selectedLearningMode\)\.damageMultiplier/);
+});
