@@ -2254,7 +2254,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const learningDetail = $("wordLearningDetail");
       const detailParts = [];
       if (challenge.partOfSpeechLabel) detailParts.push("品詞：" + challenge.partOfSpeechLabel);
-      if (challenge.pronunciation) detailParts.push("発音：" + challenge.pronunciation);
+      if (challenge.pronunciation && !isContextMode) detailParts.push("発音：" + challenge.pronunciation);
       if (challenge.meaningNote && revealContextSupport) detailParts.push(challenge.meaningNote);
       learningDetail.textContent = detailParts.join(" · ");
       learningDetail.hidden = choosingSkill || detailParts.length === 0;
@@ -2273,7 +2273,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       $("learningSentenceTranslation").textContent = isContextMode
         ? challenge.sentenceTranslation ?? ""
         : "";
-      $("learningSentenceTranslation").hidden = isContextMode && !revealContextSupport;
+      $("learningSentenceTranslation").hidden = !isContextMode || !challenge.sentenceTranslation;
 
       $("typingInputLabelText").textContent = choosingSkill
         ? "技を選んでから入力しよう"
