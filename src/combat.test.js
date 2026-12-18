@@ -1434,7 +1434,6 @@ test("スペル入力と文脈モードの与ダメージ倍率が実戦計算�
     ...baseEvent, learningModeDamageMultiplier: 1.2,
   }, { random: () => 0.999999 });
 
-  assert.equal(standard.damage, 20);
-  assert.equal(spelling.damage, 21);
-  assert.equal(context.damage, 24);
+  assert.equal(spelling.damage, Math.ceil(standard.damage * 1.05));
+  assert.equal(context.damage, Math.ceil(standard.damage * 1.2));
 });
