@@ -3107,7 +3107,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     $("skipQuestionButton").addEventListener("click", () => {
       if (store.getState().phase !== GAME_PHASE.BATTLE ||
           awaitingSkill || wordState.phase !== "active") return;
-      const attack = performTimedEnemyAttack("問題をスキップ！ ");
+      const attack = performTimedEnemyAttack();
       $("typingInput").value = "";
       $("submitWordButton").hidden = true;
       $("submitWordButton").disabled = true;
@@ -3118,7 +3118,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         $("coverTitle").textContent = "次の技を選ぼう";
         $("coverNote").textContent = "問題をスキップしたよ。";
         $("arenaCover").hidden = false;
-        setStatus("問題をスキップ！敵の攻撃を受けた。次の技を選ぼう。", attack.tone);
+        setStatus("問題をスキップ！ " + attack.message + " 次の技を選ぼう。", attack.tone);
       }
       render();
       saveProgress();
