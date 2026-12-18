@@ -1003,6 +1003,48 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .japanese { font-size:1.22rem; }
     }
 
+
+    /* Give the battle status card more presence without sacrificing the compact layout. */
+    .battle-status { padding:13px 14px; }
+    .battle-status > .panel-title { margin-bottom:5px; }
+    .battle-status > .panel-title h2 { font-size:1.06rem; }
+    .battle-status .phase { padding:5px 10px; font-size:.76rem; }
+    .battle-status .message { margin:5px 0 7px; font-size:.84rem; line-height:1.45; }
+    .battle-status #dungeonProgress { font-size:.76rem; margin:3px 0 6px; }
+    .battle-status .vitals { gap:9px; }
+    .battle-status .vital { padding:10px; border-radius:10px; }
+    .battle-status .vital-head { font-size:.84rem; margin-bottom:5px; }
+    .battle-status .hp-text { font-size:.82rem; }
+    .battle-status .bar { height:9px; }
+    .battle-status .enemy-image { width:50px; height:54px; }
+    .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.76rem; }
+    .battle-status .enemy-attack-timer { font-size:.76rem; margin-top:5px; }
+    .battle-status .enemy-attack-meter { height:5px; margin-top:4px; }
+    .battle-status .battle-mini-details summary,.battle-status .enemy-details summary {
+      min-height:27px; font-size:.7rem;
+    }
+    .is-choosing-skill .battle-status .message { display:none; }
+    @media (max-width:719px) {
+      .battle-status { padding:9px 10px; margin:4px 0 5px; }
+      .battle-status > .panel-title { margin-bottom:4px; }
+      .battle-status > .panel-title h2 { font-size:.84rem; }
+      .battle-status .phase { padding:3px 7px; font-size:.66rem; }
+      .battle-status .message { margin:3px 0 5px; font-size:.74rem; line-height:1.35; }
+      .battle-status #dungeonProgress { margin:2px 0 5px; font-size:.68rem; }
+      .battle-status .vitals { gap:7px; }
+      .battle-status .vital { padding:7px; border-radius:9px; }
+      .battle-status .vital-head { font-size:.69rem; margin-bottom:4px; }
+      .battle-status .hp-text { font-size:.68rem; }
+      .battle-status .bar { height:7px; }
+      .battle-status .enemy-image { width:36px; height:40px; }
+      .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.66rem; }
+      .battle-status .enemy-attack-timer { font-size:.68rem; }
+      .battle-status .enemy-attack-meter { height:4px; }
+      .battle-status .battle-mini-details summary,.battle-status .enemy-details summary {
+        min-height:24px; font-size:.62rem;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -3030,7 +3072,6 @@ html.wfq-booting::before,html.wfq-navigating::before {
       awaitingSkill = true;
       selectedLearningMode = wordState.learningMode ?? selectedLearningMode;
       $("typingInput").value = "";
-      setStatus("次の攻撃に使う出題方式と技を選ぼう。選択中は敵の時間も止まるよ。");
       render();
       saveProgress();
     });
