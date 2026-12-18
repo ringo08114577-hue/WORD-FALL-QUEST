@@ -56,6 +56,15 @@ test("圧縮後もパネル・敵味方HP・戦闘エリアの枠が見分けや
   assert.match(html, /\.battle-support-disclosure\s*\{[\s\S]*?border-color:rgba\(112,145,184,\.62\)/);
 });
 
+test("バトル状況を大きくし、技選択時の補足メッセージを表示しない", () => {
+  assert.match(html, /\.battle-status \{ padding:13px 14px; \}/);
+  assert.match(html, /\.battle-status > \.panel-title h2 \{ font-size:1\.06rem; \}/);
+  assert.match(html, /\.battle-status \.vital \{ padding:10px; border-radius:10px; \}/);
+  assert.match(html, /\.battle-status \.hp-text \{ font-size:\.82rem; \}/);
+  assert.match(html, /\.is-choosing-skill \.battle-status \.message \{ display:none; \}/);
+  assert.doesNotMatch(html, /次の攻撃に使う出題方式と技を選ぼう。選択中は敵の時間も止まるよ。/);
+});
+
 test("戦闘画面は街の案内やスマホ下部ナビを隠し、1画面向けに圧縮する", () => {
   assert.match(html, /body\[data-wfq-page="battle\.html"\] \.wfq-npc-stage \{ display:none !important; \}/);
   assert.match(html, /body\[data-wfq-page="battle\.html"\] \.wfq-mobile-nav \{ display:none !important; \}/);
