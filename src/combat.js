@@ -522,6 +522,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const breaksBossGuard = isGoukiAttack && breakGuard && isSpecialEnemy && hasGuardAbility;
   const activeAttackMultiplier = gameState.battleEffects?.attackUsesRemaining > 0
     ? gameState.battleEffects.attackMultiplier : 1;
+  const learningModeDamageMultiplier = Number.isFinite(event.learningModeDamageMultiplier) &&
+    event.learningModeDamageMultiplier >= 1 && event.learningModeDamageMultiplier <= 2
+      ? event.learningModeDamageMultiplier : 1;
   const equipmentElements = getEquipmentElementalBonuses(gameState.inventory?.equipment);
   const isMagicAttack = skillEffect?.type === "magic" || skillEffect?.type === "elemental-magic";
   const attackElement = skillEffect?.element ?? skill?.element ??
@@ -562,7 +565,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     equipmentEffects.damageMultiplier *
     elementalAttackMultiplier *
     goukiAttackMultiplier *
-    regenAttackMultiplier * elementalDamageMultiplier,
+    regenAttackMultiplier * elementalDamageMultiplier * learningModeDamageMultiplier,
   );
   const guardReduction = breaksBossGuard
     ? (ENEMY_ABILITY_DEFINITIONS.guard?.damageReduction ?? 0) : 0;
