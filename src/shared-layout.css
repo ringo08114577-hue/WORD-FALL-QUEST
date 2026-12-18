@@ -737,3 +737,67 @@ body {
   }
   .wfq-npc-stage--merchant .wfq-npc-advice-detail { font-size:.66rem; }
 }
+
+
+/* Desktop facility menu: larger centered dialog, with mobile layout left unchanged. */
+@media (min-width:821px) {
+  .wfq-drawer-layer {
+    align-items:center;
+    padding:28px;
+  }
+  .wfq-drawer {
+    width:min(90vw,980px);
+    max-height:min(84vh,760px);
+    padding:30px 32px 34px;
+    border:2px solid #a58754;
+    border-radius:18px;
+    box-shadow:0 22px 70px rgba(0,0,0,.42);
+  }
+  .wfq-drawer-head {
+    margin-bottom:8px;
+  }
+  .wfq-drawer-title {
+    font-size:28px;
+  }
+  .wfq-drawer-close {
+    width:44px;
+    height:44px;
+    font-size:25px;
+  }
+  .wfq-drawer-description {
+    margin-bottom:20px;
+    font-size:14px;
+  }
+  .wfq-drawer-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .wfq-drawer-link {
+    min-height:104px;
+    gap:14px;
+    padding:15px 14px;
+  }
+  .wfq-drawer-link:nth-child(odd) {
+    border-right:0;
+  }
+  .wfq-drawer-link:not(:nth-child(3n)) {
+    border-right:1px solid #cfc4ae;
+  }
+  .wfq-drawer-icon {
+    flex-basis:42px;
+    width:42px;
+    height:42px;
+  }
+  .wfq-drawer-icon .wfq-game-icon {
+    width:32px;
+    height:32px;
+  }
+  .wfq-drawer-copy {
+    gap:5px;
+  }
+  .wfq-drawer-copy strong {
+    font-size:14px;
+  }
+  .wfq-drawer-copy small {
+    font-size:11px;
+  }
+}
