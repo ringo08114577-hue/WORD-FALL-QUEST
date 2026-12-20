@@ -145,7 +145,7 @@ export const SKILL_DEFINITIONS = Object.freeze({
     }),
   "gou-resonance": defineSkill("gou-resonance", "轟気共鳴", GOU,
     "パッシブ。轟気30個以上で攻撃力上昇、50個以上でさらに強化される。", {
-      category: "passive", passive: true, minWordLength: 3, maxWordLength: 4,
+      category: "passive", passive: true, initiallyEquipped: true, minWordLength: 3, maxWordLength: 4,
       effect: {
         type: "gouki-passive-resonance",
         thresholdByLevel: LEVELS([30, 30, 28, 26, 25]),
