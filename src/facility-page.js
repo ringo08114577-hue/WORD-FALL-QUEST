@@ -35,6 +35,8 @@ const SHOP_CATEGORY_OPTIONS = Object.freeze([
   { id: "consumable", label: "道具", icon: "potion", description: "冒険で使う回復アイテム" },
 ]);
 let selectedCraftSlot = null;
+// null means every currently unlocked rank is selected; a Set supports multi-select filtering.
+let selectedCraftRanks = null;
 let selectedShopCategory = null;
 let lastCraftClickAt = Number.NEGATIVE_INFINITY;
 const CRAFT_CLICK_LOCK_MS = 250;
@@ -82,6 +84,33 @@ function canCraftRecipe(recipe, state) {
     state.inventory.gold >= recipe.gold;
 }
 
+function getEquipmentRank(item) {
+  if (Number.isSafeInteger(item?.equipmentRank) && item.equipmentRank > 0) {
+    return item.equipmentRank;
+  }
+  if (Number.isSafeInteger(item?.equipmentTier) && item.equipmentTier > 0) {
+    return item.equipmentTier;
+  }
+  return 0;
+}
+
+function getEquipmentRankLabel(rank) {
+  const roman = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
+  return rank > 0 ? "ランク " + (roman[rank] ?? String(rank)) : "旧装備";
+}
+
+function hasPartialMaterials(recipe, state) {
+  const requiredMaterials = Object.entries(recipe?.materials ?? {});
+  if (requiredMaterials.length === 0) return false;
+  const ownsAnyMaterial = requiredMaterials.some(([materialId]) =>
+    (state.inventory.items[materialId] ?? 0) > 0
+  );
+  const missingSomeMaterials = requiredMaterials.some(([materialId, required]) =>
+    (state.inventory.items[materialId] ?? 0) < required
+  );
+  return ownsAnyMaterial && missingSomeMaterials;
+}
+
 function getEquipmentEffectText(item) {
   const effects = [];
   if (item.attackBonus) effects.push("攻撃力 +" + item.attackBonus);
@@ -107,13 +136,14 @@ function renderCrafting(state) {
   if (selectedCraftSlot === null) {
     const categoryPanel = node("section", "subpanel");
     categoryPanel.append(node("h2", "", "何を作る？"));
-    categoryPanel.append(node("p", "muted", "最初に作りたい装備の種類を選んでね。次の画面で具体的な装備を選べるよ。"));
+    categoryPanel.append(node("p", "muted", "装備の種類を選んだあと、装備ランクを選べるよ。ランクは複数選択できるよ。"));
     const categoryGrid = node("div", "offer-grid");
     for (const slot of EQUIPMENT_SLOTS) {
-      // Unknown recipe IDs are ignored safely instead of crashing the whole page.
+      // Unknown recipe IDs are ignored safely instead of crashing the full page.
       const recipes = Object.entries(availableRecipes)
         .filter(([itemId]) => ITEM_DEFINITIONS[itemId]?.slot === slot);
       const immediatelyCraftable = recipes.filter(([, recipe]) => canCraftRecipe(recipe, state)).length;
+      const partialMaterials = recipes.filter(([, recipe]) => hasPartialMaterials(recipe, state)).length;
       const button = node("button", recipes.length > 0 ? "primary-button" : "secondary-button",
         recipes.length > 0 ? CRAFTING_CATEGORY_LABELS[slot] + "を見る" : "現在レシピなし");
       button.type = "button";
@@ -122,12 +152,13 @@ function renderCrafting(state) {
       const card = node("article", "offer-card");
       card.append(node("strong", "offer-name", CRAFTING_CATEGORY_LABELS[slot]));
       card.append(node("p", "offer-description",
-        slot === "weapon" ? "攻撃力を高める剣を作る。" :
+        slot === "weapon" ? "攻撃力を高める武器を作る。" :
           slot === "shield" ? "敵の攻撃から身を守る盾を作る。" :
             slot === "armor" ? "防御力や最大HPを高める鎧を作る。" :
               "攻撃力・防御力などを補うアクセサリーを作る。"));
       card.append(node("p", "offer-meta",
-        "レシピ " + recipes.length + "件 · 今すぐ " + immediatelyCraftable + "件"));
+        "レシピ " + recipes.length + "種類 · 今すぐ作れる " + immediatelyCraftable +
+        "種類 · 素材一部あり " + partialMaterials + "種類"));
       card.append(button);
       categoryGrid.append(card);
     }
@@ -137,6 +168,27 @@ function renderCrafting(state) {
   }
 
   const slot = selectedCraftSlot;
+  const recipes = sortCraftingRecipesByTier(Object.entries(availableRecipes)
+    .filter(([itemId]) => ITEM_DEFINITIONS[itemId]?.slot === slot));
+  const rankOptions = [...new Set(recipes.map(([itemId]) =>
+    getEquipmentRank(ITEM_DEFINITIONS[itemId])
+  ))].sort((a, b) => a - b);
+
+  // On first entry, show all available ranks. Players can then select any
+  // combination of ranks without losing the current category.
+  if (selectedCraftRanks === null) selectedCraftRanks = new Set(rankOptions);
+  else selectedCraftRanks = new Set([...selectedCraftRanks].filter(rank => rankOptions.includes(rank)));
+
+  const rankFilteredRecipes = recipes.filter(([itemId]) =>
+    selectedCraftRanks.has(getEquipmentRank(ITEM_DEFINITIONS[itemId]))
+  );
+  const immediatelyCraftable = rankFilteredRecipes.filter(([, recipe]) =>
+    canCraftRecipe(recipe, state)
+  ).length;
+  const partialMaterials = rankFilteredRecipes.filter(([, recipe]) =>
+    hasPartialMaterials(recipe, state)
+  ).length;
+
   const categoryPanel = node("section", "subpanel");
   const backButton = node("button", "secondary-button", "← 種類選択に戻る");
   backButton.type = "button";
@@ -144,18 +196,62 @@ function renderCrafting(state) {
   categoryPanel.append(backButton);
   categoryPanel.append(node("h2", "", CRAFTING_CATEGORY_LABELS[slot] + "を作る"));
   categoryPanel.append(node("p", "muted",
-    "作りたい" + CRAFTING_CATEGORY_LABELS[slot] + "を選んでね。今挑戦できる階層の素材で作れる装備だけを表示しているよ。"));
+    "表示したい装備ランクを選んでね。複数のランクを同時に選べるよ。選択したランクの装備だけが下に表示されるよ。"));
+
+  const rankPanel = node("section", "crafting-rank-panel");
+  rankPanel.append(node("h3", "crafting-rank-title", "装備ランク"));
+  const rankButtons = node("div", "crafting-rank-controls");
+  for (const rank of rankOptions) {
+    const selected = selectedCraftRanks.has(rank);
+    const count = recipes.filter(([itemId]) =>
+      getEquipmentRank(ITEM_DEFINITIONS[itemId]) === rank
+    ).length;
+    const rankButton = node("button",
+      "crafting-rank-chip" + (selected ? " is-selected" : ""),
+      getEquipmentRankLabel(rank) + "（" + count + "）");
+    rankButton.type = "button";
+    rankButton.dataset.craftRank = String(rank);
+    rankButton.setAttribute("aria-pressed", String(selected));
+    rankButtons.append(rankButton);
+  }
+  if (rankOptions.length === 0) {
+    rankButtons.append(node("p", "muted", "現在解放されている装備ランクのレシピはないよ。"));
+  }
+  rankPanel.append(rankButtons);
+
+  const rankActions = node("div", "crafting-rank-actions");
+  const selectAllRanks = node("button", "secondary-button", "すべて選択");
+  selectAllRanks.type = "button";
+  selectAllRanks.dataset.craftRankAction = "all";
+  const clearRanks = node("button", "secondary-button", "選択を解除");
+  clearRanks.type = "button";
+  clearRanks.dataset.craftRankAction = "clear";
+  rankActions.append(selectAllRanks, clearRanks);
+  rankPanel.append(rankActions);
+  categoryPanel.append(rankPanel);
   root.append(categoryPanel);
 
   const recipePanel = node("section", "subpanel");
   recipePanel.append(node("h2", "", CRAFTING_CATEGORY_LABELS[slot] + "のレシピ"));
-  const recipeGrid = node("div", "offer-grid crafting-recipe-grid");
-  // Optional chaining keeps invalid recipe IDs from breaking the full screen.
-  const recipes = sortCraftingRecipesByTier(Object.entries(availableRecipes)
-    .filter(([itemId]) => ITEM_DEFINITIONS[itemId]?.slot === slot));
+
+  const summary = node("div", "crafting-summary-grid");
+  const summaryItems = [
+    { label: "表示中の装備", value: rankFilteredRecipes.length + "種類", className: "" },
+    { label: "今すぐ作れる", value: immediatelyCraftable + "種類", className: "is-ready" },
+    { label: "素材を一部所持", value: partialMaterials + "種類", className: "is-partial" },
+  ];
+  for (const metric of summaryItems) {
+    const metricCard = node("div", "crafting-summary-item " + metric.className);
+    metricCard.append(node("span", "crafting-summary-label", metric.label));
+    metricCard.append(node("strong", "crafting-summary-value", metric.value));
+    summary.append(metricCard);
+  }
+  recipePanel.append(summary);
   recipePanel.append(node("p", "muted",
-    "解放済み階層で素材を入手できる装備だけを、第1段階から順に表示しているよ。"));
-  for (const [itemId, recipe] of recipes) {
+    "解放済み階層で素材を入手できる装備だけを表示しているよ。素材が一部そろっている装備数には、必要素材のうち1種類以上を所持していて、まだ不足がある装備を数えているよ。"));
+
+  const recipeGrid = node("div", "offer-grid crafting-recipe-grid");
+  for (const [itemId, recipe] of rankFilteredRecipes) {
     const item = ITEM_DEFINITIONS[itemId];
     const canCraft = canCraftRecipe(recipe, state);
     const hasMaterials = Object.entries(recipe.materials ?? {}).every(([materialId, required]) =>
@@ -171,6 +267,7 @@ function renderCrafting(state) {
     const description = (item.description ?? "") + " 効果：" + getEquipmentEffectText(item);
     const recipeType = recipe.category === "boss-only" ? "ボス素材限定" :
       recipe.category === "mixed" ? "雑魚＋ボス素材" : "通常レシピ";
+    const rankLabel = getEquipmentRankLabel(getEquipmentRank(item));
     const tierLabel = Number.isSafeInteger(item.equipmentTier) && item.equipmentTier > 0
       ? "第" + item.equipmentTier + "段階"
       : "旧装備";
@@ -197,12 +294,17 @@ function renderCrafting(state) {
     card.append(node("p", "offer-description", description));
     card.append(materialList);
     card.append(node("p", "offer-meta crafting-recipe-meta",
-      tierLabel + " · " + recipeType + " · 必要ゴールド " + recipe.gold +
+      tierLabel + " · " + rankLabel + " · " + recipeType + " · 必要ゴールド " + recipe.gold +
       "G · 所持 " + (state.inventory.items[itemId] ?? 0)));
     card.append(button);
     recipeGrid.append(card);
   }
-  if (recipes.length === 0) recipeGrid.append(node("p", "muted", "この種類のレシピはまだないよ。"));
+  if (rankFilteredRecipes.length === 0) {
+    recipeGrid.append(node("p", "muted",
+      selectedCraftRanks.size === 0
+        ? "装備ランクを1つ以上選んでね。"
+        : "選択したランクの装備レシピは現在解放されていないよ。"));
+  }
   recipePanel.append(recipeGrid);
   root.append(recipePanel);
 }
@@ -489,6 +591,37 @@ $("facilityContent").addEventListener("click", (event) => {
   if (categoryButton && page === "crafting" &&
       EQUIPMENT_SLOTS.includes(categoryButton.dataset.craftCategory)) {
     selectedCraftSlot = categoryButton.dataset.craftCategory;
+    selectedCraftRanks = null;
+    $("feedback").textContent = "";
+    render();
+    return;
+  }
+
+  const rankButton = event.target.closest("button[data-craft-rank]");
+  if (rankButton && page === "crafting" && selectedCraftSlot !== null) {
+    const rank = Number(rankButton.dataset.craftRank);
+    if (Number.isSafeInteger(rank)) {
+      if (!(selectedCraftRanks instanceof Set)) selectedCraftRanks = new Set();
+      if (selectedCraftRanks.has(rank)) selectedCraftRanks.delete(rank);
+      else selectedCraftRanks.add(rank);
+      $("feedback").textContent = "";
+      render();
+    }
+    return;
+  }
+
+  const rankActionButton = event.target.closest("button[data-craft-rank-action]");
+  if (rankActionButton && page === "crafting" && selectedCraftSlot !== null) {
+    const availableForSlot = getCraftingRecipesAvailableByUnlockedFloors(
+      CRAFTING_RECIPES,
+      dungeon.getAllProgress(),
+    );
+    const ranks = [...new Set(Object.keys(availableForSlot)
+      .filter(itemId => ITEM_DEFINITIONS[itemId]?.slot === selectedCraftSlot)
+      .map(itemId => getEquipmentRank(ITEM_DEFINITIONS[itemId])))];
+    selectedCraftRanks = rankActionButton.dataset.craftRankAction === "all"
+      ? new Set(ranks)
+      : new Set();
     $("feedback").textContent = "";
     render();
     return;
@@ -497,6 +630,7 @@ $("facilityContent").addEventListener("click", (event) => {
   const backButton = event.target.closest("button[data-craft-back]");
   if (backButton && page === "crafting") {
     selectedCraftSlot = null;
+    selectedCraftRanks = null;
     $("feedback").textContent = "";
     render();
     return;
