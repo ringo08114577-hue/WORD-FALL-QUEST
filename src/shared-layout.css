@@ -1114,3 +1114,396 @@ body {
   .wfq-content .crafting-summary-label { font-size:.64rem; }
   .wfq-content .crafting-summary-value { font-size:1rem; }
 }
+
+
+/* Desktop town facility screens: enlarge each facility's actual content and controls. */
+@media (min-width:821px) {
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="characters.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="settings.html"],
+    [data-wfq-page="account.html"],
+    [data-wfq-page="weak-words.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main:not(#homePage) {
+    width:min(100%,1320px) !important;
+    max-width:1320px;
+    font-size:1.02rem;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="characters.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="settings.html"],
+    [data-wfq-page="account.html"],
+    [data-wfq-page="weak-words.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main :is(h1) {
+    font-size:clamp(2rem,2.3vw,2.65rem);
+    line-height:1.2;
+    margin-top:12px;
+    margin-bottom:7px;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="characters.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="settings.html"],
+    [data-wfq-page="account.html"],
+    [data-wfq-page="weak-words.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main :is(.subtitle,.muted,.panel-description,.setting-help,.notice,.inventory-note) {
+    font-size:.86rem;
+    line-height:1.65;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="characters.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="settings.html"],
+    [data-wfq-page="account.html"],
+    [data-wfq-page="weak-words.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main :is(.panel,.subpanel) {
+    padding:22px;
+    margin:15px 0;
+    border-radius:17px;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="settings.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main :is(.panel-head h2,.subpanel h2,.panel h2) {
+    font-size:1.18rem;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"]
+  ) .wfq-content .offer-grid,
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-list,
+  body[data-wfq-page="inventory.html"] .wfq-content .inventory-grid,
+  body[data-wfq-page="status.html"] .wfq-content .skill-list {
+    gap:14px;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"]
+  ) .wfq-content .offer-card {
+    padding:18px;
+    gap:10px;
+    border-radius:15px;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"]
+  ) .wfq-content .offer-name {
+    font-size:1.02rem;
+    line-height:1.4;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"]
+  ) .wfq-content .offer-description {
+    font-size:.84rem;
+    line-height:1.65;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"]
+  ) .wfq-content .offer-meta {
+    font-size:.8rem;
+    line-height:1.55;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main :is(
+    .primary-button,.secondary-button,.primary-link,.equip-button,.sell-button,
+    .change-button,.preview-button,.reset-button,.guide-button,.character-select,
+    .review-dungeon-button,.back-home,.weak-actions button,
+    .weak-practice-all-buttons button,.weak-practice-actions button
+  ) {
+    min-height:50px;
+    padding:11px 16px;
+    font-size:.88rem;
+    line-height:1.35;
+    border-radius:11px;
+  }
+
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="inventory.html"]
+  ) .wfq-content .category-tab {
+    min-height:58px;
+    padding:11px 14px;
+    font-size:.9rem;
+  }
+
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-rank-panel {
+    gap:14px;
+    margin-top:17px;
+    padding:19px;
+    border-radius:14px;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-rank-title {
+    font-size:1.08rem;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content button.crafting-rank-chip {
+    min-width:110px;
+    min-height:52px;
+    padding:11px 16px;
+    font-size:.9rem;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-summary-item {
+    min-height:92px;
+    padding:14px 17px;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-summary-label {
+    font-size:.8rem;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-summary-value {
+    font-size:1.3rem;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-material {
+    padding:9px 12px;
+    font-size:.8rem;
+  }
+  body[data-wfq-page="crafting.html"] .wfq-content .crafting-material-count {
+    font-size:.78rem;
+  }
+
+  body[data-wfq-page="shop.html"] .wfq-content .offer-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage {
+    width:min(100%,1280px);
+    gap:18px;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-art {
+    min-height:230px;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-art-image {
+    width:min(100%,210px);
+    height:210px;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-card-body {
+    gap:10px;
+    padding:16px;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-card h2 {
+    font-size:1.15rem;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-description {
+    font-size:.82rem;
+    line-height:1.6;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-detail p {
+    font-size:.76rem;
+  }
+  body[data-wfq-page="characters.html"] .wfq-content #characterPage .character-select {
+    min-height:50px;
+    font-size:.9rem;
+  }
+
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-card {
+    gap:12px;
+    padding:18px;
+    border-radius:15px;
+  }
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-icon {
+    width:46px;
+    height:46px;
+    flex-basis:46px;
+    font-size:1.2rem;
+  }
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-title {
+    font-size:1.08rem;
+  }
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-description {
+    font-size:.84rem;
+    line-height:1.6;
+  }
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-meta,
+  body[data-wfq-page="money-quests.html"] .wfq-content .progress-text {
+    font-size:.82rem;
+  }
+  body[data-wfq-page="money-quests.html"] .wfq-content .progress-track {
+    height:11px;
+  }
+
+  body[data-wfq-page="settings.html"] .wfq-content .panel {
+    padding:23px;
+  }
+  body[data-wfq-page="settings.html"] .wfq-content .setting-name {
+    font-size:1.02rem;
+  }
+  body[data-wfq-page="settings.html"] .wfq-content .setting-help {
+    font-size:.82rem;
+  }
+  body[data-wfq-page="settings.html"] .wfq-content select {
+    min-width:180px;
+    min-height:50px;
+    padding:10px 34px 10px 14px;
+    font-size:.9rem;
+  }
+  body[data-wfq-page="settings.html"] .wfq-content .preview-area {
+    height:126px;
+  }
+  body[data-wfq-page="settings.html"] .wfq-content .tutorial-link {
+    min-height:94px;
+    padding:16px;
+    font-size:.94rem;
+  }
+  body[data-wfq-page="settings.html"] .wfq-content .tutorial-link span {
+    font-size:.78rem;
+  }
+
+  body[data-wfq-page="account.html"] .wfq-content > main {
+    width:min(100%,900px) !important;
+    max-width:900px;
+  }
+  body[data-wfq-page="account.html"] .wfq-content .status {
+    padding:18px;
+    font-size:.92rem;
+  }
+  body[data-wfq-page="account.html"] .wfq-content .actions {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:13px;
+  }
+  body[data-wfq-page="account.html"] .wfq-content .actions button {
+    min-height:56px;
+    padding:13px 17px;
+    font-size:.92rem;
+  }
+
+  body[data-wfq-page="weak-words.html"] .wfq-content #weakWordsPage {
+    width:min(100%,1180px);
+  }
+  body[data-wfq-page="weak-words.html"] .wfq-content .weak-summary {
+    padding:18px 20px;
+  }
+  body[data-wfq-page="weak-words.html"] .wfq-content .weak-summary-count {
+    font-size:1.8rem;
+  }
+  body[data-wfq-page="weak-words.html"] .wfq-content .weak-card {
+    gap:15px;
+    padding:17px 19px;
+  }
+  body[data-wfq-page="weak-words.html"] .wfq-content .weak-japanese {
+    font-size:1.12rem;
+  }
+  body[data-wfq-page="weak-words.html"] .wfq-content .weak-english {
+    font-size:1.2rem;
+  }
+
+  body[data-wfq-page="inventory.html"] .wfq-content .equipment-overview,
+  body[data-wfq-page="inventory.html"] .wfq-content .item-card {
+    padding:16px;
+  }
+  body[data-wfq-page="inventory.html"] .wfq-content .equipment-slot-name,
+  body[data-wfq-page="inventory.html"] .wfq-content .item-name {
+    font-size:1.02rem;
+  }
+  body[data-wfq-page="inventory.html"] .wfq-content .item-description {
+    font-size:.84rem;
+    line-height:1.6;
+  }
+  body[data-wfq-page="inventory.html"] .wfq-content .item-effect {
+    font-size:.8rem;
+  }
+
+  body[data-wfq-page="status.html"] .wfq-content .hero {
+    gap:17px;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .avatar {
+    width:74px;
+    height:74px;
+    font-size:2.35rem;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .hero-name {
+    font-size:1.22rem;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .record {
+    padding:15px;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .record strong {
+    font-size:1.3rem;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .slot-card,
+  body[data-wfq-page="status.html"] .wfq-content .skill-card {
+    padding:16px;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .skill-card strong {
+    font-size:1rem;
+  }
+  body[data-wfq-page="status.html"] .wfq-content .skill-card p {
+    font-size:.82rem;
+    line-height:1.6;
+  }
+}
+
+/* Smaller desktop windows retain readable controls without overflowing. */
+@media (min-width:821px) and (max-width:1100px) {
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="characters.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"],
+    [data-wfq-page="settings.html"],
+    [data-wfq-page="account.html"],
+    [data-wfq-page="weak-words.html"],
+    [data-wfq-page="inventory.html"],
+    [data-wfq-page="status.html"]
+  ) .wfq-content > main:not(#homePage) {
+    width:100% !important;
+    max-width:100%;
+  }
+  body[data-wfq-page="money-quests.html"] .wfq-content .quest-list,
+  body[data-wfq-page="settings.html"] .wfq-content .tutorial-links {
+    grid-template-columns:1fr;
+  }
+}
