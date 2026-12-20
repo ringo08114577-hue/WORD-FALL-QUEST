@@ -70,7 +70,7 @@ export const SKILL_DEFINITIONS = Object.freeze({
     }),
   "gou-slash": defineSkill("gou-slash", "基本斬撃", GOU,
     "轟気を消費せずに攻撃する、安定した基本技。", {
-      category: "attack", initiallyEquipped: true, minWordLength: 3, maxWordLength: 4,
+      category: "attack", minWordLength: 3, maxWordLength: 4,
       damageMultiplier: 1,
     }),
   "gou-heavy-blow": defineSkill("gou-heavy-blow", "重撃", GOU,
@@ -96,7 +96,7 @@ export const SKILL_DEFINITIONS = Object.freeze({
     }),
   "gou-collapse": defineSkill("gou-collapse", "崩壊撃", GOU,
     "轟気を20個消費。強固なボスの防御を打ち砕く大技。", {
-      category: "attack", minWordLength: 8, maxWordLength: 10,
+      category: "attack", initiallyEquipped: true, minWordLength: 8, maxWordLength: 10,
       effect: {
         type: "gouki-consume-attack", consumeAmount: 20, breakGuard: true,
         bonusPerStackByLevel: LEVELS([0.3, 0.34, 0.38, 0.42, 0.5]),
