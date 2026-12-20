@@ -933,3 +933,69 @@ body {
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Page-specific touch targets: retain each screen's design while improving tap comfort. */
+@media (min-width:821px) {
+  #characterPage .character-select,
+  #dungeonPage .review-dungeon-button,
+  #dungeonPage .primary-link,
+  #weakWordsPage .back-home {
+    min-height:44px;
+  }
+  #weakWordsPage .weak-actions button,
+  #weakWordsPage .weak-practice-all-buttons button,
+  #weakWordsPage .weak-practice-actions button {
+    min-height:42px;
+    padding:8px 11px;
+    font-size:.74rem;
+  }
+}
+@media (max-width:820px) {
+  #characterPage .character-select,
+  #dungeonPage .review-dungeon-button,
+  #dungeonPage .primary-link,
+  #weakWordsPage .back-home {
+    min-height:48px;
+    padding:10px 13px;
+    font-size:.84rem;
+  }
+  #weakWordsPage .weak-actions button,
+  #weakWordsPage .weak-practice-all-buttons button,
+  #weakWordsPage .weak-practice-actions button {
+    min-height:48px;
+    padding:9px 7px;
+    font-size:.78rem;
+  }
+  #dungeonPage .floor-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+  }
+  #dungeonPage .floor-card {
+    min-height:88px;
+    padding:8px 4px;
+  }
+  .wfq-content .game-column > .arena-wrap .action-row button:not([hidden]) {
+    min-height:44px;
+    padding:9px 12px;
+    font-size:.82rem;
+  }
+  .wfq-content .inventory-row button {
+    min-height:42px;
+    padding:7px 9px;
+    font-size:.74rem;
+  }
+  .wfq-content .shop-items button {
+    min-height:44px;
+    padding:8px 10px;
+  }
+}
+@media (max-width:420px) {
+  #dungeonPage .floor-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  #weakWordsPage .weak-practice-all-buttons,
+  #weakWordsPage .weak-practice-actions {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
