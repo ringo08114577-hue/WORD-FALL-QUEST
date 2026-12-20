@@ -79,7 +79,7 @@ test("再生騎士のドレイン・回復・オーバーHP技が専用スキル
 test("通常技4枠とパッシブ専用1枠をキャラクターごとに持つ", () => {
   assert.equal(PASSIVE_SKILL_EQUIP_SLOT_COUNT, 1);
   assert.deepEqual(createInitialEquippedSkillIds(), [
-    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", null,
+    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", "gou-resonance",
   ]);
   assert.deepEqual(createInitialEquippedSkillIds("regen-knight"), [
     "regen-drain-slash", "regen-life-breaker", "regen-prayer", "regen-aegis",
