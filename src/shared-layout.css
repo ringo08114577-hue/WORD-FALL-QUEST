@@ -1114,3 +1114,51 @@ body {
   .wfq-content .crafting-summary-label { font-size:.64rem; }
   .wfq-content .crafting-summary-value { font-size:1rem; }
 }
+
+
+/* Desktop: enlarge only the town-facility picker opened by the "街の施設" menu. */
+@media (min-width:821px) {
+  .wfq-drawer {
+    width:min(100%,960px);
+    max-height:min(82vh,720px);
+    padding:26px 30px calc(30px + env(safe-area-inset-bottom));
+    border:1px solid #cfc4ae;
+    border-bottom:0;
+    border-radius:18px 18px 0 0;
+  }
+  .wfq-drawer-title {
+    font-size:27px;
+  }
+  .wfq-drawer-close {
+    width:44px;
+    height:44px;
+    font-size:25px;
+  }
+  .wfq-drawer-description {
+    margin-bottom:18px;
+    font-size:14px;
+  }
+  .wfq-drawer-link {
+    min-height:82px;
+    gap:14px;
+    padding:14px 16px;
+  }
+  .wfq-drawer-icon {
+    flex-basis:44px;
+    width:44px;
+    height:44px;
+  }
+  .wfq-drawer-icon .wfq-game-icon {
+    width:34px;
+    height:34px;
+  }
+  .wfq-drawer-copy {
+    gap:5px;
+  }
+  .wfq-drawer-copy strong {
+    font-size:15px;
+  }
+  .wfq-drawer-copy small {
+    font-size:12px;
+  }
+}
