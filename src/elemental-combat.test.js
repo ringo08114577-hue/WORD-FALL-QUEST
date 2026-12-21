@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGameStore, GAME_ACTION } from "./game-state.js";
-import { createCombatController } from "./combat.js";
+import { createCombatController, resolveCombatEvent } from "./combat.js";
+import { createInitialElementalState } from "./elemental-combo.js";
 
 function prepareStore({ playerAttackPower = 100, playerMaxHp = 1000, itemId = null, enemy }) {
   const store = createGameStore({ playerAttackPower, playerMaxHp });
@@ -60,4 +61,43 @@ test("氷竜の鎧は水属性を軽減し、炎属性に弱い", () => {
   });
   assert.equal(fireHit.damage, 73);
   assert.match(fireHit.message, /炎属性攻撃・弱点/);
+});
+
+
+test("異なる属性攻撃を続けると自動合成し、2発目のダメージと防御弱体が強化される", () => {
+  const store = createGameStore({ playerAttackPower: 100, playerMaxHp: 1000, playerMagicPower: 100 });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
+    id: "test-combo", name: "合成テスト敵", maxHp: 10000,
+    attackPower: 1, abilities: [],
+  } });
+  const state = store.getState();
+  const base = resolveCombatEvent(state, {
+    type: "word-complete", characterId: "elemental-mage",
+    skillId: "elemental-water-shot", wordDifficulty: 1,
+    elementalState: createInitialElementalState(),
+  }, { random: () => 0.999999 });
+  const combo = resolveCombatEvent(state, {
+    type: "word-complete", characterId: "elemental-mage",
+    skillId: "elemental-water-shot", wordDifficulty: 1,
+    elementalState: { ...createInitialElementalState(), previousElement: "fire" },
+  }, { random: () => 0.999999 });
+  assert.equal(combo.damage, Math.ceil(base.damage * 1.25));
+  assert.match(combo.message, /蒸気爆発/);
+  assert.equal(combo.elementalState.previousElement, null);
+  assert.equal(combo.elementalState.enemyDefenseDownRatio, 0.15);
+  assert.equal(combo.elementalState.enemyDefenseDownHits, 2);
+});
+
+test("初回の属性魔法は次の属性合成に向けて属性を待機させる", () => {
+  const store = createGameStore({ playerMagicPower: 100 });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
+    id: "test-pending", name: "待機テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
+  } });
+  const result = resolveCombatEvent(store.getState(), {
+    type: "word-complete", characterId: "elemental-mage",
+    skillId: "elemental-basic", wordDifficulty: 1,
+    elementalState: createInitialElementalState(),
+  }, { random: () => 0.999999 });
+  assert.equal(result.elementalState.previousElement, "fire");
+  assert.doesNotMatch(result.message, /元素エネルギー/);
 });
