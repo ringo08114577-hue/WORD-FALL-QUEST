@@ -1342,7 +1342,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     buildSkillButtons();
 
-    const tutorialBattle = new URLSearchParams(window.location.search).get("tutorial") === "1";
+    const launchParams = new URLSearchParams(window.location.search);
+    const tutorialBattle = launchParams.get("tutorial") === "1";
+    const launchRequested = !tutorialBattle && launchParams.get("launch") === "1";
     const weakWordAccountId = tutorialBattle ? "tutorial" : await resolveWeakWordAccountId();
     const weakWordDebugStorageKey = getWeakWordDebugStorageKey(weakWordAccountId ?? "local");
     // Cloud/auth modules are optional: a CDN or Supabase outage must never block battle startup.
@@ -1444,7 +1446,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         (extra.weakWords === undefined ||
           (Array.isArray(extra.weakWords) &&
             isValidWeakWordEntries(normalizeWeakWordEntries(extra.weakWords)))) &&
-        (extra.weakWordsAccountId === undefined || typeof extra.weakWordsAccountId === "string") &&
+        (extra.weakWordsAccountId === undefined || extra.weakWordsAccountId === null ||
+          typeof extra.weakWordsAccountId === "string") &&
         isValidWeakPracticeStats(extra.weakPracticeStats) &&
         isValidWeakPracticeRewardClaims(extra.weakPracticeRewardClaims) &&
         isValidWeakWordMasteryProgress(extra.weakWordMasteryProgress) &&
@@ -1554,6 +1557,31 @@ html.wfq-booting::before,html.wfq-navigating::before {
       store.dispatch({ type: GAME_ACTION.RESUME_BATTLE });
       saveController.save();
     }
+
+    // The dungeon selector passes its destination in the URL as a fallback
+    // when local storage is unavailable or rejected by the browser.
+    let launchNotice = "";
+    if (launchRequested && store.getState().phase === GAME_PHASE.TITLE) {
+      if (dungeon.getProgress().started) {
+        town.returnToTown();
+      }
+      const requestedDungeonId = launchParams.get("dungeon");
+      if (requestedDungeonId && requestedDungeonId !== dungeon.getDungeonInfo().id) {
+        const selected = dungeon.selectDungeon(requestedDungeonId);
+        if (!selected.selected) {
+          launchNotice = "選んだダンジョンを復元できなかったため、現在のダンジョンで開始するよ。";
+        }
+      }
+      const requestedFloor = Number(launchParams.get("floor"));
+      if (Number.isSafeInteger(requestedFloor) && requestedFloor > 0) {
+        const selected = dungeon.selectFloor(requestedFloor);
+        if (!selected.selected) {
+          dungeon.selectFloor(1);
+          launchNotice = "階層の保存状態を確認できなかったため、1階から開始するよ。";
+        }
+      }
+    }
+
     let cloudSyncHandle = null;
     if (!tutorialBattle && supabaseClient) {
       try {
@@ -3288,10 +3316,18 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (action) saveProgress();
     });
     render();
-    if (resumedLegacyPause) {
+    if (resumedLegacyPause && !launchRequested) {
       setStatus("前回のバトルの続きを再開したよ。");
-    } else if (initialSave.reason === "invalid-save") {
+    } else if (initialSave.reason === "invalid-save" && !launchRequested) {
       setStatus("保存データを読み込めなかったよ。新しく冒険を始めてね。", "bad");
+    }
+    if (launchRequested && store.getState().phase === GAME_PHASE.TITLE) {
+      startGame();
+      if (launchNotice && store.getState().phase === GAME_PHASE.BATTLE) {
+        const progress = dungeon.getProgress();
+        setStatus(launchNotice + " " + dungeon.getDungeonInfo().name + " · " +
+          progress.floor + "階 " + progress.enemyNumber + "体目。まずは使う技を選ぼう。", "bad");
+      }
     }
     window.addEventListener("online", () => {
       if (weakWordRepository) {
