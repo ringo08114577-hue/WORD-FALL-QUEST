@@ -17,5 +17,16 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Check browser JavaScript syntax
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const html = fs.readFileSync("battle.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b[^>]*type=["']module["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (scripts.length !== 1) throw new Error(`Expected one battle module script, found ${scripts.length}`);
+          fs.writeFileSync("/tmp/wqi-battle-page.mjs", scripts[0][1]);
+          NODE
+          node --check /tmp/wqi-battle-page.mjs
+          find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run tests
         run: npm test
