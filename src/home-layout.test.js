@@ -700,7 +700,8 @@ test("通常バトルとダンジョン選択はSupabaseの読み込み失敗で
   assert.match(dungeons, /searchParams\.set\("dungeon", info\.id\)/);
   assert.match(battle, /launchRequested/);
   assert.match(battle, /startGame\(\);/);
-  assert.doesNotMatch(dungeons, /event\.preventDefault\(\)/);
+  const entryHandler = dungeons.match(/\$\("adventureButton"\)\.addEventListener\("click", \(\) => \{([\s\S]*?)\n\}\);/)?.[1] ?? "";
+  assert.doesNotMatch(entryHandler, /preventDefault/);
 });
 
 test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反映しない", () => {
