@@ -163,6 +163,24 @@ test("共通セッションはホームと施設ページで同じ保存デー�
   assert.equal(second.store.getState().phase, GAME_PHASE.TITLE);
 });
 
+test("初回アカウントでもダンジョン選択の保存データからバトルを開始できる", () => {
+  const storage = memoryStorage();
+  const townSession = createAppSession({ storage });
+  assert.equal(townSession.initialLoad.reason, "save-not-found");
+  assert.equal(townSession.selectJob("swordsman").saved, true);
+  townSession.returnToTown();
+  assert.equal(townSession.dungeon.selectDungeon("forest-ruins").selected, true);
+  assert.equal(townSession.dungeon.selectFloor(1).selected, true);
+  assert.equal(townSession.saves.save().saved, true);
+
+  const battleSession = createAppSession({ storage });
+  assert.equal(battleSession.initialLoad.loaded, true);
+  const started = battleSession.dungeon.start();
+  assert.equal(started.started, true);
+  assert.equal(battleSession.store.getState().phase, GAME_PHASE.BATTLE);
+  assert.ok(battleSession.store.getState().enemy);
+});
+
 test("共通セッションからホームへ戻ると挑戦中の階層をリセットしHPを全回復する", () => {
   const storage = memoryStorage();
   const session = createAppSession({ storage });
