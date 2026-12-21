@@ -1583,16 +1583,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
 
     let cloudSyncHandle = null;
-    if (!tutorialBattle && supabaseClient) {
-      try {
-        const { attachAutoCloudSync } = await import("./src/auto-cloud-sync.js");
-        cloudSyncHandle = attachAutoCloudSync({ saveController });
-      } catch (error) {
-        console.warn("[WQI] クラウドセーブの同期を開始できません。戦闘と端末保存は続行します。", error);
-      }
-    }
-    if (weakWordRepository) {
-      void cloudSyncHandle?.whenReady?.().then(() => {
+    const syncWeakWordNotebookWhenReady = () => {
+      if (!weakWordRepository || !cloudSyncHandle) return;
+      void Promise.resolve(cloudSyncHandle.whenReady?.()).then(() => {
         if (legacyWeakWordsBelongToAccount) {
           weakWordRepository.importLegacy(weakWords);
         }
@@ -1606,6 +1599,18 @@ html.wfq-booting::before,html.wfq-navigating::before {
         saveProgress();
       }).catch((error) => {
         console.warn("[WQI][WEAK_WORD] クラウド同期を保留しました", error);
+      });
+    };
+
+    // Cloud sync is optional. Never await its module loading during battle-page
+    // startup: a stalled module fetch must not prevent battle button handlers
+    // from being registered or the first battle from starting.
+    if (!tutorialBattle && supabaseClient) {
+      void import("./src/auto-cloud-sync.js").then(({ attachAutoCloudSync }) => {
+        cloudSyncHandle = attachAutoCloudSync({ saveController });
+        syncWeakWordNotebookWhenReady();
+      }).catch((error) => {
+        console.warn("[WQI] クラウドセーブの同期を開始できません。戦闘と端末保存は続行します。", error);
       });
     }
     let statusText = "「冒険を始める」を押してゲームを開始しよう。";
