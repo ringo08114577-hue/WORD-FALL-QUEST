@@ -914,3 +914,60 @@ body.job-selection-page .status { color:#836b40 !important; }
     background:#f1ecdf !important;
   }
 }
+
+
+/* Desktop: enlarge the actual town-facility picker after theme overrides. */
+@media (min-width:821px) {
+  .wfq-drawer {
+    width:min(100%,960px) !important;
+    max-height:min(82vh,720px) !important;
+    padding:26px 30px calc(30px + env(safe-area-inset-bottom)) !important;
+    border:1px solid #c6b58f !important;
+    border-bottom:0 !important;
+    border-radius:18px 18px 0 0 !important;
+  }
+  .wfq-drawer-head {
+    gap:14px !important;
+    margin-bottom:8px !important;
+  }
+  .wfq-drawer-title {
+    font-size:27px !important;
+  }
+  .wfq-drawer-close {
+    width:44px !important;
+    height:44px !important;
+    flex:0 0 44px !important;
+    font-size:25px !important;
+  }
+  .wfq-drawer-description {
+    margin:0 0 18px !important;
+    font-size:14px !important;
+  }
+  .wfq-drawer-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .wfq-drawer-link {
+    min-height:82px !important;
+    gap:14px !important;
+    padding:14px 16px !important;
+  }
+  .wfq-drawer-icon {
+    width:44px !important;
+    height:44px !important;
+    flex:0 0 44px !important;
+    font-size:18px !important;
+  }
+  .wfq-drawer-icon .wfq-game-icon {
+    width:34px !important;
+    height:34px !important;
+  }
+  .wfq-drawer-copy {
+    gap:5px !important;
+  }
+  .wfq-drawer-copy strong {
+    font-size:15px !important;
+  }
+  .wfq-drawer-copy small {
+    font-size:12px !important;
+  }
+}
