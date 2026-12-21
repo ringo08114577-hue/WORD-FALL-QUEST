@@ -692,7 +692,8 @@ test("通常バトルとダンジョン選択はSupabaseの読み込み失敗で
   const dungeons = read("src/dungeons-page.js");
   assert.doesNotMatch(battle, /import \{ (?:attachAutoCloudSync|supabase) \} from "\.\/src\/(?:auto-cloud-sync|supabase-auth)\.js"/);
   assert.match(battle, /await import\("\.\/src\/supabase-auth\.js"\)/);
-  assert.match(battle, /await import\("\.\/src\/auto-cloud-sync\.js"\)/);
+  assert.match(battle, /void import\("\.\/src\/auto-cloud-sync\.js"\)\.then/);
+  assert.doesNotMatch(battle, /await import\("\.\/src\/auto-cloud-sync\.js"\)/);
   assert.doesNotMatch(dungeons, /import \{ supabase \} from "\.\/supabase-auth\.js"/);
   assert.match(dungeons, /void import\("\.\/supabase-auth\.js"\)/);
   assert.match(dungeons, /classList\.remove\("wfq-navigating"\)/);
