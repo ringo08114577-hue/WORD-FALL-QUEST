@@ -10,6 +10,11 @@ function prepareStore({ playerAttackPower = 100, playerMaxHp = 1000, itemId = nu
     store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId, quantity: 1 });
     store.dispatch({ type: GAME_ACTION.PREPARE_EQUIPMENT, itemId });
   }
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    characterId: "gou-swordsman",
+    skillIds: ["gou-focus", "gou-advance-cut", "gou-slash", "gou-roaring-blade", "gou-resonance"],
+  });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy });
   return store;
 }
@@ -125,6 +130,56 @@ test("戦闘コントローラーは前回属性を記憶し、次の異なる�
   assert.equal(elementalState.previousElement, null);
   assert.equal(elementalState.enemyDefenseDownRatio, 0.15);
   assert.equal(elementalState.enemyDefenseDownHits, 2);
+});
+
+test("雷＋風の合成は、通常は会心率のない風刃にも会心ボーナスを与える", () => {
+  const store = createGameStore({ playerMagicPower: 100 });
+  store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
+    skillIds: ["elemental-thunderbolt", "elemental-wind-blade", null, null, "elemental-flame-remnant"] });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
+    id: "test-critical-combo", name: "会心合成テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
+  } });
+  let elementalState = createInitialElementalState();
+  const randomValues = [0.99, 0.05, 0.05, 0.05];
+  const combat = createCombatController(store, {
+    getCharacterId: () => "elemental-mage",
+    getElementalState: () => elementalState,
+    setElementalState: (nextState) => { elementalState = nextState; },
+    random: () => randomValues.shift() ?? 0.99,
+  });
+  combat.handle({ eventId: "critical-combo-thunder", type: "word-complete",
+    skillId: "elemental-thunderbolt", wordDifficulty: 1 });
+  const result = combat.handle({ eventId: "critical-combo-wind", type: "word-complete",
+    skillId: "elemental-wind-blade", wordDifficulty: 1 });
+  assert.equal(result.ignored, false);
+  assert.match(result.message, /雷＋風 → 雷迅/);
+  assert.match(result.message, /会心 3回/);
+  assert.equal(elementalState.enemyDefenseDownRatio, 0.12);
+  assert.equal(elementalState.enemyDefenseDownHits, 2);
+});
+
+test("炎＋風の合成は燃焼を追加し、炎の残火パッシブでさらに強化する", () => {
+  const store = createGameStore({ playerMagicPower: 100 });
+  store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
+    skillIds: ["elemental-basic", "elemental-wind-blade", null, null, "elemental-flame-remnant"] });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
+    id: "test-burn-combo", name: "燃焼合成テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
+  } });
+  let elementalState = createInitialElementalState();
+  const combat = createCombatController(store, {
+    getCharacterId: () => "elemental-mage",
+    getElementalState: () => elementalState,
+    setElementalState: (nextState) => { elementalState = nextState; },
+    random: () => 0.99,
+  });
+  combat.handle({ eventId: "burn-combo-fire", type: "word-complete",
+    skillId: "elemental-basic", wordDifficulty: 1 });
+  const result = combat.handle({ eventId: "burn-combo-wind", type: "word-complete",
+    skillId: "elemental-wind-blade", wordDifficulty: 1 });
+  assert.equal(result.ignored, false);
+  assert.match(result.message, /炎＋風 → 炎嵐/);
+  assert.equal(elementalState.burnTurns, 1);
+  assert.equal(elementalState.burnDamage, Math.ceil(result.damage * 0.2));
 });
 
 test("初回の属性魔法は次の属性合成に向けて属性を待機させる", () => {
