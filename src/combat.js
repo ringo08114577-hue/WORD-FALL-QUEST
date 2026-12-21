@@ -837,7 +837,7 @@ export function previewCombatEvent(gameState, event, { wordDifficulties } = {}) 
       reason: outcomes[0]?.resolution.reason ?? "combat-preview-unavailable",
     };
   }
-preview energy branch  return {
+  return {
     kind: "effect",
     message: availableOutcome.resolution.message ?? "",
     wordDifficulties: Object.freeze(difficulties),
