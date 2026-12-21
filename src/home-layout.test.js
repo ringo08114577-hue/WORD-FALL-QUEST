@@ -687,6 +687,17 @@ test("施設編はホームからダンジョンを選び、階層を決めて�
   assert.match(tutorialPage, /このチュートリアルでは実際の冒険は始まらない/);
 });
 
+test("通常バトルとダンジョン選択はSupabaseの読み込み失敗で起動を止めない", () => {
+  const battle = read("battle.html");
+  const dungeons = read("src/dungeons-page.js");
+  assert.doesNotMatch(battle, /import \{ (?:attachAutoCloudSync|supabase) \} from "\.\/src\/(?:auto-cloud-sync|supabase-auth)\.js"/);
+  assert.match(battle, /await import\("\.\/src\/supabase-auth\.js"\)/);
+  assert.match(battle, /await import\("\.\/src\/auto-cloud-sync\.js"\)/);
+  assert.doesNotMatch(dungeons, /import \{ supabase \} from "\.\/supabase-auth\.js"/);
+  assert.match(dungeons, /void import\("\.\/supabase-auth\.js"\)/);
+  assert.match(dungeons, /classList\.remove\("wfq-navigating"\)/);
+});
+
 test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反映しない", () => {
   const tutorialPage = read("src/tutorial-page.js");
   const battle = read("battle.html");
@@ -695,7 +706,7 @@ test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反�
   assert.match(battle, /tutorial-training-slime/);
   assert.match(battle, /small-potion/);
   assert.match(battle, /saveController\.save = \(\) => false/);
-  assert.match(battle, /const cloudSyncHandle = !tutorialBattle/);
+  assert.match(battle, /let cloudSyncHandle = null/);
   assert.match(battle, /createWeakWordRepository/);
   assert.match(battle, /if \(weakWordRepository\)/);
 });
