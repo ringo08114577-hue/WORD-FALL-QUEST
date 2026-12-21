@@ -276,7 +276,6 @@ function setupSharedLayout() {
   const mobileMenuActive = moreActive || facilityActive;
   const pageTitle = document.title.split("|")[1]?.trim() || "冒険者の拠点";
   document.body.dataset.wfqPage = current;
-  if (facilityActive) main.classList.add("wfq-facility-window");
 
 
   const shell = el("div", "wfq-app-shell");
