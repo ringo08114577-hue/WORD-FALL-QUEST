@@ -351,7 +351,7 @@ export const SKILL_DEFINITIONS = Object.freeze({
     }),
   "elemental-water-shot": defineSkill("elemental-water-shot", "水弾", OTHER.elemental,
     "水属性の基本魔法。", {
-      category: "magic", minWordLength: 3, maxWordLength: 4,
+      category: "magic", initiallyEquipped: true, minWordLength: 3, maxWordLength: 4,
       effect: { type: "elemental-magic", element: "water", 
         damageMultiplierByLevel: LEVELS([1.5, 1.6, 1.7, 1.85, 2]) },
     }),
@@ -369,7 +369,7 @@ export const SKILL_DEFINITIONS = Object.freeze({
     }),
   "elemental-wind-blade": defineSkill("elemental-wind-blade", "風刃", OTHER.elemental,
     "敵単体に風属性の3連撃。", {
-      category: "magic", minWordLength: 3, maxWordLength: 4,
+      category: "magic", initiallyEquipped: true, minWordLength: 3, maxWordLength: 4,
       effect: { type: "elemental-magic", element: "wind", 
         damageMultiplierByLevel: LEVELS([0.6, 0.64, 0.68, 0.73, 0.8]), hitCount: 3 },
     }),
@@ -387,7 +387,7 @@ export const SKILL_DEFINITIONS = Object.freeze({
     }),
   "elemental-rock-spear": defineSkill("elemental-rock-spear", "岩槍", OTHER.elemental,
     "土属性の魔法攻撃。", {
-      category: "magic", minWordLength: 3, maxWordLength: 4,
+      category: "magic", initiallyEquipped: true, minWordLength: 3, maxWordLength: 4,
       effect: { type: "elemental-magic", element: "earth", 
         damageMultiplierByLevel: LEVELS([1.7, 1.8, 1.9, 2.05, 2.2]) },
     }),
