@@ -696,6 +696,11 @@ test("通常バトルとダンジョン選択はSupabaseの読み込み失敗で
   assert.doesNotMatch(dungeons, /import \{ supabase \} from "\.\/supabase-auth\.js"/);
   assert.match(dungeons, /void import\("\.\/supabase-auth\.js"\)/);
   assert.match(dungeons, /classList\.remove\("wfq-navigating"\)/);
+  assert.match(dungeons, /searchParams\.set\("launch", "1"\)/);
+  assert.match(dungeons, /searchParams\.set\("dungeon", info\.id\)/);
+  assert.match(battle, /launchRequested/);
+  assert.match(battle, /startGame\(\);/);
+  assert.doesNotMatch(dungeons, /event\.preventDefault\(\)/);
 });
 
 test("バトル編は引き続き専用訓練戦闘を使い、セーブへ反映しない", () => {
