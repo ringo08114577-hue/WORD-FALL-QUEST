@@ -1509,9 +1509,15 @@ body {
 }
 
 
-/* All registered town facilities share one fixed desktop window. */
+/* All town facility pages use one identical bottom-fixed desktop window. */
 @media (min-width: 821px) {
-  .wfq-content > main.wfq-facility-window {
+  body:is(
+    [data-wfq-page="crafting.html"],
+    [data-wfq-page="shop.html"],
+    [data-wfq-page="characters.html"],
+    [data-wfq-page="skills.html"],
+    [data-wfq-page="money-quests.html"]
+  ) .wfq-content > main:not(#homePage) {
     position: fixed !important;
     z-index: 30 !important;
     top: auto !important;
@@ -1519,14 +1525,12 @@ body {
     bottom: 0 !important;
     left: calc(232px + (100vw - 232px) / 2) !important;
     transform: translateX(-50%) !important;
-
     width: min(900px, calc(100vw - 272px)) !important;
     min-width: 0 !important;
     max-width: 900px !important;
     height: min(78vh, 760px) !important;
     min-height: 0 !important;
     max-height: 78vh !important;
-
     margin: 0 !important;
     padding: 20px clamp(16px, 2vw, 28px) 28px !important;
     overflow-x: hidden !important;
