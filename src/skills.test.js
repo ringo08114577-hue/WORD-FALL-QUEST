@@ -71,6 +71,7 @@ test("再生騎士のドレイン・回復・オーバーHP技が専用スキル
   assert.equal(isSkillAvailableForCharacter("gou-focus", "gou-swordsman"), true);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "regen-knight"), false);
   assert.equal(isSkillAvailableForCharacter("regen-drain-slash", "regen-knight"), true);
+  assert.equal(isSkillAvailableForCharacter("elemental-thunderbolt", "elemental-mage"), true);
   assert.equal(isSkillAvailableForCharacter("regen-drain-slash", "gou-swordsman"), false);
   assert.equal(isSkillAvailableForCharacter("unknown", "gou-swordsman"), false);
   assert.equal(getSkillDefinition("unknown"), null);
