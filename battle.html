@@ -1268,8 +1268,6 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { createDungeonController } from "./src/dungeon.js";
     import { createTownController } from "./src/town.js";
     import { createSaveController } from "./src/save-system.js";
-    import { attachAutoCloudSync } from "./src/auto-cloud-sync.js";
-    import { supabase } from "./src/supabase-auth.js";
     import { createWeakWordRepository } from "./src/weak-word-repository.js";
     import {
       isValidWeakPracticeStats,
@@ -1347,6 +1345,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
     const tutorialBattle = new URLSearchParams(window.location.search).get("tutorial") === "1";
     const weakWordAccountId = tutorialBattle ? "tutorial" : await resolveWeakWordAccountId();
     const weakWordDebugStorageKey = getWeakWordDebugStorageKey(weakWordAccountId ?? "local");
+    // Cloud/auth modules are optional: a CDN or Supabase outage must never block battle startup.
+    let supabaseClient = null;
+    if (!tutorialBattle && weakWordAccountId) {
+      try {
+        ({ supabase: supabaseClient } = await import("./src/supabase-auth.js"));
+      } catch (error) {
+        console.warn("[WQI] クラウド機能を読み込めないため、ローカル保存で戦闘を開始します。", error);
+      }
+    }
     const store = createGameStore();
     const dungeon = createDungeonController(store);
     const town = createTownController(store, dungeon);
@@ -1533,7 +1540,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     const initialSave = saveController.load();
     const weakWordRepository = !tutorialBattle && weakWordAccountId
-      ? createWeakWordRepository({ accountId: weakWordAccountId, client: supabase })
+      ? createWeakWordRepository({ accountId: weakWordAccountId, client: supabaseClient })
       : null;
     if (weakWordRepository) {
       // Local notebook entries render immediately; legacy import waits until
@@ -1547,9 +1554,15 @@ html.wfq-booting::before,html.wfq-navigating::before {
       store.dispatch({ type: GAME_ACTION.RESUME_BATTLE });
       saveController.save();
     }
-    const cloudSyncHandle = !tutorialBattle
-      ? attachAutoCloudSync({ saveController })
-      : null;
+    let cloudSyncHandle = null;
+    if (!tutorialBattle && supabaseClient) {
+      try {
+        const { attachAutoCloudSync } = await import("./src/auto-cloud-sync.js");
+        cloudSyncHandle = attachAutoCloudSync({ saveController });
+      } catch (error) {
+        console.warn("[WQI] クラウドセーブの同期を開始できません。戦闘と端末保存は続行します。", error);
+      }
+    }
     if (weakWordRepository) {
       void cloudSyncHandle?.whenReady?.().then(() => {
         if (legacyWeakWordsBelongToAccount) {
@@ -2425,10 +2438,32 @@ html.wfq-booting::before,html.wfq-navigating::before {
         goukiState = createInitialGoukiState();
         shadowState = createInitialShadowState();
       }
-      const result = previousPhase === GAME_PHASE.VICTORY
+      let result = previousPhase === GAME_PHASE.VICTORY
         ? dungeon.advance()
         : dungeon.start();
-      if (!result.started) return;
+      // Repair a stale "started" flag when the saved game is already in town.
+      if (!result.started && result.reason === "already-started" &&
+          previousPhase === GAME_PHASE.TITLE) {
+        dungeon.exitToTown();
+        result = dungeon.start();
+      }
+      if (!result.started) {
+        const reasons = {
+          "already-started": "前の戦闘状態が残っているよ。ホームに戻って再出発してね。",
+          "floor-locked": "この階層はまだ解放されていないよ。",
+          "battle-not-won": "前の敵との戦闘結果を確認できないよ。",
+          "reward-not-claimed": "先に階層報酬を受け取ってね。",
+          "dungeon-cleared": "このダンジョンは制覇済みだよ。ホームへ戻ってね。",
+          "invalid-phase": "画面の状態を確認できないよ。ホームに戻って再出発してね。",
+        };
+        console.error("[WQI][BATTLE_START] dungeon start rejected", {
+          reason: result.reason, phase: store.getState().phase, progress: dungeon.getProgress(),
+        });
+        setStatus("バトルを開始できなかったよ。 " +
+          (reasons[result.reason] ?? "ホームに戻って、もう一度出発してね。"), "bad");
+        render();
+        return;
+      }
       if (tutorialBattle) {
         const demoState = store.getState();
         store.restoreState({
