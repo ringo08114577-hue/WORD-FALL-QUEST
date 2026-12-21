@@ -728,7 +728,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .battle-status .message { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
     .battle-status #dungeonProgress { font-size:.65rem; }
     .battle-status #playerProgression { font-size:.64rem; white-space:nowrap; }
-    .battle-status #elementalEnergyStatus { font-size:.65rem; font-weight:850; color:#a5d8ff; }
+    .battle-status #elementalComboStatus { font-size:.65rem; font-weight:850; color:#a5d8ff; }
     .battle-status .enemy-attack-timer { margin-top:3px; font-size:.66rem; }
     .battle-status .enemy-attack-meter { margin-top:3px; }
     .battle-status .enemy-details summary { min-height:24px; font-size:.6rem; }
@@ -781,7 +781,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .battle-status .hp-text { font-size:.58rem; }
       .battle-status .bar { height:6px; }
       .battle-status .progression { margin:1px 0; }
-      .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.57rem; line-height:1.2; }
+      .battle-status #playerProgression,.battle-status #elementalComboStatus { font-size:.57rem; line-height:1.2; }
       .battle-mini-details { margin-top:2px; font-size:.57rem; }
       .battle-mini-details summary { min-height:22px; font-size:.56rem; }
       .battle-status .enemy-attack-timer { margin-top:2px; font-size:.58rem; line-height:1.1; }
@@ -930,7 +930,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .battle-status #dungeonProgress { font-size:.72rem; }
     .battle-status .vital-head { font-size:.78rem; }
     .battle-status .hp-text { font-size:.78rem; }
-    .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.72rem; }
+    .battle-status #playerProgression,.battle-status #elementalComboStatus { font-size:.72rem; }
     .battle-status .enemy-attack-timer { font-size:.72rem; }
     .battle-mini-details summary,.enemy-details summary { font-size:.68rem; }
     .battle-support-disclosure > summary { font-size:.76rem; }
@@ -966,7 +966,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .battle-status #dungeonProgress { font-size:.68rem; }
       .battle-status .vital { padding:7px; }
       .battle-status .vital-head,.battle-status .hp-text { font-size:.68rem; }
-      .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.66rem; }
+      .battle-status #playerProgression,.battle-status #elementalComboStatus { font-size:.66rem; }
       .battle-status .enemy-attack-timer { font-size:.68rem; }
       .battle-mini-details summary,.enemy-details summary { min-height:25px; font-size:.64rem; }
       .learning-mode-options { gap:6px; margin-top:5px; }
@@ -1019,7 +1019,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .battle-status .hp-text { font-size:.82rem; }
     .battle-status .bar { height:9px; }
     .battle-status .enemy-image { width:50px; height:54px; }
-    .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.76rem; }
+    .battle-status #playerProgression,.battle-status #elementalComboStatus { font-size:.76rem; }
     .battle-status .enemy-attack-timer { font-size:.76rem; margin-top:5px; }
     .battle-status .enemy-attack-meter { height:5px; margin-top:4px; }
     .battle-status .battle-mini-details summary,.battle-status .enemy-details summary {
@@ -1039,7 +1039,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       .battle-status .hp-text { font-size:.68rem; }
       .battle-status .bar { height:7px; }
       .battle-status .enemy-image { width:36px; height:40px; }
-      .battle-status #playerProgression,.battle-status #elementalEnergyStatus { font-size:.66rem; }
+      .battle-status #playerProgression,.battle-status #elementalComboStatus { font-size:.66rem; }
       .battle-status .enemy-attack-timer { font-size:.68rem; }
       .battle-status .enemy-attack-meter { height:4px; }
       .battle-status .battle-mini-details summary,.battle-status .enemy-details summary {
@@ -1168,8 +1168,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
           <div class="bar overhp-bar" id="playerOverHpBar" role="progressbar" aria-label="再生騎士のオーバーHP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar-fill overhp" id="playerOverHpFill"></div></div>
           <div class="progression regen-overhp-label" id="playerOverHpLabel" hidden>オーバーHP 0 / 100</div>
           <div class="progression" id="playerProgression">LV.1 · EXP 0 / 100</div>
-          <div class="progression" id="elementalEnergyStatus" hidden>元素エネルギー 10 / 100</div>
-          <div class="bar" id="elementalEnergyBar" hidden role="progressbar" aria-label="元素エネルギー" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><div class="bar-fill" id="elementalEnergyFill"></div></div>
+          <div class="progression" id="elementalComboStatus" hidden>待機属性：なし</div>
           <details class="battle-mini-details">
             <summary>能力・戦闘効果の詳細</summary>
             <div class="progression" id="playerDetailStatus">MAG 20 · DEF 0</div>
@@ -1302,7 +1301,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { getElementLabel } from "./src/elements.js";
     import {
       createInitialElementalState, isValidElementalState, normalizeElementalState,
-    } from "./src/elemental-energy.js";
+    } from "./src/elemental-combo.js";
     import {
       isValidWeakWordEntries,
       normalizeWeakWordEntries,
@@ -1917,19 +1916,19 @@ html.wfq-booting::before,html.wfq-navigating::before {
         "MAG " + state.player.magicPower + " · DEF " + state.player.defensePower +
         goukiLabel + (activeBuffs.length > 0 ? " · " + activeBuffs.join(" / ") : "");
 
-      const elementalEnergyStatus = $("elementalEnergyStatus");
-      const elementalEnergyBar = $("elementalEnergyBar");
-      const showElementalEnergy = selectedCharacterId === "elemental-mage";
-      elementalEnergyStatus.hidden = !showElementalEnergy;
-      elementalEnergyBar.hidden = !showElementalEnergy;
-      elementalEnergyStatus.textContent = "元素エネルギー " + elementalState.energy + " / 100";
+      const elementalComboStatus = $("elementalComboStatus");
+      const showElementalMage = selectedCharacterId === "elemental-mage";
+      elementalComboStatus.hidden = !showElementalMage;
+      const pendingElementLabel = getElementLabel(elementalState.previousElement);
+      elementalComboStatus.textContent = pendingElementLabel
+        ? "待機属性：" + pendingElementLabel + " · 次の異なる属性攻撃で合成"
+        : "待機属性：なし · 属性攻撃を使うと合成準備";
       const elementalEffects = [];
       if (elementalState.burnTurns > 0) elementalEffects.push("燃焼 " + elementalState.burnTurns + "回");
       if (elementalState.damageReductionHits > 0) elementalEffects.push("結界 あと" + elementalState.damageReductionHits + "回");
       if (elementalState.enemyDefenseDownHits > 0) elementalEffects.push("敵弱体 あと" + elementalState.enemyDefenseDownHits + "回");
-      $("elementalEffectsStatus").hidden = !showElementalEnergy || elementalEffects.length === 0;
+      $("elementalEffectsStatus").hidden = !showElementalMage || elementalEffects.length === 0;
       $("elementalEffectsStatus").textContent = elementalEffects.join(" · ");
-      setBar("elementalEnergyBar", "elementalEnergyFill", elementalState.energy, 100);
 
       const shadowStatus = $("shadowStatus");
       shadowStatus.hidden = selectedCharacterId !== "shadow-blade";
@@ -2151,9 +2150,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
               ? String(forecast.maxHeal)
               : forecast.minHeal + "〜" + forecast.maxHeal;
             previewNode.textContent = "予測回復 HP +" + amount;
-          } else if (forecast.reason === "elemental-energy-may-be-insufficient") {
-            previewNode.textContent = "元素エネルギー不足の可能性";
-          }
+
         }
       }
       const skillNote = $("skillPanel").querySelector(".shop-note");
