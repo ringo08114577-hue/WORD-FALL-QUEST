@@ -114,7 +114,7 @@ export function createDungeonController(
     if (enemyIndex < 0 || enemyIndex >= ids.length) {
       return { started: false, reason: "invalid-enemy-index" };
     }
-    store.dispatch({
+    const battleState = store.dispatch({
       type: GAME_ACTION.START_BATTLE,
       enemy: createEnemy(ids[enemyIndex], { floor, dungeonId, beginnerMode: true }),
       context: {
@@ -123,18 +123,31 @@ export function createDungeonController(
         enemyNumber: enemyIndex + 1,
       },
     });
+    if (battleState.phase !== GAME_PHASE.BATTLE || !battleState.enemy) {
+      started = false;
+      return { started: false, reason: "invalid-phase" };
+    }
     started = true;
     return {
       started: true,
       floor,
       enemyNumber: enemyIndex + 1,
-      enemy: store.getState().enemy,
+      enemy: battleState.enemy,
       dungeonId,
     };
   }
 
   return {
     start() {
+      // A previous return-to-town transition may have changed the store phase
+      // without clearing this controller's in-memory started flag.
+      if (started && store.getState().phase === GAME_PHASE.TITLE) {
+        started = false;
+        enemyIndex = 0;
+        rewardClaimed = false;
+        encounterSetVersion = CURRENT_ENCOUNTER_SET_VERSION;
+        currentEncounterIds = null;
+      }
       if (started) return { started: false, reason: "already-started" };
       if (floor > unlockedFloors[dungeonId]) {
         return { started: false, reason: "floor-locked" };
