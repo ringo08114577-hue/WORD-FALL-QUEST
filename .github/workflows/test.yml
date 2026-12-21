@@ -22,10 +22,12 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const html = fs.readFileSync("battle.html", "utf8");
-          const scripts = [...html.matchAll(/<script\b[^>]*type=["']module["'][^>]*>([\s\\S]*?)<\/script>/gi)];
-          if (scripts.length !== 1) throw new Error(`Expected one battle module script, found ${scripts.length}`);
-          fs.writeFileSync("/tmp/wqi-battle-page.mjs", scripts[0][1]);
-          NODE
+          const tag = '<script type="module">';
+          const start = html.indexOf(tag);
+          const end = html.indexOf("</script>", start + tag.length);
+          if (start < 0 || end < 0) throw new Error("Battle module script was not found or is not closed");
+          fs.writeFileSync("/tmp/wqi-battle-page.mjs", html.slice(start + tag.length, end));
+
           node --check /tmp/wqi-battle-page.mjs
           find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run tests
