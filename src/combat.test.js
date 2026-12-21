@@ -10,7 +10,7 @@ import {
   createInitialShadowState, getShadowCriticalRate,
   registerShadowWordComplete,
 } from "./shadow.js";
-import { createInitialElementalState } from "./elemental-energy.js";
+import { createInitialElementalState } from "./elemental-combo.js";
 
 function createTestStore(options = {}) {
   return createGameStore({ playerMaxHp: 3, playerAttackPower: 1, ...options });
@@ -1252,7 +1252,7 @@ test("ヴェルナの盾は確率で敵へ反撃する", () => {
   assert.equal(result.extraActions[0].amount, 105);
 });
 
-test("元素術師は正解難易度に応じて共通ゲージを得て、弱点攻撃でさらに5獲得する", () => {
+test("元素術師の初回属性攻撃はコストなしで属性を待機させ、敵の弱点を突く", () => {
   const store = createTestStore({ playerMaxHp: 100, playerAttackPower: 1, playerMagicPower: 20 });
   store.dispatch({
     type: GAME_ACTION.SET_EQUIPPED_SKILLS,
@@ -1271,12 +1271,11 @@ test("元素術師は正解難易度に応じて共通ゲージを得て、弱�
 
   assert.equal(result.ignored, false);
   assert.equal(result.damage, 42);
-  assert.equal(result.elementalState.energy, 17);
-  assert.match(result.message, /元素エネルギー -10/);
-  assert.match(result.message, /弱点ボーナス \+5/);
+  assert.equal(result.elementalState.previousElement, "fire");
+  assert.match(result.message, /炎属性・弱点/);
+  assert.doesNotMatch(result.message, /元素エネルギー/);
 });
-
-test("元素エネルギーが足りない大技は発動せず、正解分のゲージだけ貯まる", () => {
+test("元素術師の上位属性魔法もエネルギー不足なしで発動する", () => {
   const store = createTestStore({ playerMagicPower: 20 });
   store.dispatch({
     type: GAME_ACTION.SET_EQUIPPED_SKILLS,
@@ -1291,13 +1290,12 @@ test("元素エネルギーが足りない大技は発動せず、正解分の�
   });
 
   assert.equal(result.ignored, false);
-  assert.equal(result.action, null);
-  assert.equal(result.elementalState.energy, 15);
-  assert.match(result.message, /元素エネルギーが不足/);
+  assert.equal(result.action?.type, GAME_ACTION.DAMAGE_ENEMY);
+  assert.ok(result.damage > 0);
+  assert.equal(result.elementalState.previousElement, "fire");
   assert.equal(store.getState().enemy.hp, 100);
 });
-
-test("元素術師は初期ゲージで最初の基本魔法をすぐに使える", () => {
+test("元素術師の基本魔法は最初から使えて属性を待機させる", () => {
   const store = createTestStore({ playerMagicPower: 20 });
   store.dispatch({
     type: GAME_ACTION.SET_EQUIPPED_SKILLS,
@@ -1313,11 +1311,10 @@ test("元素術師は初期ゲージで最初の基本魔法をすぐに使え�
 
   assert.ok(result.damage > 0);
   assert.equal(result.action?.type, GAME_ACTION.DAMAGE_ENEMY);
-  assert.equal(result.elementalState.energy, 5);
-  assert.match(result.message, /元素エネルギー -10/);
+  assert.equal(result.elementalState.previousElement, "fire");
+  assert.doesNotMatch(result.message, /元素エネルギー/);
 });
-
-test("風刃は元素エネルギーを消費して3回分の魔法ダメージを与える", () => {
+test("風刃は3回分の魔法ダメージを与え、風属性を待機させる", () => {
   const store = createTestStore({ playerMagicPower: 10 });
   store.dispatch({
     type: GAME_ACTION.SET_EQUIPPED_SKILLS,
@@ -1332,10 +1329,10 @@ test("風刃は元素エネルギーを消費して3回分の魔法ダメージ�
   });
 
   assert.equal(result.damage, 21);
-  assert.equal(result.elementalState.energy, 12);
+  assert.equal(result.elementalState.previousElement, "wind");
   assert.match(result.message, /風属性/);
+  assert.doesNotMatch(result.message, /元素エネルギー/);
 });
-
 test("火属性の燃焼は敵の次の攻撃タイミングで追加ダメージを与える", () => {
   const store = createTestStore({ playerMaxHp: 100, playerMagicPower: 10 });
   store.dispatch({
@@ -1344,7 +1341,7 @@ test("火属性の燃焼は敵の次の攻撃タイミングで追加ダメー�
     characterId: "elemental-mage",
   });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100, attackPower: 1 } });
-  let elementalState = { ...createInitialElementalState(), energy: 30 };
+  let elementalState = { ...createInitialElementalState() };
   const combat = createCombatController(store, {
     getCharacterId: () => "elemental-mage",
     getElementalState: () => elementalState,
@@ -1377,7 +1374,7 @@ test("水鏡結界は次の敵攻撃を30%軽減し、回数を消費する", ()
     characterId: "elemental-mage",
   });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 100, attackPower: 10 } });
-  let elementalState = { ...createInitialElementalState(), energy: 40 };
+  let elementalState = { ...createInitialElementalState() };
   const combat = createCombatController(store, {
     getCharacterId: () => "elemental-mage",
     getElementalState: () => elementalState,
