@@ -22,7 +22,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const html = fs.readFileSync("battle.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b[^>]*type=["']module["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b[^>]*type=["']module["'][^>]*>([\s\\S]*?)<\/script>/gi)];
           if (scripts.length !== 1) throw new Error(`Expected one battle module script, found ${scripts.length}`);
           fs.writeFileSync("/tmp/wqi-battle-page.mjs", scripts[0][1]);
           NODE
