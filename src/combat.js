@@ -13,9 +13,9 @@ import { ITEM_DEFINITIONS, getEquipmentElementalBonuses, getElementalResistanceM
 import { getEquipmentSpecialEffects } from "./equipment-abilities.js";
 import { getElementLabel, getElementalMatchup } from "./elements.js";
 import {
-  ELEMENTAL_ENERGY_BY_DIFFICULTY, createInitialElementalState, normalizeElementalState,
-  gainElementalEnergy, spendElementalEnergy, clearElementalCombatEffects,
-} from "./elemental-energy.js";
+  createInitialElementalState, normalizeElementalState, applyElementalAttribute,
+  clearElementalCombatEffects,
+} from "./elemental-combo.js";
 import { resolveEnemyDrops } from "./enemy-drops.js";
 import { getEnemyGoldReward } from "./game-config.js";
 import {
@@ -274,14 +274,15 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     ? normalizeShadowState(event.shadowState)
     : createInitialShadowState();
   let elementalStateAfterSkill = elementalStateAtStart;
-  let elementalEnergyGained = 0;
-  if (isElementalMage) {
-    const gain = gainElementalEnergy(
-      elementalStateAfterSkill,
-      ELEMENTAL_ENERGY_BY_DIFFICULTY[wordDifficulty] ?? ELEMENTAL_ENERGY_BY_DIFFICULTY[1],
-    );
-    elementalStateAfterSkill = gain.state;
-    elementalEnergyGained = gain.gained;
+  let elementalCombo = null;
+  let elementalComboPair = null;
+  if (isElementalMage && skillEffect?.type === "elemental-magic") {
+    const reaction = applyElementalAttribute(elementalStateAfterSkill, skillEffect.element);
+    elementalStateAfterSkill = reaction.state;
+    elementalCombo = reaction.combo;
+    if (elementalCombo) {
+      elementalComboPair = [reaction.previousElement, reaction.nextElement];
+    }
   }
   const elementalPassiveId = isElementalMage
     ? gameState.equippedSkillIds.find((id) => SKILL_DEFINITIONS[id]?.passive === true &&
@@ -291,22 +292,10 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     ? getSkillEffectForLevel(elementalPassiveId, gameState.skillLevels?.[elementalPassiveId] ?? 1,
         gameState.evolvedSkillIds?.includes(elementalPassiveId) === true)
     : null;
-  const elementalGainNote = elementalEnergyGained > 0
-    ? "元素エネルギー +" + elementalEnergyGained + "（" + elementalStateAfterSkill.energy + "/100）。"
+  const elementalComboNote = elementalCombo && elementalComboPair
+    ? getElementLabel(elementalComboPair[0]) + "＋" +
+      getElementLabel(elementalComboPair[1]) + " → " + elementalCombo.name + "！"
     : "";
-  const elementalCost = isElementalMage && ["elemental-magic", "elemental-heal", "elemental-ward"].includes(skillEffect?.type)
-    ? skillEffect.energyCost : 0;
-  if (isElementalMage && elementalCost > elementalStateAfterSkill.energy) {
-    return {
-      ignored: false, action: null, damageTarget: null,
-      elementalState: elementalStateAfterSkill,
-      message: elementalGainNote + "元素エネルギーが不足！必要 " + elementalCost + " / 現在 " + elementalStateAfterSkill.energy + "。次の正解でエネルギーを貯めよう。",
-      tone: "bad",
-    };
-  }
-  if (isElementalMage && elementalCost > 0) {
-    elementalStateAfterSkill = spendElementalEnergy(elementalStateAfterSkill, elementalCost).state;
-  }
   if (isElementalMage && skillEffect?.type === "elemental-heal") {
     const healBonus = elementalPassive?.passiveKind === "heal" ? elementalPassive.bonus : 0;
     const healAmount = Math.ceil(gameState.player.maxHp * skillEffect.hpRatio * (1 + healBonus));
@@ -314,7 +303,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     return {
       ignored: false, action: { type: GAME_ACTION.HEAL_PLAYER, amount: healAmount, skillId },
       damageTarget: null, elementalState: elementalStateAfterSkill,
-      message: skillNote + "最大HPの " + Math.round(skillEffect.hpRatio * (1 + healBonus) * 100) + "%を回復！HP +" + actualHeal + "。元素エネルギー -" + elementalCost + "。" + elementalGainNote,
+      message: skillNote + "最大HPの " + Math.round(skillEffect.hpRatio * (1 + healBonus) * 100) + "%を回復！HP +" + actualHeal + "。",
       tone: "good",
     };
   }
@@ -330,7 +319,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     return {
       ignored: false, action: null, damageTarget: null,
       elementalState: elementalStateAfterSkill,
-      message: skillNote + "元素エネルギー -" + elementalCost + "。次の敵の攻撃 " + skillEffect.hits + " 回を " + Math.round(reduction * 100) + "%軽減！" + elementalGainNote,
+      message: skillNote + "次の敵の攻撃 " + skillEffect.hits + " 回を " + Math.round(reduction * 100) + "%軽減！",
       tone: "good",
     };
   }
@@ -558,12 +547,14 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     skillEffect?.hitCount > 1 && elementalPassive?.passiveKind === "multi-hit"
     ? elementalPassive.bonus : 0;
   const elementalDamageMultiplier = elementalDefenseDownMultiplier * (1 + windPassiveBonus);
+  const elementalComboDamageMultiplier = elementalCombo?.damageMultiplier ?? 1;
   const baseDamage = Math.ceil(
     offensivePower *
     (skillEffect?.damageMultiplier ?? skill?.damageMultiplier ?? 1) *
     activeAttackMultiplier *
     equipmentEffects.damageMultiplier *
     elementalAttackMultiplier *
+    elementalComboDamageMultiplier *
     goukiAttackMultiplier *
     regenAttackMultiplier * elementalDamageMultiplier * learningModeDamageMultiplier,
   );
@@ -575,36 +566,40 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   if (isElementalMage && skillEffect?.type === "elemental-magic") {
     const hitCount = Math.max(1, Math.min(8, skillEffect.hitCount ?? 1));
     const criticalBonus = elementalPassive?.passiveKind === "critical" ? elementalPassive.bonus : 0;
-    const criticalDamageMultiplier = skillEffect.criticalChance > 0
+    const criticalChance = Math.min(0.8,
+      skillEffect.criticalChance + (elementalCombo?.criticalChanceBonus ?? 0));
+    const criticalDamageMultiplier = criticalChance > 0
       ? skillEffect.criticalMultiplier * (1 + equipmentEffects.criticalDamageBonus + criticalBonus)
       : 1;
     amount = 0;
     for (let hitIndex = 0; hitIndex < hitCount; hitIndex += 1) {
-      const critical = skillEffect.criticalChance > 0 && rollChance(random, skillEffect.criticalChance);
+      const critical = criticalChance > 0 && rollChance(random, criticalChance);
       if (critical) elementalCriticalCount += 1;
       const hitDamage = Math.max(1, Math.ceil(baseDamage * (critical ? criticalDamageMultiplier : 1)) - effectiveDamageReduction);
       amount += hitDamage;
     }
-    if (skillEffect.burnRatio > 0) {
+    const comboBurnRatio = elementalCombo?.burnRatio ?? 0;
+    if (skillEffect.burnRatio > 0 || comboBurnRatio > 0) {
       const burnBonus = elementalPassive?.passiveKind === "burn" ? elementalPassive.bonus : 0;
-      const burnRatio = Math.min(0.75, skillEffect.burnRatio + burnBonus);
+      const burnRatio = Math.min(0.75, skillEffect.burnRatio + comboBurnRatio + burnBonus);
       elementalStateAfterSkill = {
         ...elementalStateAfterSkill,
         burnDamage: Math.max(elementalStateAfterSkill.burnDamage, Math.ceil(amount * burnRatio)),
-        burnTurns: Math.max(elementalStateAfterSkill.burnTurns, skillEffect.burnTurns),
+        burnTurns: Math.max(elementalStateAfterSkill.burnTurns,
+          skillEffect.burnTurns ?? 0, elementalCombo?.burnTurns ?? 0),
       };
     }
-    if (skillEffect.enemyDefenseDownRatio > 0) {
+    const comboDefenseDown = elementalCombo?.enemyDefenseDownRatio ?? 0;
+    if (skillEffect.enemyDefenseDownRatio > 0 || comboDefenseDown > 0) {
       elementalStateAfterSkill = {
         ...elementalStateAfterSkill,
-        enemyDefenseDownRatio: skillEffect.enemyDefenseDownRatio,
-        enemyDefenseDownHits: skillEffect.enemyDefenseDownHits,
+        enemyDefenseDownRatio: Math.min(0.65,
+          skillEffect.enemyDefenseDownRatio + comboDefenseDown),
+        enemyDefenseDownHits: Math.max(
+          skillEffect.enemyDefenseDownHits ?? 0,
+          elementalCombo?.enemyDefenseDownHits ?? 0,
+        ),
       };
-    }
-    if (elementalMatchup.label === "弱点") {
-      const weaknessGain = gainElementalEnergy(elementalStateAfterSkill, 5);
-      elementalStateAfterSkill = weaknessGain.state;
-      elementalEnergyGained += weaknessGain.gained;
     }
   }
   let shadowAfterAttack = null;
@@ -756,9 +751,11 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       (goukiNotes ? " [" + goukiNotes + "]" : "") +
       (regenNotes ? " [" + regenNotes + "]" : "") +
       (shadowNotes ? " [" + shadowNotes + "]" : "") +
-      (isElementalMage ? " [元素エネルギー -" + elementalCost + "・現在 " + elementalStateAfterSkill.energy + "/100" +
-        (elementalMatchup.label === "弱点" ? "・弱点ボーナス +5" : "") +
-        (elementalCriticalCount > 0 ? "・会心 " + elementalCriticalCount + "回" : "") + "] " + elementalGainNote : ""),
+      (isElementalMage ? (elementalComboNote ? "【属性合成：" + elementalComboNote + "】 " : "") +
+        (elementalStateAfterSkill.previousElement
+          ? "次の合成待機：" + getElementLabel(elementalStateAfterSkill.previousElement) + "。"
+          : elementalCombo ? "属性合成待機をリセット。 " : "") +
+        (elementalCriticalCount > 0 ? "会心 " + elementalCriticalCount + "回。" : "") : ""),
     tone:"good",
   };
 
@@ -767,7 +764,7 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
 /**
  * Preview a word-complete event without applying actions or mutating combat state.
  * Damage bounds are calculated by running the real resolver with critical rolls
- * forced off and on. Difficulty variants cover conditional elemental-energy costs.
+ * forced off and on. Difficulty variants cover word-based skill conditions.
  */
 export function previewCombatEvent(gameState, event, { wordDifficulties } = {}) {
   const requestedDifficulties = Array.isArray(wordDifficulties)
@@ -840,16 +837,7 @@ export function previewCombatEvent(gameState, event, { wordDifficulties } = {}) 
       reason: outcomes[0]?.resolution.reason ?? "combat-preview-unavailable",
     };
   }
-  if (outcomes.some(({ resolution }) =>
-    typeof resolution.message === "string" && resolution.message.includes("元素エネルギーが不足")
-  )) {
-    return {
-      kind: "unavailable",
-      reason: "elemental-energy-may-be-insufficient",
-    };
-  }
-
-  return {
+preview energy branch  return {
     kind: "effect",
     message: availableOutcome.resolution.message ?? "",
     wordDifficulties: Object.freeze(difficulties),
