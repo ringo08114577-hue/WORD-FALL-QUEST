@@ -3,14 +3,13 @@ import { DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 import { GAME_PHASE } from "./game-state.js";
 import { createGameIcon } from "./game-icons.js";
 import { createWeakWordRepository } from "./weak-word-repository.js";
-import { supabase } from "./supabase-auth.js";
 
 const $ = (id) => document.getElementById(id);
 const session = await createAccountScopedAppSession();
 session.returnToTown();
 const { store, dungeon, saves } = session;
-const reviewRepository = session.weakWordAccountId
-  ? createWeakWordRepository({ accountId: session.weakWordAccountId, client: supabase })
+let reviewRepository = session.weakWordAccountId
+  ? createWeakWordRepository({ accountId: session.weakWordAccountId, client: null })
   : null;
 let selectedFloor = dungeon.getProgress().floor;
 
@@ -159,12 +158,14 @@ $("floorGrid").addEventListener("click", (event) => {
 $("adventureButton").addEventListener("click", (event) => {
   if (store.getState().phase !== GAME_PHASE.TITLE) {
     event.preventDefault();
+    document.documentElement.classList.remove("wfq-navigating");
     $("feedback").textContent = "先にホームへ戻ってから出発してね。";
     return;
   }
   const saved = saves.save();
   if (!saved.saved) {
     event.preventDefault();
+    document.documentElement.classList.remove("wfq-navigating");
     $("feedback").textContent = "出発前の保存に失敗したよ。もう一度試してね。";
   }
 });
@@ -173,9 +174,15 @@ render();
 if (session.initialLoad.loaded) $("feedback").textContent = "冒険データを読み込んだよ。";
 renderReviewEntry(reviewRepository?.getEntries().length ?? session.getWeakWords().length, !reviewRepository);
 if (reviewRepository) {
+  const accountId = session.weakWordAccountId;
   const legacyEntries = session.getWeakWords();
   reviewRepository.importLegacy(legacyEntries);
-  void reviewRepository.sync().then((result) => {
+  // Load Supabase only in the background. Dungeon selection remains usable
+  // with its local notebook if the external CDN or cloud service is down.
+  void import("./supabase-auth.js").then(({ supabase }) => {
+    reviewRepository = createWeakWordRepository({ accountId, client: supabase });
+    return reviewRepository.sync();
+  }).then((result) => {
     renderReviewEntry(reviewRepository.getEntries().length);
     if (!result?.synced && reviewRepository.getPendingCount() > 0) {
       $("feedback").textContent = "復習単語のクラウド同期は保留中。保存済みの単語はそのまま使えるよ。";
