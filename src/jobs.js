@@ -42,7 +42,7 @@ export const JOBS = Object.freeze([
     title: "属性・魔法連鎖",
     icon: "elemental-mage",
     description: "炎・雷・水・風・土の属性魔法を連鎖させ、属性合成で攻撃や弱体効果を強化する職業。",
-    strength: "難易度Lv.1〜5の正解で5・8・12・16・20を獲得。敵の弱点属性を突くとさらに+5。",
+    strength: "異なる属性を連続して使うと属性合成が発動し、追加ダメージや強力な弱体効果を与える。",
     note: "選択可能",
   }),
 ]);
