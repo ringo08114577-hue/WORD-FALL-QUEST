@@ -36,7 +36,7 @@ test("battle layout keeps gameplay, HP, and inventory while hiding manual save c
 test("戦闘中に必要な情報を優先し、詳細情報は折りたたんで残す", () => {
   for (const id of [
     "playerHp", "playerHpBar", "enemyHp", "enemyHpBar", "playerProgression",
-    "elementalEnergyStatus", "elementalEnergyBar", "japanesePrompt", "spellingProgress",
+    "elementalComboStatus", "japanesePrompt", "spellingProgress",
     "arena", "typingInput", "enemyAttackTimer",
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'));
