@@ -66,6 +66,8 @@ test("氷竜の鎧は水属性を軽減し、炎属性に弱い", () => {
 
 test("異なる属性攻撃を続けると自動合成し、2発目のダメージと防御弱体が強化される", () => {
   const store = createGameStore({ playerAttackPower: 100, playerMaxHp: 1000, playerMagicPower: 100 });
+  store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
+    skillIds: ["elemental-basic", "elemental-water-shot", null, null, "elemental-flame-remnant"] });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "test-combo", name: "合成テスト敵", maxHp: 10000,
     attackPower: 1, abilities: [],
@@ -90,6 +92,8 @@ test("異なる属性攻撃を続けると自動合成し、2発目のダメー�
 
 test("初回の属性魔法は次の属性合成に向けて属性を待機させる", () => {
   const store = createGameStore({ playerMagicPower: 100 });
+  store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
+    skillIds: ["elemental-basic", "elemental-water-shot", null, null, "elemental-flame-remnant"] });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "test-pending", name: "待機テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
   } });
