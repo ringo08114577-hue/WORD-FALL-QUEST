@@ -121,7 +121,11 @@ function renderFloors() {
 
   $("selectedDungeonName").replaceChildren(createGameIcon(info.iconKey ?? "adventure"), document.createTextNode(" " + info.name));
   $("selectedFloorLabel").textContent = selectedFloor + "階を選択中";
-  $("adventureButton").href = "./battle.html";
+  const battleUrl = new URL("./battle.html", window.location.href);
+  battleUrl.searchParams.set("launch", "1");
+  battleUrl.searchParams.set("dungeon", info.id);
+  battleUrl.searchParams.set("floor", String(selectedFloor));
+  $("adventureButton").href = battleUrl.href;
   $("adventureButton").textContent = selectedFloor + "階から挑戦する →";
   $("adventureButton").setAttribute("aria-disabled", "false");
 }
@@ -155,18 +159,19 @@ $("floorGrid").addEventListener("click", (event) => {
   selectedFloor = result.floor;
   saveAndRender(result.floor + "階を選んだよ。");
 });
-$("adventureButton").addEventListener("click", (event) => {
+$("adventureButton").addEventListener("click", () => {
+  // Returning to town is safer than blocking the only route into battle when
+  // an old or partially restored state is still active.
   if (store.getState().phase !== GAME_PHASE.TITLE) {
-    event.preventDefault();
-    document.documentElement.classList.remove("wfq-navigating");
-    $("feedback").textContent = "先にホームへ戻ってから出発してね。";
-    return;
+    session.returnToTown();
   }
   const saved = saves.save();
   if (!saved.saved) {
-    event.preventDefault();
+    // The selected dungeon/floor is also carried in the URL, so a local-save
+    // problem must not make the battle page unreachable.
     document.documentElement.classList.remove("wfq-navigating");
-    $("feedback").textContent = "出発前の保存に失敗したよ。もう一度試してね。";
+    $("feedback").textContent = "保存できなかったけれど、選択した階層から冒険を始めるよ。";
+    console.warn("[WQI][DUNGEON_ENTRY] local save failed; continuing to battle", saved.reason);
   }
 });
 store.subscribe(render);
