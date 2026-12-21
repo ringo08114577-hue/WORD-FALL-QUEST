@@ -1,4 +1,4 @@
-import { isElementId, ELEMENT_LABELS } from "./elements.js";
+import { isElementId, ELEMENT_IDS, ELEMENT_LABELS } from "./elements.js";
 
 /**
  * Attribute reactions for the elemental mage.
@@ -56,6 +56,19 @@ export function getElementalCombination(firstElement, secondElement) {
   if (!isElementId(firstElement) || !isElementId(secondElement) ||
       firstElement === secondElement) return null;
   return ELEMENTAL_COMBINATIONS[getCombinationKey(firstElement, secondElement)] ?? null;
+}
+
+/** Return every valid second attribute and its reaction for the pending attribute. */
+export function getElementalFollowUpOptions(firstElement) {
+  if (!isElementId(firstElement)) return [];
+  return ELEMENT_IDS
+    .filter((nextElement) => nextElement !== firstElement)
+    .map((element) => Object.freeze({
+      element,
+      label: ELEMENT_LABELS[element],
+      combo: getElementalCombination(firstElement, element),
+    }))
+    .filter((option) => option.combo !== null);
 }
 
 export function createInitialElementalState() {
