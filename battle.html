@@ -9,6 +9,21 @@
   const params = new URLSearchParams(location.search);
   const embeddedTutorial = params.get("tutorialFrame") === "1" || params.get("tutorial") === "1";
   if (embeddedTutorial) return;
+  window.__wqiBattleReady = false;
+  const showBattleStartupError = (detail) => {
+    if (window.__wqiBattleReady) return;
+    const message = document.getElementById("statusMessage");
+    if (!message) return;
+    message.textContent = "ゲームの起動処理でエラーが発生しました。再読み込みしてください。詳細: " + detail;
+    message.className = "message bad";
+  };
+  window.addEventListener("error", (event) => {
+    showBattleStartupError(event.message || "JavaScript error");
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    showBattleStartupError(reason?.message ?? String(reason ?? "Promise rejected"));
+  });
   root.classList.add("wfq-booting");
   const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     root.classList.remove("wfq-booting", "wfq-navigating");
@@ -3146,38 +3161,46 @@ html.wfq-booting::before,html.wfq-navigating::before {
     });
 
     $("startButton").addEventListener("click", () => {
-      const state = store.getState();
-      const progress = dungeon.getProgress();
-      if (
-        state.phase === GAME_PHASE.VICTORY &&
-        progress.floorCleared &&
-        !progress.rewardClaimed
-      ) {
-        const reward = dungeon.claimFloorReward();
-        render();
-        saveProgress();
-        if (reward.claimed) {
-          const item = ITEM_DEFINITIONS[reward.itemId];
-          const bonus = reward.firstClearReward;
-          const bonusText = bonus
-            ? " 初回制覇ボーナス：" +
-              ITEM_DEFINITIONS[bonus.itemId].name + " ×" + bonus.quantity +
-              " と追加 " + bonus.gold + "G！"
-            : "";
-          const nextStepText = dungeon.getProgress().dungeonCleared
-            ? "ダンジョンを制覇したよ。街へ戻るとHPが全回復するので、次のダンジョンにも続けて挑戦できるよ。"
-            : "「次の階へ」を押して進もう。";
-          setStatus(
-            "宝箱を開けた！" + item.name + " ×" + reward.quantity +
-            " と " + reward.gold + "G を獲得！" + bonusText + nextStepText,
-            "good",
-          );
-        } else {
-          setStatus("宝箱を受け取れなかったよ。もう一度ボタンを押してね。", "bad");
+      try {
+        const state = store.getState();
+        const progress = dungeon.getProgress();
+        if (
+          state.phase === GAME_PHASE.VICTORY &&
+          progress.floorCleared &&
+          !progress.rewardClaimed
+        ) {
+          const reward = dungeon.claimFloorReward();
+          render();
+          saveProgress();
+          if (reward.claimed) {
+            const item = ITEM_DEFINITIONS[reward.itemId];
+            const bonus = reward.firstClearReward;
+            const bonusText = bonus
+              ? " 初回制覇ボーナス：" +
+                ITEM_DEFINITIONS[bonus.itemId].name + " ×" + bonus.quantity +
+                " と追加 " + bonus.gold + "G！"
+              : "";
+            const nextStepText = dungeon.getProgress().dungeonCleared
+              ? "ダンジョンを制覇したよ。街へ戻るとHPが全回復するので、次のダンジョンにも続けて挑戦できるよ。"
+              : "「次の階へ」を押して進もう。";
+            setStatus(
+              "宝箱を開けた！" + item.name + " ×" + reward.quantity +
+              " と " + reward.gold + "G を獲得！" + bonusText + nextStepText,
+              "good",
+            );
+          } else {
+            setStatus("宝箱を受け取れなかったよ。もう一度ボタンを押してね。", "bad");
+          }
+          return;
         }
-        return;
+        startGame();
+      } catch (error) {
+        console.error("[WQI][START_BUTTON] battle start failed", error);
+        const message = $("statusMessage");
+        message.textContent = "バトル開始処理でエラーが発生しました。詳細: " +
+          (error?.message ?? String(error));
+        message.className = "message bad";
       }
-      startGame();
     });
     $("homeButton").addEventListener("click", returnHome);
     $("skipQuestionButton").addEventListener("click", () => {
@@ -3334,6 +3357,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
           progress.floor + "階 " + progress.enemyNumber + "体目。まずは使う技を選ぼう。", "bad");
       }
     }
+    window.__wqiBattleReady = true;
     window.addEventListener("online", () => {
       if (weakWordRepository) {
         void weakWordRepository.sync().then((result) => {
