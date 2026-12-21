@@ -89,7 +89,8 @@ test("通常技4枠とパッシブ専用1枠をキャラクターごとに持つ
     "shadow-basic", "shadow-pierce", "shadow-flurry", "shadow-focus", "shadow-mastery",
   ]);
   assert.deepEqual(createInitialEquippedSkillIds("elemental-mage"), [
-    "elemental-basic", null, null, null, "elemental-flame-remnant",
+    "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
+    "elemental-rock-spear", "elemental-flame-remnant",
   ]);
 
   const loadouts = createInitialCharacterSkillLoadouts();
