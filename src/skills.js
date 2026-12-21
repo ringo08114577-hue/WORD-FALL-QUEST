@@ -282,7 +282,7 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     maxDamageBonus: effect.maxDamageBonus ?? 1,
   };
   else if (effect.type === "elemental-magic") result = {
-    type: "elemental-magic", element: effect.element, energyCost: effect.energyCost,
+    type: "elemental-magic", element: effect.element,
     damageMultiplier: levelValue(effect.damageMultiplierByLevel, index, 1),
     hitCount: effect.hitCount ?? 1,
     burnRatio: levelValue(effect.burnRatioByLevel, index), burnTurns: effect.burnTurns ?? 0,
@@ -292,11 +292,11 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
     enemyDefenseDownHits: effect.enemyDefenseDownHits ?? 0,
   };
   else if (effect.type === "elemental-heal") result = {
-    type: "elemental-heal", element: effect.element, energyCost: effect.energyCost,
+    type: "elemental-heal", element: effect.element,
     hpRatio: levelValue(effect.hpRatioByLevel, index),
   };
   else if (effect.type === "elemental-ward") result = {
-    type: "elemental-ward", element: effect.element, energyCost: effect.energyCost,
+    type: "elemental-ward", element: effect.element,
     damageReduction: levelValue(effect.damageReductionByLevel, index), hits: effect.hits,
   };
   else if (effect.type === "elemental-passive") result = {
@@ -405,12 +405,12 @@ export function getSkillEffectLabel(effect) {
   if (effect.type === "shadow-floor-critical-passive") return "会心1回につき攻撃力 +" +
     Math.round(effect.damageBonusPerCritical * 100) + "%（最大 +" +
     Math.round(effect.maxDamageBonus * 100) + "%）";
-  if (effect.type === "elemental-magic") return "元素エネルギー -" + effect.energyCost + " · 魔力 ×" + effect.damageMultiplier +
+  if (effect.type === "elemental-magic") return "魔力 ×" + effect.damageMultiplier +
     " · " + ({ fire: "炎", water: "水", wind: "風", earth: "土", thunder: "雷" }[effect.element] ?? "元素") + "属性" +
     (effect.hitCount > 1 ? " · " + effect.hitCount + "連撃" : "") +
     (effect.burnRatio > 0 ? " · 燃焼" : "") + (effect.criticalChance > 0 ? " · 会心" : "");
-  if (effect.type === "elemental-heal") return "元素エネルギー -" + effect.energyCost + " · HP +" + Math.round(effect.hpRatio * 100) + "%";
-  if (effect.type === "elemental-ward") return "元素エネルギー -" + effect.energyCost + " · 被ダメージ -" + Math.round(effect.damageReduction * 100) + "%（" + effect.hits + "回）";
+  if (effect.type === "elemental-heal") return "HP +" + Math.round(effect.hpRatio * 100) + "%";
+  if (effect.type === "elemental-ward") return "被ダメージ -" + Math.round(effect.damageReduction * 100) + "%（" + effect.hits + "回）";
   if (effect.type === "elemental-passive") return "パッシブ · " + ({ burn: "燃焼強化", heal: "回復強化", "multi-hit": "多段攻撃強化", ward: "防御強化", critical: "会心ダメージ強化" }[effect.passiveKind] ?? "元素強化") + " +" + Math.round(effect.bonus * 100) + "%";
   return "効果あり";
 }
@@ -474,16 +474,16 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
       return "ドレイン攻撃のHP吸収率 +" + Math.round(effect.drainRatioBonus * 100) + "%。";
     case "elemental-magic": {
       const element = { fire: "炎", water: "水", wind: "風", earth: "土", thunder: "雷" }[effect.element] ?? "元素";
-      return element + "属性。魔力 ×" + value(effect.damageMultiplier) + "の魔法攻撃。元素エネルギー -" + effect.energyCost +
+      return element + "属性。魔力 ×" + value(effect.damageMultiplier) + "の魔法攻撃。別の属性攻撃と組み合わせると属性合成が発動する。"+
         (effect.hitCount > 1 ? "・" + effect.hitCount + "連撃" : "") +
         (effect.burnRatio > 0 ? "・燃焼 " + effect.burnTurns + "回" : "") +
         (effect.criticalChance > 0 ? "・会心率 " + Math.round(effect.criticalChance * 100) + "%" : "") +
         (effect.enemyDefenseDownRatio > 0 ? "・敵被ダメージ +" + Math.round(effect.enemyDefenseDownRatio * 100) + "%" : "") + "。";
     }
     case "elemental-heal":
-      return "元素エネルギーを " + effect.energyCost + " 消費し、最大HPの " + Math.round(effect.hpRatio * 100) + "%を回復。";
+      return "最大HPの " + Math.round(effect.hpRatio * 100) + "%を回復。";
     case "elemental-ward":
-      return "元素エネルギーを " + effect.energyCost + " 消費し、次の敵の攻撃 " + effect.hits + " 回のダメージを " + Math.round(effect.damageReduction * 100) + "%軽減。";
+      return "次の敵の攻撃 " + effect.hits + " 回のダメージを " + Math.round(effect.damageReduction * 100) + "%軽減。";
     case "elemental-passive":
       return "常時効果。対応する元素効果を +" + Math.round(effect.bonus * 100) + "%。";
     case "heal":
