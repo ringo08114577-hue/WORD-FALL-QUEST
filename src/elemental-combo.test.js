@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ELEMENTAL_COMBINATIONS, applyElementalAttribute, createInitialElementalState,
-  clearElementalCombatEffects, getElementalCombination, isValidElementalState,
+  clearElementalCombatEffects, getElementalCombination, getElementalFollowUpOptions,
+  isValidElementalState,
   normalizeElementalState,
 } from "./elemental-combo.js";
 
@@ -22,6 +23,18 @@ test("異なる2属性を使うと順番に関係なく10種類の属性合成�
   }
   assert.equal(getElementalCombination("fire", "fire"), null);
   assert.equal(getElementalCombination("unknown", "water"), null);
+});
+
+test("待機属性に応じた4種類の次属性と合成名を表示用に取得できる", () => {
+  assert.deepEqual(getElementalFollowUpOptions("fire").map((option) => ({
+    element: option.element, label: option.label, comboName: option.combo.name,
+  })), [
+    { element: "thunder", label: "雷", comboName: "爆雷" },
+    { element: "water", label: "水", comboName: "蒸気爆発" },
+    { element: "wind", label: "風", comboName: "炎嵐" },
+    { element: "earth", label: "土", comboName: "溶岩噴出" },
+  ]);
+  assert.deepEqual(getElementalFollowUpOptions(null), []);
 });
 
 test("最初の属性を待機し、同じ属性なら維持し、異なる属性で自動合成して待機を解除する", () => {
