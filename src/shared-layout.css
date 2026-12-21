@@ -1507,3 +1507,32 @@ body {
     grid-template-columns:1fr;
   }
 }
+
+
+/* Unified desktop town-facility window: same size, aligned to the bottom. */
+@media (min-width: 821px) {
+  body[data-facility] .wfq-content > main,
+  body[data-wfq-page="characters.html"] .wfq-content > main,
+  body[data-wfq-page="money-quests.html"] .wfq-content > main {
+    position: fixed;
+    z-index: 20;
+    left: calc(232px + (100vw - 232px) / 2);
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(900px, calc(100vw - 272px));
+    max-width: 900px;
+    height: min(78vh, 760px);
+    max-height: 78vh;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 20px clamp(16px, 2vw, 28px) 28px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #3b5661;
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    background: linear-gradient(155deg, rgba(20, 36, 48, .99), rgba(9, 20, 29, .99));
+    box-shadow: 0 -14px 42px rgba(0, 0, 0, .38), inset 0 1px rgba(255,255,255,.035);
+  }
+}
