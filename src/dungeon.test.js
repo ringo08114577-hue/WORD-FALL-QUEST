@@ -37,6 +37,20 @@ test("はじまりの森は15階構成で、最初の敵から開始する", () 
   assert.equal(dungeon.start().reason, "already-started");
 });
 
+test("街へ戻った後に古い開始フラグが残っていても再出発できる", () => {
+  const store = createGameStore();
+  const dungeon = createTestDungeon(store);
+
+  assert.equal(dungeon.start().started, true);
+  store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
+  assert.equal(store.getState().phase, GAME_PHASE.TITLE);
+
+  const restarted = dungeon.start();
+  assert.equal(restarted.started, true);
+  assert.equal(store.getState().phase, GAME_PHASE.BATTLE);
+  assert.equal(restarted.enemy.id, "slime");
+});
+
 test("森の各階は雑魚4体と固定の中ボスまたは大ボスで構成される", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
