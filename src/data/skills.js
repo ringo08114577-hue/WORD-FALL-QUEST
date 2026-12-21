@@ -328,103 +328,103 @@ export const SKILL_DEFINITIONS = Object.freeze({
         heavyRateBonusByLevel: LEVELS([0.02, 0.03, 0.04, 0.05, 0.06]),
       },
     }),
-  // 元素術師：共通元素エネルギーを使い、5属性を組み合わせて戦う。
+  // 元素術師：5属性の魔法を連鎖させ、属性合成で強化する。
   "elemental-basic": defineSkill("elemental-basic", "火球", OTHER.elemental,
-    "元素エネルギー10を消費し、敵単体に炎属性の魔法攻撃。", {
+    "敵単体に炎属性の魔法攻撃。別の属性攻撃につなげると属性合成が発動する。", {
       category: "magic", initiallyEquipped: true, minWordLength: 3, maxWordLength: 4,
-      effect: { type: "elemental-magic", element: "fire", energyCost: 10,
+      effect: { type: "elemental-magic", element: "fire", 
         damageMultiplierByLevel: LEVELS([1.6, 1.7, 1.8, 1.95, 2.1]) },
     }),
   "elemental-fire-ring": defineSkill("elemental-fire-ring", "爆炎陣", OTHER.elemental,
-    "元素エネルギー30を消費し、敵全体に炎属性ダメージ。2回の燃焼ダメージを与える。", {
+    "敵全体に炎属性ダメージ。2回の燃焼ダメージを与える。", {
       category: "magic", minWordLength: 5, maxWordLength: 6,
-      effect: { type: "elemental-magic", element: "fire", energyCost: 30,
+      effect: { type: "elemental-magic", element: "fire", 
         damageMultiplierByLevel: LEVELS([1.2, 1.3, 1.4, 1.5, 1.65]),
         burnRatioByLevel: LEVELS([0.18, 0.2, 0.22, 0.24, 0.28]), burnTurns: 2 },
     }),
   "elemental-inferno-cannon": defineSkill("elemental-inferno-cannon", "獄炎砲", OTHER.elemental,
-    "元素エネルギー60を消費する大技。高威力の炎属性攻撃と強力な燃焼を与える。", {
+    "高威力の炎属性攻撃と強力な燃焼を与える大技。", {
       category: "magic", minWordLength: 8, maxWordLength: 10,
-      effect: { type: "elemental-magic", element: "fire", energyCost: 60,
+      effect: { type: "elemental-magic", element: "fire", 
         damageMultiplierByLevel: LEVELS([3.8, 4, 4.2, 4.5, 4.8]),
         burnRatioByLevel: LEVELS([0.3, 0.34, 0.38, 0.42, 0.48]), burnTurns: 2 },
     }),
   "elemental-water-shot": defineSkill("elemental-water-shot", "水弾", OTHER.elemental,
-    "元素エネルギー10を消費する水属性の基本魔法。", {
+    "水属性の基本魔法。", {
       category: "magic", minWordLength: 3, maxWordLength: 4,
-      effect: { type: "elemental-magic", element: "water", energyCost: 10,
+      effect: { type: "elemental-magic", element: "water", 
         damageMultiplierByLevel: LEVELS([1.5, 1.6, 1.7, 1.85, 2]) },
     }),
   "elemental-healing-rain": defineSkill("elemental-healing-rain", "癒しの雨", OTHER.elemental,
-    "元素エネルギー25を消費し、自分のHPを最大HPの20%回復する。", {
+    "自分のHPを最大HPの20%回復する。", {
       category: "heal", minWordLength: 5, maxWordLength: 6,
-      effect: { type: "elemental-heal", element: "water", energyCost: 25,
+      effect: { type: "elemental-heal", element: "water", 
         hpRatioByLevel: LEVELS([0.2, 0.22, 0.24, 0.27, 0.3]) },
     }),
   "elemental-water-mirror": defineSkill("elemental-water-mirror", "水鏡結界", OTHER.elemental,
-    "元素エネルギー45を消費し、次の敵の攻撃2回のダメージを30%軽減する。", {
+    "次の敵の攻撃2回のダメージを30%軽減する。", {
       category: "defense", minWordLength: 7, maxWordLength: 8,
-      effect: { type: "elemental-ward", element: "water", energyCost: 45,
+      effect: { type: "elemental-ward", element: "water", 
         damageReductionByLevel: LEVELS([0.3, 0.32, 0.34, 0.37, 0.4]), hits: 2 },
     }),
   "elemental-wind-blade": defineSkill("elemental-wind-blade", "風刃", OTHER.elemental,
-    "元素エネルギー10を消費し、敵単体に風属性の3連撃。", {
+    "敵単体に風属性の3連撃。", {
       category: "magic", minWordLength: 3, maxWordLength: 4,
-      effect: { type: "elemental-magic", element: "wind", energyCost: 10,
+      effect: { type: "elemental-magic", element: "wind", 
         damageMultiplierByLevel: LEVELS([0.6, 0.64, 0.68, 0.73, 0.8]), hitCount: 3 },
     }),
   "elemental-gale": defineSkill("elemental-gale", "旋風斬", OTHER.elemental,
-    "元素エネルギー30を消費する風属性の4連撃。", {
+    "風属性の4連撃。", {
       category: "magic", minWordLength: 5, maxWordLength: 6,
-      effect: { type: "elemental-magic", element: "wind", energyCost: 30,
+      effect: { type: "elemental-magic", element: "wind", 
         damageMultiplierByLevel: LEVELS([0.7, 0.74, 0.78, 0.84, 0.9]), hitCount: 4 },
     }),
   "elemental-tempest": defineSkill("elemental-tempest", "天嵐", OTHER.elemental,
-    "元素エネルギー55を消費し、敵全体を風で攻撃する。", {
+    "敵全体を風で攻撃する。", {
       category: "magic", minWordLength: 7, maxWordLength: 8,
-      effect: { type: "elemental-magic", element: "wind", energyCost: 55,
+      effect: { type: "elemental-magic", element: "wind", 
         damageMultiplierByLevel: LEVELS([1.5, 1.6, 1.7, 1.85, 2]) },
     }),
   "elemental-rock-spear": defineSkill("elemental-rock-spear", "岩槍", OTHER.elemental,
-    "元素エネルギー10を消費する土属性の魔法攻撃。", {
+    "土属性の魔法攻撃。", {
       category: "magic", minWordLength: 3, maxWordLength: 4,
-      effect: { type: "elemental-magic", element: "earth", energyCost: 10,
+      effect: { type: "elemental-magic", element: "earth", 
         damageMultiplierByLevel: LEVELS([1.7, 1.8, 1.9, 2.05, 2.2]) },
     }),
   "elemental-stone-wall": defineSkill("elemental-stone-wall", "岩壁", OTHER.elemental,
-    "元素エネルギー25を消費し、次の敵の攻撃2回のダメージを軽減する。", {
+    "次の敵の攻撃2回のダメージを軽減する。", {
       category: "defense", minWordLength: 5, maxWordLength: 6,
-      effect: { type: "elemental-ward", element: "earth", energyCost: 25,
+      effect: { type: "elemental-ward", element: "earth", 
         damageReductionByLevel: LEVELS([0.2, 0.22, 0.24, 0.27, 0.3]), hits: 2 },
     }),
   "elemental-earthquake": defineSkill("elemental-earthquake", "大地震", OTHER.elemental,
-    "元素エネルギー50を消費する土属性の全体攻撃。命中した敵の防御を2回分弱める。", {
+    "土属性の全体攻撃。命中した敵の防御を2回分弱める。", {
       category: "magic", minWordLength: 8, maxWordLength: 10,
-      effect: { type: "elemental-magic", element: "earth", energyCost: 50,
+      effect: { type: "elemental-magic", element: "earth", 
         damageMultiplierByLevel: LEVELS([1.9, 2, 2.1, 2.25, 2.4]),
         enemyDefenseDownRatioByLevel: LEVELS([0.2, 0.22, 0.24, 0.27, 0.3]),
         enemyDefenseDownHits: 2 },
     }),
   "elemental-thunderbolt": defineSkill("elemental-thunderbolt", "雷撃", OTHER.elemental,
-    "元素エネルギー15を消費する雷属性攻撃。会心が発生しやすい。", {
+    "雷属性攻撃。会心が発生しやすい。", {
       category: "magic", minWordLength: 3, maxWordLength: 4,
-      effect: { type: "elemental-magic", element: "thunder", energyCost: 15,
+      effect: { type: "elemental-magic", element: "thunder", 
         damageMultiplierByLevel: LEVELS([1.9, 2, 2.1, 2.25, 2.4]),
         criticalChanceByLevel: LEVELS([0.2, 0.22, 0.24, 0.27, 0.3]),
         criticalMultiplierByLevel: LEVELS([2, 2.1, 2.2, 2.3, 2.5]) },
     }),
   "elemental-chain-lightning": defineSkill("elemental-chain-lightning", "雷光連鎖", OTHER.elemental,
-    "元素エネルギー35を消費し、敵全体に雷属性の連鎖魔法を放つ。", {
+    "敵全体に雷属性の連鎖魔法を放つ。", {
       category: "magic", minWordLength: 5, maxWordLength: 6,
-      effect: { type: "elemental-magic", element: "thunder", energyCost: 35,
+      effect: { type: "elemental-magic", element: "thunder", 
         damageMultiplierByLevel: LEVELS([1.1, 1.2, 1.3, 1.4, 1.55]),
         criticalChanceByLevel: LEVELS([0.1, 0.12, 0.14, 0.16, 0.18]),
         criticalMultiplierByLevel: LEVELS([1.8, 1.9, 2, 2.1, 2.2]) },
     }),
   "elemental-heaven-thunder": defineSkill("elemental-heaven-thunder", "天雷落とし", OTHER.elemental,
-    "元素エネルギー60を消費する雷属性の大技。高威力で会心も発生しやすい。", {
+    "高威力で会心も発生しやすい雷属性の大技。", {
       category: "magic", minWordLength: 8, maxWordLength: 10,
-      effect: { type: "elemental-magic", element: "thunder", energyCost: 60,
+      effect: { type: "elemental-magic", element: "thunder", 
         damageMultiplierByLevel: LEVELS([3.4, 3.6, 3.8, 4.1, 4.4]),
         criticalChanceByLevel: LEVELS([0.3, 0.33, 0.36, 0.4, 0.45]),
         criticalMultiplierByLevel: LEVELS([2.2, 2.3, 2.4, 2.6, 2.8]) },
