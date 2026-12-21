@@ -90,6 +90,43 @@ test("異なる属性攻撃を続けると自動合成し、2発目のダメー�
   assert.equal(combo.elementalState.enemyDefenseDownHits, 2);
 });
 
+test("戦闘コントローラーは前回属性を記憶し、次の異なる属性で自動合成する", () => {
+  const store = createGameStore({ playerAttackPower: 20, playerMaxHp: 1000, playerMagicPower: 100 });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    characterId: "elemental-mage",
+    skillIds: ["elemental-basic", "elemental-water-shot", "elemental-wind-blade",
+      "elemental-rock-spear", "elemental-flame-remnant"],
+  });
+  store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
+    id: "controller-combo", name: "属性連鎖テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
+  } });
+  let elementalState = createInitialElementalState();
+  const combat = createCombatController(store, {
+    getCharacterId: () => "elemental-mage",
+    getElementalState: () => elementalState,
+    setElementalState: (nextState) => { elementalState = nextState; },
+    random: () => 0.999999,
+  });
+
+  const first = combat.handle({
+    eventId: "controller-fire-first", type: "word-complete",
+    skillId: "elemental-basic", wordDifficulty: 1,
+  });
+  assert.equal(first.ignored, false);
+  assert.equal(elementalState.previousElement, "fire");
+
+  const second = combat.handle({
+    eventId: "controller-water-second", type: "word-complete",
+    skillId: "elemental-water-shot", wordDifficulty: 1,
+  });
+  assert.equal(second.ignored, false);
+  assert.match(second.message, /蒸気爆発/);
+  assert.equal(elementalState.previousElement, null);
+  assert.equal(elementalState.enemyDefenseDownRatio, 0.15);
+  assert.equal(elementalState.enemyDefenseDownHits, 2);
+});
+
 test("初回の属性魔法は次の属性合成に向けて属性を待機させる", () => {
   const store = createGameStore({ playerMagicPower: 100 });
   store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
