@@ -729,6 +729,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     .battle-status #dungeonProgress { font-size:.65rem; }
     .battle-status #playerProgression { font-size:.64rem; white-space:nowrap; }
     .battle-status #elementalComboStatus { font-size:.65rem; font-weight:850; color:#a5d8ff; }
+    .battle-status #elementalComboHint { white-space:normal; line-height:1.4; color:#a5d8ff; }
     .battle-status .enemy-attack-timer { margin-top:3px; font-size:.66rem; }
     .battle-status .enemy-attack-meter { margin-top:3px; }
     .battle-status .enemy-details summary { min-height:24px; font-size:.6rem; }
@@ -1174,6 +1175,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
             <div class="progression" id="playerDetailStatus">MAG 20 · DEF 0</div>
             <div class="progression shadow-status" id="shadowStatus" hidden>会心率 5% · 連続正解 0問</div>
             <div class="progression" id="elementalEffectsStatus" hidden></div>
+            <div class="progression" id="elementalComboHint" hidden aria-live="polite"></div>
           </details>
         </div>
         <div class="vital enemy-vital" id="enemyVital">
@@ -1301,6 +1303,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { getElementLabel } from "./src/elements.js";
     import {
       createInitialElementalState, isValidElementalState, normalizeElementalState,
+      getElementalFollowUpOptions,
     } from "./src/elemental-combo.js";
     import {
       isValidWeakWordEntries,
@@ -1929,6 +1932,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
       if (elementalState.enemyDefenseDownHits > 0) elementalEffects.push("敵弱体 あと" + elementalState.enemyDefenseDownHits + "回");
       $("elementalEffectsStatus").hidden = !showElementalMage || elementalEffects.length === 0;
       $("elementalEffectsStatus").textContent = elementalEffects.join(" · ");
+      const followUpOptions = getElementalFollowUpOptions(elementalState.previousElement);
+      const elementalComboHint = $("elementalComboHint");
+      elementalComboHint.hidden = !showElementalMage || followUpOptions.length === 0;
+      elementalComboHint.textContent = followUpOptions.length > 0
+        ? "次に使う属性の合成：" + followUpOptions.map((option) =>
+          option.label + "→" + option.combo.name,
+        ).join(" ／ ")
+        : "";
 
       const shadowStatus = $("shadowStatus");
       shadowStatus.hidden = selectedCharacterId !== "shadow-blade";
