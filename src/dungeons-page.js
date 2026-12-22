@@ -74,7 +74,7 @@ function renderDungeons() {
           ? "✓ 制覇済み"
           : "解放 " + progress.unlockedFloor + " / " + progress.maxFloors + "階")
     );
-    button.setAttribute("aria-label", info.name + "、" + info.difficulty + "、推奨レベル " + info.recommendedLevel);
+    button.setAttribute("aria-label", info.name + "、" + info.difficulty + "、推奨レベル " + recommendedRange);
     button.append(art, shade, heading, footer);
     root.append(button);
   }
@@ -86,7 +86,7 @@ function renderFloors() {
   root.replaceChildren();
   $("dungeonPage").dataset.dungeonTheme = info.theme ?? "default";
   $("floorHeading").textContent = info.name + " · 階層選択";
-  $("floorHint").textContent = "各階の推奨レベルを参考に準備しよう。5・10・15階には強化された大ボスが待ち受ける。";
+  $("floorHint").textContent = "各階の推奨レベルを参考に準備しよう。大ボス階層は通常より手ごわいので注意。";
   selectedFloor = progress.floor;
 
   for (let floor = 1; floor <= progress.maxFloors; floor += 1) {
