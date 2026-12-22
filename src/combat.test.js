@@ -27,8 +27,17 @@ function createTestEnemy(id) {
   return { ...enemy, ...(testEnemyStats[id] ?? {}) };
 }
 
-function startBattle({ playerMaxHp = 3, playerAttackPower = 1, enemy } = {}) {
+function startBattle({
+  playerMaxHp = 3, playerAttackPower = 1, enemy, equippedSkillIds,
+} = {}) {
   const store = createTestStore({ playerMaxHp, playerAttackPower });
+  if (Array.isArray(equippedSkillIds)) {
+    store.dispatch({
+      type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+      skillIds: equippedSkillIds,
+      characterId: "gou-swordsman",
+    });
+  }
   store.dispatch({
     type: GAME_ACTION.START_BATTLE,
     enemy: enemy ?? testSlime,
@@ -126,11 +135,10 @@ test("単語完成時はプレイヤーのattackPowerぶん敵にダメージを
 });
 
 test("技の予測ダメージは実戦と同じ計算を使い、状態を変更しない", () => {
-  const store = startBattle({ playerAttackPower: 12, enemy: { ...testSlime, maxHp: 100 } });
-  store.dispatch({
-    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
-    skillIds: ["gou-slash", null, null, null, null],
-    characterId: "gou-swordsman",
+  const store = startBattle({
+    playerAttackPower: 12,
+    enemy: { ...testSlime, maxHp: 100 },
+    equippedSkillIds: ["gou-slash", null, null, null, null],
   });
 
   const combat = createCombatController(store, {
@@ -367,7 +375,7 @@ test("ボスは複数の能力を組み合わせて持つ", () => {
 
 
 test("戦闘コントローラーは現在のキャラクター専用技だけを実行する", () => {
-  const store = startBattle();
+  const store = startBattle({ equippedSkillIds: ["gou-slash", null, null, null, null] });
   const gouCombat = createCombatController(store, { getCharacterId: () => "gou-swordsman" });
   const result = gouCombat.handle({
     eventId: "gou-class-skill", type: "word-complete",
@@ -391,6 +399,7 @@ test("単語難易度が1でも5でも攻撃ダメージは変わらない", () 
     const store = startBattle({
       playerAttackPower: 2,
       enemy: { ...testSlime, maxHp: 100 },
+      equippedSkillIds: ["gou-slash", null, null, null, null],
     });
     const result = createCombatController(store).handle({
       eventId,
@@ -410,7 +419,7 @@ test("単語難易度が1でも5でも攻撃ダメージは変わらない", () 
 });
 
 test("難易度が省略された旧形式の戦闘イベントは難易度1として処理する", () => {
-  const store = startBattle();
+  const store = startBattle({ equippedSkillIds: ["gou-slash", null, null, null, null] });
   const result = createCombatController(store).handle({
     eventId: "legacy-word-complete",
     type: "word-complete",
@@ -464,7 +473,7 @@ test("未装備のスキルや登録外スキルでは攻撃できない", () =>
 });
 
 test("範囲外の単語難易度では攻撃ダメージを発生させない", () => {
-  const store = startBattle();
+  const store = startBattle({ equippedSkillIds: ["gou-slash", null, null, null, null] });
   const result = createCombatController(store).handle({
     eventId: "invalid-difficulty",
     type: "word-complete",
@@ -483,6 +492,11 @@ test("進化した攻撃スキルは実際のバトルダメージが上昇す�
   store.dispatch({ type: GAME_ACTION.ADD_ITEM, itemId: "forest-dragon-seal", quantity: 1 });
   for (let i = 0; i < 4; i += 1) store.dispatch({ type: GAME_ACTION.UPGRADE_SKILL, skillId: "gou-slash" });
   store.dispatch({ type: GAME_ACTION.EVOLVE_SKILL, skillId: "gou-slash" });
+  store.dispatch({
+    type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+    skillIds: ["gou-slash", null, null, null, null],
+    characterId: "gou-swordsman",
+  });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: { ...testSlime, maxHp: 10 } });
   const result = createCombatController(store).handle({
     eventId: "evolved-gou-slash", type: "word-complete",
@@ -1422,7 +1436,11 @@ test("風→水の合成は攻撃しながらHPを回復する", () => {
 
 test("敵を倒すと一度だけゴールドを獲得し、討伐結果に表示される", () => {
   const enemy = { ...testSlime, maxHp: 2, experienceReward: 10 };
-  const store = startBattle({ playerAttackPower: 1, enemy });
+  const store = startBattle({
+    playerAttackPower: 1,
+    enemy,
+    equippedSkillIds: ["gou-slash", null, null, null, null],
+  });
   const combat = createCombatController(store, { random: () => 0.99 });
 
   const firstHit = combat.handle({
