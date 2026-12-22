@@ -180,6 +180,7 @@ export function getEnemyAbilityEffects(enemy) {
 
 export function createEnemy(enemyId, {
   floor = 1, dungeonId = DEFAULT_DUNGEON_ID, beginnerMode = false,
+  applyBossFloorScaling = true,
 } = {}) {
   const definition = Object.hasOwn(ENEMY_DEFINITIONS, enemyId)
     ? ENEMY_DEFINITIONS[enemyId]
@@ -192,16 +193,21 @@ export function createEnemy(enemyId, {
   const beginnerScaling = beginnerMode === true && floor === 1
     ? dungeon.beginnerFloorScaling : null;
   const difficulty = floor - 1;
+  const bossFloorScaling = applyBossFloorScaling === true && definition.isBoss === true
+    ? dungeon.majorBossScalingByFloor?.[floor] ?? null
+    : null;
   const enemy = {
     id: definition.id,
     name: definition.name,
     maxHp: Math.round(
       definition.maxHp * scaling.hpMultiplierPerFloor ** difficulty *
-      (beginnerScaling?.hpMultiplier ?? 1),
+      (beginnerScaling?.hpMultiplier ?? 1) *
+      (bossFloorScaling?.hpMultiplier ?? 1),
     ),
     attackPower: Math.round(
       definition.attackPower * scaling.attackPowerMultiplierPerFloor ** difficulty *
-      (beginnerScaling?.attackPowerMultiplier ?? 1),
+      (beginnerScaling?.attackPowerMultiplier ?? 1) *
+      (bossFloorScaling?.attackPowerMultiplier ?? 1),
     ),
     experienceReward: definition.experienceReward +
       difficulty * GAME_CONFIG.enemyScaling.experiencePerFloor,
