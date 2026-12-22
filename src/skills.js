@@ -445,7 +445,7 @@ export function getSkillEffectLabel(effect) {
     (effect.burnRatio > 0 ? " · 燃焼" : "") + (effect.criticalChance > 0 ? " · 会心" : "");
   if (effect.type === "elemental-heal") return "HP +" + Math.round(effect.hpRatio * 100) + "%";
   if (effect.type === "elemental-ward") return "被ダメージ -" + Math.round(effect.damageReduction * 100) + "%（" + effect.hits + "回）";
-  if (effect.type === "elemental-passive") return "パッシブ · " + ({ burn: "燃焼強化", heal: "回復強化", "multi-hit": "多段攻撃強化", ward: "防御強化", critical: "会心ダメージ強化" }[effect.passiveKind] ?? "元素強化") + " +" + Math.round(effect.bonus * 100) + "%";
+  if (effect.type === "elemental-passive") return "パッシブ · " + ({ burn: "燃焼強化", heal: "回復強化", "multi-hit": "多段攻撃強化", ward: "防御強化", critical: "会心ダメージ強化", resonance: "同属性共鳴の威力強化" }[effect.passiveKind] ?? "元素強化") + " +" + Math.round(effect.bonus * 100) + "%";
   return "効果あり";
 }
 
@@ -508,7 +508,7 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
       return "ドレイン攻撃のHP吸収率 +" + Math.round(effect.drainRatioBonus * 100) + "%。";
     case "elemental-magic": {
       const element = { fire: "炎", water: "水", wind: "風", earth: "土", thunder: "雷" }[effect.element] ?? "元素";
-      return element + "属性。魔力 ×" + value(effect.damageMultiplier) + "の魔法攻撃。別の属性攻撃と組み合わせると属性合成が発動する。"+
+      return element + "属性。魔力 ×" + value(effect.damageMultiplier) + "の魔法攻撃。別属性なら12種類の属性合成、同じ属性ならパッシブによる属性共鳴が発動する。"+
         (effect.hitCount > 1 ? "・" + effect.hitCount + "連撃" : "") +
         (effect.burnRatio > 0 ? "・燃焼 " + effect.burnTurns + "回" : "") +
         (effect.criticalChance > 0 ? "・会心率 " + Math.round(effect.criticalChance * 100) + "%" : "") +
@@ -519,6 +519,9 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
     case "elemental-ward":
       return "次の敵の攻撃 " + effect.hits + " 回のダメージを " + Math.round(effect.damageReduction * 100) + "%軽減。";
     case "elemental-passive":
+      if (effect.passiveKind === "resonance") {
+        return "同じ属性魔法を2回続けると属性共鳴が発動。炎は燃焼、水は回復、風は会心、土は敵弱体を付与し、共鳴魔法の威力も +" + Math.round(effect.bonus * 100) + "%。";
+      }
       return "常時効果。対応する元素効果を +" + Math.round(effect.bonus * 100) + "%。";
     case "heal":
       return "HPを「" + effect.amount + "」と「最大HPの " +
