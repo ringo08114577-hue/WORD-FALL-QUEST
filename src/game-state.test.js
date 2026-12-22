@@ -827,7 +827,7 @@ test("4キャラクターの専用技を初期装備し、他キャラの技は�
     type: GAME_ACTION.EQUIP_SKILL, slotIndex: 4, skillId: "gou-destruction", characterId: "gou-swordsman",
   });
   assert.deepEqual(withPassive.equippedSkillIds, [
-    "gou-focus", "gou-advance-cut", "gou-slash", "gou-roaring-blade", "gou-destruction",
+    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", "gou-destruction",
   ]);
   const passiveInActiveSlot = gameReducer(state, {
     type: GAME_ACTION.EQUIP_SKILL, slotIndex: 0, skillId: "gou-destruction", characterId: "gou-swordsman",
