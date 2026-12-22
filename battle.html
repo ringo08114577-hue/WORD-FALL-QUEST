@@ -1098,7 +1098,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     .elemental-chain-arrow { flex:0 0 auto; color:#8dd8ff; font-size:1rem; font-weight:950; }
     .elemental-combo-instruction { margin:7px 0; color:#a9c3df; font-size:.66rem; line-height:1.4; }
-    .elemental-combo-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .elemental-combo-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
     .elemental-combo-option {
       min-width:0; padding:7px 6px; border:1px solid rgba(125,157,194,.3);
       border-radius:9px; background:rgba(9,20,36,.68);
@@ -1152,6 +1152,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     }
     @media (max-width:719px) {
       .elemental-combo-panel { padding:8px; margin-top:7px; }
+      .elemental-combo-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .elemental-combo-panel-head strong { font-size:.74rem; }
       .elemental-combo-step { font-size:.57rem; }
       .elemental-chain-slot { padding:5px 4px; font-size:.62rem; }
@@ -1321,11 +1322,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
         </div>
         <div class="elemental-combo-chain" id="elementalComboChain" aria-live="polite"></div>
         <p class="elemental-combo-instruction" id="elementalComboInstruction">
-          基本魔法を1つ使うと、次に使える3種類の合成魔法が表示されるよ。
+          基本魔法を1つ使うと、次に使える3種類の合成魔法と同属性の共鳴が表示されるよ。
         </p>
         <div class="elemental-combo-options" id="elementalComboOptions"></div>
         <details class="elemental-combo-library">
-          <summary>12種類の合成魔法一覧を見る</summary>
+          <summary>16種類の合成・共鳴魔法一覧を見る</summary>
           <div class="elemental-combo-catalog" id="elementalComboCatalog"></div>
         </details>
       </section>
@@ -1435,7 +1436,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { getEnemyAttackWarningState } from "./src/attack-warning.js";
     import { getElementLabel } from "./src/elements.js";
     import {
-      ELEMENTAL_COMBINATIONS, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
+      ELEMENTAL_COMBINATIONS, ELEMENTAL_RESONANCES, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
       createInitialElementalState, isValidElementalState, normalizeElementalState,
       getElementalFollowUpOptions,
     } from "./src/elemental-combo.js";
@@ -2065,7 +2066,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const catalog = $("elementalComboCatalog");
       if (catalog.dataset.ready === "true") return;
       catalog.replaceChildren();
-      for (const [pair, combo] of Object.entries(ELEMENTAL_COMBINATIONS)) {
+      for (const [pair, combo] of Object.entries({ ...ELEMENTAL_COMBINATIONS, ...ELEMENTAL_RESONANCES })) {
         const [firstElement, nextElement] = pair.split("|");
         const first = ELEMENTAL_ELEMENT_INFO[firstElement];
         const next = ELEMENTAL_ELEMENT_INFO[nextElement];
@@ -2094,7 +2095,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const firstInfo = ELEMENTAL_ELEMENT_INFO[firstElement] ?? null;
       $("elementalComboPanelTitle").textContent = firstInfo
         ? firstInfo.symbol + " " + firstInfo.label + "属性が待機中"
-        : "4つの属性を順番に組み合わせよう";
+        : "4属性の合成と共鳴を組み合わせよう";
       $("elementalComboStep").textContent = firstInfo ? "2つ目を選択" : "1 / 2";
       const chain = $("elementalComboChain");
       chain.replaceChildren();
@@ -2107,12 +2108,12 @@ html.wfq-booting::before,html.wfq-navigating::before {
       chain.append(createElementalTextNode("span", "elemental-chain-arrow", "→"));
       chain.append(createElementalTextNode(
         "span", "elemental-chain-slot",
-        firstInfo ? "2つ目：別の属性" : "2つ目：違う属性を選ぶ",
+        firstInfo ? "2つ目：同じ属性も選べる" : "2つ目：属性を選ぶ",
       ));
 
       $("elementalComboInstruction").textContent = firstInfo
-        ? "次に使う属性で合成魔法が決まるよ。同じ属性なら待機が続き、別の属性なら合成が発動！"
-        : "まず基本魔法を1つ使おう。次に別の属性を使うと合成魔法が発動するよ。";
+        ? "同じ属性ならパッシブ「属性共鳴」、違う属性なら順番に応じた合成魔法が発動！"
+        : "まず基本魔法を1つ使おう。次に別の属性で合成、同じ属性で共鳴が発動するよ。";
 
       const optionsRoot = $("elementalComboOptions");
       optionsRoot.replaceChildren();
@@ -2135,7 +2136,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         return;
       }
 
-      for (const option of getElementalFollowUpOptions(firstElement)) {
+      for (const option of getElementalFollowUpOptions(firstElement, { includeSameElementResonance: true })) {
         const card = createElementalTextNode("article", "elemental-combo-option", "");
         const top = createElementalTextNode("div", "elemental-combo-option-top", "");
         const tag = createElementalTextNode(
@@ -3196,15 +3197,20 @@ html.wfq-booting::before,html.wfq-navigating::before {
           const firstInfo = ELEMENTAL_ELEMENT_INFO[firstElement];
           const nextInfo = ELEMENTAL_ELEMENT_INFO[nextElement];
           const combo = result.elementalCombo;
-          const extraEffect = combo.healRatio > 0
-            ? "・HP回復"
-            : combo.damageReductionRatio > 0 ? "・防御結界" : "";
+          const extraEffect = [
+            combo.healRatio > 0 ? "HP回復" : "",
+            combo.burnRatio > 0 ? "燃焼" : "",
+            combo.criticalChanceBonus > 0 ? "会心率UP" : "",
+            combo.enemyDefenseDownRatio > 0 ? "敵弱体" : "",
+            combo.damageReductionRatio > 0 ? "防御結界" : "",
+          ].filter(Boolean).join("・");
           flashDamage("enemy");
           showBattleEffect(
             "elemental-combo",
             firstInfo.symbol + " " + firstInfo.label + " ＋ " +
-              nextInfo.symbol + " " + nextInfo.label + "\n合成魔法：" +
-              combo.name + "\n-" + dealt + " HP" + extraEffect,
+              nextInfo.symbol + " " + nextInfo.label + "\n" +
+              (combo.sameElementResonance ? "属性共鳴：" : "合成魔法：") +
+              combo.name + "\n-" + dealt + " HP" + (extraEffect ? "・" + extraEffect : ""),
           );
           playBattleSe("elemental-combo");
           return;
