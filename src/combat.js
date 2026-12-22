@@ -563,6 +563,22 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const effectiveDamageReduction = Math.max(0, effects.damageReduction - guardReduction);
   let amount = Math.max(1, baseDamage - effectiveDamageReduction);
   let elementalCriticalCount = 0;
+  if (isElementalMage && elementalCombo) {
+    if (elementalCombo.damageReductionRatio > 0 && elementalCombo.damageReductionHits > 0) {
+      elementalStateAfterSkill = {
+        ...elementalStateAfterSkill,
+        damageReductionRatio: Math.max(
+          elementalStateAfterSkill.damageReductionRatio,
+          elementalCombo.damageReductionRatio,
+        ),
+        damageReductionHits: Math.max(
+          elementalStateAfterSkill.damageReductionHits,
+          elementalCombo.damageReductionHits,
+        ),
+      };
+    }
+  }
+
   if (isElementalMage && skillEffect?.type === "elemental-magic") {
     const hitCount = Math.max(1, Math.min(8, skillEffect.hitCount ?? 1));
     const criticalBonus = elementalPassive?.passiveKind === "critical" ? elementalPassive.bonus : 0;
@@ -694,6 +710,15 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const guardAbility = (gameState.enemy.abilities ?? []).map((id)=>ENEMY_ABILITY_DEFINITIONS[id]).find((ability)=>ability?.damageReduction>0);
   const abilityNote = guardAbility && !breaksBossGuard ? "（"+guardAbility.name+"でダメージ軽減）" : "";
   const extraActions = breaksBossGuard ? [{ type: GAME_ACTION.BREAK_ENEMY_GUARD }] : [];
+  const elementalComboHeal = isElementalMage && elementalCombo?.healRatio > 0
+    ? Math.min(
+      Math.max(0, gameState.player.maxHp - gameState.player.hp),
+      Math.ceil(gameState.player.maxHp * elementalCombo.healRatio),
+    )
+    : 0;
+  if (elementalComboHeal > 0) {
+    extraActions.push({ type: GAME_ACTION.HEAL_PLAYER, amount: elementalComboHeal, skillId });
+  }
   if (regenHpHealed > 0) {
     extraActions.push({ type: GAME_ACTION.HEAL_PLAYER, amount: regenHpHealed, skillId });
   }
@@ -755,6 +780,10 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
         (elementalStateAfterSkill.previousElement
           ? "次の合成待機：" + getElementLabel(elementalStateAfterSkill.previousElement) + "。"
           : elementalCombo ? "属性合成待機をリセット。 " : "") +
+        (elementalComboHeal > 0 ? "合成回復 +" + elementalComboHeal + " HP。 " : "") +
+        (elementalCombo?.damageReductionHits > 0
+          ? "次の敵攻撃を" + Math.round(elementalCombo.damageReductionRatio * 100) +
+            "%軽減（" + elementalCombo.damageReductionHits + "回）。 " : "") +
         (elementalCriticalCount > 0 ? "会心 " + elementalCriticalCount + "回。" : "") : ""),
     tone:"good",
   };
