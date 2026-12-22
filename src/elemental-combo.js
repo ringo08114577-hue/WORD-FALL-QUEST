@@ -70,20 +70,26 @@ export const ELEMENTAL_COMBINATIONS = Object.freeze({
 /** Same-element reactions are available while the mage's resonance passive is equipped. */
 export const ELEMENTAL_RESONANCES = Object.freeze({
   "fire|fire": Object.freeze({
-    id: "crimson-resonance", name: "紅蓮共鳴", effectLabel: "追加ダメージ強化・燃焼を2回与える",
-    damageMultiplier: 1.2, burnRatio: 0.12, burnTurns: 2, sameElementResonance: true,
+    id: "crimson-resonance", name: "紅蓮共鳴",
+    effectLabel: "超高威力・大燃焼を3回与える",
+    damageMultiplier: 1.55, burnRatio: 0.32, burnTurns: 3, sameElementResonance: true,
   }),
   "water|water": Object.freeze({
-    id: "flowing-resonance", name: "清流共鳴", effectLabel: "追加ダメージ強化・最大HPの8%を回復",
-    damageMultiplier: 1.15, healRatio: 0.08, sameElementResonance: true,
+    id: "flowing-resonance", name: "清流共鳴",
+    effectLabel: "攻撃しながら最大HPの25%回復・次の敵攻撃を18%軽減（2回）",
+    damageMultiplier: 1.18, healRatio: 0.25,
+    damageReductionRatio: 0.18, damageReductionHits: 2, sameElementResonance: true,
   }),
   "wind|wind": Object.freeze({
-    id: "gale-resonance", name: "疾風共鳴", effectLabel: "追加ダメージ強化・会心率アップ",
-    damageMultiplier: 1.18, criticalChanceBonus: 0.12, sameElementResonance: true,
+    id: "gale-resonance", name: "疾風共鳴",
+    effectLabel: "3連撃が会心率55%・会心ダメージ+80%で襲う",
+    damageMultiplier: 1.32, criticalChanceBonus: 0.55,
+    criticalDamageBonus: 0.8, sameElementResonance: true,
   }),
   "earth|earth": Object.freeze({
-    id: "earth-resonance", name: "大地共鳴", effectLabel: "追加ダメージ強化・敵の防御を2回弱める",
-    damageMultiplier: 1.2, enemyDefenseDownRatio: 0.16, enemyDefenseDownHits: 2,
+    id: "earth-resonance", name: "大地共鳴",
+    effectLabel: "高威力・敵の被ダメージを48%増加（3回）",
+    damageMultiplier: 1.5, enemyDefenseDownRatio: 0.48, enemyDefenseDownHits: 3,
     sameElementResonance: true,
   }),
 });
