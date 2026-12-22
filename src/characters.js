@@ -21,9 +21,9 @@ export const CHARACTERS = Object.freeze([
       description:"会心・会心の重撃で与えたダメージの5%をHPとして吸収する。常時発動。",
     }) }),
   Object.freeze({ id:"elemental-mage", name:"元素術師", title:"属性・魔法連鎖", icon:"elemental-mage", accent:"#75a9dc",
-    description:"炎・雷・水・風・土の属性スキルを使い分け、直前の属性と異なる属性を続けると自動で属性合成を発動する。",
-    strength:"5属性の異なる組み合わせ10種類に専用効果がある。合成で追加ダメージ・燃焼・防御低下・会心強化などを発生させる。",
-    challenge:"合成後は待機属性が消える。同じ属性を続けると待機属性が更新されるため、次に使う属性の順番が重要。MPや元素エネルギーの管理は不要。" }),
+    description:"炎・水・風・土の4つの基本魔法だけを使い、2つの属性を使う順番で合成魔法を変化させる。",
+    strength:"4属性の順番違いを含む12種類の合成魔法。追加火力・燃焼・防御低下・会心・回復・防御強化を使い分ける。",
+    challenge:"最初の属性を覚え、次に使う属性を選ぶことが重要。同じ属性を続けると待機属性が更新される。MP管理は不要。" }),
 ]);
 const CHARACTER_BY_ID=Object.freeze(Object.fromEntries(CHARACTERS.map((entry)=>[entry.id,entry])));
 export function isValidCharacterId(value){return typeof value==="string"&&Object.hasOwn(CHARACTER_BY_ID,value);}
