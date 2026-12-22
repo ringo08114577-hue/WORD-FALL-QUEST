@@ -1438,7 +1438,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import {
       ELEMENTAL_COMBINATIONS, ELEMENTAL_RESONANCES, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
       createInitialElementalState, isValidElementalState, normalizeElementalState,
-      getElementalFollowUpOptions,
+      getElementalFollowUpOptions, getElementalComboWordDifficultyRange,
     } from "./src/elemental-combo.js";
     import {
       isValidWeakWordEntries,
@@ -2379,10 +2379,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const requiredGouki = skillEffect?.type === "gouki-consume-attack" || skillEffect?.type === "gouki-defense"
           ? skillEffect.consumeAmount : skillEffect?.type === "gouki-consume-all" ? 1 : 0;
         const canAffordGouki = selectedCharacterId !== "gou-swordsman" || goukiState.stacks >= requiredGouki;
-        const hasQuestion = hasSkillChallenge(skillId, {
-          floor,
-          learningMode: selectedLearningMode,
-        });
+        const challengeOptions = getSkillChallengeOptions(skillId, floor);
+        const hasQuestion = hasSkillChallenge(skillId, challengeOptions);
         button.hidden = !isEquipped;
         button.style.display = isEquipped ? "" : "none";
         button.disabled = !(active && awaitingSkill && isEquipped && canAffordGouki && hasQuestion);
@@ -2404,7 +2402,8 @@ html.wfq-booting::before,html.wfq-navigating::before {
         const skill = SKILL_DEFINITIONS[skillId];
         const level = state.skillLevels[skillId] ?? skill.startingLevel ?? 1;
         const evolved = state.evolvedSkillIds?.includes(skillId) === true;
-        const range = getSkillWordDifficultyRange(skillId, level);
+        const range = challengeOptions.wordDifficultyRange ??
+          getSkillWordDifficultyRange(skillId, level);
         const effect = getSkillEffectForLevel(skillId, level, evolved);
         const effectLabel = getSkillEffectLabel(effect);
         button.querySelector("strong").textContent =
@@ -2422,10 +2421,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
               skillId,
               learningModeDamageMultiplier: getLearningModeBalance(selectedLearningMode).damageMultiplier,
             },
-            { wordDifficulties: getSkillChallengeDifficulties(skillId, {
-              floor,
-              learningMode: selectedLearningMode,
-            }) },
+            { wordDifficulties: getSkillChallengeDifficulties(skillId, challengeOptions) },
           );
           if (forecast.kind === "damage") {
             const amount = forecast.minDamage === forecast.maxDamage
@@ -2809,6 +2805,22 @@ html.wfq-booting::before,html.wfq-navigating::before {
       return attack;
     }
 
+    function getSkillChallengeOptions(skillId, floor) {
+      const skill = SKILL_DEFINITIONS[skillId];
+      const options = {
+        floor,
+        learningMode: selectedLearningMode,
+      };
+      if (
+        selectedCharacterId === "elemental-mage" &&
+        skill?.characterId === "elemental-mage" &&
+        skill.category === "magic"
+      ) {
+        options.wordDifficultyRange = getElementalComboWordDifficultyRange(elementalState);
+      }
+      return options;
+    }
+
     function selectSkill(skillId) {
       if (store.getState().phase !== GAME_PHASE.BATTLE || !awaitingSkill) return;
       const currentState = store.getState();
@@ -2824,14 +2836,14 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
       const skillLevel = store.getState().skillLevels[skillId] ?? skill.startingLevel ?? 1;
       const floor = dungeon.getProgress().floor;
-      if (!hasSkillChallenge(skillId, { floor, learningMode: selectedLearningMode })) {
+      const challengeOptions = getSkillChallengeOptions(skillId, floor);
+      if (!hasSkillChallenge(skillId, challengeOptions)) {
         setStatus("この技に合う例文付き単語はまだないよ。別の出題方式を選んでね。", "bad");
         return;
       }
       wordState = selectChallengeForSkill(wordState, skillId, {
+        ...challengeOptions,
         skillLevel,
-        floor,
-        learningMode: selectedLearningMode,
       });
       if (selectedLearningMode === WORD_LEARNING_MODE.CHOICE) {
         wordState = spawnLaneWave(wordState);
