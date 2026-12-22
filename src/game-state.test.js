@@ -1100,6 +1100,10 @@ test("元素術師の旧スキルレベルと進化情報は4魔法へ整理し�
   legacy.skillLevels["elemental-heaven-thunder"] = 4;
   legacy.skillLevels["elemental-flame-remnant"] = 5;
   legacy.evolvedSkillIds = ["elemental-fire-ring"];
+  legacy.equippedSkillIds = [
+    "elemental-fire-ring", "elemental-water-shot", "elemental-wind-blade",
+    "elemental-rock-spear", "elemental-flame-remnant",
+  ];
   assert.equal(isValidSavedGameState(legacy), true);
 
   const store = createGameStore();
@@ -1109,6 +1113,10 @@ test("元素術師の旧スキルレベルと進化情報は4魔法へ整理し�
   assert.equal(Object.hasOwn(store.getState().skillLevels, "elemental-fire-ring"), false);
   assert.equal(Object.hasOwn(store.getState().skillLevels, "elemental-heaven-thunder"), false);
   assert.deepEqual(store.getState().evolvedSkillIds, []);
+  assert.deepEqual(store.getState().equippedSkillIds, [
+    "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
+    "elemental-rock-spear", null,
+  ]);
 });
 
 test("学習復習などから追加する経験値も通常のレベル成長へ反映される", () => {
