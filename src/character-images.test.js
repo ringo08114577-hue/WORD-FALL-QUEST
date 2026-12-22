@@ -86,7 +86,7 @@ test("既存・追加キャラクターの専用画像パスとスプライト�
     assert.equal(getCharacterImageAtlas(id), "legacy", id);
   }
 
-  assert.equal(getCharacterImagePath("elemental-mage"), DEFAULT_CHARACTER_IMAGE);
+  assert.equal(getCharacterImagePath("elemental-mage"), "assets/characters/elemental-mage.svg");
   assert.equal(getCharacterImageFrame("elemental-mage"), null);
   assert.equal(getCharacterImageAtlas("elemental-mage"), null);
   assert.equal(getCharacterImageFrame("forest-dragon"), 12);
