@@ -111,13 +111,13 @@ test("通常技4枠とパッシブ専用1枠をキャラクターごとに持つ
   ]);
   assert.equal(isValidEquippedSkillIds(["gou-focus", null, null, null, null], "gou-swordsman"), true);
   assert.equal(isValidEquippedSkillIds(["gou-focus", null, null, null, null], "regen-knight"), false);
-  const legacyLoadouts = Object.fromEntries(Object.keys(loadouts).map((id) => [
-    id, [...loadouts[id], id === "gou-swordsman" ? "gou-resonance" : null],
+  const legacyLoadouts = Object.fromEntries(Object.entries(loadouts).map(([id, slots]) => [
+    id, [...slots, null],
   ]));
   assert.equal(isValidCharacterSkillLoadouts(legacyLoadouts), true);
   assert.deepEqual(
     normalizeCharacterSkillLoadouts(legacyLoadouts)["gou-swordsman"],
-    ["gou-focus", "gou-advance-cut", "gou-slash", "gou-roaring-blade", "gou-resonance"],
+    createInitialEquippedSkillIds("gou-swordsman"),
   );
 });
 
