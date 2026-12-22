@@ -426,7 +426,9 @@ test("PCメインメニューは6項目、スマホは4項目で、スキル工�
 test("バトル画面には通常ナビゲーションを追加せず、戦闘操作を優先する", () => {
   const html = read("battle.html");
   assert.doesNotMatch(html, /shared-layout\\.js|shared-layout\\.css/);
-});\n\ntest("元素術師のバトル画面は合成候補・12種類の一覧・専用発動演出を表示する", () => {
+});
+
+test("元素術師のバトル画面は合成候補・12種類の一覧・専用発動演出を表示する", () => {
   const battle = read("battle.html");
   const combos = read("src/elemental-combo.js");
   const combat = read("src/combat.js");
