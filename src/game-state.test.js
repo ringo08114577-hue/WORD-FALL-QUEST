@@ -840,7 +840,9 @@ test("4キャラクターの専用技を初期装備し、他キャラの技は�
   const withoutPassive = gameReducer(withPassive, {
     type: GAME_ACTION.EQUIP_SKILL, slotIndex: 4, skillId: null, characterId: "gou-swordsman",
   });
-  assert.deepEqual(withoutPassive.equippedSkillIds, state.equippedSkillIds);
+  assert.deepEqual(withoutPassive.equippedSkillIds, [
+    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", null,
+  ]);
 
   const battle = gameReducer(state, { type: GAME_ACTION.START_BATTLE, enemy: slime });
   assert.equal(gameReducer(battle, {
