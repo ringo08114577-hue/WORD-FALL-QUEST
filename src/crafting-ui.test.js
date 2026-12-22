@@ -49,7 +49,7 @@ test("成功時の再描画はstore購読に任せて二重renderしない", () 
 
 test("装備カテゴリはレシピ件数と今すぐ作れる件数を別々に表示し、0件は選択不可", () => {
   const script = read("src/facility-page.js");
-  assert.match(script, /"レシピ " \+ recipes\.length \+ "件 · 今すぐ " \+ immediatelyCraftable \+ "件"/);
+  assert.match(script, /"レシピ " \+ recipes\.length \+ "種類 · 今すぐ作れる " \+ immediatelyCraftable/);
   assert.match(script, /recipes\.length === 0 \|\| state\.phase !== GAME_PHASE\.TITLE/);
   assert.match(script, /function canCraftRecipe\(recipe, state\)/);
 });
