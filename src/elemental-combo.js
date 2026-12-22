@@ -12,6 +12,19 @@ export const ELEMENTAL_ELEMENT_INFO = Object.freeze({
   earth: Object.freeze({ label: "土", symbol: "🪨", skillName: "岩槍" }),
 });
 
+/** Difficulty bands used only by the two steps of an elemental combo. */
+export const ELEMENTAL_COMBO_WORD_DIFFICULTY_RANGES = Object.freeze({
+  first: Object.freeze({ min: 1, max: 2 }),
+  second: Object.freeze({ min: 3, max: 4 }),
+});
+
+/** The first element uses Lv.1-2; while an element is pending, the follow-up uses Lv.3-4. */
+export function getElementalComboWordDifficultyRange(state) {
+  return state?.previousElement
+    ? ELEMENTAL_COMBO_WORD_DIFFICULTY_RANGES.second
+    : ELEMENTAL_COMBO_WORD_DIFFICULTY_RANGES.first;
+}
+
 /**
  * Ordered reactions: A→B and B→A are intentionally different spells.
  * Four elements produce all 12 ordered pairs without repeating the same element.
