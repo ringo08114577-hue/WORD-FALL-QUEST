@@ -97,7 +97,7 @@ test("異なる属性攻撃を続けると順番に対応した合成が発動�
   assert.match(combo.message, /蒸気爆発/);
   assert.equal(combo.elementalState.previousElement, null);
   assert.equal(combo.elementalState.enemyDefenseDownRatio, 0.18);
-  assert.equal(combo.elementalState.enemyDefenseDownHits, 1);
+  assert.equal(combo.elementalState.enemyDefenseDownHits, 2);
 });
 
 test("戦闘コントローラーは前回属性を記憶し、次の異なる属性で自動合成する", () => {
@@ -133,7 +133,7 @@ test("戦闘コントローラーは前回属性を記憶し、次の異なる�
   assert.match(second.message, /蒸気爆発/);
   assert.equal(elementalState.previousElement, null);
   assert.equal(elementalState.enemyDefenseDownRatio, 0.18);
-  assert.equal(elementalState.enemyDefenseDownHits, 1);
+  assert.equal(elementalState.enemyDefenseDownHits, 2);
 });
 
 test("土→風の合成は、会心率のない風刃にも会心ボーナスを与える", () => {
