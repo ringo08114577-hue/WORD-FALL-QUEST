@@ -59,19 +59,16 @@ test("再生騎士のドレイン・回復・オーバーHP技が専用スキル
     "shadow-hunter-instinct", "shadow-floor-critical", "shadow-mastery",
   ]);
   assert.deepEqual(getSkillsForCharacter("elemental-mage").map(([id]) => id), [
-    "elemental-basic", "elemental-fire-ring", "elemental-inferno-cannon",
-    "elemental-water-shot", "elemental-healing-rain", "elemental-water-mirror",
-    "elemental-wind-blade", "elemental-gale", "elemental-tempest",
-    "elemental-rock-spear", "elemental-stone-wall", "elemental-earthquake",
-    "elemental-thunderbolt", "elemental-chain-lightning", "elemental-heaven-thunder",
-    "elemental-flame-remnant", "elemental-water-blessing", "elemental-wind-acceleration",
-    "elemental-earth-guardian", "elemental-thunder-resonance",
+    "elemental-basic", "elemental-water-shot", "elemental-wind-blade", "elemental-rock-spear",
   ]);
+  assert.equal(getSkillsForCharacter("elemental-mage").every(([, skill]) =>
+    skill.category === "magic" && skill.passive === false), true);
   assert.deepEqual(getSkillsForCharacter("unknown"), []);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "gou-swordsman"), true);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "regen-knight"), false);
   assert.equal(isSkillAvailableForCharacter("regen-drain-slash", "regen-knight"), true);
-  assert.equal(isSkillAvailableForCharacter("elemental-thunderbolt", "elemental-mage"), true);
+  assert.equal(isSkillAvailableForCharacter("elemental-thunderbolt", "elemental-mage"), false);
+  assert.equal(isSkillAvailableForCharacter("elemental-healing-rain", "elemental-mage"), false);
   assert.equal(isSkillAvailableForCharacter("regen-drain-slash", "gou-swordsman"), false);
   assert.equal(isSkillAvailableForCharacter("unknown", "gou-swordsman"), false);
   assert.equal(getSkillDefinition("unknown"), null);
@@ -89,10 +86,22 @@ test("通常技4枠とパッシブ専用1枠をキャラクターごとに持つ
   assert.deepEqual(createInitialEquippedSkillIds("shadow-blade"), [
     "shadow-basic", "shadow-pierce", "shadow-flurry", "shadow-focus", "shadow-mastery",
   ]);
-  assert.deepEqual(createInitialEquippedSkillIds("elemental-mage"), [
+  const elementalMageLoadout = [
     "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
-    "elemental-rock-spear", "elemental-flame-remnant",
-  ]);
+    "elemental-rock-spear", null,
+  ];
+  assert.deepEqual(createInitialEquippedSkillIds("elemental-mage"), elementalMageLoadout);
+  assert.deepEqual(
+    normalizeEquippedSkillIds([
+      "elemental-fire-ring", "elemental-water-shot", "elemental-wind-blade",
+      "elemental-rock-spear", "elemental-flame-remnant",
+    ], "elemental-mage"),
+    elementalMageLoadout,
+  );
+  assert.equal(isValidEquippedSkillIds(elementalMageLoadout, "elemental-mage"), true);
+  assert.equal(isValidEquippedSkillIds([
+    "elemental-basic", null, "elemental-wind-blade", "elemental-rock-spear", null,
+  ], "elemental-mage"), false);
 
   const loadouts = createInitialCharacterSkillLoadouts();
   assert.equal(isValidCharacterSkillLoadouts(loadouts), true);
