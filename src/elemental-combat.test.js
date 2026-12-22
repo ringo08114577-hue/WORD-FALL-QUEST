@@ -200,3 +200,72 @@ test("初回の属性魔法は次の属性合成に向けて属性を待機さ�
   assert.equal(result.elementalState.previousElement, "fire");
   assert.doesNotMatch(result.message, /元素エネルギー/);
 });
+
+
+test("属性共鳴パッシブは同じ属性を続けたとき、属性別の追加効果を発動する", () => {
+  const cases = [
+    {
+      element: "fire", skillId: "elemental-basic", name: "紅蓮共鳴",
+      verify(result) {
+        assert.equal(result.elementalState.burnTurns, 2);
+        assert.equal(result.elementalState.burnDamage, Math.ceil(result.damage * 0.12));
+      },
+    },
+    {
+      element: "water", skillId: "elemental-water-shot", name: "清流共鳴",
+      verify(result) {
+        assert.ok(result.extraActions.some((action) =>
+          action.type === GAME_ACTION.HEAL_PLAYER && action.amount === 80));
+      },
+    },
+    {
+      element: "wind", skillId: "elemental-wind-blade", name: "疾風共鳴",
+      verify(result) {
+        assert.equal(result.elementalCombo.criticalChanceBonus, 0.12);
+        assert.match(result.message, /会心 3回/);
+      },
+    },
+    {
+      element: "earth", skillId: "elemental-rock-spear", name: "大地共鳴",
+      verify(result) {
+        assert.equal(result.elementalState.enemyDefenseDownRatio, 0.16);
+        assert.equal(result.elementalState.enemyDefenseDownHits, 2);
+      },
+    },
+  ];
+
+  for (const scenario of cases) {
+    const store = createGameStore({
+      playerAttackPower: 100, playerMaxHp: 1000, playerMagicPower: 100,
+    });
+    store.dispatch({
+      type: GAME_ACTION.SET_EQUIPPED_SKILLS,
+      characterId: "elemental-mage",
+      skillIds: ELEMENTAL_MAGE_SKILLS,
+    });
+    store.dispatch({
+      type: GAME_ACTION.START_BATTLE,
+      enemy: { id: "same-element-" + scenario.element, name: "共鳴テスト敵",
+        maxHp: 10000, attackPower: 1, abilities: [] },
+    });
+    if (scenario.element === "water") {
+      store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 100 });
+    }
+    const result = resolveCombatEvent(store.getState(), {
+      type: "word-complete", characterId: "elemental-mage",
+      skillId: scenario.skillId, wordDifficulty: 1,
+      elementalState: {
+        ...createInitialElementalState(),
+        previousElement: scenario.element,
+      },
+    }, { random: () => 0 });
+
+    assert.equal(result.ignored, false, scenario.element);
+    assert.equal(result.elementalCombo.name, scenario.name, scenario.element);
+    assert.equal(result.elementalCombo.sameElementResonance, true, scenario.element);
+    assert.equal(result.elementalComboPair[0], scenario.element);
+    assert.equal(result.elementalComboPair[1], scenario.element);
+    assert.equal(result.elementalState.previousElement, null);
+    scenario.verify(result);
+  }
+});
