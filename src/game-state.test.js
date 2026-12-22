@@ -1094,18 +1094,21 @@ test("古樹の生命を持つ装備は回復行動を25%強化する", () => {
 });
 
 
-test("元素術師の新スキル追加後も、旧セーブのスキルレベルを補完して読み込める", () => {
+test("元素術師の旧スキルレベルと進化情報は4魔法へ整理して読み込める", () => {
   const legacy = structuredClone(createTestGameState());
-  for (const skillId of Object.keys(legacy.skillLevels)) {
-    if (skillId.startsWith("elemental-") && skillId !== "elemental-basic") {
-      delete legacy.skillLevels[skillId];
-    }
-  }
+  legacy.skillLevels["elemental-fire-ring"] = 5;
+  legacy.skillLevels["elemental-heaven-thunder"] = 4;
+  legacy.skillLevels["elemental-flame-remnant"] = 5;
+  legacy.evolvedSkillIds = ["elemental-fire-ring"];
   assert.equal(isValidSavedGameState(legacy), true);
+
   const store = createGameStore();
   assert.equal(store.restoreState(legacy), true);
-  assert.equal(store.getState().skillLevels["elemental-heaven-thunder"], 1);
   assert.equal(store.getState().skillLevels["elemental-basic"], 1);
+  assert.equal(store.getState().skillLevels["elemental-water-shot"], 1);
+  assert.equal(Object.hasOwn(store.getState().skillLevels, "elemental-fire-ring"), false);
+  assert.equal(Object.hasOwn(store.getState().skillLevels, "elemental-heaven-thunder"), false);
+  assert.deepEqual(store.getState().evolvedSkillIds, []);
 });
 
 test("学習復習などから追加する経験値も通常のレベル成長へ反映される", () => {
