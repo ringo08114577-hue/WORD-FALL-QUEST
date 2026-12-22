@@ -589,7 +589,8 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     const criticalChance = Math.min(0.8,
       skillEffect.criticalChance + (elementalCombo?.criticalChanceBonus ?? 0));
     const criticalDamageMultiplier = criticalChance > 0
-      ? skillEffect.criticalMultiplier * (1 + equipmentEffects.criticalDamageBonus + criticalBonus)
+      ? skillEffect.criticalMultiplier * (1 + equipmentEffects.criticalDamageBonus +
+        criticalBonus + (elementalCombo?.criticalDamageBonus ?? 0))
       : 1;
     amount = 0;
     for (let hitIndex = 0; hitIndex < hitCount; hitIndex += 1) {
