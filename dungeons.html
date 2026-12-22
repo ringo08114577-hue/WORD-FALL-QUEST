@@ -322,7 +322,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       justify-content:center;
       gap:5px;
       min-width:0;
-      min-height:76px;
+      min-height:86px;
       padding:7px 3px;
       overflow:hidden;
       border:1px solid #426b50;
@@ -412,6 +412,13 @@ html.wfq-booting::before,html.wfq-navigating::before {
       font-weight:950;
       line-height:1.2;
       text-shadow:0 1px 4px rgba(0,0,0,.3);
+    }
+    #dungeonPage .floor-recommended-level {
+      color:#ffe0a4;
+      font-size:.53rem;
+      font-weight:950;
+      line-height:1.15;
+      overflow-wrap:anywhere;
     }
     #dungeonPage .floor-status {
       color:#c3dfba;
@@ -532,7 +539,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
       #dungeonPage .dungeon-grid { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:7px; }
       #dungeonPage .dungeon-card { min-height:116px; padding:8px; }
       #dungeonPage .floor-grid { gap:5px; }
-      #dungeonPage .floor-card { min-height:70px; }
+      #dungeonPage .floor-card { min-height:80px; }
     }
     @media(max-width:380px) {
       #dungeonPage .dungeon-page-heading { align-items:center; }
@@ -544,8 +551,9 @@ html.wfq-booting::before,html.wfq-navigating::before {
       #dungeonPage .dungeon-name { font-size:.76rem; }
       #dungeonPage .dungeon-meta,#dungeonPage .dungeon-progress { font-size:.56rem; }
       #dungeonPage .floor-grid { gap:4px; }
-      #dungeonPage .floor-card { min-height:68px; padding:6px 2px; }
+      #dungeonPage .floor-card { min-height:78px; padding:6px 2px; }
       #dungeonPage .floor-name { font-size:.7rem; }
+      #dungeonPage .floor-recommended-level { font-size:.48rem; }
       #dungeonPage .floor-status { font-size:.49rem; }
     }
     @media(prefers-reduced-motion:reduce) {
