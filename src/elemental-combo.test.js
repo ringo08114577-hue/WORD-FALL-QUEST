@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  ELEMENTAL_COMBINATIONS, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
+  ELEMENTAL_COMBINATIONS, ELEMENTAL_RESONANCES, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
   applyElementalAttribute, createInitialElementalState,
-  clearElementalCombatEffects, getElementalCombination, getElementalFollowUpOptions,
+  clearElementalCombatEffects, getElementalCombination, getElementalResonance, getElementalFollowUpOptions,
   isValidElementalState, normalizeElementalState,
 } from "./elemental-combo.js";
 
@@ -45,6 +45,42 @@ test("待機属性に対する次の選択肢は残り3属性すべてを表示�
   ]);
   assert.equal(getElementalFollowUpOptions("thunder").length, 0);
   assert.deepEqual(getElementalFollowUpOptions(null), []);
+});
+
+test("属性共鳴パッシブ用に同じ属性の4つの反応を用意する", () => {
+  assert.equal(Object.keys(ELEMENTAL_RESONANCES).length, 4);
+  assert.equal(getElementalCombination("fire", "fire"), null);
+  assert.equal(getElementalResonance("fire").name, "紅蓮共鳴");
+  assert.equal(getElementalResonance("water").healRatio, 0.08);
+  assert.equal(getElementalResonance("wind").criticalChanceBonus, 0.12);
+  assert.equal(getElementalResonance("earth").enemyDefenseDownHits, 2);
+  assert.equal(getElementalResonance("thunder"), null);
+  assert.deepEqual(
+    getElementalFollowUpOptions("fire", { includeSameElementResonance: true }).map((option) => ({
+      element: option.element,
+      name: option.combo.name,
+    })),
+    [
+      { element: "fire", name: "紅蓮共鳴" },
+      { element: "water", name: "蒸気爆発" },
+      { element: "wind", name: "炎嵐" },
+      { element: "earth", name: "溶岩噴出" },
+    ],
+  );
+});
+
+test("属性共鳴パッシブがあれば同属性2回目で効果を発動し、待機をリセットする", () => {
+  const first = applyElementalAttribute(createInitialElementalState(), "fire");
+  const withoutPassive = applyElementalAttribute(first.state, "fire");
+  assert.equal(withoutPassive.combo, null);
+  assert.equal(withoutPassive.state.previousElement, "fire");
+
+  const withPassive = applyElementalAttribute(first.state, "fire", { sameElementResonance: true });
+  assert.equal(withPassive.combo.name, "紅蓮共鳴");
+  assert.equal(withPassive.combo.sameElementResonance, true);
+  assert.equal(withPassive.previousElement, "fire");
+  assert.equal(withPassive.nextElement, "fire");
+  assert.equal(withPassive.state.previousElement, null);
 });
 
 test("最初の属性を待機し、同じ属性なら維持し、異なる属性で順序に合った合成を発動する", () => {
