@@ -7,7 +7,7 @@ import { isElementId } from "./elements.js";
 import {
   SKILL_DEFINITIONS, createInitialSkillLevels, isValidSkillLevels, normalizeSkillLevels, getSkillUpgradeCost,
   createInitialEquippedSkillIds, isValidEquippedSkillIds, SKILL_EQUIP_SLOT_COUNT,
-  getSkillEvolutionRecipe, isValidEvolvedSkillIds, getSkillDisplayName,
+  getSkillEvolutionRecipe, isValidEvolvedSkillIds, normalizeEvolvedSkillIds, getSkillDisplayName,
 } from "./skills.js";
 
 /**
