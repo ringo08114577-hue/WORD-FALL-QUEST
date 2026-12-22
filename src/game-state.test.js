@@ -797,7 +797,7 @@ test("ゲームをリセットすると4種類のスキルレベルも初期状�
 test("4キャラクターの専用技を初期装備し、他キャラの技は装備できない", () => {
   const state = createTestGameState();
   assert.deepEqual(state.equippedSkillIds, [
-    "gou-focus", "gou-advance-cut", "gou-slash", "gou-roaring-blade", null,
+    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", "gou-resonance",
   ]);
   const duplicate = gameReducer(state, {
     type: GAME_ACTION.EQUIP_SKILL, slotIndex: 1, skillId: "gou-focus", characterId: "gou-swordsman",
