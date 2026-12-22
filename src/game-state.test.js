@@ -1117,7 +1117,7 @@ test("元素術師の旧スキルレベルと進化情報は4魔法へ整理し�
   assert.deepEqual(store.getState().evolvedSkillIds, []);
   assert.deepEqual(store.getState().equippedSkillIds, [
     "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
-    "elemental-rock-spear", null,
+    "elemental-rock-spear", "elemental-resonance",
   ]);
 });
 
