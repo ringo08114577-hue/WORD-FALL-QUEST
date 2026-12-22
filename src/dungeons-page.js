@@ -66,8 +66,9 @@ function renderDungeons() {
     );
 
     const footer = node("span", "dungeon-card-footer");
+    const recommendedRange = info.recommendedLevelRange ?? String(info.recommendedLevel);
     footer.append(
-      node("span", "dungeon-meta", info.difficulty + " · 推奨 LV." + info.recommendedLevel),
+      node("span", "dungeon-meta", info.difficulty + " · 推奨 LV." + recommendedRange),
       node("span", "dungeon-progress",
         progress.cleared
           ? "✓ 制覇済み"
@@ -85,7 +86,7 @@ function renderFloors() {
   root.replaceChildren();
   $("dungeonPage").dataset.dungeonTheme = info.theme ?? "default";
   $("floorHeading").textContent = info.name + " · 階層選択";
-  $("floorHint").textContent = "解放済みの階層は何度でも挑戦OK。初回制覇ボーナスは各ダンジョン1回だけ。";
+  $("floorHint").textContent = "各階の推奨レベルを参考に準備しよう。5・10・15階には強化された大ボスが待ち受ける。";
   selectedFloor = progress.floor;
 
   for (let floor = 1; floor <= progress.maxFloors; floor += 1) {
@@ -93,6 +94,7 @@ function renderFloors() {
     const isSelected = floor === selectedFloor;
     const bossInterval = info.encounterPlan?.majorBossEveryFloors ?? progress.maxFloors;
     const isBoss = floor === progress.maxFloors || floor % bossInterval === 0;
+    const recommendedLevel = String(info.recommendedLevelsByFloor?.[floor - 1] ?? info.recommendedLevel ?? 1);
     const isCleared = unlocked && floor < progress.unlockedFloor;
     const stateClass = !unlocked ? "floor-card--locked" : isCleared ? "floor-card--cleared" : "floor-card--available";
     const classes = ["floor-card", stateClass, isBoss ? "floor-card--boss" : "", isSelected ? "selected" : ""]
@@ -107,9 +109,11 @@ function renderFloors() {
       (isBoss && progress.dungeonCleared ? "撃破済み" :
         isCleared ? "クリア済み" : isBoss ? "ボス挑戦" : "挑戦可能");
     button.setAttribute("aria-label", info.name + " " + floor + "階" +
-      (isBoss ? (floor === progress.maxFloors ? "、最深部・大ボス階層" : "、大ボス階層") : "") + "、" + statusText);
+      (isBoss ? (floor === progress.maxFloors ? "、最深部・大ボス階層" : "、大ボス階層") : "") +
+      "、推奨レベル " + recommendedLevel + "、" + statusText);
     button.append(node("strong", "floor-name",
       isBoss ? (floor === progress.maxFloors ? floor + "階 · 最深部" : floor + "階 · 大ボス") : floor + "階"));
+    button.append(node("span", "floor-recommended-level", "Lv." + recommendedLevel));
     const floorStatus = node("span", "floor-status");
     if (!unlocked) floorStatus.append(createGameIcon("lock"));
     else if (isBoss && progress.dungeonCleared) floorStatus.append(createGameIcon("crown"));
@@ -120,7 +124,8 @@ function renderFloors() {
   }
 
   $("selectedDungeonName").replaceChildren(createGameIcon(info.iconKey ?? "adventure"), document.createTextNode(" " + info.name));
-  $("selectedFloorLabel").textContent = selectedFloor + "階を選択中";
+  const selectedRecommendedLevel = String(info.recommendedLevelsByFloor?.[selectedFloor - 1] ?? info.recommendedLevel ?? 1);
+  $("selectedFloorLabel").textContent = selectedFloor + "階を選択中 · 推奨Lv." + selectedRecommendedLevel;
   const battleUrl = new URL("./battle.html", window.location.href);
   battleUrl.searchParams.set("launch", "1");
   battleUrl.searchParams.set("dungeon", info.id);
