@@ -59,10 +59,13 @@ test("再生騎士のドレイン・回復・オーバーHP技が専用スキル
     "shadow-hunter-instinct", "shadow-floor-critical", "shadow-mastery",
   ]);
   assert.deepEqual(getSkillsForCharacter("elemental-mage").map(([id]) => id), [
-    "elemental-basic", "elemental-water-shot", "elemental-wind-blade", "elemental-rock-spear",
+    "elemental-basic", "elemental-water-shot", "elemental-wind-blade", "elemental-rock-spear", "elemental-resonance",
   ]);
-  assert.equal(getSkillsForCharacter("elemental-mage").every(([, skill]) =>
+  assert.deepEqual(getSkillsForCharacter("elemental-mage").slice(0, 4).every(([, skill]) =>
     skill.category === "magic" && skill.passive === false), true);
+  assert.equal(SKILL_DEFINITIONS["elemental-resonance"].category, "passive");
+  assert.equal(SKILL_DEFINITIONS["elemental-resonance"].passive, true);
+  assert.equal(SKILL_DEFINITIONS["elemental-resonance"].initiallyEquipped, true);
   assert.deepEqual(getSkillsForCharacter("unknown"), []);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "gou-swordsman"), true);
   assert.equal(isSkillAvailableForCharacter("gou-focus", "regen-knight"), false);
@@ -88,7 +91,7 @@ test("通常技4枠とパッシブ専用1枠をキャラクターごとに持つ
   ]);
   const elementalMageLoadout = [
     "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
-    "elemental-rock-spear", null,
+    "elemental-rock-spear", "elemental-resonance",
   ];
   assert.deepEqual(createInitialEquippedSkillIds("elemental-mage"), elementalMageLoadout);
   assert.deepEqual(
