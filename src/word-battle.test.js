@@ -329,6 +329,31 @@ test("スキル強化レベルを変えても出題単語の難易度は変わ�
   }
 });
 
+test("元素術師の合成1つ目・2つ目は指定された難易度帯の単語を選ぶ", () => {
+  const firstRange = { min: 1, max: 2 };
+  const secondRange = { min: 3, max: 4 };
+
+  assert.deepEqual(
+    getSkillChallengeDifficulties("elemental-basic", { wordDifficultyRange: firstRange }),
+    [1, 2],
+  );
+  assert.deepEqual(
+    getSkillChallengeDifficulties("elemental-basic", { wordDifficultyRange: secondRange }),
+    [3, 4],
+  );
+  for (const wordDifficultyRange of [firstRange, secondRange]) {
+    const selected = selectChallengeForSkill(createWordBattleState(), "elemental-basic", {
+      wordDifficultyRange,
+      random: () => 0.5,
+    });
+    const challenge = getCurrentChallenge(selected);
+    assert.ok(challenge.difficulty >= wordDifficultyRange.min);
+    assert.ok(challenge.difficulty <= wordDifficultyRange.max);
+    assert.ok(challenge.word.length >= (wordDifficultyRange.min === 1 ? 3 : 7));
+    assert.ok(challenge.word.length <= (wordDifficultyRange.max === 2 ? 6 : 8));
+  }
+});
+
 test("技の威力に応じて要求する単語レベルが高くなる", () => {
   const cases = [
     ["gou-slash", 1],
