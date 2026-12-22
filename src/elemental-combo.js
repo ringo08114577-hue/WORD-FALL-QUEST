@@ -67,6 +67,27 @@ export const ELEMENTAL_COMBINATIONS = Object.freeze({
   }),
 });
 
+/** Same-element reactions are available while the mage's resonance passive is equipped. */
+export const ELEMENTAL_RESONANCES = Object.freeze({
+  "fire|fire": Object.freeze({
+    id: "crimson-resonance", name: "紅蓮共鳴", effectLabel: "追加ダメージ強化・燃焼を2回与える",
+    damageMultiplier: 1.2, burnRatio: 0.12, burnTurns: 2, sameElementResonance: true,
+  }),
+  "water|water": Object.freeze({
+    id: "flowing-resonance", name: "清流共鳴", effectLabel: "追加ダメージ強化・最大HPの8%を回復",
+    damageMultiplier: 1.15, healRatio: 0.08, sameElementResonance: true,
+  }),
+  "wind|wind": Object.freeze({
+    id: "gale-resonance", name: "疾風共鳴", effectLabel: "追加ダメージ強化・会心率アップ",
+    damageMultiplier: 1.18, criticalChanceBonus: 0.12, sameElementResonance: true,
+  }),
+  "earth|earth": Object.freeze({
+    id: "earth-resonance", name: "大地共鳴", effectLabel: "追加ダメージ強化・敵の防御を2回弱める",
+    damageMultiplier: 1.2, enemyDefenseDownRatio: 0.16, enemyDefenseDownHits: 2,
+    sameElementResonance: true,
+  }),
+});
+
 function isElementalMageElement(element) {
   return ELEMENTAL_MAGE_ELEMENTS.includes(element);
 }
@@ -82,17 +103,24 @@ export function getElementalCombination(firstElement, secondElement) {
   return ELEMENTAL_COMBINATIONS[getCombinationKey(firstElement, secondElement)] ?? null;
 }
 
-/** Return every legal follow-up; order determines the resulting spell. */
-export function getElementalFollowUpOptions(firstElement) {
+export function getElementalResonance(element) {
+  if (!isElementalMageElement(element)) return null;
+  return ELEMENTAL_RESONANCES[getCombinationKey(element, element)] ?? null;
+}
+
+/** Return legal follow-ups; the optional fourth choice is the passive-enabled same-element resonance. */
+export function getElementalFollowUpOptions(firstElement, { includeSameElementResonance = false } = {}) {
   if (!isElementalMageElement(firstElement)) return [];
   return ELEMENTAL_MAGE_ELEMENTS
-    .filter((nextElement) => nextElement !== firstElement)
+    .filter((nextElement) => includeSameElementResonance || nextElement !== firstElement)
     .map((element) => Object.freeze({
       element,
       label: ELEMENTAL_ELEMENT_INFO[element].label,
       symbol: ELEMENTAL_ELEMENT_INFO[element].symbol,
       skillName: ELEMENTAL_ELEMENT_INFO[element].skillName,
-      combo: getElementalCombination(firstElement, element),
+      combo: element === firstElement
+        ? getElementalResonance(element)
+        : getElementalCombination(firstElement, element),
     }))
     .filter((option) => option.combo !== null);
 }
@@ -147,16 +175,25 @@ export function normalizeElementalState(state) {
 
 /**
  * Store the first element. A different second element triggers its ordered
- * reaction and clears the chain. Repeating the same element refreshes waiting.
+ * reaction. The mage's passive can also turn a repeated element into resonance.
  */
-export function applyElementalAttribute(state, nextElement) {
+export function applyElementalAttribute(state, nextElement, { sameElementResonance = false } = {}) {
   const current = normalizeElementalState(state);
   if (!isElementalMageElement(nextElement)) return { state: current, combo: null };
   const previousElement = current.previousElement;
-  if (!previousElement || previousElement === nextElement) {
+  if (!previousElement) {
+    return { state: { ...current, previousElement: nextElement }, combo: null };
+  }
+  if (previousElement === nextElement) {
+    const resonance = sameElementResonance ? getElementalResonance(nextElement) : null;
+    if (!resonance) {
+      return { state: { ...current, previousElement: nextElement }, combo: null };
+    }
     return {
-      state: { ...current, previousElement: nextElement },
-      combo: null,
+      state: { ...current, previousElement: null },
+      combo: resonance,
+      previousElement,
+      nextElement,
     };
   }
   return {
