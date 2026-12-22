@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ELEMENTAL_COMBINATIONS, ELEMENTAL_RESONANCES, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
+  ELEMENTAL_COMBO_WORD_DIFFICULTY_RANGES, getElementalComboWordDifficultyRange,
   applyElementalAttribute, createInitialElementalState,
   clearElementalCombatEffects, getElementalCombination, getElementalResonance, getElementalFollowUpOptions,
   isValidElementalState, normalizeElementalState,
@@ -45,6 +46,24 @@ test("待機属性に対する次の選択肢は残り3属性すべてを表示�
   ]);
   assert.equal(getElementalFollowUpOptions("thunder").length, 0);
   assert.deepEqual(getElementalFollowUpOptions(null), []);
+});
+
+test("属性合成の1つ目は難易度1〜2、2つ目は難易度3〜4になる", () => {
+  assert.deepEqual(ELEMENTAL_COMBO_WORD_DIFFICULTY_RANGES, {
+    first: { min: 1, max: 2 },
+    second: { min: 3, max: 4 },
+  });
+  assert.deepEqual(getElementalComboWordDifficultyRange(createInitialElementalState()), {
+    min: 1, max: 2,
+  });
+  assert.deepEqual(getElementalComboWordDifficultyRange({
+    ...createInitialElementalState(),
+    previousElement: "fire",
+  }), { min: 3, max: 4 });
+  assert.deepEqual(getElementalComboWordDifficultyRange({
+    ...createInitialElementalState(),
+    previousElement: "wind",
+  }), { min: 3, max: 4 });
 });
 
 test("属性共鳴パッシブ用に同じ属性の4つの反応を用意する", () => {
