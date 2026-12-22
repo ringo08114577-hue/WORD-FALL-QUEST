@@ -1268,7 +1268,7 @@ test("ヴェルナの盾は確率で敵へ反撃する", () => {
 
 const ELEMENTAL_MAGE_SKILLS = [
   "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
-  "elemental-rock-spear", null,
+  "elemental-rock-spear", "elemental-resonance",
 ];
 
 test("元素術師の基本4魔法はコストなしで発動し、属性を待機させて敵の弱点を突く", () => {
