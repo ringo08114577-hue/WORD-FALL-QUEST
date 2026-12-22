@@ -512,7 +512,9 @@ test("戦闘画面は3種類の英語学習モードを選べる", () => {
   }
   assert.match(html, /WORD_LEARNING_MODE/);
   assert.match(html, /selectedLearningMode/);
-  assert.match(html, /hasSkillChallenge\(skillId,\s*\{\s*floor,\s*learningMode: selectedLearningMode/);
+  assert.match(html, /function getSkillChallengeOptions\(skillId, floor\)/);
+  assert.match(html, /learningMode: selectedLearningMode/);
+  assert.match(html, /const challengeOptions = getSkillChallengeOptions\(skillId, floor\);[\s\S]*?hasSkillChallenge\(skillId, challengeOptions\)/);
 });
 
 test("全単語入力モードは選択肢を表示せず、単語全体の正誤を共通戦闘処理へ渡す", () => {
