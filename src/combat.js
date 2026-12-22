@@ -764,6 +764,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       shadowAttackBonus, shadowHpHealed,
     } : {}),
     ...(isElementalMage ? { elementalState: elementalStateAfterSkill } : {}),
+    ...(elementalCombo && elementalComboPair
+      ? { elementalCombo, elementalComboPair }
+      : {}),
     action: {
       type: GAME_ACTION.DAMAGE_ENEMY,
       amount,
