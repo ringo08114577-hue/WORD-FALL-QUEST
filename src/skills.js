@@ -404,7 +404,10 @@ export function getSkillEffectForLevel(skillId, currentLevel, evolved = false) {
   };
   if (result.type === "elemental-heal") return { ...result, hpRatio: Math.min(0.6, Number((result.hpRatio + 0.1).toFixed(2))) };
   if (result.type === "elemental-ward") return { ...result, damageReduction: Math.min(0.6, Number((result.damageReduction + 0.05).toFixed(2))) };
-  if (result.type === "elemental-passive") return { ...result, bonus: Number((result.bonus + 0.05).toFixed(2)) };
+  if (result.type === "elemental-passive") return {
+    ...result,
+    bonus: Number((result.bonus + (result.passiveKind === "resonance" ? 0.15 : 0.05)).toFixed(2)),
+  };
   return result;
 }
 export function getSkillEffectLabel(effect) {
@@ -445,7 +448,7 @@ export function getSkillEffectLabel(effect) {
     (effect.burnRatio > 0 ? " · 燃焼" : "") + (effect.criticalChance > 0 ? " · 会心" : "");
   if (effect.type === "elemental-heal") return "HP +" + Math.round(effect.hpRatio * 100) + "%";
   if (effect.type === "elemental-ward") return "被ダメージ -" + Math.round(effect.damageReduction * 100) + "%（" + effect.hits + "回）";
-  if (effect.type === "elemental-passive") return "パッシブ · " + ({ burn: "燃焼強化", heal: "回復強化", "multi-hit": "多段攻撃強化", ward: "防御強化", critical: "会心ダメージ強化", resonance: "同属性共鳴の威力強化" }[effect.passiveKind] ?? "元素強化") + " +" + Math.round(effect.bonus * 100) + "%";
+  if (effect.type === "elemental-passive") return "パッシブ · " + ({ burn: "燃焼強化", heal: "回復強化", "multi-hit": "多段攻撃強化", ward: "防御強化", critical: "会心ダメージ強化", resonance: "属性共鳴の威力強化" }[effect.passiveKind] ?? "元素強化") + " +" + Math.round(effect.bonus * 100) + "%";
   return "効果あり";
 }
 
@@ -520,7 +523,7 @@ export function getSkillCalculationText(skillId, currentLevel, evolved = false) 
       return "次の敵の攻撃 " + effect.hits + " 回のダメージを " + Math.round(effect.damageReduction * 100) + "%軽減。";
     case "elemental-passive":
       if (effect.passiveKind === "resonance") {
-        return "同じ属性魔法を2回続けると属性共鳴が発動。炎は燃焼、水は回復、風は会心、土は敵弱体を付与し、共鳴魔法の威力も +" + Math.round(effect.bonus * 100) + "%。";
+        return "同じ属性魔法を2回続けると属性共鳴。炎：威力1.55倍＋32%燃焼3回／水：最大HP25%回復＋18%軽減2回／風：会心率55%・会心威力+80%／土：敵の被ダメージ+48%を3回。さらに共鳴の威力 +" + Math.round(effect.bonus * 100) + "%。";
       }
       return "常時効果。対応する元素効果を +" + Math.round(effect.bonus * 100) + "%。";
     case "heal":
