@@ -273,17 +273,6 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
   const shadowState = isShadowBlade
     ? normalizeShadowState(event.shadowState)
     : createInitialShadowState();
-  let elementalStateAfterSkill = elementalStateAtStart;
-  let elementalCombo = null;
-  let elementalComboPair = null;
-  if (isElementalMage && skillEffect?.type === "elemental-magic") {
-    const reaction = applyElementalAttribute(elementalStateAfterSkill, skillEffect.element);
-    elementalStateAfterSkill = reaction.state;
-    elementalCombo = reaction.combo;
-    if (elementalCombo) {
-      elementalComboPair = [reaction.previousElement, reaction.nextElement];
-    }
-  }
   const elementalPassiveId = isElementalMage
     ? gameState.equippedSkillIds.find((id) => SKILL_DEFINITIONS[id]?.passive === true &&
         SKILL_DEFINITIONS[id]?.characterId === "elemental-mage")
@@ -292,6 +281,19 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     ? getSkillEffectForLevel(elementalPassiveId, gameState.skillLevels?.[elementalPassiveId] ?? 1,
         gameState.evolvedSkillIds?.includes(elementalPassiveId) === true)
     : null;
+  let elementalStateAfterSkill = elementalStateAtStart;
+  let elementalCombo = null;
+  let elementalComboPair = null;
+  if (isElementalMage && skillEffect?.type === "elemental-magic") {
+    const reaction = applyElementalAttribute(elementalStateAfterSkill, skillEffect.element, {
+      sameElementResonance: elementalPassive?.passiveKind === "resonance",
+    });
+    elementalStateAfterSkill = reaction.state;
+    elementalCombo = reaction.combo;
+    if (elementalCombo) {
+      elementalComboPair = [reaction.previousElement, reaction.nextElement];
+    }
+  }
   const elementalComboNote = elementalCombo && elementalComboPair
     ? getElementLabel(elementalComboPair[0]) + "＋" +
       getElementLabel(elementalComboPair[1]) + " → " + elementalCombo.name + "！"
@@ -547,7 +549,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
     skillEffect?.hitCount > 1 && elementalPassive?.passiveKind === "multi-hit"
     ? elementalPassive.bonus : 0;
   const elementalDamageMultiplier = elementalDefenseDownMultiplier * (1 + windPassiveBonus);
-  const elementalComboDamageMultiplier = elementalCombo?.damageMultiplier ?? 1;
+  const elementalComboDamageMultiplier = (elementalCombo?.damageMultiplier ?? 1) *
+    (elementalCombo?.sameElementResonance && elementalPassive?.passiveKind === "resonance"
+      ? 1 + elementalPassive.bonus : 1);
   const baseDamage = Math.ceil(
     offensivePower *
     (skillEffect?.damageMultiplier ?? skill?.damageMultiplier ?? 1) *
@@ -779,7 +783,9 @@ export function resolveCombatEvent(gameState, event, { random = Math.random } = 
       (goukiNotes ? " [" + goukiNotes + "]" : "") +
       (regenNotes ? " [" + regenNotes + "]" : "") +
       (shadowNotes ? " [" + shadowNotes + "]" : "") +
-      (isElementalMage ? (elementalComboNote ? "【属性合成：" + elementalComboNote + "】 " : "") +
+      (isElementalMage ? (elementalComboNote
+        ? "【" + (elementalCombo?.sameElementResonance ? "属性共鳴：" : "属性合成：") + elementalComboNote + "】 "
+        : "") +
         (elementalStateAfterSkill.previousElement
           ? "次の合成待機：" + getElementLabel(elementalStateAfterSkill.previousElement) + "。"
           : elementalCombo ? "属性合成待機をリセット。 " : "") +
