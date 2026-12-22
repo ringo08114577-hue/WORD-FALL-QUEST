@@ -84,7 +84,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
   assert.equal(getCharacterImageFrame("forest-dragon"), 12);
   assert.equal(getCharacterImagePath("regen-knight"), "assets/art/high-detail-character-atlas.webp");
   assert.equal(getCharacterImagePath("shadow-blade"), "assets/art/high-detail-character-atlas.webp");
-  assert.equal(getCharacterImagePath("elemental-mage"), DEFAULT_CHARACTER_IMAGE);
+  assert.equal(getCharacterImagePath("elemental-mage"), "assets/characters/elemental-mage.svg");
   for (const [id, image] of Object.entries(addedArtwork)) {
     assert.equal(getCharacterImagePath(id), image);
     if (id !== "hero") assert.equal(getEnemyImagePath(createEnemy(id)), image);
@@ -97,7 +97,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 17);
+  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 18);
   for (const [id, definition] of imageEntries.filter(([, item]) => !Number.isInteger(item.spriteIndex))) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
