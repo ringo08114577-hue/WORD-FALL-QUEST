@@ -1063,6 +1063,108 @@ html.wfq-booting::before,html.wfq-navigating::before {
       }
     }
 
+
+    .elemental-combo-panel {
+      margin-top:9px; padding:10px; border:1px solid rgba(119,177,225,.42);
+      border-radius:12px; background:linear-gradient(145deg,rgba(24,52,77,.96),rgba(20,31,53,.97));
+      box-shadow:inset 0 1px 0 rgba(226,242,255,.06);
+    }
+    .elemental-combo-panel[hidden] { display:none; }
+    .elemental-combo-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .elemental-combo-eyebrow { color:#8dd8ff; font-size:.58rem; font-weight:950; letter-spacing:.14em; }
+    .elemental-combo-panel-head strong { display:block; margin-top:2px; color:#f0f7ff; font-size:.82rem; }
+    .elemental-combo-step {
+      flex:0 0 auto; padding:4px 8px; border:1px solid rgba(125,211,252,.32);
+      border-radius:999px; color:#bae6fd; background:rgba(8,47,73,.55);
+      font-size:.62rem; font-weight:900;
+    }
+    .elemental-combo-chain { display:flex; align-items:center; gap:7px; margin-top:8px; }
+    .elemental-chain-slot {
+      flex:1; min-width:0; padding:6px 8px; border:1px solid rgba(148,163,184,.22);
+      border-radius:8px; background:rgba(9,20,36,.68); color:#dcecff;
+      font-size:.69rem; font-weight:850; text-align:center;
+    }
+    .elemental-chain-slot[data-element="fire"],.elemental-element-tag[data-element="fire"] {
+      color:#fecaca; border-color:rgba(248,113,113,.46); background:rgba(127,29,29,.24);
+    }
+    .elemental-chain-slot[data-element="water"],.elemental-element-tag[data-element="water"] {
+      color:#bae6fd; border-color:rgba(56,189,248,.44); background:rgba(7,89,133,.24);
+    }
+    .elemental-chain-slot[data-element="wind"],.elemental-element-tag[data-element="wind"] {
+      color:#bbf7d0; border-color:rgba(74,222,128,.42); background:rgba(20,83,45,.24);
+    }
+    .elemental-chain-slot[data-element="earth"],.elemental-element-tag[data-element="earth"] {
+      color:#fde68a; border-color:rgba(251,191,36,.42); background:rgba(120,53,15,.24);
+    }
+    .elemental-chain-arrow { flex:0 0 auto; color:#8dd8ff; font-size:1rem; font-weight:950; }
+    .elemental-combo-instruction { margin:7px 0; color:#a9c3df; font-size:.66rem; line-height:1.4; }
+    .elemental-combo-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .elemental-combo-option {
+      min-width:0; padding:7px 6px; border:1px solid rgba(125,157,194,.3);
+      border-radius:9px; background:rgba(9,20,36,.68);
+    }
+    .elemental-combo-option-top { display:flex; align-items:center; gap:4px; min-width:0; }
+    .elemental-element-tag {
+      flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+      padding:2px 5px; border:1px solid rgba(148,163,184,.26); border-radius:999px;
+      color:#e2e8f0; font-size:.58rem; font-weight:900; white-space:nowrap;
+    }
+    .elemental-combo-option-arrow { color:#9fb5cf; font-size:.63rem; font-weight:900; }
+    .elemental-combo-option-name {
+      display:block; margin-top:4px; color:#f8fafc; font-size:.7rem; font-weight:950;
+      line-height:1.25; overflow-wrap:anywhere;
+    }
+    .elemental-combo-option-effect {
+      margin-top:3px; color:#a9bdd4; font-size:.58rem; line-height:1.35; overflow-wrap:anywhere;
+    }
+    .elemental-first-elements { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+    .elemental-first-prompt {
+      grid-column:1/-1; padding:7px 8px; border:1px dashed rgba(125,211,252,.3);
+      border-radius:8px; color:#c7d8eb; background:rgba(9,20,36,.45);
+      font-size:.66rem; line-height:1.5;
+    }
+    .elemental-combo-library { margin-top:8px; border-top:1px solid rgba(148,163,184,.16); }
+    .elemental-combo-library > summary {
+      padding:7px 2px 1px; color:#9ec9eb; cursor:pointer; font-size:.64rem; font-weight:850;
+    }
+    .elemental-combo-catalog { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:7px; }
+    .elemental-catalog-card {
+      min-width:0; padding:6px; border:1px solid rgba(125,157,194,.22);
+      border-radius:8px; background:rgba(8,18,32,.6);
+    }
+    .elemental-catalog-chain { color:#a9bfd8; font-size:.57rem; font-weight:850; }
+    .elemental-catalog-name { margin-top:2px; color:#f0f7ff; font-size:.65rem; font-weight:950; }
+    .elemental-catalog-effect { margin-top:2px; color:#91a8c3; font-size:.55rem; line-height:1.35; }
+    .battle-effect { white-space:pre-line; }
+    .battle-effect.elemental-combo {
+      top:50%; right:auto; left:50%; min-width:min(78%,260px); padding:12px 16px;
+      transform:translate(-50%,-50%); border:1px solid rgba(196,181,253,.9);
+      color:#fff; background:linear-gradient(135deg,rgba(49,46,129,.97),rgba(88,28,135,.96),rgba(30,64,175,.97));
+      box-shadow:0 0 0 2px rgba(167,139,250,.18),0 10px 34px rgba(0,0,0,.42),0 0 28px rgba(129,140,248,.3);
+      font-size:clamp(.78rem,3.3vw,1rem); line-height:1.4; letter-spacing:.02em;
+    }
+    .battle-effect.elemental-combo.show { animation:elementalComboBurst 1.22s cubic-bezier(.2,.8,.25,1) both; }
+    @keyframes elementalComboBurst {
+      0% { opacity:0; transform:translate(-50%,-50%) scale(.62) rotate(-3deg); filter:brightness(1.8); }
+      16% { opacity:1; transform:translate(-50%,-50%) scale(1.08) rotate(1deg); filter:brightness(1.35); }
+      27%,78% { opacity:1; transform:translate(-50%,-50%) scale(1); filter:brightness(1); }
+      100% { opacity:0; transform:translate(-50%,-57%) scale(1.06); }
+    }
+    @media (max-width:719px) {
+      .elemental-combo-panel { padding:8px; margin-top:7px; }
+      .elemental-combo-panel-head strong { font-size:.74rem; }
+      .elemental-combo-step { font-size:.57rem; }
+      .elemental-chain-slot { padding:5px 4px; font-size:.62rem; }
+      .elemental-combo-instruction { font-size:.61rem; }
+      .elemental-combo-option { padding:6px 4px; }
+      .elemental-combo-option-name { font-size:.64rem; }
+      .elemental-combo-option-effect { font-size:.53rem; }
+      .elemental-catalog-effect { font-size:.52rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .battle-effect.elemental-combo.show { animation:none; opacity:1; }
+    }
+
 </style>
 </head>
 <body>
@@ -1209,6 +1311,24 @@ html.wfq-booting::before,html.wfq-navigating::before {
           </div>
         </div>
       </div>
+      <section class="elemental-combo-panel" id="elementalComboPanel" aria-label="属性合成ガイド" hidden>
+        <div class="elemental-combo-panel-head">
+          <div>
+            <div class="elemental-combo-eyebrow">ELEMENTAL CHAIN</div>
+            <strong id="elementalComboPanelTitle">4つの属性を順番に組み合わせよう</strong>
+          </div>
+          <span class="elemental-combo-step" id="elementalComboStep">1 / 2</span>
+        </div>
+        <div class="elemental-combo-chain" id="elementalComboChain" aria-live="polite"></div>
+        <p class="elemental-combo-instruction" id="elementalComboInstruction">
+          基本魔法を1つ使うと、次に使える3種類の合成魔法が表示されるよ。
+        </p>
+        <div class="elemental-combo-options" id="elementalComboOptions"></div>
+        <details class="elemental-combo-library">
+          <summary>12種類の合成魔法一覧を見る</summary>
+          <div class="elemental-combo-catalog" id="elementalComboCatalog"></div>
+        </details>
+      </section>
     </section>
     <section class="panel reward-summary" id="rewardSummary" aria-label="獲得報酬" aria-live="polite" hidden>
       <div class="panel-title">
@@ -1315,6 +1435,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
     import { getEnemyAttackWarningState } from "./src/attack-warning.js";
     import { getElementLabel } from "./src/elements.js";
     import {
+      ELEMENTAL_COMBINATIONS, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
       createInitialElementalState, isValidElementalState, normalizeElementalState,
       getElementalFollowUpOptions,
     } from "./src/elemental-combo.js";
@@ -1933,6 +2054,106 @@ html.wfq-booting::before,html.wfq-navigating::before {
       $("defeatAnswerWord").textContent = challenge.word;
     }
 
+    function createElementalTextNode(tagName, className, text) {
+      const node = document.createElement(tagName);
+      if (className) node.className = className;
+      node.textContent = text;
+      return node;
+    }
+
+    function renderElementalComboCatalog() {
+      const catalog = $("elementalComboCatalog");
+      if (catalog.dataset.ready === "true") return;
+      catalog.replaceChildren();
+      for (const [pair, combo] of Object.entries(ELEMENTAL_COMBINATIONS)) {
+        const [firstElement, nextElement] = pair.split("|");
+        const first = ELEMENTAL_ELEMENT_INFO[firstElement];
+        const next = ELEMENTAL_ELEMENT_INFO[nextElement];
+        const card = createElementalTextNode("div", "elemental-catalog-card", "");
+        const chain = createElementalTextNode(
+          "div", "elemental-catalog-chain",
+          first.symbol + " " + first.label + " → " + next.symbol + " " + next.label,
+        );
+        const name = createElementalTextNode("div", "elemental-catalog-name", combo.name);
+        const effect = createElementalTextNode(
+          "div", "elemental-catalog-effect", combo.effectLabel,
+        );
+        card.append(chain, name, effect);
+        catalog.append(card);
+      }
+      catalog.dataset.ready = "true";
+    }
+
+    function renderElementalComboPanel(showElementalMage) {
+      const panel = $("elementalComboPanel");
+      panel.hidden = !showElementalMage;
+      if (!showElementalMage) return;
+
+      renderElementalComboCatalog();
+      const firstElement = elementalState.previousElement;
+      const firstInfo = ELEMENTAL_ELEMENT_INFO[firstElement] ?? null;
+      $("elementalComboPanelTitle").textContent = firstInfo
+        ? firstInfo.symbol + " " + firstInfo.label + "属性が待機中"
+        : "4つの属性を順番に組み合わせよう";
+      $("elementalComboStep").textContent = firstInfo ? "2つ目を選択" : "1 / 2";
+      const chain = $("elementalComboChain");
+      chain.replaceChildren();
+      chain.append(createElementalTextNode(
+        "span", "elemental-chain-slot" + (firstInfo ? "" : " elemental-chain-empty"),
+        firstInfo
+          ? "1つ目：" + firstInfo.symbol + " " + firstInfo.label
+          : "1つ目：基本魔法を使う",
+      ));
+      chain.append(createElementalTextNode("span", "elemental-chain-arrow", "→"));
+      chain.append(createElementalTextNode(
+        "span", "elemental-chain-slot",
+        firstInfo ? "2つ目：別の属性" : "2つ目：違う属性を選ぶ",
+      ));
+
+      $("elementalComboInstruction").textContent = firstInfo
+        ? "次に使う属性で合成魔法が決まるよ。同じ属性なら待機が続き、別の属性なら合成が発動！"
+        : "まず基本魔法を1つ使おう。次に別の属性を使うと合成魔法が発動するよ。";
+
+      const optionsRoot = $("elementalComboOptions");
+      optionsRoot.replaceChildren();
+      if (!firstInfo) {
+        const prompt = createElementalTextNode(
+          "div", "elemental-first-prompt",
+          "最初に使える魔法：",
+        );
+        const elements = createElementalTextNode("div", "elemental-first-elements", "");
+        for (const element of ELEMENTAL_MAGE_ELEMENTS) {
+          const info = ELEMENTAL_ELEMENT_INFO[element];
+          const tag = createElementalTextNode(
+            "span", "elemental-element-tag", info.symbol + " " + info.skillName,
+          );
+          tag.dataset.element = element;
+          elements.append(tag);
+        }
+        prompt.append(elements);
+        optionsRoot.append(prompt);
+        return;
+      }
+
+      for (const option of getElementalFollowUpOptions(firstElement)) {
+        const card = createElementalTextNode("article", "elemental-combo-option", "");
+        const top = createElementalTextNode("div", "elemental-combo-option-top", "");
+        const tag = createElementalTextNode(
+          "span", "elemental-element-tag", option.symbol + " " + option.label,
+        );
+        tag.dataset.element = option.element;
+        top.append(tag, createElementalTextNode("span", "elemental-combo-option-arrow", "→"));
+        card.append(
+          top,
+          createElementalTextNode("strong", "elemental-combo-option-name", option.combo.name),
+          createElementalTextNode(
+            "div", "elemental-combo-option-effect", option.combo.effectLabel,
+          ),
+        );
+        optionsRoot.append(card);
+      }
+    }
+
     function renderStore(state) {
       renderDefeatAnswer(state);
       renderActionLog(state);
@@ -1983,24 +2204,18 @@ html.wfq-booting::before,html.wfq-navigating::before {
       const elementalComboStatus = $("elementalComboStatus");
       const showElementalMage = selectedCharacterId === "elemental-mage";
       elementalComboStatus.hidden = !showElementalMage;
-      const pendingElementLabel = getElementLabel(elementalState.previousElement);
-      elementalComboStatus.textContent = pendingElementLabel
-        ? "待機属性：" + pendingElementLabel + " · 次の異なる属性攻撃で合成"
-        : "待機属性：なし · 属性攻撃を使うと合成準備";
+      const pendingElement = elementalState.previousElement;
+      const pendingElementInfo = ELEMENTAL_ELEMENT_INFO[pendingElement];
+      elementalComboStatus.textContent = pendingElementInfo
+        ? pendingElementInfo.symbol + " " + pendingElementInfo.label + "属性を合成待機中"
+        : "属性合成：最初の魔法を選ぼう";
       const elementalEffects = [];
-      if (elementalState.burnTurns > 0) elementalEffects.push("燃焼 " + elementalState.burnTurns + "回");
+      if (elementalState.burnTurns > 0) elementalEffects.push("燃焼 あと" + elementalState.burnTurns + "回");
       if (elementalState.damageReductionHits > 0) elementalEffects.push("結界 あと" + elementalState.damageReductionHits + "回");
       if (elementalState.enemyDefenseDownHits > 0) elementalEffects.push("敵弱体 あと" + elementalState.enemyDefenseDownHits + "回");
       $("elementalEffectsStatus").hidden = !showElementalMage || elementalEffects.length === 0;
       $("elementalEffectsStatus").textContent = elementalEffects.join(" · ");
-      const followUpOptions = getElementalFollowUpOptions(elementalState.previousElement);
-      const elementalComboHint = $("elementalComboHint");
-      elementalComboHint.hidden = !showElementalMage || followUpOptions.length === 0;
-      elementalComboHint.textContent = followUpOptions.length > 0
-        ? "次に使う属性の合成：" + followUpOptions.map((option) =>
-          option.label + "→" + option.combo.name,
-        ).join(" ／ ")
-        : "";
+      renderElementalComboPanel(showElementalMage);
 
       const shadowStatus = $("shadowStatus");
       shadowStatus.hidden = selectedCharacterId !== "shadow-blade";
@@ -2878,6 +3093,11 @@ html.wfq-booting::before,html.wfq-navigating::before {
         blocked: [
           { frequency: 300, offset: 0, duration: .12, wave: "sine" },
         ],
+        "elemental-combo": [
+          { frequency: 392, offset: 0, duration: .13, wave: "triangle" },
+          { frequency: 587, offset: .1, duration: .15, wave: "sine" },
+          { frequency: 784, offset: .22, duration: .22, wave: "triangle" },
+        ],
       };
       const tones = patterns[kind];
       if (!tones) return;
@@ -2925,7 +3145,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
         effect.hidden = true;
         effect.classList.remove("show");
         battleEffectTimer = null;
-      }, 760);
+      }, kind === "elemental-combo" ? 1260 : 760);
     }
 
     function flashDamage(target) {
@@ -2971,6 +3191,24 @@ html.wfq-booting::before,html.wfq-navigating::before {
 
       if (result.damageTarget === "enemy") {
         const dealt = Math.max(0, previousState.enemy.hp - (currentState.enemy?.hp ?? 0));
+        if (result.elementalCombo && Array.isArray(result.elementalComboPair)) {
+          const [firstElement, nextElement] = result.elementalComboPair;
+          const firstInfo = ELEMENTAL_ELEMENT_INFO[firstElement];
+          const nextInfo = ELEMENTAL_ELEMENT_INFO[nextElement];
+          const combo = result.elementalCombo;
+          const extraEffect = combo.healRatio > 0
+            ? "・HP回復"
+            : combo.damageReductionRatio > 0 ? "・防御結界" : "";
+          flashDamage("enemy");
+          showBattleEffect(
+            "elemental-combo",
+            firstInfo.symbol + " " + firstInfo.label + " ＋ " +
+              nextInfo.symbol + " " + nextInfo.label + "\n合成魔法：" +
+              combo.name + "\n-" + dealt + " HP" + extraEffect,
+          );
+          playBattleSe("elemental-combo");
+          return;
+        }
         const hasHeavy = result.shadowHitResults?.some((hit) => hit.heavy) === true;
         const hasCritical = result.shadowHitResults?.some((hit) => hit.critical) === true;
         const kind = hasHeavy ? "heavy" : hasCritical ? "critical" : "player-attack";
