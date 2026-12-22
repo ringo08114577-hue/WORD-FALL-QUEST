@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  ELEMENTAL_COMBINATIONS, ELEMENTAL_MAGE_ELEMENTS,
+  ELEMENTAL_COMBINATIONS, ELEMENTAL_ELEMENT_INFO, ELEMENTAL_MAGE_ELEMENTS,
   applyElementalAttribute, createInitialElementalState,
   clearElementalCombatEffects, getElementalCombination, getElementalFollowUpOptions,
   isValidElementalState, normalizeElementalState,
@@ -27,6 +27,12 @@ test("4属性の異なる組み合わせ12通りは順番によって別の合�
   }
   assert.equal(getElementalCombination("fire", "fire"), null);
   assert.equal(getElementalCombination("unknown", "water"), null);
+  assert.deepEqual(
+    ELEMENTAL_MAGE_ELEMENTS.map((element) => ELEMENTAL_ELEMENT_INFO[element].skillName),
+    ["火球", "水弾", "風刃", "岩槍"],
+  );
+  assert.ok(Object.values(ELEMENTAL_COMBINATIONS).every((combo) =>
+    typeof combo.effectLabel === "string" && combo.effectLabel.length > 0));
 });
 
 test("待機属性に対する次の選択肢は残り3属性すべてを表示し、順序別の合成名を返す", () => {
