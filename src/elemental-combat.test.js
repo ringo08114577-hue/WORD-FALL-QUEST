@@ -207,29 +207,32 @@ test("属性共鳴パッシブは同じ属性を続けたとき、属性別の�
     {
       element: "fire", skillId: "elemental-basic", name: "紅蓮共鳴",
       verify(result) {
-        assert.equal(result.elementalState.burnTurns, 2);
-        assert.equal(result.elementalState.burnDamage, Math.ceil(result.damage * 0.12));
+        assert.equal(result.elementalState.burnTurns, 3);
+        assert.equal(result.elementalState.burnDamage, Math.ceil(result.damage * 0.32));
       },
     },
     {
       element: "water", skillId: "elemental-water-shot", name: "清流共鳴",
       verify(result) {
         assert.ok(result.extraActions.some((action) =>
-          action.type === GAME_ACTION.HEAL_PLAYER && action.amount === 80));
+          action.type === GAME_ACTION.HEAL_PLAYER && action.amount === 250));
+        assert.equal(result.elementalState.damageReductionRatio, 0.18);
+        assert.equal(result.elementalState.damageReductionHits, 2);
       },
     },
     {
       element: "wind", skillId: "elemental-wind-blade", name: "疾風共鳴",
       verify(result) {
-        assert.equal(result.elementalCombo.criticalChanceBonus, 0.12);
+        assert.equal(result.elementalCombo.criticalChanceBonus, 0.55);
+        assert.equal(result.elementalCombo.criticalDamageBonus, 0.8);
         assert.match(result.message, /会心 3回/);
       },
     },
     {
       element: "earth", skillId: "elemental-rock-spear", name: "大地共鳴",
       verify(result) {
-        assert.equal(result.elementalState.enemyDefenseDownRatio, 0.16);
-        assert.equal(result.elementalState.enemyDefenseDownHits, 2);
+        assert.equal(result.elementalState.enemyDefenseDownRatio, 0.48);
+        assert.equal(result.elementalState.enemyDefenseDownHits, 3);
       },
     },
   ];
