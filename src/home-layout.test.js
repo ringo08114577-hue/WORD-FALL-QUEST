@@ -428,7 +428,7 @@ test("バトル画面には通常ナビゲーションを追加せず、戦闘�
   assert.doesNotMatch(html, /shared-layout\\.js|shared-layout\\.css/);
 });
 
-test("元素術師のバトル画面は合成候補・12種類の一覧・専用発動演出を表示する", () => {
+test("元素術師のバトル画面は合成候補・16種類の合成と共鳴一覧・専用発動演出を表示する", () => {
   const battle = read("battle.html");
   const combos = read("src/elemental-combo.js");
   const combat = read("src/combat.js");
@@ -439,7 +439,9 @@ test("元素術師のバトル画面は合成候補・12種類の一覧・専用
   assert.match(battle, /showBattleEffect\([\s\S]*?"elemental-combo"/);
   assert.match(battle, /playBattleSe\("elemental-combo"\)/);
   assert.match(combat, /elementalComboPair/);
-  assert.equal((combos.match(/effectLabel:/g) ?? []).length, 12);
+  assert.equal((combos.match(/effectLabel:/g) ?? []).length, 16);
+  assert.match(combos, /sameElementResonance: true/);
+  assert.match(battle, /属性共鳴/);
 });
 
 
