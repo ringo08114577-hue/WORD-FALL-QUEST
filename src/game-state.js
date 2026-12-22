@@ -1157,7 +1157,10 @@ function copySavedGameState(saved) {
     pausedFrom: saved.pausedFrom,
     skillLevels: normalizeSkillLevels(saved.skillLevels),
     evolvedSkillIds: normalizeEvolvedSkillIds(saved.evolvedSkillIds, saved.skillLevels),
-    equippedSkillIds: [...saved.equippedSkillIds],
+    equippedSkillIds: saved.equippedSkillIds.some((id) =>
+      typeof id === "string" && id.startsWith("elemental-"))
+      ? createInitialEquippedSkillIds("elemental-mage")
+      : [...saved.equippedSkillIds],
     battleEffects: { ...saved.battleEffects },
     player: {
       hp: saved.player.hp,
