@@ -213,10 +213,10 @@ test("属性共鳴パッシブは同じ属性を続けたとき、属性別の�
     },
     {
       element: "water", skillId: "elemental-water-shot", name: "清流共鳴",
-      verify(result) {
+      verify(result, combatState) {
+        const expectedHeal = Math.ceil(combatState.player.maxHp * 0.25);
         assert.ok(result.extraActions?.some((action) =>
-          action.type === GAME_ACTION.HEAL_PLAYER && action.amount === 250),
-        JSON.stringify({ combo: result.elementalCombo, extraActions: result.extraActions }));
+          action.type === GAME_ACTION.HEAL_PLAYER && action.amount === expectedHeal));
         assert.equal(result.elementalState.damageReductionRatio, 0.18);
         assert.equal(result.elementalState.damageReductionHits, 2);
       },
@@ -271,6 +271,6 @@ test("属性共鳴パッシブは同じ属性を続けたとき、属性別の�
     assert.equal(result.elementalComboPair[0], scenario.element);
     assert.equal(result.elementalComboPair[1], scenario.element);
     assert.equal(result.elementalState.previousElement, null);
-    scenario.verify(result);
+    scenario.verify(result, combatState);
   }
 });
