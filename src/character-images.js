@@ -20,7 +20,7 @@ export const CHARACTER_IMAGE_CATALOG = Object.freeze({
   "gou-swordsman": Object.freeze({ image: "assets/art/character-enemy-atlas.jpg", spriteIndex: 0 }),
   "regen-knight": Object.freeze({ image: "assets/art/high-detail-character-atlas.webp", spriteIndex: 5, spriteAtlas: "high-detail" }),
   "shadow-blade": Object.freeze({ image: "assets/art/high-detail-character-atlas.webp", spriteIndex: 6, spriteAtlas: "high-detail" }),
-  "elemental-mage": Object.freeze({ image: null }),
+  "elemental-mage": Object.freeze({ image: "assets/characters/elemental-mage.svg" }),
   slime: Object.freeze({ image: "assets/art/character-enemy-atlas.jpg", spriteIndex: 4 }),
   "plain-slime": Object.freeze({ image: null }),
   "orange-slime": Object.freeze({ image: "assets/enemies/orange-slime.webp" }),
