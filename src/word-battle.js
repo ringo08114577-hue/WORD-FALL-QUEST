@@ -7,6 +7,7 @@
  */
 
 import { SKILL_DEFINITIONS, getSkillWordDifficultyRange } from "./skills.js";
+import { WORD_DIFFICULTY_DEFINITIONS } from "./word-difficulty.js";
 import { WORD_CHALLENGES } from "./data/words.js";
 
 export { WORD_CHALLENGES };
@@ -270,7 +271,11 @@ export function getTarget1400RangeForFloor(floor) {
  */
 function getSkillChallengeCandidates(
   skillId,
-  { floor = null, learningMode = WORD_LEARNING_MODE.CHOICE } = {},
+  {
+    floor = null,
+    learningMode = WORD_LEARNING_MODE.CHOICE,
+    wordDifficultyRange = null,
+  } = {},
 ) {
   if (!VALID_LEARNING_MODES.has(learningMode)) {
     throw new RangeError("learningModeの指定が正しくありません。");
@@ -285,13 +290,32 @@ function getSkillChallengeCandidates(
     : null;
   if (!skill) return [];
 
-  // Skill length and difficulty rules remain the same in every learning mode.
-  const difficultyRange = getSkillWordDifficultyRange(skillId);
+  let difficultyRange;
+  let minWordLength = skill.minWordLength;
+  let maxWordLength = skill.maxWordLength;
+  if (wordDifficultyRange === null) {
+    difficultyRange = getSkillWordDifficultyRange(skillId);
+  } else {
+    const minLevel = wordDifficultyRange?.min;
+    const maxLevel = wordDifficultyRange?.max;
+    if (!Number.isInteger(minLevel) || !Number.isInteger(maxLevel) ||
+        minLevel > maxLevel ||
+        !Object.hasOwn(WORD_DIFFICULTY_DEFINITIONS, minLevel) ||
+        !Object.hasOwn(WORD_DIFFICULTY_DEFINITIONS, maxLevel)) {
+      throw new RangeError("wordDifficultyRangeは登録済み難易度の範囲で指定してください。");
+    }
+    difficultyRange = { min: minLevel, max: maxLevel };
+    minWordLength = WORD_DIFFICULTY_DEFINITIONS[minLevel].minWordLength;
+    maxWordLength = WORD_DIFFICULTY_DEFINITIONS[maxLevel].maxWordLength;
+  }
+
+  // A stage-specific range may replace only the skill's word band; every
+  // other skill keeps its own length/difficulty requirements unchanged.
   return WORD_CHALLENGES
     .map((challenge, index) => ({ challenge, index }))
     .filter(({ challenge }) =>
-      challenge.word.length >= skill.minWordLength &&
-      challenge.word.length <= skill.maxWordLength &&
+      challenge.word.length >= minWordLength &&
+      (maxWordLength === null || challenge.word.length <= maxWordLength) &&
       Number.isInteger(challenge.difficulty) &&
       challenge.difficulty >= difficultyRange.min &&
       challenge.difficulty <= difficultyRange.max &&
@@ -337,6 +361,7 @@ export function selectChallengeForSkill(
     random = Math.random,
     floor = null,
     learningMode = WORD_LEARNING_MODE.CHOICE,
+    wordDifficultyRange = null,
   } = {},
 ) {
   const skill = Object.hasOwn(SKILL_DEFINITIONS, skillId)
@@ -344,7 +369,9 @@ export function selectChallengeForSkill(
     : null;
   if (!skill) throw new RangeError("登録されていない技です: " + skillId);
 
-  const candidates = getSkillChallengeCandidates(skillId, { floor, learningMode });
+  const candidates = getSkillChallengeCandidates(skillId, {
+    floor, learningMode, wordDifficultyRange,
+  });
   if (candidates.length === 0) {
     const modeMessage = learningMode === WORD_LEARNING_MODE.CONTEXT
       ? "例文付きの単語がありません。別の出題方式を選んでください。"
