@@ -353,4 +353,12 @@ export const SKILL_DEFINITIONS = Object.freeze({
       effect: { type: "elemental-magic", element: "earth",
         damageMultiplierByLevel: LEVELS([1.7, 1.8, 1.9, 2.05, 2.2]) },
     }),
+  "elemental-resonance": defineSkill("elemental-resonance", "属性共鳴", OTHER.elemental,
+    "パッシブ。同じ属性魔法を2回続けると属性共鳴が発動。炎は燃焼、水は回復、風は会心、土は敵弱体を起こし、共鳴魔法の威力も強化する。", {
+      category: "passive", passive: true, initiallyEquipped: true,
+      effect: {
+        type: "elemental-passive", passiveKind: "resonance",
+        bonusByLevel: LEVELS([0.05, 0.07, 0.09, 0.12, 0.15]),
+      },
+    }),
 });
