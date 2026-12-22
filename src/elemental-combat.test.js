@@ -214,7 +214,7 @@ test("属性共鳴パッシブは同じ属性を続けたとき、属性別の�
     {
       element: "water", skillId: "elemental-water-shot", name: "清流共鳴",
       verify(result, combatState) {
-        const expectedHeal = Math.ceil(combatState.player.maxHp * 0.25);
+        const expectedHeal = Math.min(100, Math.ceil(combatState.player.maxHp * 0.25));
         assert.ok(result.extraActions?.some((action) =>
           action.type === GAME_ACTION.HEAL_PLAYER && action.amount === expectedHeal));
         assert.equal(result.elementalState.damageReductionRatio, 0.18);
