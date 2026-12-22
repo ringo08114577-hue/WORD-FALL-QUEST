@@ -82,10 +82,11 @@ export function isValidEquippedSkillIds(skillIds, characterId = null) {
 }
 export function normalizeEquippedSkillIds(skillIds, characterId = DEFAULT_CHARACTER_ID) {
   const selectedId = isValidCharacterId(characterId) ? characterId : DEFAULT_CHARACTER_ID;
-  if (selectedId === "elemental-mage") {
+  if (selectedId === "elemental-mage" ||
+      !Array.isArray(skillIds) || skillIds.length === 0) {
     return createInitialEquippedSkillIds(selectedId);
   }
-  const source = Array.isArray(skillIds) ? skillIds : [];
+  const source = skillIds;
   const active = Array(SKILL_EQUIP_SLOT_COUNT).fill(null);
   const passive = Array(PASSIVE_SKILL_EQUIP_SLOT_COUNT).fill(null);
   const seen = new Set();
