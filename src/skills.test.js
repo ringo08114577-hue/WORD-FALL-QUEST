@@ -191,6 +191,11 @@ test("技ごとの単語レベルは固定され、スキル強化では変化�
   assert.equal(getSkillEffectForLevel("shadow-phantom-flurry", 1).hitCount, 5);
   assert.equal(getSkillEffectForLevel("shadow-hunter-instinct", 1).damageBonusPerCorrectWord, 0.01);
   assert.equal(getSkillEffectForLevel("shadow-floor-critical", 1).damageBonusPerCritical, 0.01);
+  assert.deepEqual(getSkillEffectForLevel("elemental-resonance", 1), {
+    type: "elemental-passive", passiveKind: "resonance", bonus: 0.05,
+  });
+  assert.equal(getSkillEffectForLevel("elemental-resonance", 5).bonus, 0.15);
+  assert.match(getSkillCalculationText("elemental-resonance", 1), /同じ属性魔法を2回続けると属性共鳴/);
   assert.equal(SKILL_DEFINITIONS["shadow-hunter-instinct"].passive, true);
   assert.equal(SKILL_DEFINITIONS["shadow-floor-critical"].passive, true);
 });
