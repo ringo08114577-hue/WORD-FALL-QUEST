@@ -71,7 +71,7 @@ test("氷竜の鎧は水属性を軽減し、炎属性に弱い", () => {
 
 const ELEMENTAL_MAGE_SKILLS = [
   "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
-  "elemental-rock-spear", null,
+  "elemental-rock-spear", "elemental-resonance",
 ];
 
 test("異なる属性攻撃を続けると順番に対応した合成が発動し、2発目が強化される", () => {
