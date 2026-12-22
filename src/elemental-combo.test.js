@@ -51,9 +51,13 @@ test("属性共鳴パッシブ用に同じ属性の4つの反応を用意する"
   assert.equal(Object.keys(ELEMENTAL_RESONANCES).length, 4);
   assert.equal(getElementalCombination("fire", "fire"), null);
   assert.equal(getElementalResonance("fire").name, "紅蓮共鳴");
-  assert.equal(getElementalResonance("water").healRatio, 0.08);
-  assert.equal(getElementalResonance("wind").criticalChanceBonus, 0.12);
-  assert.equal(getElementalResonance("earth").enemyDefenseDownHits, 2);
+  assert.equal(getElementalResonance("water").healRatio, 0.25);
+  assert.equal(getElementalResonance("wind").criticalChanceBonus, 0.55);
+  assert.equal(getElementalResonance("wind").criticalDamageBonus, 0.8);
+  assert.equal(getElementalResonance("earth").enemyDefenseDownRatio, 0.48);
+  assert.equal(getElementalResonance("earth").enemyDefenseDownHits, 3);
+  assert.equal(getElementalResonance("fire").burnRatio, 0.32);
+  assert.equal(getElementalResonance("fire").burnTurns, 3);
   assert.equal(getElementalResonance("thunder"), null);
   assert.deepEqual(
     getElementalFollowUpOptions("fire", { includeSameElementResonance: true }).map((option) => ({
