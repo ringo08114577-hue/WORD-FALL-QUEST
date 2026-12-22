@@ -251,10 +251,11 @@ test("属性共鳴パッシブは同じ属性を続けたとき、属性別の�
       enemy: { id: "same-element-" + scenario.element, name: "共鳴テスト敵",
         maxHp: 10000, attackPower: 1, abilities: [] },
     });
-    if (scenario.element === "water") {
-      store.dispatch({ type: GAME_ACTION.DAMAGE_PLAYER, amount: 100 });
-    }
-    const result = resolveCombatEvent(store.getState(), {
+    const gameState = store.getState();
+    const combatState = scenario.element === "water"
+      ? { ...gameState, player: { ...gameState.player, hp: gameState.player.maxHp - 100 } }
+      : gameState;
+    const result = resolveCombatEvent(combatState, {
       type: "word-complete", characterId: "elemental-mage",
       skillId: scenario.skillId, wordDifficulty: 1,
       elementalState: {
