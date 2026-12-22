@@ -1156,7 +1156,7 @@ function copySavedGameState(saved) {
     phase: saved.phase,
     pausedFrom: saved.pausedFrom,
     skillLevels: normalizeSkillLevels(saved.skillLevels),
-    evolvedSkillIds: [...saved.evolvedSkillIds],
+    evolvedSkillIds: normalizeEvolvedSkillIds(saved.evolvedSkillIds, saved.skillLevels),
     equippedSkillIds: [...saved.equippedSkillIds],
     battleEffects: { ...saved.battleEffects },
     player: {
