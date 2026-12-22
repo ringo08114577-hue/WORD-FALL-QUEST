@@ -216,8 +216,7 @@ test("属性共鳴パッシブは同じ属性を続けたとき、属性別の�
       verify(result) {
         assert.ok(result.extraActions?.some((action) =>
           action.type === GAME_ACTION.HEAL_PLAYER && action.amount === 250),
-        JSON.stringify({ combo: result.elementalCombo, extraActions: result.extraActions,
-          hp: combatState.player.hp, maxHp: combatState.player.maxHp }));
+        JSON.stringify({ combo: result.elementalCombo, extraActions: result.extraActions }));
         assert.equal(result.elementalState.damageReductionRatio, 0.18);
         assert.equal(result.elementalState.damageReductionHits, 2);
       },
