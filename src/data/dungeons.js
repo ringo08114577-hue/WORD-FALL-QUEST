@@ -14,6 +14,19 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     art: "./assets/dungeons/forest-ruins.svg",
     difficulty: "初級",
     recommendedLevel: 1,
+    recommendedLevelRange: "1〜18",
+    // Recommended level for each floor; equipment and skill setup also matter.
+    recommendedLevelsByFloor: Object.freeze([
+      "1", "2", "3", "4〜5", "7",
+      "7〜8", "8〜9", "9〜10", "10〜11", "12〜13",
+      "13〜14", "14〜15", "15〜16", "16〜17", "17〜18",
+    ]),
+    // Major bosses become increasingly demanding at the three milestone floors.
+    majorBossScalingByFloor: Object.freeze({
+      5: Object.freeze({ hpMultiplier: 1.15, attackPowerMultiplier: 1.08 }),
+      10: Object.freeze({ hpMultiplier: 1.25, attackPowerMultiplier: 1.12 }),
+      15: Object.freeze({ hpMultiplier: 1.35, attackPowerMultiplier: 1.18 }),
+    }),
     // The first floor is a gentle introduction; later floors keep their normal curve.
     beginnerFloorScaling: Object.freeze({
       hpMultiplier: 0.7,
