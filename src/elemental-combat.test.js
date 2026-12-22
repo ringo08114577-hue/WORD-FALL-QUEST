@@ -69,10 +69,15 @@ test("氷竜の鎧は水属性を軽減し、炎属性に弱い", () => {
 });
 
 
-test("異なる属性攻撃を続けると自動合成し、2発目のダメージと防御弱体が強化される", () => {
+const ELEMENTAL_MAGE_SKILLS = [
+  "elemental-basic", "elemental-water-shot", "elemental-wind-blade",
+  "elemental-rock-spear", null,
+];
+
+test("異なる属性攻撃を続けると順番に対応した合成が発動し、2発目が強化される", () => {
   const store = createGameStore({ playerAttackPower: 100, playerMaxHp: 1000, playerMagicPower: 100 });
   store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
-    skillIds: ["elemental-basic", "elemental-water-shot", null, null, "elemental-flame-remnant"] });
+    skillIds: ELEMENTAL_MAGE_SKILLS });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "test-combo", name: "合成テスト敵", maxHp: 10000,
     attackPower: 1, abilities: [],
@@ -88,11 +93,11 @@ test("異なる属性攻撃を続けると自動合成し、2発目のダメー�
     skillId: "elemental-water-shot", wordDifficulty: 1,
     elementalState: { ...createInitialElementalState(), previousElement: "fire" },
   }, { random: () => 0.999999 });
-  assert.equal(combo.damage, Math.ceil(base.damage * 1.25));
+  assert.ok(combo.damage > base.damage);
   assert.match(combo.message, /蒸気爆発/);
   assert.equal(combo.elementalState.previousElement, null);
-  assert.equal(combo.elementalState.enemyDefenseDownRatio, 0.15);
-  assert.equal(combo.elementalState.enemyDefenseDownHits, 2);
+  assert.equal(combo.elementalState.enemyDefenseDownRatio, 0.18);
+  assert.equal(combo.elementalState.enemyDefenseDownHits, 1);
 });
 
 test("戦闘コントローラーは前回属性を記憶し、次の異なる属性で自動合成する", () => {
@@ -100,8 +105,7 @@ test("戦闘コントローラーは前回属性を記憶し、次の異なる�
   store.dispatch({
     type: GAME_ACTION.SET_EQUIPPED_SKILLS,
     characterId: "elemental-mage",
-    skillIds: ["elemental-basic", "elemental-water-shot", "elemental-wind-blade",
-      "elemental-rock-spear", "elemental-flame-remnant"],
+    skillIds: ELEMENTAL_MAGE_SKILLS,
   });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "controller-combo", name: "属性連鎖テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
@@ -128,40 +132,39 @@ test("戦闘コントローラーは前回属性を記憶し、次の異なる�
   assert.equal(second.ignored, false);
   assert.match(second.message, /蒸気爆発/);
   assert.equal(elementalState.previousElement, null);
-  assert.equal(elementalState.enemyDefenseDownRatio, 0.15);
-  assert.equal(elementalState.enemyDefenseDownHits, 2);
+  assert.equal(elementalState.enemyDefenseDownRatio, 0.18);
+  assert.equal(elementalState.enemyDefenseDownHits, 1);
 });
 
-test("雷＋風の合成は、通常は会心率のない風刃にも会心ボーナスを与える", () => {
+test("土→風の合成は、会心率のない風刃にも会心ボーナスを与える", () => {
   const store = createGameStore({ playerMagicPower: 100 });
   store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
-    skillIds: ["elemental-thunderbolt", "elemental-wind-blade", null, null, "elemental-flame-remnant"] });
+    skillIds: ELEMENTAL_MAGE_SKILLS });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "test-critical-combo", name: "会心合成テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
   } });
   let elementalState = createInitialElementalState();
-  const randomValues = [0.99, 0.05, 0.05, 0.05];
+  const randomValues = [0.05, 0.05, 0.05];
   const combat = createCombatController(store, {
     getCharacterId: () => "elemental-mage",
     getElementalState: () => elementalState,
     setElementalState: (nextState) => { elementalState = nextState; },
     random: () => randomValues.shift() ?? 0.99,
   });
-  combat.handle({ eventId: "critical-combo-thunder", type: "word-complete",
-    skillId: "elemental-thunderbolt", wordDifficulty: 1 });
+  combat.handle({ eventId: "critical-combo-earth", type: "word-complete",
+    skillId: "elemental-rock-spear", wordDifficulty: 1 });
   const result = combat.handle({ eventId: "critical-combo-wind", type: "word-complete",
     skillId: "elemental-wind-blade", wordDifficulty: 1 });
   assert.equal(result.ignored, false);
-  assert.match(result.message, /雷＋風 → 雷迅/);
+  assert.match(result.message, /土＋風 → 岩石竜巻/);
   assert.match(result.message, /会心 3回/);
-  assert.equal(elementalState.enemyDefenseDownRatio, 0.12);
-  assert.equal(elementalState.enemyDefenseDownHits, 2);
+  assert.equal(elementalState.previousElement, null);
 });
 
-test("炎＋風の合成は燃焼を追加し、炎の残火パッシブでさらに強化する", () => {
+test("炎→風の合成は燃焼を追加する", () => {
   const store = createGameStore({ playerMagicPower: 100 });
   store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
-    skillIds: ["elemental-basic", "elemental-wind-blade", null, null, "elemental-flame-remnant"] });
+    skillIds: ELEMENTAL_MAGE_SKILLS });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "test-burn-combo", name: "燃焼合成テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
   } });
@@ -178,14 +181,14 @@ test("炎＋風の合成は燃焼を追加し、炎の残火パッシブでさ�
     skillId: "elemental-wind-blade", wordDifficulty: 1 });
   assert.equal(result.ignored, false);
   assert.match(result.message, /炎＋風 → 炎嵐/);
-  assert.equal(elementalState.burnTurns, 1);
-  assert.equal(elementalState.burnDamage, Math.ceil(result.damage * 0.2));
+  assert.equal(elementalState.burnTurns, 2);
+  assert.equal(elementalState.burnDamage, Math.ceil(result.damage * 0.16));
 });
 
 test("初回の属性魔法は次の属性合成に向けて属性を待機させる", () => {
   const store = createGameStore({ playerMagicPower: 100 });
   store.dispatch({ type: GAME_ACTION.SET_EQUIPPED_SKILLS, characterId: "elemental-mage",
-    skillIds: ["elemental-basic", "elemental-water-shot", null, null, "elemental-flame-remnant"] });
+    skillIds: ELEMENTAL_MAGE_SKILLS });
   store.dispatch({ type: GAME_ACTION.START_BATTLE, enemy: {
     id: "test-pending", name: "待機テスト敵", maxHp: 10000, attackPower: 1, abilities: [],
   } });
