@@ -436,7 +436,9 @@ test("職業選択画面に戻った古い進行中セーブは街へ戻せば�
 test("キャラクターごとのスキル装備は切り替え後も別々に保存される", () => {
   const storage = memoryStorage();
   const session = createAppSession({ storage });
-  assert.deepEqual(session.store.getState().equippedSkillIds, ["gou-focus", "gou-advance-cut", "gou-slash", "gou-roaring-blade", null]);
+  assert.deepEqual(session.store.getState().equippedSkillIds, [
+    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", "gou-resonance",
+  ]);
 
   const passiveEquipped = session.store.dispatch({
     type: GAME_ACTION.EQUIP_SKILL, slotIndex: 4, skillId: "gou-destruction", characterId: "gou-swordsman",
@@ -459,7 +461,7 @@ test("キャラクターごとのスキル装備は切り替え後も別々に�
 
   restored.selectCharacter("gou-swordsman");
   assert.deepEqual(restored.store.getState().equippedSkillIds, [
-    "gou-focus", "gou-advance-cut", "gou-slash", "gou-roaring-blade", "gou-destruction",
+    "gou-focus", "gou-advance-cut", "gou-roaring-blade", "gou-collapse", "gou-destruction",
   ]);
   restored.selectCharacter("regen-knight");
   assert.deepEqual(restored.store.getState().equippedSkillIds, ["regen-drain-slash", "regen-life-breaker", "regen-prayer", "regen-aegis", "regen-eternal-vessel"]);
