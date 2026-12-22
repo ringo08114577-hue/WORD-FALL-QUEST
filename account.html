@@ -44,6 +44,7 @@ html.wfq-booting::before,html.wfq-navigating::before {
 .tutorial-return[hidden]{display:none !important}
 </style>  <link rel="stylesheet" href="./src/shared-layout.css?v=20261221-town-facility-menu-v2">
   <link rel="stylesheet" href="./src/field-guide-theme.css?v=20261221-town-drawer-size-v2">
+<link rel="stylesheet" href="./src/field-guide-theme.css">
 </head><body><main><a class="back" id="accountTutorialBack" href="./index.html">← 冒険者ホームへ戻る</a><h1>アカウント</h1><p class="muted">ゲストで遊び始めて、あとからGoogleアカウントに連携できるよ。</p>
 <section class="panel"><div class="status" id="accountStatus" aria-live="polite">アカウント状態を確認中…</div><p class="muted">ログイン中はゲームのセーブを自動でクラウドへ同期するよ。別の端末でログインしたときは、クラウドにある新しいデータを読み込むよ。下のボタンは手動で保存・復元したいときに使ってね。</p><div class="actions"><button id="guestButton">ゲストプレイを開始</button><button class="secondary" id="googleButton">Googleアカウントでログイン</button><button class="secondary" id="linkButton">今のゲストデータをGoogleと連携</button><button class="secondary" id="cloudSaveButton">この端末のセーブをクラウドへ保存</button><button class="secondary" id="cloudLoadButton">クラウドのセーブをこの端末へ復元</button></div><div class="message" id="message" role="status"></div><div class="warning">注意：ゲストのままブラウザデータを消したり、別の端末に変えたりすると、ゲストアカウントに戻れなくなる場合があるよ。大切なデータを守るため、Google連携は早めに行おう。Google連携に失敗した場合は、ゲスト状態を消さずにエラーを確認してね。</div><a id="accountTutorialContinue" class="tutorial-return" href="./index.html" hidden>ホームへ戻ってチュートリアルを続ける</a></section></main>
 <script type="module">
