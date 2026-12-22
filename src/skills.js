@@ -10,6 +10,27 @@ const LEGACY_PASSIVE_SKILL_EQUIP_SLOT_COUNT = 2;
 export const TOTAL_SKILL_EQUIP_SLOT_COUNT =
   SKILL_EQUIP_SLOT_COUNT + PASSIVE_SKILL_EQUIP_SLOT_COUNT;
 
+// Retired elemental skills remain accepted in old saves, then normalize away.
+const LEGACY_ELEMENTAL_SKILL_PASSIVE = Object.freeze({
+  "elemental-fire-ring": false,
+  "elemental-inferno-cannon": false,
+  "elemental-healing-rain": false,
+  "elemental-water-mirror": false,
+  "elemental-gale": false,
+  "elemental-tempest": false,
+  "elemental-stone-wall": false,
+  "elemental-earthquake": false,
+  "elemental-thunderbolt": false,
+  "elemental-chain-lightning": false,
+  "elemental-heaven-thunder": false,
+  "elemental-flame-remnant": true,
+  "elemental-water-blessing": true,
+  "elemental-wind-acceleration": true,
+  "elemental-earth-guardian": true,
+  "elemental-thunder-resonance": true,
+});
+const LEGACY_ELEMENTAL_SKILL_IDS = new Set(Object.keys(LEGACY_ELEMENTAL_SKILL_PASSIVE));
+
 export function getSkillsForCharacter(characterId) {
   if (!isValidCharacterId(characterId)) return [];
   return Object.entries(SKILL_DEFINITIONS).filter(([, skill]) => skill.characterId === characterId);
@@ -39,14 +60,21 @@ export function isValidEquippedSkillIds(skillIds, characterId = null) {
   if (!Array.isArray(skillIds) || skillIds.length !== TOTAL_SKILL_EQUIP_SLOT_COUNT ||
       !skillIds.slice(0, SKILL_EQUIP_SLOT_COUNT).some((id) => id !== null)) return false;
   if (characterId !== null && !isValidCharacterId(characterId)) return false;
+  if (characterId === "elemental-mage") {
+    return skillIds.every((id, index) =>
+      id === createInitialEquippedSkillIds("elemental-mage")[index]);
+  }
   const seen = new Set();
   for (let index = 0; index < skillIds.length; index += 1) {
     const id = skillIds[index];
     if (id === null) continue;
     const skill = typeof id === "string" && Object.hasOwn(SKILL_DEFINITIONS, id)
       ? SKILL_DEFINITIONS[id] : null;
+    const legacyPassive = LEGACY_ELEMENTAL_SKILL_PASSIVE[id];
+    const passive = skill ? skill.passive === true : legacyPassive === true;
+    const known = Boolean(skill) || LEGACY_ELEMENTAL_SKILL_IDS.has(id);
     const passiveSlot = index >= SKILL_EQUIP_SLOT_COUNT;
-    if (!skill || seen.has(id) || (skill.passive === true) !== passiveSlot) return false;
+    if (!known || seen.has(id) || passive !== passiveSlot) return false;
     if (characterId !== null && !isSkillAvailableForCharacter(id, characterId)) return false;
     seen.add(id);
   }
@@ -54,6 +82,9 @@ export function isValidEquippedSkillIds(skillIds, characterId = null) {
 }
 export function normalizeEquippedSkillIds(skillIds, characterId = DEFAULT_CHARACTER_ID) {
   const selectedId = isValidCharacterId(characterId) ? characterId : DEFAULT_CHARACTER_ID;
+  if (selectedId === "elemental-mage") {
+    return createInitialEquippedSkillIds(selectedId);
+  }
   const source = Array.isArray(skillIds) ? skillIds : [];
   const active = Array(SKILL_EQUIP_SLOT_COUNT).fill(null);
   const passive = Array(PASSIVE_SKILL_EQUIP_SLOT_COUNT).fill(null);
@@ -134,7 +165,9 @@ export function isValidEvolvedSkillIds(skillIds, skillLevels) {
   const seen = new Set();
   for (const id of skillIds) {
     const skill = getSkillDefinition(id);
-    if (!skill || seen.has(id) || skillLevels[id] !== (skill.maxLevel ?? 5)) return false;
+    const retired = LEGACY_ELEMENTAL_SKILL_IDS.has(id);
+    if ((!skill && !retired) || seen.has(id) ||
+        skillLevels[id] !== (skill?.maxLevel ?? 5)) return false;
     seen.add(id);
   }
   return true;
@@ -527,9 +560,12 @@ export function createInitialSkillLevels() {
 }
 export function isValidSkillLevels(levels) {
   if (!levels || typeof levels !== "object" || Array.isArray(levels)) return false;
-  return Object.entries(levels).every(([id, level]) =>
-    Object.hasOwn(SKILL_DEFINITIONS, id) && Number.isInteger(level) &&
-    level >= 1 && level <= (SKILL_DEFINITIONS[id].maxLevel ?? 5));
+  return Object.entries(levels).every(([id, level]) => {
+    const skill = SKILL_DEFINITIONS[id];
+    const legacyElementalSkill = LEGACY_ELEMENTAL_SKILL_IDS.has(id);
+    return (Boolean(skill) || legacyElementalSkill) && Number.isInteger(level) &&
+      level >= 1 && level <= (skill?.maxLevel ?? 5);
+  });
 }
 export function normalizeSkillLevels(levels) {
   const source = levels && typeof levels === "object" && !Array.isArray(levels) ? levels : {};
