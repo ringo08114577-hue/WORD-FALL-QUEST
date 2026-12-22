@@ -420,8 +420,19 @@ export function createDungeonController(
           floor: data.floor, dungeonId: savedDungeonId,
         })
         : null;
+      // Keep boss battles saved before the milestone-boss tuning playable.
+      const previousBossFloorStats = version === CURRENT_ENCOUNTER_SET_VERSION &&
+        expected.isBoss === true
+        ? createEnemy(ids[data.enemyIndex], {
+          floor: data.floor,
+          dungeonId: savedDungeonId,
+          beginnerMode: true,
+          applyBossFloorScaling: false,
+        })
+        : null;
       if (!matchesEnemyStats(expected) &&
-          !(previousFloorOneStats && matchesEnemyStats(previousFloorOneStats))) return false;
+          !(previousFloorOneStats && matchesEnemyStats(previousFloorOneStats)) &&
+          !(previousBossFloorStats && matchesEnemyStats(previousBossFloorStats))) return false;
       if (version === CURRENT_ENCOUNTER_SET_VERSION &&
           (actual.isBoss !== expected.isBoss ||
            Boolean(actual.isMiniBoss) !== Boolean(expected.isMiniBoss) ||
