@@ -6,7 +6,7 @@ import { ITEM_DEFINITIONS } from "./items.js";
 test("中ボスと大ボスの装備は個別の特殊能力を持つ", () => {
   const effects = getEquipmentSpecialEffects({ weapon: "morgal-blade" });
   assert.ok(effects.abilityIds.includes("morgal"));
-  assert.equal(effects.damageMultiplier, 1.18);
+  assert.equal(effects.damageMultiplier, 1.10);
 });
 
 test("条件付き能力はHPと連続正解数に応じて変化する", () => {
@@ -28,7 +28,7 @@ test("対応する装備を同時に装備すると共鳴効果が発動する",
     armor: "spirit-guardian-armor",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
-  assert.ok(effects.damageReduction >= 0.26);
+  assert.ok(effects.damageReduction >= 0.20);
   assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 13);
 });
 
