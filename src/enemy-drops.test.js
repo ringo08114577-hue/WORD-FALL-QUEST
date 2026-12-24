@@ -207,3 +207,16 @@ test("宝箱は雑魚素材75%・ボス素材150%の別確率で追加抽選す�
   assert.throws(() => resolveChestMaterialDrops(["slime"], null, null), TypeError);
   assert.throws(() => resolveChestMaterialDrops(["slime"], null, () => 1), RangeError);
 });
+
+
+test("氷結の洞窟の毛皮と鉱石は段階2装備向けに集めやすくなっている", () => {
+  const fur = ENEMY_DROP_TABLES["ice-wolf"].find((entry) => entry.itemId === "ice-wolf-fur");
+  const ore = ENEMY_DROP_TABLES["ice-golem"].find((entry) => entry.itemId === "frozen-ore");
+
+  assert.equal(fur.chance, 0.35);
+  assert.equal(fur.minQuantity, 1);
+  assert.equal(fur.maxQuantity, 2);
+  assert.equal(ore.chance, 0.30);
+  assert.equal(ore.minQuantity, 1);
+  assert.equal(ore.maxQuantity, 2);
+});
