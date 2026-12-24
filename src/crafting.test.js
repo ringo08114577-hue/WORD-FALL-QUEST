@@ -102,10 +102,10 @@ test("新しいボス装備レシピは全素材が登録され、階層に応�
 });
 
 
-test("装備作成費用は従来の約4分の1になり、上位段階も極端な金額にならない", () => {
+test("段階5の装備費用は大幅に抑え、最終段階のやり込み費用は維持する", () => {
   assert.equal(CRAFTING_RECIPES["slime-buckler"].gold, 10);
   assert.equal(CRAFTING_RECIPES["overlord-edge"].gold, 3125);
-  assert.equal(CRAFTING_RECIPES["moonflare-lance"].gold, 20000);
+  assert.equal(CRAFTING_RECIPES["moonflare-lance"].gold, 7000);
   assert.equal(CRAFTING_RECIPES["worldtree-cleaver"].gold, 35000);
   assert.equal(CRAFTING_RECIPES["origin-core-diadem"].gold, 46000);
   assert.equal(CRAFTING_RECIPES["eternal-worldtree-armor"].gold, 52000);
