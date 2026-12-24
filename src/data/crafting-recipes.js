@@ -52,8 +52,8 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "forest-dragon-sword": Object.freeze({
     itemId: "forest-dragon-sword", category: "boss-only",
-    materials: Object.freeze({ "forest-dragon-scale": 14, "forest-dragon-heart": 4 }),
-    gold: 1300,
+    materials: Object.freeze({ "forest-dragon-scale": 6, "forest-dragon-heart": 1 }),
+    gold: 350,
   }),
   "ice-dragon-armor": Object.freeze({
     itemId: "ice-dragon-armor",
@@ -62,22 +62,22 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "grandvel-shield": Object.freeze({
     itemId: "grandvel-shield", category: "mixed",
-    materials: Object.freeze({ "grandvel-giant-horn": 8, "grandvel-guardian-fur": 4, "slime-gel": 15 }),
+    materials: Object.freeze({ "grandvel-giant-horn": 3, "grandvel-guardian-fur": 1, "slime-gel": 5 }),
     gold: 65,
   }),
   "morgal-blade": Object.freeze({
     itemId: "morgal-blade", category: "mixed",
-    materials: Object.freeze({ "morgal-venom-fang": 10, "morgal-serpent-hide": 5, "poison-mushroom-cap": 20, "orc-fang": 8 }),
+    materials: Object.freeze({ "morgal-venom-fang": 4, "morgal-serpent-hide": 2, "poison-mushroom-cap": 6, "orc-fang": 3 }),
     gold: 90,
   }),
   "loggar-armor": Object.freeze({
     itemId: "loggar-armor", category: "mixed",
-    materials: Object.freeze({ "loggar-rotten-wood": 12, "loggar-roots": 6, "moss-stone": 20, "moss-golem-rock-arm": 8 }),
+    materials: Object.freeze({ "loggar-rotten-wood": 4, "loggar-roots": 2, "moss-stone": 6, "moss-golem-rock-arm": 3 }),
     gold: 125,
   }),
   "volgrif-charm": Object.freeze({
     itemId: "volgrif-charm", category: "mixed",
-    materials: Object.freeze({ "volgrif-thunder-feather": 12, "volgrif-great-claw": 8, "bat-wing": 20, "bat-silk": 8 }),
+    materials: Object.freeze({ "volgrif-thunder-feather": 5, "volgrif-great-claw": 3, "bat-wing": 8, "bat-silk": 3 }),
     gold: 190,
   }),
   "elder-ent-robe": Object.freeze({
@@ -103,22 +103,22 @@ export const CRAFTING_RECIPES = Object.freeze({
   "moon-stag-talisman": Object.freeze({
     itemId: "moon-stag-talisman", category: "mixed",
     materials: Object.freeze({ "ancient-forest-bark": 44, "guardian-root": 32, "forest-guardian-crystal": 6, "deep-forest-hide": 70, "thornwood-fragment": 45, "forest-overlord-scale": 10, "forest-overlord-heart": 1 }),
-    gold: 17000,
+    gold: 6000,
   }),
   "shadow-wolf-edge": Object.freeze({
     itemId: "shadow-wolf-edge", category: "mixed",
     materials: Object.freeze({ "ancient-forest-bark": 50, "guardian-root": 36, "forest-guardian-crystal": 7, "deep-forest-hide": 80, "thornwood-fragment": 50, "forest-overlord-scale": 16, "forest-overlord-heart": 2 }),
-    gold: 18000,
+    gold: 6500,
   }),
   "root-tortoise-wall": Object.freeze({
     itemId: "root-tortoise-wall", category: "mixed",
     materials: Object.freeze({ "root-tortoise-shell": 45, "root-tortoise-root": 35, "root-tortoise-core": 5, "deep-forest-hide": 70, "moss-stone": 55, "forest-overlord-scale": 14, "forest-overlord-heart": 1 }),
-    gold: 19000,
+    gold: 6500,
   }),
   "spirit-guardian-armor": Object.freeze({
     itemId: "spirit-guardian-armor", category: "mixed",
     materials: Object.freeze({ "spirit-guardian-cloth": 45, "spirit-guardian-emblem": 35, "spirit-guardian-soulstone": 5, "forest-guardian-crystal": 16, "deep-forest-hide": 80, "forest-overlord-heart": 2 }),
-    gold: 21000,
+    gold: 7000,
   }),
   "forest-overlord-armor": Object.freeze({
     itemId: "forest-overlord-armor", category: "boss-only",
@@ -272,42 +272,42 @@ export const CRAFTING_RECIPES = Object.freeze({
   "moonflare-lance": Object.freeze({
     itemId: "moonflare-lance", category: "high-rank",
     materials: Object.freeze({ "ancient-forest-bark": 55, "guardian-root": 40, "forest-guardian-crystal": 7, "forest-overlord-scale": 18, "forest-overlord-heart": 2 }),
-    gold: 20000,
+    gold: 7000,
   }),
   "spirit-star-staff": Object.freeze({
     itemId: "spirit-star-staff", category: "high-rank",
     materials: Object.freeze({ "spirit-guardian-cloth": 50, "spirit-guardian-emblem": 38, "spirit-guardian-soulstone": 4, "forest-guardian-crystal": 8, "forest-overlord-heart": 1 }),
-    gold: 21000,
+    gold: 7500,
   }),
   "shadowfang-aegis": Object.freeze({
     itemId: "shadowfang-aegis", category: "high-rank",
     materials: Object.freeze({ "ancient-forest-bark": 60, "guardian-root": 45, "forest-guardian-crystal": 8, "forest-overlord-scale": 20, "forest-overlord-heart": 2 }),
-    gold: 20000,
+    gold: 7000,
   }),
   "spirit-lumen-buckler": Object.freeze({
     itemId: "spirit-lumen-buckler", category: "high-rank",
     materials: Object.freeze({ "spirit-guardian-cloth": 48, "spirit-guardian-emblem": 38, "spirit-guardian-soulstone": 4, "root-tortoise-shell": 35, "root-tortoise-core": 3 }),
-    gold: 20500,
+    gold: 7000,
   }),
   "worldroot-bastion": Object.freeze({
     itemId: "worldroot-bastion", category: "high-rank",
     materials: Object.freeze({ "root-tortoise-shell": 55, "root-tortoise-root": 44, "root-tortoise-core": 5, "spirit-guardian-soulstone": 3, "forest-overlord-heart": 2, "deep-forest-hide": 60 }),
-    gold: 22000,
+    gold: 7500,
   }),
   "moonlight-shroud": Object.freeze({
     itemId: "moonlight-shroud", category: "high-rank",
     materials: Object.freeze({ "ancient-forest-bark": 50, "guardian-root": 36, "forest-guardian-crystal": 8, "spirit-guardian-cloth": 44, "spirit-guardian-soulstone": 3 }),
-    gold: 21000,
+    gold: 7000,
   }),
   "shadow-hunt-seal": Object.freeze({
     itemId: "shadow-hunt-seal", category: "high-rank",
     materials: Object.freeze({ "forest-overlord-scale": 26, "forest-overlord-heart": 2, "ancient-forest-bark": 60, "guardian-root": 48, "forest-guardian-crystal": 9 }),
-    gold: 21000,
+    gold: 7000,
   }),
   "spirit-crest-diadem": Object.freeze({
     itemId: "spirit-crest-diadem", category: "high-rank",
     materials: Object.freeze({ "spirit-guardian-cloth": 58, "spirit-guardian-emblem": 48, "spirit-guardian-soulstone": 5, "forest-guardian-crystal": 9, "root-tortoise-core": 3 }),
-    gold: 22000,
+    gold: 7500,
   }),
 
   "worldtree-cleaver": Object.freeze({
