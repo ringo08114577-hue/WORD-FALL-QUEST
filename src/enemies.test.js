@@ -189,7 +189,7 @@ test("階層補正はHPと攻撃力を緩やかに強化し、15階まで成長�
     [918, 59],
     [1029, 64],
     [1152, 69],
-    [1290, 75],
+    [1484, 81],
   ];
   for (let floor = 1; floor <= 5; floor += 1) {
     const dragon = createEnemy("forest-dragon", { floor });
@@ -233,7 +233,7 @@ test("敵の階層倍率はダンジョン別で、氷結の洞窟の従来難�
   const frozenBoss = createEnemy("ice-dragon", {
     floor: 5, dungeonId: "frozen-cavern",
   });
-  assert.deepEqual([forestBoss.maxHp, forestBoss.attackPower], [1290, 75]);
+  assert.deepEqual([forestBoss.maxHp, forestBoss.attackPower], [1484, 81]);
   assert.deepEqual([frozenBoss.maxHp, frozenBoss.attackPower], [3322, 146]);
 });
 
