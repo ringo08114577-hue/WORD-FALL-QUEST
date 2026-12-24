@@ -43,8 +43,12 @@ function renderDungeons() {
   const allProgress = dungeon.getAllProgress();
   for (const info of Object.values(DUNGEON_DEFINITIONS)) {
     const progress = allProgress[info.id];
-    const button = node("button", "dungeon-card" + (info.id === dungeon.getDungeonInfo().id ? " selected" : ""));
+    const isUnlocked = progress.unlocked !== false;
+    const button = node("button", "dungeon-card" +
+      (info.id === dungeon.getDungeonInfo().id ? " selected" : "") +
+      (!isUnlocked ? " dungeon-card--locked" : ""));
     button.type = "button";
+    button.disabled = !isUnlocked;
     button.dataset.dungeonId = info.id;
     button.setAttribute("aria-pressed", String(info.id === dungeon.getDungeonInfo().id));
     const art = node("span", "dungeon-card-art");
@@ -70,11 +74,14 @@ function renderDungeons() {
     footer.append(
       node("span", "dungeon-meta", info.difficulty + " · 推奨 LV." + recommendedRange),
       node("span", "dungeon-progress",
-        progress.cleared
-          ? "✓ 制覇済み"
-          : "解放 " + progress.unlockedFloor + " / " + progress.maxFloors + "階")
+        !isUnlocked
+          ? "🔒 " + (info.unlockRequirementLabel ?? "未解放")
+          : progress.cleared
+            ? "✓ 制覇済み"
+            : "解放 " + progress.unlockedFloor + " / " + progress.maxFloors + "階")
     );
-    button.setAttribute("aria-label", info.name + "、" + info.difficulty + "、推奨レベル " + recommendedRange);
+    button.setAttribute("aria-label", info.name + "、" + info.difficulty + "、推奨レベル " +
+      recommendedRange + (isUnlocked ? "" : "、" + (info.unlockRequirementLabel ?? "未解放")));
     button.append(art, shade, heading, footer);
     root.append(button);
   }
@@ -146,7 +153,9 @@ $("dungeonGrid").addEventListener("click", (event) => {
   if (id === dungeon.getDungeonInfo().id) return;
   const result = dungeon.selectDungeon(id);
   if (!result.selected) {
-    $("feedback").textContent = "今はダンジョンを変更できないよ。";
+    $("feedback").textContent = result.reason === "dungeon-locked"
+      ? (DUNGEON_DEFINITIONS[id].unlockRequirementLabel ?? "このダンジョンはまだ解放されていないよ。")
+      : "今はダンジョンを変更できないよ。";
     return;
   }
   selectedFloor = 1;
