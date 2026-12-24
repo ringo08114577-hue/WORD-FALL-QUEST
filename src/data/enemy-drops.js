@@ -160,11 +160,11 @@ export const ENEMY_DROP_TABLES = Object.freeze({
   ]),
   "ice-wolf": Object.freeze([
     drop("ice-wolf-fang", 0.75, 1, 2),
-    drop("ice-wolf-fur", 0.20),
+    drop("ice-wolf-fur", 0.35, 1, 2),
   ]),
   "ice-golem": Object.freeze([
     drop("ice-crystal", 0.80, 1, 2),
-    drop("frozen-ore", 0.20),
+    drop("frozen-ore", 0.30, 1, 2),
   ]),
   "ice-dragon": Object.freeze([
     drop("ice-dragon-scale", 1),
