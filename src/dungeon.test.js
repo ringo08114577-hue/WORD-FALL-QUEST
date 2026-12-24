@@ -125,17 +125,23 @@ test("途中退出すると現在階層の敵進行だけリセットし、階�
   assert.equal(dungeon.start().enemy.id, "slime");
 });
 
-test("各ダンジョンの解放階層は独立して保存される", () => {
+test("森5階を突破すると氷結の洞窟が解放され、各ダンジョンの進行状況を別々に保存する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
+  assert.equal(dungeon.getAllProgress()["frozen-cavern"].unlocked, false);
+  assert.equal(dungeon.selectDungeon("frozen-cavern").reason, "dungeon-locked");
+
   dungeon.start();
-  clearCurrentFloor(store, dungeon);
-  dungeon.advance();
-  assert.equal(dungeon.getUnlockedFloor("forest-ruins"), 2);
+  for (let floor = 1; floor <= 5; floor += 1) {
+    clearCurrentFloor(store, dungeon);
+    if (floor < 5) dungeon.advance();
+  }
+  assert.equal(dungeon.getUnlockedFloor("forest-ruins"), 6);
+  assert.equal(dungeon.getAllProgress()["frozen-cavern"].unlocked, true);
+
   dungeon.exitToTown();
   store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
-
-  dungeon.selectDungeon("frozen-cavern");
+  assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
   assert.equal(dungeon.getUnlockedFloor("frozen-cavern"), 1);
   assert.equal(dungeon.selectFloor(2).reason, "floor-locked");
   dungeon.start();
@@ -151,8 +157,27 @@ test("各ダンジョンの解放階層は独立して保存される", () => {
     enemyIndex: 0,
     rewardClaimed: false,
   }), true);
-  assert.equal(secondDungeon.getUnlockedFloor("forest-ruins"), 2);
+  assert.equal(secondDungeon.getUnlockedFloor("forest-ruins"), 6);
   assert.equal(secondDungeon.getUnlockedFloor("frozen-cavern"), 1);
+  assert.equal(secondDungeon.getAllProgress()["frozen-cavern"].unlocked, true);
+});
+
+test("以前のセーブデータはダンジョン解放条件の追加後も既存の探索先を維持する", () => {
+  const store = createGameStore();
+  const dungeon = createTestDungeon(store);
+  const oldSave = {
+    dungeonId: "frozen-cavern",
+    floor: 1,
+    enemyIndex: 0,
+    started: false,
+    rewardClaimed: false,
+    encounterSetVersion: 5,
+    unlockedFloors: { "forest-ruins": 1, "frozen-cavern": 1 },
+    completedDungeons: { "forest-ruins": false, "frozen-cavern": false },
+  };
+  assert.equal(dungeon.isValidSaveData(oldSave), true);
+  assert.equal(dungeon.restoreSaveData(oldSave), true);
+  assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
 });
 
 test("5・10・15階は大ボス、それ以外は中ボスが5体目に登場する", () => {
@@ -193,10 +218,21 @@ test("5・10・15階は大ボス、それ以外は中ボスが5体目に登場�
   assert.equal(dungeon.advance().reason, "dungeon-cleared");
 });
 
+function unlockIceThroughForest(store, dungeon) {
+  dungeon.start();
+  for (let floor = 1; floor <= 5; floor += 1) {
+    clearCurrentFloor(store, dungeon);
+    if (floor < 5) dungeon.advance();
+  }
+  dungeon.exitToTown();
+  store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
+}
+
 test("氷結の洞窟は専用の敵と最深部ボスを登場させる", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
-  dungeon.selectDungeon("frozen-cavern");
+  unlockIceThroughForest(store, dungeon);
+  assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
   dungeon.start();
   assert.equal(store.getState().enemy.id, "ice-wolf");
   for (let floor = 1; floor <= 5; floor += 1) {
@@ -346,7 +382,8 @@ test("はじまりの森15階を初回制覇した時だけ特別素材と追加
 test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
-  dungeon.selectDungeon("frozen-cavern");
+  unlockIceThroughForest(store, dungeon);
+  assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
   dungeon.start();
 
   for (let floor = 1; floor <= 5; floor += 1) {
