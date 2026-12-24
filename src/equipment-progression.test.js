@@ -245,3 +245,25 @@ test("第7段階の全装備は世界樹の心核と希少な精魂を大量に�
     }
   }
 });
+
+
+test("段階2〜4の装備素材は中盤の周回負担を抑え、段階5以降の素材量は維持する", async () => {
+  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
+
+  assert.equal(CRAFTING_RECIPES["wolfstep-mantle"].materials["ice-wolf-fur"], 12);
+  assert.equal(CRAFTING_RECIPES["wolfstep-mantle"].materials["frozen-ore"], 6);
+  assert.equal(CRAFTING_RECIPES["ice-dragon-aegis"].materials["ice-wolf-fur"], 10);
+
+  assert.equal(CRAFTING_RECIPES["crystal-mantis-blade"].materials["crystal-mantis-shell"], 10);
+  assert.equal(CRAFTING_RECIPES["crystal-mantis-ward"].materials["crystal-mantis-shell"], 15);
+  assert.equal(CRAFTING_RECIPES["mist-serpent-charm"].materials["mist-serpent-scale"], 10);
+  assert.equal(CRAFTING_RECIPES["thornfang-greatblade"].materials["ancient-forest-bark"], 12);
+
+  assert.equal(CRAFTING_RECIPES["overlord-edge"].materials["forest-overlord-scale"], 8);
+  assert.equal(CRAFTING_RECIPES["astral-seed-staff"].materials["spirit-guardian-cloth"], 12);
+  assert.equal(CRAFTING_RECIPES["worldroot-plate"].materials["root-tortoise-shell"], 14);
+
+  assert.equal(CRAFTING_RECIPES["moonflare-lance"].materials["ancient-forest-bark"], 55);
+  assert.equal(CRAFTING_RECIPES["root-tortoise-wall"].materials["root-tortoise-shell"], 45);
+  assert.equal(CRAFTING_RECIPES["spirit-star-staff"].materials["spirit-guardian-cloth"], 50);
+});
