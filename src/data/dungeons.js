@@ -14,12 +14,12 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     art: "./assets/dungeons/forest-ruins.svg",
     difficulty: "初級",
     recommendedLevel: 1,
-    recommendedLevelRange: "1〜18",
+    recommendedLevelRange: "1〜20",
     // Recommended level for each floor; equipment and skill setup also matter.
     recommendedLevelsByFloor: Object.freeze([
-      "1", "2", "3", "4〜5", "7",
-      "7〜8", "8〜9", "9〜10", "10〜11", "12〜13",
-      "13〜14", "14〜15", "15〜16", "16〜17", "17〜18",
+      "1", "3", "4", "5〜6", "8",
+      "9", "10", "11", "13", "15",
+      "16", "17", "18", "19", "20",
     ]),
     // Major bosses become increasingly demanding at the three milestone floors.
     majorBossScalingByFloor: Object.freeze({
@@ -88,6 +88,16 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     iconKey: "ice",
     art: "./assets/dungeons/frozen-cavern.svg",
     difficulty: "中級",
+    recommendedLevelRange: "8〜16",
+    recommendedLevelsByFloor: Object.freeze(["8", "10", "12", "14", "16"]),
+    unlockRequirement: Object.freeze({
+      anyOf: Object.freeze([
+        Object.freeze({ dungeonId: "forest-ruins", clearedFloor: 5 }),
+      ]),
+    }),
+    unlockRequirementLabel: "はじまりの森5階クリアで解放",
+    // This is the first part of the planned 15-floor route. Floors 6-15
+    // will extend the recommended level range toward Lv.27.
     // Keep the existing five-floor cave difficulty while Forest Ruins uses
     // the gentler 15-floor scaling from GAME_CONFIG.
     enemyScaling: Object.freeze({
