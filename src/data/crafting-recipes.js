@@ -82,22 +82,22 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "elder-ent-robe": Object.freeze({
     itemId: "elder-ent-robe", category: "mixed",
-    materials: Object.freeze({ "ancient-forest-bark": 18, "guardian-root": 10, "deep-forest-hide": 35, "thornwood-fragment": 20 }),
+    materials: Object.freeze({ "ancient-forest-bark": 10, "guardian-root": 8, "deep-forest-hide": 28, "thornwood-fragment": 16 }),
     gold: 300,
   }),
   "thorn-queen-aegis": Object.freeze({
     itemId: "thorn-queen-aegis", category: "mixed",
-    materials: Object.freeze({ "ancient-forest-bark": 18, "guardian-root": 12, "forest-spider-thread": 30, "forest-spider-queen-silkball": 3 }),
+    materials: Object.freeze({ "ancient-forest-bark": 10, "guardian-root": 8, "forest-spider-thread": 20, "forest-spider-queen-silkball": 3 }),
     gold: 375,
   }),
   "crystal-mantis-blade": Object.freeze({
     itemId: "crystal-mantis-blade", category: "mixed",
-    materials: Object.freeze({ "crystal-mantis-shell": 20, "crystal-mantis-sickle": 12, "crystal-mantis-prism": 3, "forest-spirit-crystal": 14, "thornwood-fragment": 30 }),
+    materials: Object.freeze({ "crystal-mantis-shell": 10, "crystal-mantis-sickle": 8, "crystal-mantis-prism": 3, "forest-spirit-crystal": 12, "thornwood-fragment": 24 }),
     gold: 500,
   }),
   "mist-serpent-charm": Object.freeze({
     itemId: "mist-serpent-charm", category: "mixed",
-    materials: Object.freeze({ "mist-serpent-scale": 20, "mist-serpent-vapor-sac": 12, "mist-serpent-orb": 2, "forest-spirit-crystal": 12, "deep-forest-hide": 30 }),
+    materials: Object.freeze({ "mist-serpent-scale": 10, "mist-serpent-vapor-sac": 8, "mist-serpent-orb": 2, "forest-spirit-crystal": 10, "deep-forest-hide": 24 }),
     gold: 550,
   }),
   "moon-stag-talisman": Object.freeze({
@@ -122,7 +122,7 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "forest-overlord-armor": Object.freeze({
     itemId: "forest-overlord-armor", category: "boss-only",
-    materials: Object.freeze({ "forest-overlord-scale": 10, "forest-overlord-heart": 2 }),
+    materials: Object.freeze({ "forest-overlord-scale": 5, "forest-overlord-heart": 2 }),
     gold: 2500,
   }),
   "worldtree-guardian-charm": Object.freeze({
@@ -143,129 +143,129 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "frostwolf-shield": Object.freeze({
     itemId: "frostwolf-shield", category: "frozen-cavern",
-    materials: Object.freeze({ "ice-wolf-fang": 12, "ice-wolf-fur": 8, "frozen-ore": 4 }),
+    materials: Object.freeze({ "ice-wolf-fang": 10, "ice-wolf-fur": 5, "frozen-ore": 3 }),
     gold: 250,
   }),
   "crystal-ward-shield": Object.freeze({
     itemId: "crystal-ward-shield", category: "frozen-cavern",
-    materials: Object.freeze({ "ice-crystal": 12, "frozen-ore": 8, "ice-dragon-scale": 2 }),
+    materials: Object.freeze({ "ice-crystal": 12, "frozen-ore": 5, "ice-dragon-scale": 2 }),
     gold: 350,
   }),
   "ice-dragon-aegis": Object.freeze({
     itemId: "ice-dragon-aegis", category: "frozen-cavern",
-    materials: Object.freeze({ "ice-dragon-scale": 12, "ice-dragon-heart": 2, "ice-wolf-fur": 15 }),
+    materials: Object.freeze({ "ice-dragon-scale": 10, "ice-dragon-heart": 2, "ice-wolf-fur": 10 }),
     gold: 750,
   }),
   "snowveil-robe": Object.freeze({
     itemId: "snowveil-robe", category: "frozen-cavern",
-    materials: Object.freeze({ "ice-dragon-scale": 8, "ice-dragon-heart": 1, "ice-crystal": 16 }),
+    materials: Object.freeze({ "ice-dragon-scale": 8, "ice-dragon-heart": 1, "ice-crystal": 12 }),
     gold: 575,
   }),
   "wolfstep-mantle": Object.freeze({
     itemId: "wolfstep-mantle", category: "frozen-cavern",
-    materials: Object.freeze({ "ice-wolf-fur": 20, "ice-wolf-fang": 16, "frozen-ore": 8 }),
+    materials: Object.freeze({ "ice-wolf-fur": 12, "ice-wolf-fang": 12, "frozen-ore": 6 }),
     gold: 375,
   }),
   "snowmelt-pendant": Object.freeze({
     itemId: "snowmelt-pendant", category: "frozen-cavern",
-    materials: Object.freeze({ "ice-crystal": 16, "frozen-ore": 10, "ice-dragon-heart": 1 }),
+    materials: Object.freeze({ "ice-crystal": 12, "frozen-ore": 6, "ice-dragon-heart": 1 }),
     gold: 475,
   }),
 
   "thornfang-greatblade": Object.freeze({
     itemId: "thornfang-greatblade", category: "deep-forest",
-    materials: Object.freeze({ "ancient-forest-bark": 24, "guardian-root": 18, "forest-guardian-crystal": 2, "forest-spider-queen-silkball": 4, "thornwood-fragment": 40 }),
+    materials: Object.freeze({ "ancient-forest-bark": 12, "guardian-root": 12, "forest-guardian-crystal": 2, "forest-spider-queen-silkball": 3, "thornwood-fragment": 30 }),
     gold: 1050,
   }),
   "elder-ent-spellstaff": Object.freeze({
     itemId: "elder-ent-spellstaff", category: "deep-forest",
-    materials: Object.freeze({ "ancient-forest-bark": 24, "forest-guardian-crystal": 3, "crystal-mantis-prism": 3, "mist-serpent-vapor-sac": 12, "forest-spirit-crystal": 18 }),
+    materials: Object.freeze({ "ancient-forest-bark": 12, "forest-guardian-crystal": 2, "crystal-mantis-prism": 3, "mist-serpent-vapor-sac": 8, "forest-spirit-crystal": 14 }),
     gold: 1300,
   }),
   "crystal-mantis-ward": Object.freeze({
     itemId: "crystal-mantis-ward", category: "deep-forest",
-    materials: Object.freeze({ "crystal-mantis-shell": 30, "crystal-mantis-sickle": 20, "crystal-mantis-prism": 3, "forest-spirit-crystal": 16 }),
+    materials: Object.freeze({ "crystal-mantis-shell": 15, "crystal-mantis-sickle": 12, "crystal-mantis-prism": 3, "forest-spirit-crystal": 12 }),
     gold: 900,
   }),
   "elder-ent-rootwall": Object.freeze({
     itemId: "elder-ent-rootwall", category: "deep-forest",
-    materials: Object.freeze({ "ancient-forest-bark": 30, "guardian-root": 24, "forest-guardian-crystal": 2, "deep-forest-hide": 45 }),
+    materials: Object.freeze({ "ancient-forest-bark": 15, "guardian-root": 14, "forest-guardian-crystal": 2, "deep-forest-hide": 35 }),
     gold: 1000,
   }),
   "thornwood-barkplate": Object.freeze({
     itemId: "thornwood-barkplate", category: "deep-forest",
-    materials: Object.freeze({ "ancient-forest-bark": 35, "guardian-root": 20, "deep-forest-hide": 60, "thornwood-fragment": 50, "forest-guardian-crystal": 2 }),
+    materials: Object.freeze({ "ancient-forest-bark": 18, "guardian-root": 12, "deep-forest-hide": 45, "thornwood-fragment": 40, "forest-guardian-crystal": 2 }),
     gold: 1300,
   }),
   "mistweave-robe": Object.freeze({
     itemId: "mistweave-robe", category: "deep-forest",
-    materials: Object.freeze({ "mist-serpent-scale": 28, "mist-serpent-vapor-sac": 18, "mist-serpent-orb": 2, "forest-spirit-crystal": 16, "deep-forest-hide": 35 }),
+    materials: Object.freeze({ "mist-serpent-scale": 14, "mist-serpent-vapor-sac": 12, "mist-serpent-orb": 2, "forest-spirit-crystal": 12, "deep-forest-hide": 28 }),
     gold: 1300,
   }),
   "prism-heart-orb": Object.freeze({
     itemId: "prism-heart-orb", category: "deep-forest",
-    materials: Object.freeze({ "crystal-mantis-shell": 28, "crystal-mantis-sickle": 20, "crystal-mantis-prism": 3, "forest-guardian-crystal": 2 }),
+    materials: Object.freeze({ "crystal-mantis-shell": 14, "crystal-mantis-sickle": 12, "crystal-mantis-prism": 3, "forest-guardian-crystal": 2 }),
     gold: 1250,
   }),
   "moonroot-talisman": Object.freeze({
     itemId: "moonroot-talisman", category: "deep-forest",
-    materials: Object.freeze({ "ancient-forest-bark": 32, "guardian-root": 24, "forest-guardian-crystal": 2, "mist-serpent-orb": 2, "thornwood-fragment": 60 }),
+    materials: Object.freeze({ "ancient-forest-bark": 16, "guardian-root": 14, "forest-guardian-crystal": 2, "mist-serpent-orb": 2, "thornwood-fragment": 45 }),
     gold: 1450,
   }),
 
   "overlord-edge": Object.freeze({
     itemId: "overlord-edge", category: "boss-only",
-    materials: Object.freeze({ "forest-overlord-scale": 16, "forest-overlord-heart": 1, "forest-guardian-crystal": 5, "thornwood-fragment": 90 }),
+    materials: Object.freeze({ "forest-overlord-scale": 8, "forest-overlord-heart": 1, "forest-guardian-crystal": 3, "thornwood-fragment": 70 }),
     gold: 3125,
   }),
   "moonfire-brand": Object.freeze({
     itemId: "moonfire-brand", category: "mixed",
-    materials: Object.freeze({ "ancient-forest-bark": 30, "guardian-root": 20, "forest-guardian-crystal": 3, "forest-overlord-heart": 1 }),
+    materials: Object.freeze({ "ancient-forest-bark": 15, "guardian-root": 12, "forest-guardian-crystal": 2, "forest-overlord-heart": 1 }),
     gold: 3000,
   }),
   "astral-seed-staff": Object.freeze({
     itemId: "astral-seed-staff", category: "mixed",
-    materials: Object.freeze({ "spirit-guardian-cloth": 30, "spirit-guardian-emblem": 20, "spirit-guardian-soulstone": 2, "forest-guardian-crystal": 4 }),
+    materials: Object.freeze({ "spirit-guardian-cloth": 12, "spirit-guardian-emblem": 12, "spirit-guardian-soulstone": 2, "forest-guardian-crystal": 3 }),
     gold: 3625,
   }),
   "overlord-aegis": Object.freeze({
     itemId: "overlord-aegis", category: "boss-only",
-    materials: Object.freeze({ "forest-overlord-scale": 14, "forest-overlord-heart": 1, "spirit-guardian-emblem": 16, "forest-guardian-crystal": 3 }),
+    materials: Object.freeze({ "forest-overlord-scale": 7, "forest-overlord-heart": 1, "spirit-guardian-emblem": 10, "forest-guardian-crystal": 2 }),
     gold: 2875,
   }),
   "spirit-counter-shield": Object.freeze({
     itemId: "spirit-counter-shield", category: "mixed",
-    materials: Object.freeze({ "spirit-guardian-cloth": 24, "spirit-guardian-emblem": 18, "spirit-guardian-soulstone": 2, "root-tortoise-core": 2 }),
+    materials: Object.freeze({ "spirit-guardian-cloth": 10, "spirit-guardian-emblem": 10, "spirit-guardian-soulstone": 2, "root-tortoise-core": 2 }),
     gold: 3250,
   }),
   "moonveil-guard": Object.freeze({
     itemId: "moonveil-guard", category: "mixed",
-    materials: Object.freeze({ "root-tortoise-shell": 30, "root-tortoise-root": 20, "root-tortoise-core": 2, "mist-serpent-orb": 2 }),
+    materials: Object.freeze({ "root-tortoise-shell": 12, "root-tortoise-root": 12, "root-tortoise-core": 2, "mist-serpent-orb": 2 }),
     gold: 3375,
   }),
   "worldroot-plate": Object.freeze({
     itemId: "worldroot-plate", category: "mixed",
-    materials: Object.freeze({ "root-tortoise-shell": 32, "root-tortoise-root": 25, "root-tortoise-core": 3, "forest-overlord-heart": 1 }),
+    materials: Object.freeze({ "root-tortoise-shell": 14, "root-tortoise-root": 12, "root-tortoise-core": 3, "forest-overlord-heart": 1 }),
     gold: 3750,
   }),
   "spirit-cadence-robe": Object.freeze({
     itemId: "spirit-cadence-robe", category: "mixed",
-    materials: Object.freeze({ "spirit-guardian-cloth": 30, "spirit-guardian-emblem": 24, "spirit-guardian-soulstone": 3, "forest-guardian-crystal": 5 }),
+    materials: Object.freeze({ "spirit-guardian-cloth": 12, "spirit-guardian-emblem": 12, "spirit-guardian-soulstone": 3, "forest-guardian-crystal": 3 }),
     gold: 4000,
   }),
   "overlord-core-pendant": Object.freeze({
     itemId: "overlord-core-pendant", category: "boss-only",
-    materials: Object.freeze({ "forest-overlord-scale": 18, "forest-overlord-heart": 1, "ancient-forest-bark": 28, "guardian-root": 22 }),
+    materials: Object.freeze({ "forest-overlord-scale": 9, "forest-overlord-heart": 1, "ancient-forest-bark": 14, "guardian-root": 12 }),
     gold: 3750,
   }),
   "spirit-guardian-sigil": Object.freeze({
     itemId: "spirit-guardian-sigil", category: "mixed",
-    materials: Object.freeze({ "spirit-guardian-cloth": 28, "spirit-guardian-emblem": 22, "spirit-guardian-soulstone": 2, "forest-guardian-crystal": 7 }),
+    materials: Object.freeze({ "spirit-guardian-cloth": 12, "spirit-guardian-emblem": 11, "spirit-guardian-soulstone": 2, "forest-guardian-crystal": 4 }),
     gold: 3750,
   }),
   "endless-combo-ring": Object.freeze({
     itemId: "endless-combo-ring", category: "mixed",
-    materials: Object.freeze({ "ancient-forest-bark": 32, "guardian-root": 24, "forest-guardian-crystal": 4, "forest-overlord-heart": 1 }),
+    materials: Object.freeze({ "ancient-forest-bark": 16, "guardian-root": 14, "forest-guardian-crystal": 2, "forest-overlord-heart": 1 }),
     gold: 3500,
   }),
 
