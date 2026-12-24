@@ -27,6 +27,36 @@ test("第1段階の装備ID・部位・5ビルドの割り当てがすべて有�
   );
 });
 
+test("序盤ボス装備は段階1相当の性能と周回量に調整されている", async () => {
+  const { ITEM_DEFINITIONS } = await import("./items.js");
+  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
+  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
+
+  assert.equal(ITEM_DEFINITIONS["grandvel-shield"].defenseBonus, 20);
+  assert.equal(ITEM_DEFINITIONS["grandvel-shield"].maxHpBonus, 50);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.damageReduction, 0.08);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.lowHpDamageReduction, 0.05);
+
+  assert.equal(ITEM_DEFINITIONS["morgal-blade"].attackBonus, 30);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.morgal.damageBonus, 0.10);
+
+  assert.equal(ITEM_DEFINITIONS["loggar-armor"].defenseBonus, 26);
+  assert.equal(ITEM_DEFINITIONS["loggar-armor"].maxHpBonus, 160);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.loggar.healBonus, 0.15);
+
+  assert.deepEqual(CRAFTING_RECIPES["forest-dragon-sword"].materials, {
+    "forest-dragon-scale": 6,
+    "forest-dragon-heart": 1,
+  });
+  assert.equal(CRAFTING_RECIPES["forest-dragon-sword"].gold, 350);
+  for (const itemId of ["grandvel-shield", "morgal-blade", "loggar-armor", "volgrif-charm"]) {
+    assert.ok(CRAFTING_RECIPES[itemId], itemId + "のレシピがありません");
+    const totalMaterials = Object.values(CRAFTING_RECIPES[itemId].materials)
+      .reduce((sum, quantity) => sum + quantity, 0);
+    assert.ok(totalMaterials <= 20, itemId + "の素材必要数が多すぎます");
+  }
+});
+
 test("第2段階も各装備部位3種類、合計12種類で5ビルドを網羅する", () => {
   const tier = EQUIPMENT_STAGE_CATALOG[2];
   assert.deepEqual(
@@ -143,7 +173,8 @@ test("第5段階装備はすべて高位素材のレシピと登録済み特殊�
       assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
       assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
     }
-    assert.ok(recipe.gold >= 17000, itemId + "は第5段階として作成費用が低すぎます");
+    assert.ok(recipe.gold >= 6000 && recipe.gold <= 7500,
+      itemId + "の第5段階レシピ費用は6,000〜7,500Gにしてください");
   }
 });
 
