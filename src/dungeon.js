@@ -38,6 +38,33 @@ function initialCompletedDungeons() {
   return Object.fromEntries(dungeonIds.map((id) => [id, false]));
 }
 
+function initialUnlockedDungeons() {
+  return Object.fromEntries(dungeonIds.map((id) => [
+    id, !DUNGEON_DEFINITIONS[id].unlockRequirement,
+  ]));
+}
+
+/**
+ * Old saves did not track dungeon locks because every registered dungeon
+ * used to be selectable. Preserve that access when migrating those saves.
+ */
+function normalizedUnlockedDungeons(raw) {
+  if (raw === undefined) {
+    return Object.fromEntries(dungeonIds.map((id) => [id, true]));
+  }
+  if (!isRecord(raw) ||
+      Object.keys(raw).some((id) => !Object.hasOwn(DUNGEON_DEFINITIONS, id))) {
+    return null;
+  }
+  const unlocked = initialUnlockedDungeons();
+  for (const id of dungeonIds) {
+    const value = raw[id] ?? unlocked[id];
+    if (typeof value !== "boolean") return null;
+    unlocked[id] = value;
+  }
+  return unlocked;
+}
+
 function getLegacyV2EncounterIds(floor, dungeonId) {
   const dungeonInfo = DUNGEON_DEFINITIONS[dungeonId];
   const sets = dungeonInfo?.legacyEncounterSetsV2;
@@ -92,6 +119,22 @@ export function createDungeonController(
   let currentEncounterIds = null;
   let unlockedFloors = initialUnlockedFloors();
   let completedDungeons = initialCompletedDungeons();
+  let unlockedDungeons = initialUnlockedDungeons();
+
+  const refreshDungeonUnlocks = () => {
+    for (const [targetId, definition] of Object.entries(DUNGEON_DEFINITIONS)) {
+      if (unlockedDungeons[targetId] === true) continue;
+      const alternatives = definition.unlockRequirement?.anyOf ?? [];
+      const requirementMet = alternatives.some(({ dungeonId: sourceId, clearedFloor }) => {
+        if (!Object.hasOwn(DUNGEON_DEFINITIONS, sourceId) ||
+            !Number.isSafeInteger(clearedFloor) || clearedFloor < 1) return false;
+        const sourceFloorCount = getFloorCount(sourceId);
+        return unlockedFloors[sourceId] >= clearedFloor + 1 ||
+          (completedDungeons[sourceId] === true && clearedFloor === sourceFloorCount);
+      });
+      if (requirementMet) unlockedDungeons[targetId] = true;
+    }
+  };
 
   const getEncounterIds = (targetFloor = floor, version = encounterSetVersion, targetId = dungeonId, savedIds = null) => {
     if (version === 1) return getLegacyFloorEnemyIds(targetId);
@@ -202,6 +245,9 @@ export function createDungeonController(
       }
       if (!Object.hasOwn(DUNGEON_DEFINITIONS, nextDungeonId)) {
         return { selected: false, reason: "unknown-dungeon" };
+      }
+      if (unlockedDungeons[nextDungeonId] !== true) {
+        return { selected: false, reason: "dungeon-locked" };
       }
       dungeonId = nextDungeonId;
       floor = 1;
@@ -331,6 +377,7 @@ export function createDungeonController(
       } else {
         completedDungeons[dungeonId] = true;
       }
+      refreshDungeonUnlocks();
       return {
         claimed: true, floor, itemId, quantity, gold, dungeonId,
         bonusDrops,
@@ -344,6 +391,7 @@ export function createDungeonController(
         encounterIds: Array.isArray(currentEncounterIds) ? [...currentEncounterIds] : null,
         unlockedFloors: { ...unlockedFloors },
         completedDungeons: { ...completedDungeons },
+        unlockedDungeons: { ...unlockedDungeons },
       };
     },
 
@@ -370,7 +418,9 @@ export function createDungeonController(
         initialCompletedDungeons,
         (value) => typeof value === "boolean",
       );
-      if (!floors || !cleared) return false;
+      const unlocked = normalizedUnlockedDungeons(data.unlockedDungeons);
+      if (!floors || !cleared || !unlocked) return false;
+      if (data.started && unlocked[savedDungeonId] !== true) return false;
       if (version === CURRENT_ENCOUNTER_SET_VERSION &&
           data.floor > getFloorCount(savedDungeonId)) return false;
       if (data.floor > floors[savedDungeonId] && version === CURRENT_ENCOUNTER_SET_VERSION) return false;
@@ -468,6 +518,9 @@ export function createDungeonController(
         initialCompletedDungeons,
         (value) => typeof value === "boolean",
       ) ?? initialCompletedDungeons();
+      unlockedDungeons = normalizedUnlockedDungeons(data.unlockedDungeons) ??
+        initialUnlockedDungeons();
+      refreshDungeonUnlocks();
       if (started && encounterSetVersion !== CURRENT_ENCOUNTER_SET_VERSION &&
           floor <= getFloorCount(dungeonId)) {
         unlockedFloors[dungeonId] = Math.max(unlockedFloors[dungeonId], floor);
@@ -490,7 +543,9 @@ export function createDungeonController(
     },
 
     getAllProgress() {
+      refreshDungeonUnlocks();
       return Object.fromEntries(dungeonIds.map((id) => [id, {
+        unlocked: unlockedDungeons[id] === true,
         unlockedFloor: unlockedFloors[id],
         maxFloors: getFloorCount(id),
         cleared: completedDungeons[id],
