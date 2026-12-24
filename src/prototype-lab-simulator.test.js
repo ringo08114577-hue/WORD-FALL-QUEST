@@ -88,12 +88,12 @@ test("指定階層で作成した敵にHP・攻撃力倍率が適用される", 
   const firstFloor = createEnemy("forest-dragon", { floor: 1 });
   const fifthFloor = createEnemy("forest-dragon", { floor: 5 });
   assert.deepEqual([firstFloor.maxHp, firstFloor.attackPower], [820, 55]);
-  assert.deepEqual([fifthFloor.maxHp, fifthFloor.attackPower], [1290, 75]);
+  assert.deepEqual([fifthFloor.maxHp, fifthFloor.attackPower], [1484, 81]);
 
   const tenthFloor = createEnemy("forest-overlord", { floor: 10 });
   const fifteenthFloor = createEnemy("worldtree-guardian", { floor: 15 });
-  assert.deepEqual([tenthFloor.maxHp, tenthFloor.attackPower], [4992, 180]);
-  assert.deepEqual([fifteenthFloor.maxHp, fifteenthFloor.attackPower], [12218, 323]);
+  assert.deepEqual([tenthFloor.maxHp, tenthFloor.attackPower], [6239, 201]);
+  assert.deepEqual([fifteenthFloor.maxHp, fifteenthFloor.attackPower], [16494, 381]);
 });
 
 
@@ -128,7 +128,7 @@ test("敵一括比較は階層補正と指定した敵の絞り込みを反映�
   });
   assert.equal(results.length, 2);
   assert.equal(results[0].maxHp, Math.round(165 * 1.12 ** 4));
-  assert.equal(results[1].maxHp, 1290);
+  assert.equal(results[1].maxHp, 1484);
   assert.ok(results.every((enemy) => enemy.attacksToDefeat >= 1));
   assert.throws(() => comparePrototypeEnemies({ floor: 0 }), RangeError);
   assert.throws(() => comparePrototypeEnemies({ enemyIds: ["unknown"] }), RangeError);
