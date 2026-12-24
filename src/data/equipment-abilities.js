@@ -3,9 +3,9 @@
  * Add abilities here when they use effect keys supported by the battle engine.
  */
 export const EQUIPMENT_ABILITY_EFFECTS = Object.freeze({
-  grandvel: Object.freeze({ damageReduction: 0.14, lowHpDamageReduction: 0.10 }),
-  morgal: Object.freeze({ damageBonus: 0.18 }),
-  loggar: Object.freeze({ healBonus: 0.25 }),
+  grandvel: Object.freeze({ damageReduction: 0.08, lowHpDamageReduction: 0.05 }),
+  morgal: Object.freeze({ damageBonus: 0.10 }),
+  loggar: Object.freeze({ healBonus: 0.15 }),
   volgrif: Object.freeze({ criticalRateBonus: 12, criticalDamageBonus: 0.25 }),
   "elder-ent": Object.freeze({ wordHealRatio: 0.035 }),
   "thorn-queen": Object.freeze({ counterChance: 0.28, counterDamageRatio: 0.70 }),
