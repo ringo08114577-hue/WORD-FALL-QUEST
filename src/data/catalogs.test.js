@@ -88,7 +88,7 @@ test("ダンジョンが参照する敵IDと報酬アイテムIDが存在する"
   assert.equal(DUNGEON_DEFINITIONS["forest-ruins"].encounterPlan.majorBossEveryFloors, 5);
   for (const [id, dungeon] of Object.entries(DUNGEON_DEFINITIONS)) {
     assert.equal(dungeon.id, id);
-    assert.equal(dungeon.floorCount, id === "forest-ruins" ? 15 : 5);
+    assert.equal(dungeon.floorCount, ["forest-ruins", "frozen-cavern"].includes(id) ? 15 : 5);
     // The five stored sets are retained for old save-format compatibility.
     assert.equal(dungeon.encounterSets.length, Math.min(5, dungeon.floorCount));
     for (const set of dungeon.encounterSets) {

@@ -31,6 +31,10 @@ test("森と氷のダンジョンの素材・装備が敵のドロップから�
   assert.ok(forest.equipment.some((item) => item.id === "traveler-short-sword"));
   assert.ok(ice.materials.some((material) => material.id === "ice-wolf-fang"));
   assert.ok(ice.equipment.some((item) => item.id === "wolf-fang-sword"));
+  assert.ok(ice.materials.some((material) => material.id === "glacier-titan-shard"));
+  assert.ok(ice.equipment.some((item) => item.id === "glacier-edge" && item.canCraftEntirelyHere));
+  assert.ok(ice.equipment.some((item) => item.id === "eternal-frost-armor" && item.canCraftEntirelyHere));
+  assert.ok(ice.equipment.some((item) => item.id === "aurora-crown-charm" && item.canCraftEntirelyHere));
 });
 
 test("装備の素材が複数ダンジョンに分かれる場合も入手先を列挙できる", () => {

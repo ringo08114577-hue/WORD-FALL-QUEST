@@ -61,6 +61,7 @@ test("主人公を含む全キャラクターに画像登録枠がある", () =>
 test("既存・追加キャラクターの専用画像パスとスプライト位置が正しく登録されている", () => {
   assert.equal(getCharacterImagePath("hero"), "assets/characters/hero.webp");
   assert.equal(getCharacterImagePath("ice-wolf"), "assets/enemies/ice-wolf.webp");
+  assert.equal(getCharacterImagePath("eternal-frost-king"), "assets/enemies/eternal-frost-king.svg");
 
   const highDetailIds = [
     "emerald-lizard", "black-panther", "elder-ent", "thorn-queen", "moon-stag",

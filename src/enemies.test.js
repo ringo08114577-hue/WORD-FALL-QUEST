@@ -79,6 +79,18 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     "worldtree-guardian": "assets/art/high-detail-character-atlas.webp",
     "ice-golem": "assets/enemies/ice-golem.webp",
     "ice-dragon": "assets/enemies/ice-dragon.webp",
+    "ice-bat": "assets/enemies/ice-bat.svg",
+    "snow-wisp": "assets/enemies/snow-wisp.svg",
+    "frost-fox": "assets/enemies/frost-fox.svg",
+    "glacier-troll": "assets/enemies/glacier-troll.svg",
+    "crystal-serpent": "assets/enemies/crystal-serpent.svg",
+    "frost-knight": "assets/enemies/frost-knight.svg",
+    "aurora-stag": "assets/enemies/aurora-stag.svg",
+    "frost-witch": "assets/enemies/frost-witch.svg",
+    "glacier-titan": "assets/enemies/glacier-titan.svg",
+    "aurora-guardian": "assets/enemies/aurora-guardian.svg",
+    "ancient-frost-dragon": "assets/enemies/ancient-frost-dragon.svg",
+    "eternal-frost-king": "assets/enemies/eternal-frost-king.svg",
   };
   assert.equal(getCharacterImageFrame("thorn-queen"), 3);
   assert.equal(getCharacterImageFrame("forest-dragon"), 12);
@@ -97,7 +109,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 18);
+  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 30);
   for (const [id, definition] of imageEntries.filter(([, item]) => !Number.isInteger(item.spriteIndex))) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
@@ -150,11 +162,14 @@ test("通常敵は階層ごとの出現条件・重みで抽選され、同じ�
   assert.throws(() => getFloorEnemyIds(1, "forest-ruins", { random: () => 1 }), RangeError);
 });
 
-test("氷結の洞窟の既存編成は専用中ボスが決まるまで維持する", () => {
-  assert.deepEqual(getFloorEnemyIds(1, "frozen-cavern"), ["ice-wolf", "orc", "ice-golem"]);
-  assert.deepEqual(getFloorEnemyIds(5, "frozen-cavern"), ["orc", "ice-golem", "ice-dragon"]);
+test("氷結の洞窟は15階に拡張され、5階ごとに大ボスが登場する", () => {
+  assert.deepEqual(getFloorEnemyIds(1, "frozen-cavern", { random: () => 0 }), ["ice-wolf", "ice-bat", "frost-witch"]);
+  assert.deepEqual(getFloorEnemyIds(5, "frozen-cavern", { random: () => 0 }), ["ice-wolf", "ice-golem", "ice-dragon"]);
+  assert.equal(getFloorEnemyIds(10, "frozen-cavern", { random: () => 0 }).at(-1), "ancient-frost-dragon");
+  assert.equal(getFloorEnemyIds(15, "frozen-cavern", { random: () => 0 }).at(-1), "eternal-frost-king");
+  assert.equal(isValidFloorEncounterIds(1, "frozen-cavern", ["ice-wolf", "orc", "ice-golem"]), true);
   assert.throws(() => getFloorEnemyIds(0), TypeError);
-  assert.throws(() => getFloorEnemyIds(16), RangeError);
+  assert.throws(() => getFloorEnemyIds(16, "frozen-cavern"), RangeError);
 });
 
 test("敵の能力IDから戦闘効果を集計し、中ボスの属性も生成される", () => {
