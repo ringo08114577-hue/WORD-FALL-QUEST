@@ -244,3 +244,23 @@ test("氷の中ボス素材は60%、後半大ボスの希少心核は30%で抽�
   assert.equal(find("ancient-frost-dragon", "ancient-frost-heart").chance, 0.30);
   assert.equal(find("eternal-frost-king", "eternal-frost-heart").chance, 0.30);
 });
+
+
+test("氷結の洞窟に追加した通常敵6体と中ボス2体は専用素材をドロップする", () => {
+  const uniqueDrops = [
+    ["frost-hermit", "frost-hermit-shell", 0.58],
+    ["blizzard-harpy", "blizzard-harpy-feather", 0.58],
+    ["ice-bison", "ice-bison-horn", 0.58],
+    ["rime-ghost", "rime-ghost-veil", 0.58],
+    ["azure-golem", "azure-golem-core", 0.58],
+    ["frozen-mammoth", "frozen-mammoth-tusk", 0.58],
+    ["ice-storm-roc", "ice-storm-roc-feather", 0.60],
+    ["crystal-colossus", "crystal-colossus-heart", 0.60],
+  ];
+  for (const [enemyId, itemId, chance] of uniqueDrops) {
+    const entry = ENEMY_DROP_TABLES[enemyId].find((drop) => drop.itemId === itemId);
+    assert.ok(entry, enemyId + " の専用素材が登録されている");
+    assert.equal(entry.chance, chance);
+    assert.equal(ITEM_DEFINITIONS[itemId].type, "material");
+  }
+});

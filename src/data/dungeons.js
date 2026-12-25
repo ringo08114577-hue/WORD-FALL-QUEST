@@ -33,7 +33,7 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
       attackPowerMultiplier: 0.75,
     }),
     floorCount: 15,
-    description: "15階層に広がる深い森。5・10・15階には大ボス、それ以外の階には中ボスが待ち受ける。",
+    description: "15階層に広がる深い森。通常モンスターが行く手を阻み、5・10・15階には大ボスが待ち受ける。",
     legacyEncounterSet: Object.freeze(["slime", "bat", "goblin"]),
     legacyEncounterSetsV2: Object.freeze([
       Object.freeze(["slime", "bat", "goblin"]),
@@ -121,7 +121,7 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
       15: Object.freeze({ hpMultiplier: 8.61513, attackPowerMultiplier: 3.97679 }),
     }),
     floorCount: 15,
-    description: "氷狼が現れる洞窟から始まり、凍結深層、氷竜の巣へと続く15階層。5・10・15階には大ボスが待ち受ける。",
+    description: "氷晶の魔物や氷河の巨獣が棲む15階層。各層の中ボスと、5・10・15階の大ボスが待ち受ける。",
     legacyEncounterSetsV2: Object.freeze([
       Object.freeze(["ice-wolf", "orc", "ice-golem"]),
       Object.freeze(["ice-wolf", "ice-golem", "ice-dragon"]),

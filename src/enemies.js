@@ -27,8 +27,11 @@ function validateFloor(floor) {
 
 function isEligible(definition, type, floor, dungeonId) {
   const rule = definition?.encounter;
-  if (!rule || rule.type !== type || !rule.dungeonIds?.includes(dungeonId)) return false;
-  if (type === "normal") {
+  const ruleType = type === "featuredNormal" ? "normal" : type;
+  if (!rule || rule.type !== ruleType || !rule.dungeonIds?.includes(dungeonId)) return false;
+  if (type === "normal" && rule.featured === true) return false;
+  if (type === "featuredNormal" && rule.featured !== true) return false;
+  if (type === "normal" || type === "featuredNormal") {
     return Number.isSafeInteger(rule.minFloor) && Number.isSafeInteger(rule.maxFloor) &&
       floor >= rule.minFloor && floor <= rule.maxFloor &&
       Number.isFinite(rule.weight) && rule.weight > 0;
@@ -67,8 +70,8 @@ function getEligibleEntries(type, floor, dungeonId) {
 
 /**
  * Create a floor roster from per-character spawn rules. Normal enemies are
- * weighted and sampled without replacement; the final slot is a fixed-rank
- * mini-boss or major boss according to the dungeon's boss interval.
+ * weighted and sampled without replacement. The final slot is a mini-boss,
+ * a featured normal enemy, or a major boss according to the dungeon roster.
  */
 export function getFloorEnemyIds(floor, dungeonId = DEFAULT_DUNGEON_ID, { random = Math.random } = {}) {
   validateFloor(floor);
@@ -88,11 +91,23 @@ export function getFloorEnemyIds(floor, dungeonId = DEFAULT_DUNGEON_ID, { random
   if (floor > (dungeon.floorCount ?? 0)) {
     throw new RangeError("このダンジョンにその階層はありません: " + dungeonId + " / " + floor);
   }
+  const isMajorBossFloor = floor % plan.majorBossEveryFloors === 0;
+  const miniBossPool = isMajorBossFloor ? [] : getEligibleEntries("miniBoss", floor, dungeonId);
+  const featuredPool = isMajorBossFloor || miniBossPool.length > 0
+    ? []
+    : getEligibleEntries("featuredNormal", floor, dungeonId);
+  const specialType = isMajorBossFloor
+    ? "boss"
+    : miniBossPool.length > 0
+      ? "miniBoss"
+      : featuredPool.length > 0
+        ? "featuredNormal"
+        : null;
   const normalPool = getEligibleEntries("normal", floor, dungeonId);
-  const normalCount = plan.normalEnemyCount;
+  const normalCount = plan.normalEnemyCount + (specialType === null ? 1 : 0);
   if (!Number.isSafeInteger(plan.enemiesPerFloor) || plan.enemiesPerFloor < 2 ||
-      !Number.isSafeInteger(normalCount) || normalCount < 1 ||
-      plan.enemiesPerFloor !== normalCount + 1 ||
+      !Number.isSafeInteger(plan.normalEnemyCount) || plan.normalEnemyCount < 1 ||
+      plan.enemiesPerFloor !== plan.normalEnemyCount + 1 ||
       !Number.isSafeInteger(plan.majorBossEveryFloors) || plan.majorBossEveryFloors < 1) {
     throw new Error("階層編成設定が不正です: " + dungeonId);
   }
@@ -109,13 +124,13 @@ export function getFloorEnemyIds(floor, dungeonId = DEFAULT_DUNGEON_ID, { random
     remaining.splice(remaining.findIndex(([id]) => id === selected[0]), 1);
   }
 
-  const isMajorBossFloor = floor % plan.majorBossEveryFloors === 0;
-  const specialType = isMajorBossFloor ? "boss" : "miniBoss";
+  if (specialType === null) return normalIds;
   const specialPool = getEligibleEntries(specialType, floor, dungeonId);
   const special = chooseWeighted(specialPool, random);
   if (!special) {
-    throw new Error("階層に必要な" + (isMajorBossFloor ? "大ボス" : "中ボス") +
-      "が登録されていません: " + dungeonId + " / " + floor);
+    const label = specialType === "boss" ? "大ボス" :
+      specialType === "miniBoss" ? "中ボス" : "通常の強敵";
+    throw new Error("階層に必要な" + label + "が登録されていません: " + dungeonId + " / " + floor);
   }
 
   return [...normalIds, special[0]];
@@ -136,15 +151,29 @@ export function isValidFloorEncounterIds(floor, dungeonId, ids) {
       ids.length === sets[floor - 1].length &&
       ids.every((id, index) => id === sets[floor - 1][index]);
   }
-  if (!Number.isSafeInteger(floor) || floor < 1 || floor > dungeon.floorCount ||
-      ids.length !== plan.normalEnemyCount + 1) return false;
+  if (!Number.isSafeInteger(floor) || floor < 1 || floor > dungeon.floorCount) return false;
 
-  const normalIds = ids.slice(0, plan.normalEnemyCount);
+  const isMajorBossFloor = floor % plan.majorBossEveryFloors === 0;
+  const miniBossPool = isMajorBossFloor ? [] : getEligibleEntries("miniBoss", floor, dungeonId);
+  const featuredPool = isMajorBossFloor || miniBossPool.length > 0
+    ? []
+    : getEligibleEntries("featuredNormal", floor, dungeonId);
+  const specialType = isMajorBossFloor
+    ? "boss"
+    : miniBossPool.length > 0
+      ? "miniBoss"
+      : featuredPool.length > 0
+        ? "featuredNormal"
+        : null;
+  const normalCount = plan.normalEnemyCount + (specialType === null ? 1 : 0);
+  if (ids.length !== normalCount + (specialType === null ? 0 : 1)) return false;
+
+  const normalIds = ids.slice(0, normalCount);
   if (new Set(normalIds).size !== normalIds.length ||
       normalIds.some((id) => !Object.hasOwn(ENEMY_DEFINITIONS, id) ||
         !isEligible(ENEMY_DEFINITIONS[id], "normal", floor, dungeonId))) return false;
+  if (specialType === null) return true;
 
-  const specialType = floor % plan.majorBossEveryFloors === 0 ? "boss" : "miniBoss";
   const special = ENEMY_DEFINITIONS[ids.at(-1)];
   return Boolean(special && isEligible(special, specialType, floor, dungeonId));
 }

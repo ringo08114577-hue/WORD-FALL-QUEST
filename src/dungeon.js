@@ -7,7 +7,7 @@ import {
   createEnemy, getFloorEnemyIds, getLegacyFloorEnemyIds,
   getLegacyFloorV4EnemyIds, isValidFloorEncounterIds, ENEMY_DEFINITIONS,
 } from "./enemies.js";
-import { getDungeonFloorReward } from "./game-config.js";
+import { GAME_CONFIG, getDungeonFloorReward } from "./game-config.js";
 import { resolveChestMaterialDrops } from "./enemy-drops.js";
 import { DEFAULT_DUNGEON_ID, DUNGEON_DEFINITIONS } from "./data/dungeons.js";
 
@@ -20,6 +20,50 @@ export const MAX_DUNGEON_FLOORS = Math.max(
 );
 
 const dungeonIds = Object.keys(DUNGEON_DEFINITIONS);
+
+const LEGACY_FOREST_MINI_BOSS_STATS = Object.freeze({
+  grandvel: Object.freeze({ maxHp: 620, attackPower: 30, experienceReward: 80 }),
+  morgal: Object.freeze({ maxHp: 520, attackPower: 40, experienceReward: 80 }),
+  loggar: Object.freeze({ maxHp: 760, attackPower: 30, experienceReward: 90 }),
+  volgrif: Object.freeze({ maxHp: 470, attackPower: 46, experienceReward: 85 }),
+  "elder-ent": Object.freeze({ maxHp: 880, attackPower: 40, experienceReward: 180 }),
+  "thorn-queen": Object.freeze({ maxHp: 760, attackPower: 48, experienceReward: 175 }),
+  "moon-stag": Object.freeze({ maxHp: 1250, attackPower: 55, experienceReward: 280 }),
+  "shadow-wolf": Object.freeze({ maxHp: 1100, attackPower: 65, experienceReward: 290 }),
+  "crystal-mantis": Object.freeze({ maxHp: 980, attackPower: 62, experienceReward: 220 }),
+  "mist-serpent": Object.freeze({ maxHp: 1080, attackPower: 58, experienceReward: 235 }),
+  "root-tortoise": Object.freeze({ maxHp: 1520, attackPower: 52, experienceReward: 330 }),
+  "spirit-guardian": Object.freeze({ maxHp: 1420, attackPower: 72, experienceReward: 360 }),
+});
+
+function createLegacyForestMiniBossEnemy(enemyId, floor) {
+  const stats = LEGACY_FOREST_MINI_BOSS_STATS[enemyId];
+  const definition = ENEMY_DEFINITIONS[enemyId];
+  if (!stats || !definition) return null;
+  const dungeon = DUNGEON_DEFINITIONS["forest-ruins"];
+  const scaling = dungeon.enemyScaling ?? GAME_CONFIG.enemyScaling;
+  const difficulty = floor - 1;
+  const beginnerScaling = floor === 1 ? dungeon.beginnerFloorScaling : null;
+  return {
+    id: definition.id,
+    name: definition.name,
+    maxHp: Math.round(
+      stats.maxHp * scaling.hpMultiplierPerFloor ** difficulty *
+      (beginnerScaling?.hpMultiplier ?? 1),
+    ),
+    attackPower: Math.round(
+      stats.attackPower * scaling.attackPowerMultiplierPerFloor ** difficulty *
+      (beginnerScaling?.attackPowerMultiplier ?? 1),
+    ),
+    experienceReward: stats.experienceReward + difficulty * GAME_CONFIG.enemyScaling.experiencePerFloor,
+    abilities: [...definition.abilities],
+    isBoss: false,
+    isMiniBoss: true,
+    ...(definition.attackElement ? { attackElement: definition.attackElement } : {}),
+    ...(definition.elementalWeakness ? { elementalWeakness: definition.elementalWeakness } : {}),
+    ...(definition.elementalResistance ? { elementalResistance: definition.elementalResistance } : {}),
+  };
+}
 const isRecord = (value) => Boolean(value && typeof value === "object" && !Array.isArray(value));
 
 function getFloorCount(dungeonId) {
@@ -331,7 +375,9 @@ export function createDungeonController(
         const definition = ENEMY_DEFINITIONS[enemyId];
         return definition?.isBoss === true || definition?.isMiniBoss === true;
       }) ?? null;
-      const normalEnemyIds = encounterIds.filter((enemyId) => enemyId !== bossEnemyId);
+      const normalEnemyIds = bossEnemyId === null
+        ? encounterIds
+        : encounterIds.filter((enemyId) => enemyId !== bossEnemyId);
       const bonusDrops = resolveChestMaterialDrops(normalEnemyIds, bossEnemyId, random);
       for (const drop of bonusDrops) {
         store.dispatch({
@@ -483,16 +529,26 @@ export function createDungeonController(
           applyBossFloorScaling: false,
         })
         : null;
-      if (!matchesEnemyStats(expected) &&
-          !(previousFloorOneStats && matchesEnemyStats(previousFloorOneStats)) &&
-          !(previousBossFloorStats && matchesEnemyStats(previousBossFloorStats))) return false;
+      // Former Forest Ruins mini-bosses now appear as normal-rank featured
+      // enemies. Preserve an already-running battle saved before that change.
+      const previousForestMiniBossStats = version === CURRENT_ENCOUNTER_SET_VERSION &&
+        savedDungeonId === "forest-ruins" &&
+        data.enemyIndex === ids.length - 1 &&
+        data.floor % DUNGEON_DEFINITIONS[savedDungeonId].encounterPlan.majorBossEveryFloors !== 0
+        ? createLegacyForestMiniBossEnemy(ids[data.enemyIndex], data.floor)
+        : null;
+      const candidates = [
+        expected, previousFloorOneStats, previousBossFloorStats, previousForestMiniBossStats,
+      ].filter(Boolean);
+      const matchedExpected = candidates.find(matchesEnemyStats);
+      if (!matchedExpected) return false;
       if (version === CURRENT_ENCOUNTER_SET_VERSION &&
-          (actual.isBoss !== expected.isBoss ||
-           Boolean(actual.isMiniBoss) !== Boolean(expected.isMiniBoss) ||
-           actual.attackElement !== expected.attackElement ||
-           actual.elementalWeakness !== expected.elementalWeakness ||
-           actual.elementalResistance !== expected.elementalResistance ||
-           JSON.stringify(actual.abilities) !== JSON.stringify(expected.abilities))) return false;
+          (actual.isBoss !== matchedExpected.isBoss ||
+           Boolean(actual.isMiniBoss) !== Boolean(matchedExpected.isMiniBoss) ||
+           actual.attackElement !== matchedExpected.attackElement ||
+           actual.elementalWeakness !== matchedExpected.elementalWeakness ||
+           actual.elementalResistance !== matchedExpected.elementalResistance ||
+           JSON.stringify(actual.abilities) !== JSON.stringify(matchedExpected.abilities))) return false;
       if (data.rewardClaimed &&
           (data.enemyIndex !== ids.length - 1 || savedGameState.phase !== GAME_PHASE.VICTORY)) {
         return false;

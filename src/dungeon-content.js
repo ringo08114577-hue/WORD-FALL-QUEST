@@ -348,8 +348,11 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
       for (let floor = 1; floor <= dungeon.floorCount; floor += 1) {
         const eligible = (type) => Object.values(enemies).filter((enemy) => {
           const rule = enemy.encounter;
-          if (rule?.type !== type || !rule.dungeonIds?.includes(dungeonId)) return false;
-          if (type === "normal") {
+          const ruleType = type === "featuredNormal" ? "normal" : type;
+          if (rule?.type !== ruleType || !rule.dungeonIds?.includes(dungeonId)) return false;
+          if (type === "normal" && rule.featured === true) return false;
+          if (type === "featuredNormal" && rule.featured !== true) return false;
+          if (type === "normal" || type === "featuredNormal") {
             return Number.isSafeInteger(rule.minFloor) &&
               Number.isSafeInteger(rule.maxFloor) &&
               floor >= rule.minFloor && floor <= rule.maxFloor &&
@@ -361,12 +364,19 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
               (rule.maxFloor === undefined || floor <= rule.maxFloor);
           return floorMatches && Number.isFinite(rule.weight ?? 1) && (rule.weight ?? 1) > 0;
         });
-        if (eligible("normal").length < plan.normalEnemyCount) {
+        const isMajorBossFloor = floor % plan.majorBossEveryFloors === 0;
+        const normalCandidates = eligible("normal").length;
+        if (normalCandidates < plan.normalEnemyCount) {
           errors.push(dungeonId + " " + floor + "階: 通常敵の候補が不足しています");
         }
-        const bossType = floor % plan.majorBossEveryFloors === 0 ? "boss" : "miniBoss";
-        if (eligible(bossType).length === 0) {
-          errors.push(dungeonId + " " + floor + "階: " + bossType + "の候補がありません");
+        if (isMajorBossFloor) {
+          if (eligible("boss").length === 0) {
+            errors.push(dungeonId + " " + floor + "階: bossの候補がありません");
+          }
+        } else if (eligible("miniBoss").length === 0 &&
+            eligible("featuredNormal").length === 0 &&
+            normalCandidates < plan.normalEnemyCount + 1) {
+          errors.push(dungeonId + " " + floor + "階: 中ボスまたは強敵の候補がありません");
         }
       }
     } else if (!Array.isArray(dungeon.encounterSets) ||

@@ -264,6 +264,14 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "ancient-frost-heart": Object.freeze({ id: "ancient-frost-heart", name: "氷獄古竜の心核", type: "material", sellPrice: 260, description: "氷獄の古竜の魔力を封じた希少な心核。" }),
   "eternal-frost-crown": Object.freeze({ id: "eternal-frost-crown", name: "絶氷王の冠片", type: "material", sellPrice: 240, description: "15階の絶氷王がまとう、永遠の冬の冠片。" }),
   "eternal-frost-heart": Object.freeze({ id: "eternal-frost-heart", name: "絶氷王の王核", type: "material", sellPrice: 420, description: "絶氷王からまれに得られる、強大な氷の王核。" }),
+  "frost-hermit-shell": Object.freeze({ id: "frost-hermit-shell", name: "雪甲ヤドカリの氷殻", type: "material", sellPrice: 40, description: "雪甲ヤドカリを守る、厚く硬い氷の殻。" }),
+  "blizzard-harpy-feather": Object.freeze({ id: "blizzard-harpy-feather", name: "吹雪ハーピーの風羽", type: "material", sellPrice: 46, description: "吹雪の中でもしなやかに動く、冷気を帯びた翼羽。" }),
+  "ice-bison-horn": Object.freeze({ id: "ice-bison-horn", name: "氷鎧バイソンの角", type: "material", sellPrice: 58, description: "氷鎧バイソンの突進を支える、分厚い角。" }),
+  "rime-ghost-veil": Object.freeze({ id: "rime-ghost-veil", name: "霧氷ゴーストの薄衣", type: "material", sellPrice: 60, description: "霧氷ゴーストの体を包む、冷たい霧の布。" }),
+  "azure-golem-core": Object.freeze({ id: "azure-golem-core", name: "蒼晶ゴーレムの核", type: "material", sellPrice: 74, description: "蒼晶ゴーレムの胸部に宿る、青い結晶核。" }),
+  "frozen-mammoth-tusk": Object.freeze({ id: "frozen-mammoth-tusk", name: "凍原マンモスの牙", type: "material", sellPrice: 92, description: "永久凍土を掘り進む、巨大な氷毛マンモスの牙。" }),
+  "ice-storm-roc-feather": Object.freeze({ id: "ice-storm-roc-feather", name: "氷嵐の大鷲の風羽", type: "material", sellPrice: 130, description: "吹雪を巻き起こす大鷲から得られる、強い風の魔力を宿す羽。" }),
+  "crystal-colossus-heart": Object.freeze({ id: "crystal-colossus-heart", name: "晶壁の巨兵の晶核", type: "material", sellPrice: 155, description: "結晶壁の守護兵の中心にある、凝縮された氷晶核。" }),
   // Additional character-specific materials. Keep sell values modest: crafting is the main use.
   "green-slime-moss-mucus": Object.freeze({
     id: "green-slime-moss-mucus", name: "グリーンスライムの苔粘液", type: "material", sellPrice: 7,

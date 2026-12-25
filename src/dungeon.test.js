@@ -51,7 +51,7 @@ test("街へ戻った後に古い開始フラグが残っていても再出発�
   assert.equal(restarted.enemy.id, "slime");
 });
 
-test("森の各階は雑魚4体と固定の中ボスまたは大ボスで構成される", () => {
+test("森の各階は通常敵4体と通常ランクの強敵または大ボスで構成される", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
   const result = dungeon.start();
@@ -65,7 +65,8 @@ test("森の各階は雑魚4体と固定の中ボスまたは大ボスで構成�
   }
   assert.equal(roster.length, 5);
   assert.equal(roster.at(-1), "grandvel");
-  assert.equal(store.getState().enemy.isMiniBoss, true);
+  assert.equal(ENEMY_DEFINITIONS[store.getState().enemy.id].rank, "normal");
+  assert.equal(store.getState().enemy.isMiniBoss, false);
   assert.equal(store.getState().enemy.isBoss, false);
   assert.equal(getEnemyImagePath(store.getState().enemy), "assets/enemies/grandvel.webp");
 });
@@ -180,7 +181,7 @@ test("以前のセーブデータはダンジョン解放条件の追加後も�
   assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
 });
 
-test("5・10・15階は大ボス、それ以外は中ボスが5体目に登場する", () => {
+test("森の5・10・15階だけ大ボスが登場し、それ以外は通常ランクの強敵が5体目に登場する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
   const expectedFinal = [
@@ -202,8 +203,9 @@ test("5・10・15階は大ボス、それ以外は中ボスが5体目に登場�
     assert.equal(ids.at(-1), expectedFinal[floor - 1]);
     assert.equal(dungeon.getProgress().floorCleared, true);
     if (floor % 5 !== 0) {
-      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "miniBoss");
-      assert.equal(store.getState().enemy.isMiniBoss, true);
+      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "normal");
+      assert.equal(store.getState().enemy.isMiniBoss, false);
+      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].encounter.featured, true);
     } else {
       assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "boss");
       assert.equal(store.getState().enemy.isBoss, true);
@@ -264,6 +266,32 @@ test("初心者補正の追加前に保存した1階の戦闘もそのまま復�
     dungeon.isValidSaveData(dungeon.getSaveData(), previousSave),
     true,
   );
+});
+
+test("通常敵へ降格する前に保存した森の中ボス戦もそのまま復元できる", () => {
+  const store = createGameStore();
+  const oldEnemy = createEnemy("grandvel", { floor: 1, beginnerMode: true });
+  oldEnemy.maxHp = 434;
+  oldEnemy.attackPower = 23;
+  oldEnemy.isMiniBoss = true;
+  store.dispatch({
+    type: GAME_ACTION.START_BATTLE,
+    enemy: oldEnemy,
+    context: { dungeonName: "はじまりの森", floor: 1, enemyNumber: 5 },
+  });
+  const dungeon = createTestDungeon(store);
+  const oldSave = {
+    dungeonId: "forest-ruins",
+    floor: 1,
+    enemyIndex: 4,
+    started: true,
+    rewardClaimed: false,
+    encounterSetVersion: 5,
+    encounterIds: ["slime", "plain-slime", "bat", "goblin", "grandvel"],
+    unlockedFloors: { "forest-ruins": 1, "frozen-cavern": 1 },
+    completedDungeons: { "forest-ruins": false, "frozen-cavern": false },
+  };
+  assert.equal(dungeon.isValidSaveData(oldSave, store.getState()), true);
 });
 
 test("旧バージョン2の途中階層セーブは旧敵編成で検証できる", () => {
@@ -430,7 +458,7 @@ test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得す�
 });
 
 
-test("宝箱からその階の雑魚素材と中ボス素材を追加獲得できる", () => {
+test("森の宝箱からその階の通常敵5体分の素材を追加獲得できる", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
   dungeon.start();
