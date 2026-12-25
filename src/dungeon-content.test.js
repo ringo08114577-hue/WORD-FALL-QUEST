@@ -57,6 +57,15 @@ test("装備の素材が複数ダンジョンに分かれる場合も入手先�
   assert.ok(info.ingredientSources["goblin-fang"].includes("forest-ruins"));
 });
 
+test("階層別出現重みは正の数値で、ダンジョンの範囲内に限られる", () => {
+  const invalid = structuredClone(DEFAULT_DUNGEON_CONTENT_CATALOGS);
+  invalid.enemies["leaf-wolf"].encounter.weightsByFloor[14] = 0;
+  const errors = validateDungeonContentCatalogs(invalid);
+  assert.ok(errors.some((error) =>
+    error.includes("leaf-wolf") && error.includes("weightsByFloor"),
+  ));
+});
+
 test("新しい30階層ダンジョンも共通データ形式だけで登録できる", () => {
   const future = {
     dungeons: {
