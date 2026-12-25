@@ -108,7 +108,7 @@ test("不正な乱数関数や範囲外の戻り値は拒否する", () => {
   assert.throws(() => resolveEnemyDrops("slime", () => 1), RangeError);
 });
 
-test("装備制作に使う希少素材の確率が上がり、1回に1〜2個入手できる", () => {
+test("通常素材と旧中ボス由来の希少素材はランクに応じた確率で入手できる", () => {
   const findDrop = (enemyId, itemId) =>
     ENEMY_DROP_TABLES[enemyId].find((entry) => entry.itemId === itemId);
 
@@ -121,16 +121,18 @@ test("装備制作に使う希少素材の確率が上がり、1回に1〜2個�
   for (const [enemyId, itemId] of [
     ["elder-ent", "forest-guardian-crystal"],
     ["crystal-mantis", "crystal-mantis-prism"],
-    ["forest-spider", "forest-spider-queen-silkball"],
     ["mist-serpent", "mist-serpent-orb"],
     ["root-tortoise", "root-tortoise-core"],
     ["spirit-guardian", "spirit-guardian-soulstone"],
   ]) {
     const entry = findDrop(enemyId, itemId);
-    assert.equal(entry.chance, 0.20);
+    assert.equal(entry.chance, 0.08);
     assert.equal(entry.minQuantity, 1);
-    assert.equal(entry.maxQuantity, 2);
+    assert.equal(entry.maxQuantity, 1);
   }
+  const spiderRare = findDrop("forest-spider", "forest-spider-queen-silkball");
+  assert.equal(spiderRare.chance, 0.20);
+  assert.equal(spiderRare.maxQuantity, 2);
   const overlordHeart = findDrop("forest-overlord", "forest-overlord-heart");
   assert.equal(overlordHeart.chance, 0.25);
   assert.equal(overlordHeart.maxQuantity, 2);
@@ -151,25 +153,29 @@ test("世界樹の守護竜から心核は確定、精魂は20%でドロップ�
   ]);
 });
 
-test("装備素材の副素材も集めやすくなり、1〜2個ドロップする", () => {
+test("旧中ボスから通常化した敵の副素材は通常ランクの確率と個数になる", () => {
   const findDrop = (enemyId, itemId) =>
     ENEMY_DROP_TABLES[enemyId].find((entry) => entry.itemId === itemId);
   for (const enemyId of ["elder-ent", "thorn-queen", "moon-stag", "shadow-wolf"]) {
     const entry = findDrop(enemyId, "guardian-root");
-    assert.equal(entry.chance, 0.60);
-    assert.equal(entry.maxQuantity, 2);
+    assert.equal(entry.chance, 0.30);
+    assert.equal(entry.minQuantity, 1);
+    assert.equal(entry.maxQuantity, 1);
   }
   for (const [enemyId, itemId] of [
     ["spirit-guardian", "spirit-guardian-emblem"],
     ["root-tortoise", "root-tortoise-root"],
     ["crystal-mantis", "crystal-mantis-sickle"],
     ["mist-serpent", "mist-serpent-vapor-sac"],
-    ["forest-spider", "forest-spider-thread"],
   ]) {
     const entry = findDrop(enemyId, itemId);
-    assert.equal(entry.chance, 0.60);
-    assert.equal(entry.maxQuantity, 2);
+    assert.equal(entry.chance, 0.30);
+    assert.equal(entry.minQuantity, 1);
+    assert.equal(entry.maxQuantity, 1);
   }
+  const spiderThread = findDrop("forest-spider", "forest-spider-thread");
+  assert.equal(spiderThread.chance, 0.60);
+  assert.equal(spiderThread.maxQuantity, 2);
   for (const enemyId of ["leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"]) {
     const entry = findDrop(enemyId, "thornwood-fragment");
     assert.equal(entry.chance, 0.50);
