@@ -212,6 +212,43 @@ export const CRAFTING_RECIPES = Object.freeze({
     gold: 2100,
   }),
 
+
+  "roc-tempest-edge": Object.freeze({
+    itemId: "roc-tempest-edge", category: "frozen-cavern",
+    materials: Object.freeze({ "blizzard-harpy-feather": 10, "ice-storm-roc-feather": 3, "frozen-mammoth-tusk": 4 }),
+    gold: 1450,
+  }),
+  "ice-bison-counter-shield": Object.freeze({
+    itemId: "ice-bison-counter-shield", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-bison-horn": 8, "frozen-mammoth-tusk": 6, "frost-hermit-shell": 6 }),
+    gold: 1550,
+  }),
+  "azure-crystal-wall": Object.freeze({
+    itemId: "azure-crystal-wall", category: "frozen-cavern",
+    materials: Object.freeze({ "azure-golem-core": 6, "crystal-colossus-heart": 2, "frost-hermit-shell": 6 }),
+    gold: 1800,
+  }),
+  "rime-ghost-robe": Object.freeze({
+    itemId: "rime-ghost-robe", category: "frozen-cavern",
+    materials: Object.freeze({ "rime-ghost-veil": 8, "blizzard-harpy-feather": 6, "ice-storm-roc-feather": 2 }),
+    gold: 1450,
+  }),
+  "frozen-mammoth-armor": Object.freeze({
+    itemId: "frozen-mammoth-armor", category: "frozen-cavern",
+    materials: Object.freeze({ "frozen-mammoth-tusk": 10, "ice-bison-horn": 8, "azure-golem-core": 4 }),
+    gold: 1800,
+  }),
+  "crystal-colossus-orb": Object.freeze({
+    itemId: "crystal-colossus-orb", category: "frozen-cavern",
+    materials: Object.freeze({ "crystal-colossus-heart": 3, "azure-golem-core": 5, "blizzard-harpy-feather": 4, "snow-wisp-dust": 8 }),
+    gold: 1900,
+  }),
+  "frost-hermit-prayer-ring": Object.freeze({
+    itemId: "frost-hermit-prayer-ring", category: "frozen-cavern",
+    materials: Object.freeze({ "frost-hermit-shell": 8, "ice-storm-roc-feather": 3, "rime-ghost-veil": 6, "snow-wisp-dust": 8 }),
+    gold: 1750,
+  }),
+
   "thornfang-greatblade": Object.freeze({
     itemId: "thornfang-greatblade", category: "deep-forest",
     materials: Object.freeze({ "ancient-forest-bark": 12, "guardian-root": 4, "forest-guardian-crystal": 1, "forest-spider-queen-silkball": 3, "thornwood-fragment": 30 }),
