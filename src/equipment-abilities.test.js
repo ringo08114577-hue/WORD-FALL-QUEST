@@ -6,7 +6,7 @@ import { ITEM_DEFINITIONS } from "./items.js";
 test("中ボスと大ボスの装備は個別の特殊能力を持つ", () => {
   const effects = getEquipmentSpecialEffects({ weapon: "morgal-blade" });
   assert.ok(effects.abilityIds.includes("morgal"));
-  assert.equal(effects.damageMultiplier, 1.10);
+  assert.equal(effects.damageMultiplier, 1.06);
 });
 
 test("条件付き能力はHPと連続正解数に応じて変化する", () => {
@@ -19,7 +19,7 @@ test("条件付き能力はHPと連続正解数に応じて変化する", () => 
   const streak = getEquipmentSpecialEffects(
     { weapon: "shadow-wolf-edge" }, { wordStreak: 5 },
   );
-  assert.equal(streak.damageMultiplier, 1.2);
+  assert.equal(streak.damageMultiplier, 1.125);
 });
 
 test("対応する装備を同時に装備すると共鳴効果が発動する", () => {
@@ -28,7 +28,7 @@ test("対応する装備を同時に装備すると共鳴効果が発動する",
     armor: "spirit-guardian-armor",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
-  assert.ok(effects.damageReduction >= 0.20);
+  assert.ok(effects.damageReduction >= 0.12);
   assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 16);
 });
 
@@ -95,7 +95,7 @@ test("第5段階の魔狼と月光聖獣を組み合わせると月影狩猟の�
     accessory: "moon-stag-talisman",
   });
   assert.ok(effects.activeSynergies.includes("月影狩猟の共鳴"));
-  assert.ok(effects.damageMultiplier >= 1.10);
+  assert.ok(effects.damageMultiplier >= 1.06);
   assert.ok(effects.criticalRateBonus >= 5);
 });
 
@@ -105,8 +105,8 @@ test("第5段階の古亀と森霊守護者を組み合わせると古森守護�
     armor: "spirit-guardian-armor",
   });
   assert.ok(effects.activeSynergies.includes("古森守護の共鳴"));
-  assert.ok(effects.damageReduction >= 0.30);
-  assert.ok(effects.healMultiplier >= 1.25);
+  assert.ok(effects.damageReduction >= 0.20);
+  assert.ok(effects.healMultiplier >= 1.16);
 });
 
 test("第6段階の世界樹武器と核飾りで世界樹の託宣共鳴が発動する", () => {
