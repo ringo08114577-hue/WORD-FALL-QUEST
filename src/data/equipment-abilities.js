@@ -28,6 +28,15 @@ export const EQUIPMENT_ABILITY_EFFECTS = Object.freeze({
   "aurora-crown": Object.freeze({ elementalDamageBonus: 0.16, weaknessDamageBonus: 0.12 }),
   "frost-prism": Object.freeze({ elementalDamageBonus: 0.18, weaknessDamageBonus: 0.12 }),
   "glacier-ward": Object.freeze({ damageReduction: 0.14 }),
+  "roc-tempest": Object.freeze({
+    damageBonus: 0.08, wordStreakDamagePerWord: 0.025, wordStreakMaxBonus: 0.20,
+  }),
+  "bison-counter": Object.freeze({ counterChance: 0.18, counterDamageRatio: 0.70 }),
+  "azure-ward": Object.freeze({ damageReduction: 0.06 }),
+  "rime-step": Object.freeze({ evadeChance: 0.16, evadeDamageMultiplier: 0.40 }),
+  "mammoth-guard": Object.freeze({ damageReduction: 0.14, lowHpDamageReduction: 0.04 }),
+  "crystal-arcana": Object.freeze({ elementalDamageBonus: 0.15, weaknessDamageBonus: 0.16 }),
+  "frost-recovery": Object.freeze({ healBonus: 0.18, wordHealRatio: 0.018 }),
   wolfstep: Object.freeze({ wordStreakDamagePerWord: 0.025, wordStreakMaxBonus: 0.20 }),
   "forest-overlord": Object.freeze({ wordStreakDamagePerWord: 0.05, wordStreakMaxBonus: 0.40 }),
   "worldtree-guardian": Object.freeze({
