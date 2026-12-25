@@ -192,12 +192,24 @@ test("通常敵は階層ごとの出現条件・重みで抽選され、同じ�
   assert.throws(() => getFloorEnemyIds(1, "forest-ruins", { random: () => 1 }), RangeError);
 });
 
-test("氷結の洞窟は15階に拡張され、5階ごとに大ボスが登場する", () => {
+test("氷結の洞窟は15階に拡張され、5・10・15階に大ボスが登場する", () => {
   assert.deepEqual(getFloorEnemyIds(1, "frozen-cavern", { random: () => 0 }), ["ice-wolf", "ice-bat", "frost-witch"]);
   assert.deepEqual(getFloorEnemyIds(5, "frozen-cavern", { random: () => 0 }), ["ice-wolf", "ice-golem", "ice-dragon"]);
   assert.equal(getFloorEnemyIds(10, "frozen-cavern", { random: () => 0 }).at(-1), "ancient-frost-dragon");
   assert.equal(getFloorEnemyIds(15, "frozen-cavern", { random: () => 0 }).at(-1), "eternal-frost-king");
   assert.equal(isValidFloorEncounterIds(1, "frozen-cavern", ["ice-wolf", "orc", "ice-golem"]), true);
+  for (let floor = 1; floor <= 15; floor += 1) {
+    const ids = getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0.37 });
+    assert.equal(ids.length, 3, "floor " + floor);
+    assert.equal(new Set(ids.slice(0, 2)).size, 2, "normal enemies on floor " + floor);
+    if (floor % 5 === 0) {
+      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "boss");
+    } else {
+      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "miniBoss");
+      assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].isMiniBoss, true);
+    }
+    assert.equal(isValidFloorEncounterIds(floor, "frozen-cavern", ids), true);
+  }
   assert.throws(() => getFloorEnemyIds(0), TypeError);
   assert.throws(() => getFloorEnemyIds(16, "frozen-cavern"), RangeError);
 });
@@ -370,6 +382,14 @@ test("敵ごとの経験値は強さと役割に合わせて設定され、階�
     "spirit-guardian": 360,
     "forest-overlord": 420,
     "worldtree-guardian": 650,
+    "frost-hermit": 76,
+    "blizzard-harpy": 84,
+    "ice-bison": 102,
+    "rime-ghost": 110,
+    "azure-golem": 122,
+    "frozen-mammoth": 145,
+    "ice-storm-roc": 275,
+    "crystal-colossus": 350,
     "ice-wolf": 50,
     "ice-golem": 70,
     "ice-dragon": 160,
