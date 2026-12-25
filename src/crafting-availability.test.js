@@ -137,3 +137,46 @@ test("氷結の洞窟は解放階層に応じて新装備レシピを鍛冶屋�
   assert.ok(deep["frost-prism-staff"]);
   assert.ok(deep["glacier-titan-aegis"]);
 });
+
+test("氷結の洞窟の中ボス出現帯に合わせてT3素材・装備の解放時期が段階的に進む", async () => {
+  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
+  const availableAt = (unlockedFloor) => getCraftingRecipesAvailableByUnlockedFloors(
+    CRAFTING_RECIPES,
+    { "frozen-cavern": { unlockedFloor } },
+  );
+
+  const beforeT3 = availableAt(5);
+  assert.ok(beforeT3["snowlight-talisman"]);
+  assert.equal(beforeT3["glacier-edge"], undefined);
+  assert.equal(beforeT3["roc-tempest-edge"], undefined);
+  assert.equal(beforeT3["rime-ghost-robe"], undefined);
+  assert.equal(beforeT3["frost-hermit-prayer-ring"], undefined);
+
+  const earlyT3 = availableAt(6);
+  assert.ok(earlyT3["glacier-edge"]);
+  assert.equal(earlyT3["rime-ghost-robe"], undefined);
+
+  const midT3 = availableAt(7);
+  assert.ok(midT3["rime-ghost-robe"]);
+  assert.ok(midT3["frost-hermit-prayer-ring"]);
+  assert.equal(midT3["azure-crystal-wall"], undefined);
+
+  const laterT3 = availableAt(10);
+  assert.ok(laterT3["eternal-frost-armor"]);
+  assert.equal(laterT3["azure-crystal-wall"], undefined);
+
+  const deepT3 = availableAt(11);
+  assert.ok(deepT3["azure-crystal-wall"]);
+  assert.ok(deepT3["crystal-colossus-orb"]);
+  assert.equal(deepT3["roc-tempest-edge"], undefined);
+
+  const lateT3 = availableAt(12);
+  assert.ok(lateT3["roc-tempest-edge"]);
+  assert.ok(lateT3["ice-bison-counter-shield"]);
+  assert.ok(lateT3["frozen-mammoth-armor"]);
+
+  const finalT3 = availableAt(15);
+  assert.ok(finalT3["frost-prism-staff"]);
+  assert.ok(finalT3["glacier-titan-aegis"]);
+  assert.ok(finalT3["aurora-crown-charm"]);
+});
