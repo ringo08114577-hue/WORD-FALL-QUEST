@@ -511,7 +511,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 4,
     equipmentBuilds: Object.freeze(["combo","attack","defense"]),
     id: "forest-overlord-armor", name: "ヴァルドランの覇竜鎧", type: "armor", slot: "armor",
-    defenseBonus: 250, maxHpBonus: 1050, equipmentRank: 4,
+    defenseBonus: 270, maxHpBonus: 1100, equipmentRank: 4,
     specialAbility: Object.freeze({ id: "forest-overlord", name: "覇竜の力", description: "単語を連続完成させるたびに与ダメージ+5%。最大+40%。不正解で蓄積リセット。" }),
     description: "深森の覇竜の素材だけで鍛えた、圧倒的な防御力を持つ鎧。",
   }),
@@ -531,7 +531,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   }),
   "root-tortoise-wall": Object.freeze({
     id: "root-tortoise-wall", name: "ガイアロスの大地壁", type: "shield", slot: "shield",
-    defenseBonus: 330, maxHpBonus: 1050, equipmentRank: 5,
+    defenseBonus: 350, maxHpBonus: 1100, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["defense"]),
     elementalResistance: Object.freeze({ earth: 0.20 }),
     specialAbility: Object.freeze({ id: "root-tortoise", name: "不動の甲羅", description: "受けるダメージを14%軽減。HP40%以下ではさらに5%軽減。" }),
@@ -539,7 +539,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   }),
   "spirit-guardian-armor": Object.freeze({
     id: "spirit-guardian-armor", name: "セフィロの森霊鎧", type: "armor", slot: "armor",
-    defenseBonus: 300, maxHpBonus: 1110, magicBonus: 92, equipmentRank: 5,
+    defenseBonus: 320, maxHpBonus: 1200, magicBonus: 100, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["magic","sustain"]),
     elementalResistance: Object.freeze({ wind: 0.15, thunder: 0.10 }),
     specialAbility: Object.freeze({ id: "spirit-guardian", name: "森霊の祝福", description: "与ダメージ+7%、回復効果+10%。" }),
@@ -617,16 +617,16 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "glacier-edge": Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["attack"]),
     id: "glacier-edge", name: "氷河断ち", type: "weapon", slot: "weapon",
-    attackBonus: 150, attackElement: "water", elementalAttackBonus: Object.freeze({ water: 0.08 }),
+    attackBonus: 160, attackElement: "water", elementalAttackBonus: Object.freeze({ water: 0.08 }),
     specialAbility: Object.freeze({ id: "glacier-edge", name: "氷河断ち", description: "与ダメージ+9%。属性攻撃ダメージも6%上昇する。" }),
-    description: "氷河トロルと晶氷蛇の素材を鍛えた大剣。攻撃力150に加え、水属性攻撃と総合火力を高める。",
+    description: "氷河トロルと晶氷蛇の素材を鍛えた大剣。攻撃力160に加え、水属性攻撃と総合火力を高める。",
   }),
   "eternal-frost-armor": Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["defense", "sustain"]),
     id: "eternal-frost-armor", name: "永冬の重鎧", type: "armor", slot: "armor",
-    defenseBonus: 140, maxHpBonus: 640, elementalResistance: Object.freeze({ water: 0.18 }),
+    defenseBonus: 150, maxHpBonus: 680, elementalResistance: Object.freeze({ water: 0.18 }),
     specialAbility: Object.freeze({ id: "eternal-frost", name: "永冬の結界", description: "受けるダメージを10%軽減。HP40%以下ではさらに5%軽減する。" }),
-    description: "凍鉄騎士と氷獄古竜の素材で鍛えた重鎧。防御力140、最大HP640、水属性耐性18%を備える。",
+    description: "凍鉄騎士と氷獄古竜の素材で鍛えた重鎧。防御力150、最大HP680、水属性耐性18%を備える。",
   }),
   "aurora-crown-charm": Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["magic", "sustain"]),
@@ -661,14 +661,14 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "frost-prism-staff": Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["magic"]),
     id: "frost-prism-staff", name: "氷獄の星杖", type: "weapon", slot: "weapon",
-    magicBonus: 150, attackElement: "water", elementalAttackBonus: Object.freeze({ water: 0.08 }),
+    magicBonus: 160, attackElement: "water", elementalAttackBonus: Object.freeze({ water: 0.08 }),
     specialAbility: Object.freeze({ id: "frost-prism", name: "氷獄の星詠", description: "属性攻撃ダメージ+9%。弱点属性へのダメージはさらに+7%。" }),
     description: "10階と15階の氷竜の心核を結晶化した魔導杖。水属性と弱点攻撃を極める。",
   }),
   "glacier-titan-aegis": Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["defense", "sustain"]),
     id: "glacier-titan-aegis", name: "氷河巨神の砦盾", type: "shield", slot: "shield",
-    defenseBonus: 120, maxHpBonus: 480, elementalResistance: Object.freeze({ water: 0.18 }),
+    defenseBonus: 125, maxHpBonus: 520, elementalResistance: Object.freeze({ water: 0.18 }),
     specialAbility: Object.freeze({ id: "glacier-ward", name: "巨神の氷壁", description: "受けるダメージを10%軽減する。" }),
     description: "氷河の巨神と極光の守護者の力を宿す大盾。高い防御力と水属性耐性を備える。",
   }),
@@ -678,13 +678,13 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3,
     equipmentBuilds: Object.freeze(["attack", "combo"]),
     id: "roc-tempest-edge", name: "氷嵐の連閃刃", type: "weapon", slot: "weapon",
-    attackBonus: 150, attackElement: "wind",
+    attackBonus: 160, attackElement: "wind",
     elementalAttackBonus: Object.freeze({ wind: 0.06 }),
     specialAbility: Object.freeze({
       id: "roc-tempest", name: "氷嵐の連閃",
       description: "常時与ダメージ+4%。単語を連続で完成させるほど与ダメージが上がり、1語につき+2%、最大+16%。",
     }),
-    description: "吹雪ハーピーと氷嵐の大鷲の風羽を重ねた双刃。攻撃力150と風属性攻撃を高め、連続正解で威力が伸びる。",
+    description: "吹雪ハーピーと氷嵐の大鷲の風羽を重ねた双刃。攻撃力160と風属性攻撃を高め、連続正解で威力が伸びる。",
   }),
   "ice-bison-counter-shield": Object.freeze({
     equipmentTier: 3, equipmentRank: 3,
@@ -702,7 +702,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3,
     equipmentBuilds: Object.freeze(["defense"]),
     id: "azure-crystal-wall", name: "蒼晶の守壁", type: "shield", slot: "shield",
-    defenseBonus: 122, maxHpBonus: 520,
+    defenseBonus: 130, maxHpBonus: 540,
     elementalResistance: Object.freeze({ water: 0.30, fire: -0.08 }),
     specialAbility: Object.freeze({
       id: "azure-ward", name: "蒼晶の障壁",
@@ -714,7 +714,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3,
     equipmentBuilds: Object.freeze(["combo", "defense"]),
     id: "rime-ghost-robe", name: "霧氷の幻衣", type: "armor", slot: "armor",
-    defenseBonus: 136, maxHpBonus: 630,
+    defenseBonus: 145, maxHpBonus: 700,
     elementalResistance: Object.freeze({ water: 0.08 }),
     specialAbility: Object.freeze({
       id: "rime-step", name: "霧氷の身かわし",
@@ -738,7 +738,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3,
     equipmentBuilds: Object.freeze(["magic", "attack"]),
     id: "crystal-colossus-orb", name: "晶壁の魔核珠", type: "accessory", slot: "accessory",
-    attackBonus: 24, magicBonus: 95, defenseBonus: 32, maxHpBonus: 320,
+    attackBonus: 30, magicBonus: 105, defenseBonus: 34, maxHpBonus: 350,
     elementalAttackBonus: Object.freeze({ water: 0.08 }),
     specialAbility: Object.freeze({
       id: "crystal-arcana", name: "晶壁の魔導",
@@ -750,7 +750,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3,
     equipmentBuilds: Object.freeze(["magic", "sustain"]),
     id: "frost-hermit-prayer-ring", name: "雪甲の祈り輪", type: "accessory", slot: "accessory",
-    magicBonus: 120, defenseBonus: 40, maxHpBonus: 360,
+    magicBonus: 125, defenseBonus: 42, maxHpBonus: 380,
     elementalResistance: Object.freeze({ water: 0.12 }),
     specialAbility: Object.freeze({
       id: "frost-recovery", name: "雪甲の祈り",
@@ -848,7 +848,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "overlord-aegis": Object.freeze({
     id: "overlord-aegis", name: "覇竜の黒鱗大盾", type: "shield", slot: "shield",
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["defense"]),
-    defenseBonus: 190, maxHpBonus: 720,
+    defenseBonus: 200, maxHpBonus: 760,
     elementalResistance: Object.freeze({ wind: 0.15 }),
     specialAbility: Object.freeze({ id: "overlord-aegis", name: "黒鱗の要塞", description: "受けるダメージを14%軽減。HP40%以下ではさらに8%軽減する。" }),
     description: "覇竜の黒い鱗を幾重にも重ねた盾。強力な攻撃を受け止める。",
@@ -871,7 +871,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "worldroot-plate": Object.freeze({
     id: "worldroot-plate", name: "世界根の剛樹鎧", type: "armor", slot: "armor",
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["defense"]),
-    defenseBonus: 246, maxHpBonus: 1000,
+    defenseBonus: 260, maxHpBonus: 1060,
     elementalResistance: Object.freeze({ earth: 0.15, wind: 0.08 }),
     specialAbility: Object.freeze({ id: "worldroot-plate", name: "大地樹脈", description: "受けるダメージを12%軽減。HP40%以下ではさらに7%軽減する。" }),
     description: "古亀の大地核と根を組み合わせた重鎧。守備力と最大HPを大きく高める。",
@@ -925,7 +925,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "shadowfang-aegis": Object.freeze({
     id: "shadowfang-aegis", name: "影牙の反撃大盾", type: "shield", slot: "shield",
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["attack","defense"]),
-    defenseBonus: 335, maxHpBonus: 1080,
+    defenseBonus: 355, maxHpBonus: 1120,
     elementalResistance: Object.freeze({ wind: 0.15 }),
     specialAbility: Object.freeze({ id: "shadowfang-aegis", name: "影牙返し", description: "敵の攻撃を受けたとき18%の確率で、敵の攻撃力の80%を反撃する。" }),
     description: "魔狼の狩影と覇竜の黒鱗を合わせた大盾。守りから強烈な反撃を狙う。",
@@ -941,7 +941,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "worldroot-bastion": Object.freeze({
     id: "worldroot-bastion", name: "世界根脈の聖樹鎧", type: "armor", slot: "armor",
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["defense"]),
-    defenseBonus: 380, maxHpBonus: 1500,
+    defenseBonus: 400, maxHpBonus: 1560,
     elementalResistance: Object.freeze({ earth: 0.18, wind: 0.10 }),
     specialAbility: Object.freeze({ id: "worldroot-bastion", name: "大樹脈結界", description: "受けるダメージを14%軽減。HP40%以下ではさらに8%軽減する。" }),
     description: "古亀の大地核と森霊の根を一体化した重鎧。圧倒的な耐久力を誇る。",
@@ -957,7 +957,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "shadow-hunt-seal": Object.freeze({
     id: "shadow-hunt-seal", name: "影狩りの連星印", type: "accessory", slot: "accessory",
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["combo"]),
-    attackBonus: 194, defenseBonus: 80, maxHpBonus: 760,
+    attackBonus: 210, defenseBonus: 84, maxHpBonus: 800,
     specialAbility: Object.freeze({ id: "shadow-hunt-seal", name: "連星狩猟", description: "単語を連続完成させるたび与ダメージ+2.5%。最大+20%。不正解で蓄積リセット。" }),
     description: "魔狼の爪痕と覇竜の心核片を封じた連星印。正確な入力が火力に変わる。",
   }),
