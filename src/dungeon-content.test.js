@@ -35,6 +35,18 @@ test("森と氷のダンジョンの素材・装備が敵のドロップから�
   assert.ok(ice.equipment.some((item) => item.id === "glacier-edge" && item.canCraftEntirelyHere));
   assert.ok(ice.equipment.some((item) => item.id === "eternal-frost-armor" && item.canCraftEntirelyHere));
   assert.ok(ice.equipment.some((item) => item.id === "aurora-crown-charm" && item.canCraftEntirelyHere));
+  for (const itemId of [
+    "frostwing-twinblades", "snowlight-talisman", "frosttail-cloak",
+    "frost-prism-staff", "glacier-titan-aegis",
+  ]) {
+    const equipment = ice.equipment.find((item) => item.id === itemId);
+    assert.ok(equipment, itemId + " should be indexed from its drops");
+    assert.equal(equipment.canCraftEntirelyHere, true, itemId + " should be craftable from cave drops");
+  }
+  assert.ok(ice.materials.some((material) => material.id === "ice-bat-crystal"));
+  assert.ok(ice.materials.some((material) => material.id === "snow-wisp-dust"));
+  assert.ok(ice.materials.some((material) => material.id === "frost-fox-pelt"));
+  assert.ok(ice.materials.some((material) => material.id === "eternal-frost-heart"));
 });
 
 test("装備の素材が複数ダンジョンに分かれる場合も入手先を列挙できる", () => {
