@@ -531,7 +531,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   }),
   "root-tortoise-wall": Object.freeze({
     id: "root-tortoise-wall", name: "ガイアロスの大地壁", type: "shield", slot: "shield",
-    defenseBonus: 268, maxHpBonus: 900, equipmentRank: 5,
+    defenseBonus: 330, maxHpBonus: 1050, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["defense"]),
     elementalResistance: Object.freeze({ earth: 0.20 }),
     specialAbility: Object.freeze({ id: "root-tortoise", name: "不動の甲羅", description: "受けるダメージを14%軽減。HP40%以下ではさらに5%軽減。" }),
@@ -539,7 +539,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   }),
   "spirit-guardian-armor": Object.freeze({
     id: "spirit-guardian-armor", name: "セフィロの森霊鎧", type: "armor", slot: "armor",
-    defenseBonus: 292, maxHpBonus: 1080, magicBonus: 92, equipmentRank: 5,
+    defenseBonus: 300, maxHpBonus: 1110, magicBonus: 92, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["magic","sustain"]),
     elementalResistance: Object.freeze({ wind: 0.15, thunder: 0.10 }),
     specialAbility: Object.freeze({ id: "spirit-guardian", name: "森霊の祝福", description: "与ダメージ+7%、回復効果+10%。" }),
@@ -871,7 +871,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "worldroot-plate": Object.freeze({
     id: "worldroot-plate", name: "世界根の剛樹鎧", type: "armor", slot: "armor",
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["defense"]),
-    defenseBonus: 208, maxHpBonus: 920,
+    defenseBonus: 246, maxHpBonus: 1000,
     elementalResistance: Object.freeze({ earth: 0.15, wind: 0.08 }),
     specialAbility: Object.freeze({ id: "worldroot-plate", name: "大地樹脈", description: "受けるダメージを12%軽減。HP40%以下ではさらに7%軽減する。" }),
     description: "古亀の大地核と根を組み合わせた重鎧。守備力と最大HPを大きく高める。",
@@ -902,7 +902,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "endless-combo-ring": Object.freeze({
     id: "endless-combo-ring", name: "無窮連環の指輪", type: "accessory", slot: "accessory",
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["combo"]),
-    attackBonus: 86, magicBonus: 54, defenseBonus: 48, maxHpBonus: 420,
+    attackBonus: 120, magicBonus: 80, defenseBonus: 64, maxHpBonus: 560,
     specialAbility: Object.freeze({ id: "endless-combo", name: "無窮の連環", description: "単語を連続完成させるたび与ダメージ+2.5%。最大+20%。不正解で蓄積リセット。" }),
     description: "覇竜の心核片と守護者の根を結んだ指輪。正確な連続入力を火力に変える。",
   }),
@@ -925,7 +925,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "shadowfang-aegis": Object.freeze({
     id: "shadowfang-aegis", name: "影牙の反撃大盾", type: "shield", slot: "shield",
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["attack","defense"]),
-    defenseBonus: 252, maxHpBonus: 820,
+    defenseBonus: 335, maxHpBonus: 1080,
     elementalResistance: Object.freeze({ wind: 0.15 }),
     specialAbility: Object.freeze({ id: "shadowfang-aegis", name: "影牙返し", description: "敵の攻撃を受けたとき18%の確率で、敵の攻撃力の80%を反撃する。" }),
     description: "魔狼の狩影と覇竜の黒鱗を合わせた大盾。守りから強烈な反撃を狙う。",
@@ -941,7 +941,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
   "worldroot-bastion": Object.freeze({
     id: "worldroot-bastion", name: "世界根脈の聖樹鎧", type: "armor", slot: "armor",
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["defense"]),
-    defenseBonus: 306, maxHpBonus: 1280,
+    defenseBonus: 380, maxHpBonus: 1500,
     elementalResistance: Object.freeze({ earth: 0.18, wind: 0.10 }),
     specialAbility: Object.freeze({ id: "worldroot-bastion", name: "大樹脈結界", description: "受けるダメージを14%軽減。HP40%以下ではさらに8%軽減する。" }),
     description: "古亀の大地核と森霊の根を一体化した重鎧。圧倒的な耐久力を誇る。",
