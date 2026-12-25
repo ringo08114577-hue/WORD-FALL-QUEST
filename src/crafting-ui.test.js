@@ -15,6 +15,16 @@ test("鍛冶屋は必要素材を所持数と必要数で表示し、不足は�
   assert.match(html, /\.crafting-material\.is-short[\s\S]*?color:#fca5a5/);
 });
 
+test("鍛冶屋は場所ではなくTランクで装備を表示し、ボス素材必須を明示する", () => {
+  const script = read("src/facility-page.js");
+  assert.match(script, /return rank > 0 \? "T" \+ rank/);
+  assert.match(script, /"T" \+ item\.equipmentTier/);
+  assert.match(script, /中ボス素材必須/);
+  assert.match(script, /大ボス素材必須/);
+  assert.match(script, /その素材を入手しないと作れないよ/);
+  assert.doesNotMatch(script, /"第" \+ item\.equipmentTier \+ "段階"/);
+});
+
 test("鍛冶屋の作成結果メッセージはウォレット直後に表示される", () => {
   const html = read("crafting.html");
   const walletEnd = html.indexOf("</section>", html.indexOf('id="goldValue"'));
