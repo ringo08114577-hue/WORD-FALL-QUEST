@@ -28,7 +28,7 @@ test("森を制覇してレベル3以上なら氷結の洞窟をすすめる", (
   assert.equal(advice.dungeonId, "frozen-cavern");
   assert.match(advice.greeting, /氷結の洞窟/);
   assert.match(advice.detail, /推奨LV\.3/);
-  assert.match(advice.meta, /2\/5階/);
+  assert.match(advice.meta, /2\/15階/);
 });
 
 test("HPが40パーセント以下なら出発前の回復をすすめる", () => {
