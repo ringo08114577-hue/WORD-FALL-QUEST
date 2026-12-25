@@ -88,7 +88,8 @@ export const DUNGEON_DEFINITIONS = Object.freeze({
     iconKey: "ice",
     art: "./assets/dungeons/frozen-cavern.svg",
     difficulty: "中級",
-    recommendedLevel: 8,
+    // Keep the town-advisor entry threshold; individual floor guidance starts at Lv.8.
+    recommendedLevel: 3,
     recommendedLevelRange: "8〜27",
     recommendedLevelsByFloor: Object.freeze([
       "8", "10", "12", "14", "16",
