@@ -110,3 +110,30 @@ test("unknown materials and dungeons without unlocked progress do not unlock rec
 
   assert.deepEqual(available, {});
 });
+
+
+test("氷結の洞窟は解放階層に応じて新装備レシピを鍛冶屋に表示する", async () => {
+  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
+  const early = getCraftingRecipesAvailableByUnlockedFloors(
+    CRAFTING_RECIPES,
+    { "frozen-cavern": { unlockedFloor: 3 } },
+  );
+  assert.ok(early["frostwing-twinblades"]);
+  assert.ok(early["snowlight-talisman"]);
+  assert.equal(early["frosttail-cloak"], undefined);
+
+  const mid = getCraftingRecipesAvailableByUnlockedFloors(
+    CRAFTING_RECIPES,
+    { "frozen-cavern": { unlockedFloor: 8 } },
+  );
+  assert.ok(mid["frosttail-cloak"]);
+  assert.ok(mid["glacier-edge"]);
+  assert.equal(mid["frost-prism-staff"], undefined);
+
+  const deep = getCraftingRecipesAvailableByUnlockedFloors(
+    CRAFTING_RECIPES,
+    { "frozen-cavern": { unlockedFloor: 15 } },
+  );
+  assert.ok(deep["frost-prism-staff"]);
+  assert.ok(deep["glacier-titan-aegis"]);
+});

@@ -220,3 +220,27 @@ test("氷結の洞窟の毛皮と鉱石は段階2装備向けに集めやすく�
   assert.equal(ore.minQuantity, 1);
   assert.equal(ore.maxQuantity, 2);
 });
+
+
+test("氷結の洞窟の通常素材は集めやすさと希少素材の価値が分かれている", () => {
+  const find = (enemyId, itemId) =>
+    ENEMY_DROP_TABLES[enemyId].find((entry) => entry.itemId === itemId);
+  assert.equal(find("ice-bat", "ice-bat-wing").chance, 0.58);
+  assert.equal(find("ice-bat", "ice-bat-crystal").chance, 0.16);
+  assert.equal(find("snow-wisp", "snow-wisp-dust").chance, 0.58);
+  assert.equal(find("frost-fox", "frost-fox-pelt").chance, 0.58);
+  assert.equal(find("glacier-troll", "glacier-troll-core").chance, 0.58);
+  assert.equal(find("crystal-serpent", "crystal-serpent-scale").chance, 0.58);
+  assert.equal(find("frost-knight", "frost-knight-plate").chance, 0.58);
+});
+
+test("氷の中ボス素材は60%、後半大ボスの希少心核は30%で抽選される", () => {
+  const find = (enemyId, itemId) =>
+    ENEMY_DROP_TABLES[enemyId].find((entry) => entry.itemId === itemId);
+  assert.equal(find("frost-witch", "frost-witch-orb").chance, 0.60);
+  assert.equal(find("glacier-titan", "glacier-titan-shard").chance, 0.60);
+  assert.equal(find("aurora-guardian", "aurora-guardian-heart").chance, 0.60);
+  assert.equal(find("ice-dragon", "ice-dragon-heart").chance, 0.30);
+  assert.equal(find("ancient-frost-dragon", "ancient-frost-heart").chance, 0.30);
+  assert.equal(find("eternal-frost-king", "eternal-frost-heart").chance, 0.30);
+});

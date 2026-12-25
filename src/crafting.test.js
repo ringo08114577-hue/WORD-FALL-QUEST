@@ -110,3 +110,21 @@ test("段階5の装備費用は大幅に抑え、最終段階のやり込み費�
   assert.equal(CRAFTING_RECIPES["origin-core-diadem"].gold, 46000);
   assert.equal(CRAFTING_RECIPES["eternal-worldtree-armor"].gold, 52000);
 });
+
+
+test("氷結の洞窟の新しい素材から氷晶羽の双刃を鍛造できる", () => {
+  const store = createGameStore();
+  const crafting = createCraftingController(store);
+  addMaterials(store, {
+    "ice-bat-wing": 8,
+    "ice-bat-crystal": 2,
+    "ice-wolf-fang": 4,
+  });
+  store.dispatch({ type: GAME_ACTION.ADD_GOLD, amount: 240 });
+
+  const result = crafting.craft("frostwing-twinblades");
+  assert.equal(result.crafted, true);
+  assert.equal(result.item.id, "frostwing-twinblades");
+  assert.equal(store.getState().inventory.items["ice-bat-wing"], 0);
+  assert.equal(store.getState().inventory.items["frostwing-twinblades"], 1);
+});

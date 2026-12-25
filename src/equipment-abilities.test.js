@@ -29,7 +29,7 @@ test("対応する装備を同時に装備すると共鳴効果が発動する",
   });
   assert.ok(effects.activeSynergies.includes("大地の共鳴"));
   assert.ok(effects.damageReduction >= 0.20);
-  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 13);
+  assert.equal(EQUIPMENT_BUILD_SYNERGIES.length, 16);
 });
 
 test("全ての数値効果は安全な上限に制限される", () => {
@@ -72,6 +72,14 @@ test("全ての装備共鳴は異なる装備枠の組み合わせで発動で�
     "origin-core-diadem": "origin-core-diadem",
     "endless-worldtree-glaive": "endless-worldtree-glaive",
     "infinite-world-seal": "infinite-world-seal",
+    frostwing: "frostwing-twinblades",
+    snowlight: "snowlight-talisman",
+    frosttail: "frosttail-cloak",
+    "glacier-edge": "glacier-edge",
+    "eternal-frost": "eternal-frost-armor",
+    "aurora-crown": "aurora-crown-charm",
+    "frost-prism": "frost-prism-staff",
+    "glacier-ward": "glacier-titan-aegis",
   };
   for (const synergy of EQUIPMENT_BUILD_SYNERGIES) {
     const slots = synergy.requires.map((abilityId) =>
@@ -158,4 +166,50 @@ test("第7段階の雷嵐刃と無限連環印で無限雷嵐の共鳴が発動�
   }, { wordStreak: 8 });
   assert.ok(effects.activeSynergies.includes("無限雷嵐の共鳴"));
   assert.ok(effects.damageMultiplier >= 1.80);
+});
+
+
+test("氷結の洞窟の新装備は会心・回避・回復・属性の各効果を持つ", () => {
+  const attack = getEquipmentSpecialEffects({ weapon: "frostwing-twinblades" });
+  assert.equal(attack.criticalRateBonus, 8);
+  assert.equal(attack.criticalDamageBonus, 0.15);
+
+  const evade = getEquipmentSpecialEffects({ armor: "frosttail-cloak" });
+  assert.equal(evade.evadeChance, 0.10);
+  assert.equal(evade.evadeDamageMultiplier, 0.45);
+
+  const sustain = getEquipmentSpecialEffects({ accessory: "snowlight-talisman" });
+  assert.equal(sustain.healMultiplier, 1.10);
+  assert.equal(sustain.wordHealRatio, 0.015);
+
+  const magic = getEquipmentSpecialEffects({ weapon: "frost-prism-staff" });
+  assert.equal(magic.elementalDamageBonus, 0.18);
+  assert.equal(magic.weaknessDamageBonus, 0.12);
+});
+
+test("氷装備を組み合わせると氷狼・雪明かり・絶冬の共鳴が発動する", () => {
+  const hunt = getEquipmentSpecialEffects({
+    weapon: "frostwing-twinblades",
+    armor: "frosttail-cloak",
+  });
+  assert.ok(hunt.activeSynergies.includes("氷狼狩りの共鳴"));
+  assert.equal(hunt.criticalRateBonus, 13);
+
+  const snow = getEquipmentSpecialEffects({
+    accessory: "snowlight-talisman",
+    weapon: "frost-prism-staff",
+  });
+  assert.ok(snow.activeSynergies.includes("雪明かりの共鳴"));
+  assert.ok(Math.abs(snow.elementalDamageBonus - 0.23) < 1e-9);
+  assert.ok(Math.abs(snow.wordHealRatio - 0.025) < 1e-9);
+
+  const winter = getEquipmentSpecialEffects({
+    weapon: "glacier-edge",
+    armor: "eternal-frost-armor",
+    accessory: "aurora-crown-charm",
+  });
+  assert.ok(winter.activeSynergies.includes("絶冬三宝の共鳴"));
+  assert.ok(Math.abs(winter.damageMultiplier - 1.17) < 1e-9);
+  assert.ok(Math.abs(winter.elementalDamageBonus - 0.30) < 1e-9);
+  assert.equal(winter.damageReduction, 0.12);
 });

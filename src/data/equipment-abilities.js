@@ -20,6 +20,14 @@ export const EQUIPMENT_ABILITY_EFFECTS = Object.freeze({
   "frost-guard": Object.freeze({ damageReduction: 0.08 }),
   "glacier-counter": Object.freeze({ counterChance: 0.12, counterDamageRatio: 0.55 }),
   "snow-mend": Object.freeze({ healBonus: 0.15, wordHealRatio: 0.012 }),
+  frostwing: Object.freeze({ criticalRateBonus: 8, criticalDamageBonus: 0.15 }),
+  snowlight: Object.freeze({ healBonus: 0.10, wordHealRatio: 0.015 }),
+  frosttail: Object.freeze({ evadeChance: 0.10, evadeDamageMultiplier: 0.45 }),
+  "glacier-edge": Object.freeze({ damageBonus: 0.12, elementalDamageBonus: 0.08 }),
+  "eternal-frost": Object.freeze({ damageReduction: 0.12, lowHpDamageReduction: 0.06 }),
+  "aurora-crown": Object.freeze({ elementalDamageBonus: 0.16, weaknessDamageBonus: 0.12 }),
+  "frost-prism": Object.freeze({ elementalDamageBonus: 0.18, weaknessDamageBonus: 0.12 }),
+  "glacier-ward": Object.freeze({ damageReduction: 0.14 }),
   wolfstep: Object.freeze({ wordStreakDamagePerWord: 0.025, wordStreakMaxBonus: 0.20 }),
   "forest-overlord": Object.freeze({ wordStreakDamagePerWord: 0.05, wordStreakMaxBonus: 0.40 }),
   "worldtree-guardian": Object.freeze({
@@ -143,5 +151,20 @@ export const EQUIPMENT_SYNERGY_DEFINITIONS = Object.freeze([
     id: "infinite-tempest", name: "無限雷嵐の共鳴",
     requires: Object.freeze(["endless-worldtree-glaive", "infinite-world-seal"]),
     effects: Object.freeze({ wordStreakDamagePerWord: 0.015, wordStreakMaxBonus: 0.12 }),
+  }),
+  Object.freeze({
+    id: "frost-hunt", name: "氷狼狩りの共鳴",
+    requires: Object.freeze(["frostwing", "frosttail"]),
+    effects: Object.freeze({ criticalRateBonus: 5, wordStreakDamagePerWord: 0.01, wordStreakMaxBonus: 0.08 }),
+  }),
+  Object.freeze({
+    id: "snowlight-prism", name: "雪明かりの共鳴",
+    requires: Object.freeze(["snowlight", "frost-prism"]),
+    effects: Object.freeze({ elementalDamageBonus: 0.05, wordHealRatio: 0.01 }),
+  }),
+  Object.freeze({
+    id: "eternal-winter", name: "絶冬三宝の共鳴",
+    requires: Object.freeze(["glacier-edge", "eternal-frost", "aurora-crown"]),
+    effects: Object.freeze({ damageBonus: 0.05, elementalDamageBonus: 0.06 }),
   }),
 ]);
