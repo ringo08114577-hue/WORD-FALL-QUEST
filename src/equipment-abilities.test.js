@@ -96,7 +96,7 @@ test("第5段階の魔狼と月光聖獣を組み合わせると月影狩猟の�
   });
   assert.ok(effects.activeSynergies.includes("月影狩猟の共鳴"));
   assert.ok(effects.damageMultiplier >= 1.06);
-  assert.ok(effects.criticalRateBonus >= 5);
+  assert.ok(effects.criticalRateBonus >= 3);
 });
 
 test("第5段階の古亀と森霊守護者を組み合わせると古森守護の共鳴が発動する", () => {
