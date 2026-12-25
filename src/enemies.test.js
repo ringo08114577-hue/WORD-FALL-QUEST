@@ -192,6 +192,34 @@ test("通常敵は階層ごとの出現条件・重みで抽選され、同じ�
   assert.throws(() => getFloorEnemyIds(1, "forest-ruins", { random: () => 1 }), RangeError);
 });
 
+test("森の通常敵はTランクの進行に合わせて階層別の出現重みが変わる", () => {
+  const earlyDeep = getFloorEnemyIds(6, "forest-ruins", { random: () => 0.5 });
+  const lateDeep = getFloorEnemyIds(14, "forest-ruins", { random: () => 0.5 });
+
+  // 11〜14階では素材集めの中心となる強めの通常敵が選ばれやすい。
+  assert.equal(earlyDeep[0], "amber-scorpion");
+  assert.equal(lateDeep[0], "glow-fairy");
+  assert.equal(earlyDeep.at(-1), "elder-ent");
+  assert.equal(lateDeep.at(-1), "spirit-guardian");
+
+  // 古い保存データに含まれうる通常敵も引き続き有効。
+  assert.equal(isValidFloorEncounterIds(14, "forest-ruins", [
+    "leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "spirit-guardian",
+  ]), true);
+});
+
+test("深森の通常敵はT3・T5帯に見合う基礎HPと攻撃力へ調整されている", () => {
+  assert.deepEqual(
+    ["leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"]
+      .map((id) => [ENEMY_DEFINITIONS[id].maxHp, ENEMY_DEFINITIONS[id].attackPower]),
+    [[350, 27], [455, 30], [420, 35], [305, 39], [510, 31], [395, 42]],
+  );
+  const floor6 = createEnemy("leaf-wolf", { floor: 6 });
+  const floor14 = createEnemy("leaf-wolf", { floor: 14 });
+  assert.ok(floor14.maxHp > floor6.maxHp);
+  assert.ok(floor14.attackPower > floor6.attackPower);
+});
+
 test("氷結の洞窟は15階に拡張され、5・10・15階に大ボスが登場する", () => {
   assert.deepEqual(getFloorEnemyIds(1, "frozen-cavern", { random: () => 0 }), ["ice-wolf", "ice-bat", "frost-witch"]);
   assert.deepEqual(getFloorEnemyIds(5, "frozen-cavern", { random: () => 0 }), ["ice-wolf", "ice-golem", "ice-dragon"]);
@@ -344,12 +372,12 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     loggar: [440, 32],
     volgrif: [300, 38],
     "forest-dragon": [820, 55],
-    "leaf-wolf": [320, 24],
-    "thorn-boar": [430, 27],
-    "amber-scorpion": [390, 32],
-    "glow-fairy": [280, 36],
-    "emerald-lizard": [480, 28],
-    "black-panther": [370, 39],
+    "leaf-wolf": [350, 27],
+    "thorn-boar": [455, 30],
+    "amber-scorpion": [420, 35],
+    "glow-fairy": [305, 39],
+    "emerald-lizard": [510, 31],
+    "black-panther": [395, 42],
     "elder-ent": [620, 42],
     "thorn-queen": [560, 48],
     "moon-stag": [780, 52],
