@@ -34,15 +34,15 @@ test("序盤ボス装備は段階1相当の性能と周回量に調整されて�
 
   assert.equal(ITEM_DEFINITIONS["grandvel-shield"].defenseBonus, 20);
   assert.equal(ITEM_DEFINITIONS["grandvel-shield"].maxHpBonus, 50);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.damageReduction, 0.08);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.lowHpDamageReduction, 0.05);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.damageReduction, 0.05);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.lowHpDamageReduction, 0.03);
 
   assert.equal(ITEM_DEFINITIONS["morgal-blade"].attackBonus, 30);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.morgal.damageBonus, 0.10);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.morgal.damageBonus, 0.06);
 
   assert.equal(ITEM_DEFINITIONS["loggar-armor"].defenseBonus, 26);
   assert.equal(ITEM_DEFINITIONS["loggar-armor"].maxHpBonus, 160);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.loggar.healBonus, 0.15);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.loggar.healBonus, 0.08);
 
   assert.deepEqual(CRAFTING_RECIPES["forest-dragon-sword"].materials, {
     "forest-dragon-scale": 6,

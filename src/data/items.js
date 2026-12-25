@@ -158,63 +158,63 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "深森の魔物がまれに宿す、淡い緑色の結晶。",
   }),
   "ancient-forest-bark": Object.freeze({
-    id: "ancient-forest-bark", name: "古樹の樹皮", type: "material", sellPrice: 48,
-    description: "中ボス級の守護者から採れる、太古の樹皮。",
+    id: "ancient-forest-bark", name: "古樹の樹皮", type: "material", sellPrice: 24,
+    description: "深森の古樹型モンスターから採れる、丈夫な樹皮。",
   }),
   "guardian-root": Object.freeze({
-    id: "guardian-root", name: "守護者の根", type: "material", sellPrice: 65,
+    id: "guardian-root", name: "守護者の根", type: "material", sellPrice: 32,
     description: "森の守護者の力が残る、強靭な根。",
   }),
   "forest-guardian-crystal": Object.freeze({
-    id: "forest-guardian-crystal", name: "深森の守護結晶", type: "material", sellPrice: 110,
-    description: "深森の強敵に宿る、濃い緑色の希少な結晶。",
+    id: "forest-guardian-crystal", name: "深森の守護結晶", type: "material", sellPrice: 55,
+    description: "深森の守護者系モンスターに宿る、濃い緑色の結晶。",
   }),
   "crystal-mantis-shell": Object.freeze({
-    id: "crystal-mantis-shell", name: "翠晶蟲の甲殻", type: "material", sellPrice: 55,
+    id: "crystal-mantis-shell", name: "翠晶蟲の甲殻", type: "material", sellPrice: 28,
     description: "翠晶の鎌蟲を覆う、硬い結晶質の甲殻。",
   }),
   "crystal-mantis-sickle": Object.freeze({
-    id: "crystal-mantis-sickle", name: "翠晶蟲の鎌", type: "material", sellPrice: 75,
+    id: "crystal-mantis-sickle", name: "翠晶蟲の鎌", type: "material", sellPrice: 38,
     description: "翠晶の鎌蟲が持つ、鋭く輝く鎌。",
   }),
   "crystal-mantis-prism": Object.freeze({
-    id: "crystal-mantis-prism", name: "翠晶蟲の七色結晶", type: "material", sellPrice: 125,
+    id: "crystal-mantis-prism", name: "翠晶蟲の七色結晶", type: "material", sellPrice: 62,
     description: "翠晶の鎌蟲からまれに手に入る希少な結晶。",
   }),
   "mist-serpent-scale": Object.freeze({
-    id: "mist-serpent-scale", name: "霞蛇の鱗", type: "material", sellPrice: 58,
+    id: "mist-serpent-scale", name: "霞蛇の鱗", type: "material", sellPrice: 29,
     description: "霞渡りの大蛇を覆う、水気を帯びた鱗。",
   }),
   "mist-serpent-vapor-sac": Object.freeze({
-    id: "mist-serpent-vapor-sac", name: "霞蛇の霧袋", type: "material", sellPrice: 78,
+    id: "mist-serpent-vapor-sac", name: "霞蛇の霧袋", type: "material", sellPrice: 39,
     description: "濃い霧を生み出す器官。魔法装備の素材になる。",
   }),
   "mist-serpent-orb": Object.freeze({
-    id: "mist-serpent-orb", name: "霞蛇の水霊珠", type: "material", sellPrice: 130,
+    id: "mist-serpent-orb", name: "霞蛇の水霊珠", type: "material", sellPrice: 65,
     description: "霞渡りの大蛇からまれに手に入る水霊の珠。",
   }),
   "root-tortoise-shell": Object.freeze({
-    id: "root-tortoise-shell", name: "古亀の大甲羅", type: "material", sellPrice: 65,
+    id: "root-tortoise-shell", name: "古亀の大甲羅", type: "material", sellPrice: 32,
     description: "大地の古亀を守る、重厚な甲羅。",
   }),
   "root-tortoise-root": Object.freeze({
-    id: "root-tortoise-root", name: "古亀の樹根", type: "material", sellPrice: 85,
+    id: "root-tortoise-root", name: "古亀の樹根", type: "material", sellPrice: 42,
     description: "世界樹の根と結びついた強靭な根。",
   }),
   "root-tortoise-core": Object.freeze({
-    id: "root-tortoise-core", name: "古亀の大地核", type: "material", sellPrice: 145,
+    id: "root-tortoise-core", name: "古亀の大地核", type: "material", sellPrice: 72,
     description: "大地の古亀からまれに手に入る、大地の力を宿した核。",
   }),
   "spirit-guardian-cloth": Object.freeze({
-    id: "spirit-guardian-cloth", name: "森霊騎士の聖布", type: "material", sellPrice: 70,
+    id: "spirit-guardian-cloth", name: "森霊騎士の聖布", type: "material", sellPrice: 35,
     description: "森霊の守護者がまとっていた、魔力を帯びた聖布。",
   }),
   "spirit-guardian-emblem": Object.freeze({
-    id: "spirit-guardian-emblem", name: "森霊騎士の紋章", type: "material", sellPrice: 95,
+    id: "spirit-guardian-emblem", name: "森霊騎士の紋章", type: "material", sellPrice: 48,
     description: "森霊の守護者に授けられた、聖域の紋章。",
   }),
   "spirit-guardian-soulstone": Object.freeze({
-    id: "spirit-guardian-soulstone", name: "森霊騎士の魂石", type: "material", sellPrice: 160,
+    id: "spirit-guardian-soulstone", name: "森霊騎士の魂石", type: "material", sellPrice: 80,
     description: "森霊の守護者からまれに手に入る、精霊の魂石。",
   }),
   "forest-overlord-scale": Object.freeze({
@@ -330,51 +330,51 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "苔ゴーレムの腕を形作っていた頑丈な岩。",
   }),
   "grandvel-giant-horn": Object.freeze({
-    id: "grandvel-giant-horn", name: "グランヴェルの巨角", type: "material", sellPrice: 18,
+    id: "grandvel-giant-horn", name: "グランヴェルの巨角", type: "material", sellPrice: 14,
     description: "グランヴェルの大きな角。武器の素材になる。",
   }),
   "grandvel-guardian-fur": Object.freeze({
-    id: "grandvel-guardian-fur", name: "グランヴェルの守護毛", type: "material", sellPrice: 22,
+    id: "grandvel-guardian-fur", name: "グランヴェルの守護毛", type: "material", sellPrice: 16,
     description: "グランヴェルの体を覆う、丈夫な毛。",
   }),
   "grandvel-deep-green-crystal": Object.freeze({
-    id: "grandvel-deep-green-crystal", name: "グランヴェルの深緑結晶", type: "material", sellPrice: 38,
+    id: "grandvel-deep-green-crystal", name: "グランヴェルの深緑結晶", type: "material", sellPrice: 28,
     description: "グランヴェルからまれに手に入る、深い森の力を宿した結晶。",
   }),
   "morgal-venom-fang": Object.freeze({
-    id: "morgal-venom-fang", name: "モルガルの毒牙", type: "material", sellPrice: 18,
+    id: "morgal-venom-fang", name: "モルガルの毒牙", type: "material", sellPrice: 14,
     description: "モルガルの牙。かすかに毒が残っている。",
   }),
   "morgal-serpent-hide": Object.freeze({
-    id: "morgal-serpent-hide", name: "モルガルの蛇皮", type: "material", sellPrice: 22,
+    id: "morgal-serpent-hide", name: "モルガルの蛇皮", type: "material", sellPrice: 16,
     description: "モルガルの体を覆う、しなやかな皮。",
   }),
   "morgal-venom-crystal": Object.freeze({
-    id: "morgal-venom-crystal", name: "モルガルの猛毒結晶", type: "material", sellPrice: 38,
+    id: "morgal-venom-crystal", name: "モルガルの猛毒結晶", type: "material", sellPrice: 28,
     description: "モルガルからまれに手に入る、毒の力を閉じ込めた結晶。",
   }),
   "loggar-rotten-wood": Object.freeze({
-    id: "loggar-rotten-wood", name: "ログガルの朽木", type: "material", sellPrice: 16,
+    id: "loggar-rotten-wood", name: "ログガルの朽木", type: "material", sellPrice: 12,
     description: "ログガルの体を形作る、古くなった木材。",
   }),
   "loggar-roots": Object.freeze({
-    id: "loggar-roots", name: "ログガルの根", type: "material", sellPrice: 22,
+    id: "loggar-roots", name: "ログガルの根", type: "material", sellPrice: 16,
     description: "ログガルから採れる、地面に深く伸びた根。",
   }),
   "loggar-ancient-core": Object.freeze({
-    id: "loggar-ancient-core", name: "ログガルの古樹の核", type: "material", sellPrice: 40,
+    id: "loggar-ancient-core", name: "ログガルの古樹の核", type: "material", sellPrice: 30,
     description: "ログガルからまれに手に入る、古い森の力を持つ核。",
   }),
   "volgrif-thunder-feather": Object.freeze({
-    id: "volgrif-thunder-feather", name: "ヴォルグリフの雷羽", type: "material", sellPrice: 18,
+    id: "volgrif-thunder-feather", name: "ヴォルグリフの雷羽", type: "material", sellPrice: 14,
     description: "ヴォルグリフの翼に生える、雷を帯びた羽根。",
   }),
   "volgrif-great-claw": Object.freeze({
-    id: "volgrif-great-claw", name: "ヴォルグリフの大爪", type: "material", sellPrice: 22,
+    id: "volgrif-great-claw", name: "ヴォルグリフの大爪", type: "material", sellPrice: 16,
     description: "ヴォルグリフの鋭く大きな爪。",
   }),
   "volgrif-thunder-crystal": Object.freeze({
-    id: "volgrif-thunder-crystal", name: "ヴォルグリフの雷鳴結晶", type: "material", sellPrice: 40,
+    id: "volgrif-thunder-crystal", name: "ヴォルグリフの雷鳴結晶", type: "material", sellPrice: 30,
     description: "ヴォルグリフからまれに手に入る、雷の力を宿した結晶。",
   }),
   "slime-buckler": Object.freeze({
@@ -448,21 +448,21 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentBuilds: Object.freeze(["defense","sustain"]),
     id: "grandvel-shield", name: "グランヴェルの守護盾", type: "shield", slot: "shield",
     defenseBonus: 20, maxHpBonus: 50, equipmentRank: 1,
-    specialAbility: Object.freeze({ id: "grandvel", name: "大地の守護", description: "受けるダメージを8%軽減。HP40%以下ではさらに5%軽減。" }),
+    specialAbility: Object.freeze({ id: "grandvel", name: "大地の守護", description: "受けるダメージを5%軽減。HP40%以下ではさらに3%軽減。" }),
     description: "グランヴェルの角と守護毛を重ねた序盤向けの盾。",
   }),
   "morgal-blade": Object.freeze({
     equipmentTier: 1,
     id: "morgal-blade", name: "モルガルの毒牙剣", type: "weapon", slot: "weapon",
     attackBonus: 30, equipmentRank: 1,
-    specialAbility: Object.freeze({ id: "morgal", name: "牙の追撃", description: "与ダメージが常時10%上昇する。" }),
+    specialAbility: Object.freeze({ id: "morgal", name: "牙の追撃", description: "与ダメージが常時6%上昇する。" }),
     description: "モルガルの牙を加工した、軽く扱いやすい剣。",
   }),
   "loggar-armor": Object.freeze({
     equipmentTier: 1,
     id: "loggar-armor", name: "ログガルの古樹鎧", type: "armor", slot: "armor",
     defenseBonus: 26, maxHpBonus: 160, equipmentRank: 1,
-    specialAbility: Object.freeze({ id: "loggar", name: "古樹の生命", description: "回復効果が15%上昇する。" }),
+    specialAbility: Object.freeze({ id: "loggar", name: "古樹の生命", description: "回復効果が8%上昇する。" }),
     description: "ログガルの朽木と根を組み合わせた、生命力を宿す鎧。",
   }),
   "volgrif-charm": Object.freeze({
@@ -470,7 +470,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentBuilds: Object.freeze(["attack"]),
     id: "volgrif-charm", name: "ヴォルグリフの雷羽飾り", type: "accessory", slot: "accessory",
     attackBonus: 22, magicBonus: 18, equipmentRank: 2,
-    specialAbility: Object.freeze({ id: "volgrif", name: "雷迅", description: "影刃の会心率+12%、会心ダメージ+25%。" }),
+    specialAbility: Object.freeze({ id: "volgrif", name: "雷迅", description: "影刃の会心率+7%、会心ダメージ+15%。" }),
     description: "雷羽と大爪を編み込んだ、俊敏さを高める装飾品。",
   }),
   "elder-ent-robe": Object.freeze({
@@ -478,7 +478,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentBuilds: Object.freeze(["sustain"]),
     id: "elder-ent-robe", name: "エルダーントの再生衣", type: "armor", slot: "armor",
     defenseBonus: 72, maxHpBonus: 340, equipmentRank: 3,
-    specialAbility: Object.freeze({ id: "elder-ent", name: "古樹再生", description: "単語を完成させるたびに最大HPの3.5%を回復する。" }),
+    specialAbility: Object.freeze({ id: "elder-ent", name: "古樹再生", description: "単語を完成させるたびに最大HPの1.8%を回復する。" }),
     description: "古樹の樹皮と守護者の根で仕立てた再生の鎧。",
   }),
   "thorn-queen-aegis": Object.freeze({
@@ -486,7 +486,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentBuilds: Object.freeze(["defense","attack"]),
     id: "thorn-queen-aegis", name: "ヴェルナの茨冠盾", type: "shield", slot: "shield",
     defenseBonus: 88, maxHpBonus: 160, equipmentRank: 3,
-    specialAbility: Object.freeze({ id: "thorn-queen", name: "茨の反撃", description: "敵の攻撃を受けたとき28%の確率で、敵の攻撃力の70%を反射する。" }),
+    specialAbility: Object.freeze({ id: "thorn-queen", name: "茨の反撃", description: "敵の攻撃を受けたとき18%の確率で、敵の攻撃力の55%を反射する。" }),
     description: "茨冠の女王の力を宿した、反撃に特化した盾。",
   }),
   "crystal-mantis-blade": Object.freeze({
@@ -495,7 +495,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "crystal-mantis-blade", name: "クリスタリスの翠晶刃", type: "weapon", slot: "weapon",
     attackBonus: 102, attackElement: "thunder", equipmentRank: 3,
     elementalAttackBonus: Object.freeze({ thunder: 0.10 }),
-    specialAbility: Object.freeze({ id: "crystal-mantis", name: "翠晶共鳴", description: "属性攻撃ダメージ+14%。敵の弱点属性へのダメージはさらに+15%。" }),
+    specialAbility: Object.freeze({ id: "crystal-mantis", name: "翠晶共鳴", description: "属性攻撃ダメージ+9%。敵の弱点属性へのダメージはさらに+8%。" }),
     description: "翠晶蟲の甲殻と鎌から作られた、雷を帯びる刃。",
   }),
   "mist-serpent-charm": Object.freeze({
@@ -504,7 +504,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "mist-serpent-charm", name: "ミストラの霧珠", type: "accessory", slot: "accessory",
     attackBonus: 38, defenseBonus: 28, maxHpBonus: 180, equipmentRank: 3,
     elementalResistance: Object.freeze({ water: 0.10 }),
-    specialAbility: Object.freeze({ id: "mist-serpent", name: "霞隠れ", description: "20%の確率で受けるダメージを75%軽減する。" }),
+    specialAbility: Object.freeze({ id: "mist-serpent", name: "霞隠れ", description: "12%の確率で受けるダメージを55%軽減する。" }),
     description: "霞蛇の霧袋と水霊珠を封じた魔法のお守り。",
   }),
   "forest-overlord-armor": Object.freeze({
@@ -519,14 +519,14 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "moon-stag-talisman", name: "ルナディアの月光護符", type: "accessory", slot: "accessory",
     attackBonus: 148, magicBonus: 132, defenseBonus: 48, maxHpBonus: 560, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["attack","sustain"]),
-    specialAbility: Object.freeze({ id: "moon-stag", name: "月光の加護", description: "HP40%以下で与ダメージ+30%、回復効果+15%。" }),
+    specialAbility: Object.freeze({ id: "moon-stag", name: "月光の加護", description: "HP40%以下で与ダメージ+20%、回復効果+10%。" }),
     description: "月光角の聖獣が宿す神秘の光を閉じ込めた護符。",
   }),
   "shadow-wolf-edge": Object.freeze({
     id: "shadow-wolf-edge", name: "グラウルの狩影刃", type: "weapon", slot: "weapon",
     attackBonus: 286, attackElement: "wind", equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["attack","combo"]),
-    specialAbility: Object.freeze({ id: "shadow-wolf", name: "狩猟連鎖", description: "単語を連続完成させるたびに与ダメージ+4%。最大+32%。不正解で蓄積リセット。" }),
+    specialAbility: Object.freeze({ id: "shadow-wolf", name: "狩猟連鎖", description: "単語を連続完成させるたびに与ダメージ+2.5%。最大+20%。不正解で蓄積リセット。" }),
     description: "深森の魔狼の力を宿す、連続攻撃向けの大刃。",
   }),
   "root-tortoise-wall": Object.freeze({
@@ -534,7 +534,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     defenseBonus: 268, maxHpBonus: 900, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["defense"]),
     elementalResistance: Object.freeze({ earth: 0.20 }),
-    specialAbility: Object.freeze({ id: "root-tortoise", name: "不動の甲羅", description: "受けるダメージを22%軽減。HP40%以下ではさらに8%軽減。" }),
+    specialAbility: Object.freeze({ id: "root-tortoise", name: "不動の甲羅", description: "受けるダメージを14%軽減。HP40%以下ではさらに5%軽減。" }),
     description: "大地の古亀の甲羅をそのまま盾へと鍛え上げた重装備。",
   }),
   "spirit-guardian-armor": Object.freeze({
@@ -542,7 +542,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     defenseBonus: 292, maxHpBonus: 1080, magicBonus: 92, equipmentRank: 5,
     equipmentTier: 5, equipmentBuilds: Object.freeze(["magic","sustain"]),
     elementalResistance: Object.freeze({ wind: 0.15, thunder: 0.10 }),
-    specialAbility: Object.freeze({ id: "spirit-guardian", name: "森霊の祝福", description: "与ダメージ+10%、回復効果+15%。" }),
+    specialAbility: Object.freeze({ id: "spirit-guardian", name: "森霊の祝福", description: "与ダメージ+7%、回復効果+10%。" }),
     description: "森霊の聖布と魂石を使った、聖域の守護鎧。",
   }),
   "worldtree-guardian-charm": Object.freeze({
@@ -677,7 +677,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "thornfang-greatblade", name: "茨牙の断罪大剣", type: "weapon", slot: "weapon",
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["attack"]),
     attackBonus: 142, attackElement: "earth",
-    specialAbility: Object.freeze({ id: "thornfang", name: "茨牙の猛攻", description: "与ダメージが14%上昇する。" }),
+    specialAbility: Object.freeze({ id: "thornfang", name: "茨牙の猛攻", description: "与ダメージが9%上昇する。" }),
     description: "茨冠の女王の棘と深森の樹皮を鍛え上げた大剣。高い攻撃力で押し切る。",
   }),
   "elder-ent-spellstaff": Object.freeze({
@@ -685,7 +685,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["magic"]),
     magicBonus: 118, attackElement: "earth",
     elementalAttackBonus: Object.freeze({ earth: 0.12 }),
-    specialAbility: Object.freeze({ id: "elder-ent-focus", name: "古樹の導き", description: "属性攻撃ダメージ+14%。弱点属性へのダメージはさらに+10%。" }),
+    specialAbility: Object.freeze({ id: "elder-ent-focus", name: "古樹の導き", description: "属性攻撃ダメージ+9%。弱点属性へのダメージはさらに+7%。" }),
     description: "エルダーントの古樹核を芯にした霊杖。魔力と土属性攻撃を強化する。",
   }),
   "crystal-mantis-ward": Object.freeze({
@@ -693,14 +693,14 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["defense"]),
     defenseBonus: 112, maxHpBonus: 280,
     elementalResistance: Object.freeze({ thunder: 0.12 }),
-    specialAbility: Object.freeze({ id: "mantis-ward", name: "翠晶装甲", description: "受けるダメージを10%軽減する。" }),
+    specialAbility: Object.freeze({ id: "mantis-ward", name: "翠晶装甲", description: "受けるダメージを7%軽減する。" }),
     description: "クリスタリスの硬い甲殻で作った大盾。雷への耐性も備える。",
   }),
   "elder-ent-rootwall": Object.freeze({
     id: "elder-ent-rootwall", name: "古樹の生命根盾", type: "shield", slot: "shield",
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["sustain"]),
     defenseBonus: 96, magicBonus: 12, maxHpBonus: 460,
-    specialAbility: Object.freeze({ id: "elder-rootwall", name: "根脈再生", description: "回復効果+12%。単語完成時に最大HPの1.5%を回復する。" }),
+    specialAbility: Object.freeze({ id: "elder-rootwall", name: "根脈再生", description: "回復効果+8%。単語完成時に最大HPの1.0%を回復する。" }),
     description: "古樹の根を幾重にも編んだ盾。最大HPと回復力を高める。",
   }),
   "thornwood-barkplate": Object.freeze({
@@ -708,7 +708,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["defense"]),
     defenseBonus: 122, maxHpBonus: 520,
     elementalResistance: Object.freeze({ earth: 0.12 }),
-    specialAbility: Object.freeze({ id: "thornwood-plate", name: "茨樹の堅牢", description: "受けるダメージを12%軽減。HP40%以下ではさらに5%軽減する。" }),
+    specialAbility: Object.freeze({ id: "thornwood-plate", name: "茨樹の堅牢", description: "受けるダメージを8%軽減。HP40%以下ではさらに3%軽減する。" }),
     description: "深森の茨樹と守護者の樹皮を重ねた重鎧。防御と土属性耐性に優れる。",
   }),
   "mistweave-robe": Object.freeze({
@@ -716,7 +716,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["magic","sustain"]),
     defenseBonus: 94, magicBonus: 48, maxHpBonus: 360,
     elementalResistance: Object.freeze({ water: 0.12 }),
-    specialAbility: Object.freeze({ id: "mistweave", name: "霞の癒し", description: "回復効果+16%。単語完成時に最大HPの1.2%を回復する。" }),
+    specialAbility: Object.freeze({ id: "mistweave", name: "霞の癒し", description: "回復効果+10%。単語完成時に最大HPの0.8%を回復する。" }),
     description: "ミストラの霧袋を織り込んだ法衣。魔力と回復力を両立する。",
   }),
   "prism-heart-orb": Object.freeze({
@@ -724,7 +724,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["magic","attack"]),
     attackBonus: 55, magicBonus: 72, defenseBonus: 28, maxHpBonus: 220,
     elementalResistance: Object.freeze({ thunder: 0.08 }),
-    specialAbility: Object.freeze({ id: "prism-heart", name: "七彩共鳴", description: "属性攻撃ダメージ+18%。弱点属性へのダメージはさらに+12%。" }),
+    specialAbility: Object.freeze({ id: "prism-heart", name: "七彩共鳴", description: "属性攻撃ダメージ+10%。弱点属性へのダメージはさらに+8%。" }),
     description: "翠晶蟲の七色結晶を核にした心珠。攻撃と魔力をバランスよく高める。",
   }),
   "moonroot-talisman": Object.freeze({
@@ -732,7 +732,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["combo","sustain"]),
     attackBonus: 26, magicBonus: 52, defenseBonus: 38, maxHpBonus: 340,
     elementalResistance: Object.freeze({ earth: 0.08 }),
-    specialAbility: Object.freeze({ id: "moonroot", name: "月根の連環", description: "単語を連続完成させるたび与ダメージ+2%。最大+16%。不正解で蓄積リセット。" }),
+    specialAbility: Object.freeze({ id: "moonroot", name: "月根の連環", description: "単語を連続完成させるたび与ダメージ+1.5%。最大+12%。不正解で蓄積リセット。" }),
     description: "深森の古樹と月光の力を結びつけた護符。連続正解と持久戦を支える。",
   }),
 
@@ -756,7 +756,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["magic"]),
     magicBonus: 176, attackElement: "earth",
     elementalAttackBonus: Object.freeze({ earth: 0.16 }),
-    specialAbility: Object.freeze({ id: "astral-seed", name: "星樹天律", description: "属性攻撃ダメージ+16%。弱点属性へのダメージはさらに+12%。" }),
+    specialAbility: Object.freeze({ id: "astral-seed", name: "星樹天律", description: "属性攻撃ダメージ+12%。弱点属性へのダメージはさらに+8%。" }),
     description: "世界樹に近い古樹の魔力を結晶化した杖。魔力と土属性攻撃を大きく伸ばす。",
   }),
   "overlord-aegis": Object.freeze({
@@ -771,7 +771,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "spirit-counter-shield", name: "森霊騎士の返魂盾", type: "shield", slot: "shield",
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["defense","attack"]),
     defenseBonus: 158, maxHpBonus: 560, magicBonus: 25,
-    specialAbility: Object.freeze({ id: "spirit-counter", name: "返魂の構え", description: "敵の攻撃を受けたとき16%の確率で、敵の攻撃力の70%を反撃する。" }),
+    specialAbility: Object.freeze({ id: "spirit-counter", name: "返魂の構え", description: "敵の攻撃を受けたとき12%の確率で、敵の攻撃力の60%を反撃する。" }),
     description: "森霊騎士の聖布と紋章を組み込んだ盾。守りながら反撃を狙う。",
   }),
   "moonveil-guard": Object.freeze({
@@ -779,7 +779,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["combo","sustain"]),
     defenseBonus: 146, maxHpBonus: 610,
     elementalResistance: Object.freeze({ wind: 0.10, water: 0.08 }),
-    specialAbility: Object.freeze({ id: "moonveil", name: "月霞回避", description: "14%の確率で受けるダメージを70%軽減する。" }),
+    specialAbility: Object.freeze({ id: "moonveil", name: "月霞回避", description: "10%の確率で受けるダメージを55%軽減する。" }),
     description: "月光と霧の魔力を重ねた盾。回避によって被害を抑える。",
   }),
   "worldroot-plate": Object.freeze({
@@ -787,7 +787,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["defense"]),
     defenseBonus: 208, maxHpBonus: 920,
     elementalResistance: Object.freeze({ earth: 0.15, wind: 0.08 }),
-    specialAbility: Object.freeze({ id: "worldroot-plate", name: "大地樹脈", description: "受けるダメージを16%軽減。HP40%以下ではさらに10%軽減する。" }),
+    specialAbility: Object.freeze({ id: "worldroot-plate", name: "大地樹脈", description: "受けるダメージを12%軽減。HP40%以下ではさらに7%軽減する。" }),
     description: "古亀の大地核と根を組み合わせた重鎧。守備力と最大HPを大きく高める。",
   }),
   "spirit-cadence-robe": Object.freeze({
@@ -795,7 +795,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["magic","sustain"]),
     defenseBonus: 164, magicBonus: 78, maxHpBonus: 760,
     elementalResistance: Object.freeze({ thunder: 0.12, wind: 0.12 }),
-    specialAbility: Object.freeze({ id: "spirit-cadence", name: "精霊の律動", description: "回復効果+20%。単語完成時に最大HPの2.2%を回復する。" }),
+    specialAbility: Object.freeze({ id: "spirit-cadence", name: "精霊の律動", description: "回復効果+13%。単語完成時に最大HPの1.2%を回復する。" }),
     description: "森霊騎士の聖布と魂石で仕立てた法衣。魔力と回復力に優れる。",
   }),
   "overlord-core-pendant": Object.freeze({
@@ -810,14 +810,14 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["magic","attack"]),
     attackBonus: 72, magicBonus: 126, defenseBonus: 58, maxHpBonus: 440,
     elementalResistance: Object.freeze({ thunder: 0.10, wind: 0.10 }),
-    specialAbility: Object.freeze({ id: "spirit-sigil", name: "守護星の加護", description: "会心率+9%、会心ダメージ+20%。" }),
+    specialAbility: Object.freeze({ id: "spirit-sigil", name: "守護星の加護", description: "会心率+7%、会心ダメージ+15%。" }),
     description: "森霊騎士の魂石と紋章を結んだ装飾品。魔力と会心性能を高める。",
   }),
   "endless-combo-ring": Object.freeze({
     id: "endless-combo-ring", name: "無窮連環の指輪", type: "accessory", slot: "accessory",
     equipmentTier: 4, equipmentRank: 4, equipmentBuilds: Object.freeze(["combo"]),
     attackBonus: 86, magicBonus: 54, defenseBonus: 48, maxHpBonus: 420,
-    specialAbility: Object.freeze({ id: "endless-combo", name: "無窮の連環", description: "単語を連続完成させるたび与ダメージ+3%。最大+24%。不正解で蓄積リセット。" }),
+    specialAbility: Object.freeze({ id: "endless-combo", name: "無窮の連環", description: "単語を連続完成させるたび与ダメージ+2.5%。最大+20%。不正解で蓄積リセット。" }),
     description: "覇竜の心核片と守護者の根を結んだ指輪。正確な連続入力を火力に変える。",
   }),
 
@@ -833,7 +833,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["magic"]),
     magicBonus: 258, attackElement: "wind",
     elementalAttackBonus: Object.freeze({ wind: 0.18 }),
-    specialAbility: Object.freeze({ id: "spirit-star-staff", name: "星霊増幅", description: "属性攻撃ダメージ+20%、弱点属性へのダメージ+16%。" }),
+    specialAbility: Object.freeze({ id: "spirit-star-staff", name: "星霊増幅", description: "属性攻撃ダメージ+16%、弱点属性へのダメージ+12%。" }),
     description: "森霊騎士の魂石と聖布を集め、星の魔力を宿した大杖。",
   }),
   "shadowfang-aegis": Object.freeze({
@@ -849,7 +849,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["sustain"]),
     defenseBonus: 238, maxHpBonus: 1020, magicBonus: 58,
     elementalResistance: Object.freeze({ thunder: 0.15, wind: 0.12 }),
-    specialAbility: Object.freeze({ id: "spirit-lumen-buckler", name: "燐光の守り", description: "受けるダメージを12%軽減し、回復効果+14%。" }),
+    specialAbility: Object.freeze({ id: "spirit-lumen-buckler", name: "燐光の守り", description: "受けるダメージを10%軽減し、回復効果+10%。" }),
     description: "森霊騎士の聖布と魂石を結び、回復の光をまとわせた祈盾。",
   }),
   "worldroot-bastion": Object.freeze({
@@ -857,7 +857,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["defense"]),
     defenseBonus: 306, maxHpBonus: 1280,
     elementalResistance: Object.freeze({ earth: 0.18, wind: 0.10 }),
-    specialAbility: Object.freeze({ id: "worldroot-bastion", name: "大樹脈結界", description: "受けるダメージを18%軽減。HP40%以下ではさらに12%軽減する。" }),
+    specialAbility: Object.freeze({ id: "worldroot-bastion", name: "大樹脈結界", description: "受けるダメージを14%軽減。HP40%以下ではさらに8%軽減する。" }),
     description: "古亀の大地核と森霊の根を一体化した重鎧。圧倒的な耐久力を誇る。",
   }),
   "moonlight-shroud": Object.freeze({
@@ -865,14 +865,14 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["combo","magic"]),
     defenseBonus: 264, magicBonus: 122, maxHpBonus: 980,
     elementalResistance: Object.freeze({ water: 0.15, wind: 0.12 }),
-    specialAbility: Object.freeze({ id: "moonlight-shroud", name: "月影身かわし", description: "14%の確率で受けるダメージを75%軽減する。" }),
+    specialAbility: Object.freeze({ id: "moonlight-shroud", name: "月影身かわし", description: "10%の確率で受けるダメージを60%軽減する。" }),
     description: "月光の加護を受けた霊糸で編まれた外套。攻撃を見切り、魔力も高める。",
   }),
   "shadow-hunt-seal": Object.freeze({
     id: "shadow-hunt-seal", name: "影狩りの連星印", type: "accessory", slot: "accessory",
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["combo"]),
     attackBonus: 162, defenseBonus: 72, maxHpBonus: 680,
-    specialAbility: Object.freeze({ id: "shadow-hunt-seal", name: "連星狩猟", description: "単語を連続完成させるたび与ダメージ+4%。最大+32%。不正解で蓄積リセット。" }),
+    specialAbility: Object.freeze({ id: "shadow-hunt-seal", name: "連星狩猟", description: "単語を連続完成させるたび与ダメージ+2.5%。最大+20%。不正解で蓄積リセット。" }),
     description: "魔狼の爪痕と覇竜の心核片を封じた連星印。正確な入力が火力に変わる。",
   }),
   "spirit-crest-diadem": Object.freeze({
@@ -880,7 +880,7 @@ export const ITEM_DEFINITIONS = Object.freeze({
     equipmentTier: 5, equipmentRank: 5, equipmentBuilds: Object.freeze(["magic","sustain"]),
     magicBonus: 194, defenseBonus: 82, maxHpBonus: 760,
     elementalResistance: Object.freeze({ wind: 0.12, thunder: 0.10 }),
-    specialAbility: Object.freeze({ id: "spirit-crest-diadem", name: "森霊王の祝詞", description: "回復効果+16%。単語完成時に最大HPの2.5%を回復する。" }),
+    specialAbility: Object.freeze({ id: "spirit-crest-diadem", name: "森霊王の祝詞", description: "回復効果+12%。単語完成時に最大HPの1.5%を回復する。" }),
     description: "森霊騎士の魂石を中心に、聖布と紋章を編み上げた光冠。",
   }),
 

@@ -5,6 +5,8 @@ import {
   EQUIPMENT_SLOTS, ITEM_DEFINITIONS, ITEM_SHOP_PRICES, createInitialInventory,
 } from "../items.js";
 import { ENEMY_ABILITY_DEFINITIONS, ENEMY_DEFINITIONS } from "../enemies.js";
+import { ENEMY_DROP_TABLES } from "./enemy-drops.js";
+import { EQUIPMENT_ABILITY_EFFECTS, EQUIPMENT_SYNERGY_DEFINITIONS } from "./equipment-abilities.js";
 import { DUNGEON_DEFINITIONS, DEFAULT_DUNGEON_ID } from "./dungeons.js";
 import { SKILL_DEFINITIONS } from "./skills.js";
 import { WORD_CHALLENGES } from "./words.js";
@@ -12,6 +14,55 @@ import { TARGET1400_WORDS } from "./target1400-words.js";
 import { getSkillWordDifficultyRange } from "../skills.js";
 import { getWordDifficultyLevelFromLength } from "../word-difficulty.js";
 import { CRAFTING_RECIPES } from "./crafting-recipes.js";
+
+
+test("通常モンスターへ変更した森の旧中ボス素材は通常ランクのドロップ率になる", () => {
+  const convertedEnemies = [
+    "grandvel", "morgal", "loggar", "volgrif",
+    "elder-ent", "thorn-queen", "moon-stag", "shadow-wolf",
+    "crystal-mantis", "mist-serpent", "root-tortoise", "spirit-guardian",
+  ];
+  for (const enemyId of convertedEnemies) {
+    assert.equal(ENEMY_DEFINITIONS[enemyId]?.rank, "normal", enemyId + " rank");
+    assert.equal(ENEMY_DEFINITIONS[enemyId]?.isMiniBoss, undefined, enemyId + " mini-boss flag");
+    const table = ENEMY_DROP_TABLES[enemyId];
+    assert.equal(table.length, 3, enemyId + " drop count");
+    const expected = ["grandvel", "morgal", "loggar", "volgrif"].includes(enemyId)
+      ? [0.60, 0.30, 0.05]
+      : [0.58, 0.30, 0.08];
+    assert.deepEqual(table.map((entry) => entry.chance), expected, enemyId + " normal drop rates");
+    for (const entry of table) {
+      assert.equal(entry.minQuantity, 1, enemyId + " minimum drop quantity");
+      assert.equal(entry.maxQuantity, 1, enemyId + " maximum drop quantity");
+    }
+  }
+});
+
+test("旧中ボス素材由来の装備効果と共鳴は過剰な数値を持たない", () => {
+  assert.deepEqual(EQUIPMENT_ABILITY_EFFECTS.grandvel, {
+    damageReduction: 0.05, lowHpDamageReduction: 0.03,
+  });
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.morgal.damageBonus, 0.06);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS.volgrif.criticalRateBonus, 7);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS["thorn-queen"].counterChance, 0.18);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS["shadow-wolf"].wordStreakMaxBonus, 0.20);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS["root-tortoise"].damageReduction, 0.14);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS["crystal-mantis"].weaknessDamageBonus, 0.08);
+  assert.equal(EQUIPMENT_ABILITY_EFFECTS["spirit-cadence"].wordHealRatio, 0.012);
+  const synergyCaps = {
+    "earth-guardian": { damageReduction: 0.08 },
+    "ancient-growth": { healBonus: 0.12, wordHealRatio: 0.012 },
+    "storm-hunt": { criticalRateBonus: 5, damageBonus: 0.06 },
+    "verdant-wind": { elementalDamageBonus: 0.08 },
+    "moon-shadow-hunt": { damageBonus: 0.06, criticalRateBonus: 3 },
+    "root-spirit-sanctum": { damageReduction: 0.06, healBonus: 0.06 },
+  };
+  for (const [synergyId, expected] of Object.entries(synergyCaps)) {
+    const synergy = EQUIPMENT_SYNERGY_DEFINITIONS.find((entry) => entry.id === synergyId);
+    assert.ok(synergy, synergyId);
+    assert.deepEqual(synergy.effects, expected, synergyId);
+  }
+});
 
 test("アイテム定義を増やすと初期所持品とショップ価格へ自動で反映される", () => {
   for (const [id, item] of Object.entries(ITEM_DEFINITIONS)) {

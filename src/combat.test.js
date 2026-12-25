@@ -1263,7 +1263,7 @@ test("ヴェルナの盾は確率で敵へ反撃する", () => {
   });
   const result = resolveCombatEvent(store.getState(), { type: "wrong" }, { random: () => 0 });
   assert.equal(result.extraActions[0].type, GAME_ACTION.DAMAGE_ENEMY);
-  assert.equal(result.extraActions[0].amount, 105);
+  assert.equal(result.extraActions[0].amount, 83);
 });
 
 const ELEMENTAL_MAGE_SKILLS = [
