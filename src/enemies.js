@@ -127,6 +127,9 @@ export function isValidFloorEncounterIds(floor, dungeonId, ids) {
   const dungeon = getDungeon(dungeonId);
   if (!dungeon) return false;
   const plan = dungeon.encounterPlan;
+  const legacySet = dungeon.encounterSets?.[floor - 1];
+  if (Array.isArray(legacySet) && ids.length === legacySet.length &&
+      ids.every((id, index) => id === legacySet[index])) return true;
   if (!plan) {
     const sets = dungeon.encounterSets;
     return Array.isArray(sets?.[floor - 1]) &&
@@ -193,6 +196,9 @@ export function createEnemy(enemyId, {
   const beginnerScaling = beginnerMode === true && floor === 1
     ? dungeon.beginnerFloorScaling : null;
   const difficulty = floor - 1;
+  const floorScaling = dungeon.enemyScalingByFloor?.[floor] ?? null;
+  const hpMultiplier = floorScaling?.hpMultiplier ?? scaling.hpMultiplierPerFloor ** difficulty;
+  const attackMultiplier = floorScaling?.attackPowerMultiplier ?? scaling.attackPowerMultiplierPerFloor ** difficulty;
   const bossFloorScaling = applyBossFloorScaling === true && definition.isBoss === true
     ? dungeon.majorBossScalingByFloor?.[floor] ?? null
     : null;
@@ -200,12 +206,12 @@ export function createEnemy(enemyId, {
     id: definition.id,
     name: definition.name,
     maxHp: Math.round(
-      definition.maxHp * scaling.hpMultiplierPerFloor ** difficulty *
+      definition.maxHp * hpMultiplier *
       (beginnerScaling?.hpMultiplier ?? 1) *
       (bossFloorScaling?.hpMultiplier ?? 1),
     ),
     attackPower: Math.round(
-      definition.attackPower * scaling.attackPowerMultiplierPerFloor ** difficulty *
+      definition.attackPower * attackMultiplier *
       (beginnerScaling?.attackPowerMultiplier ?? 1) *
       (bossFloorScaling?.attackPowerMultiplier ?? 1),
     ),

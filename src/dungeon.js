@@ -387,6 +387,7 @@ export function createDungeonController(
 
     getSaveData() {
       return {
+        dungeonContentVersion: 2,
         dungeonId, floor, enemyIndex, started, rewardClaimed, encounterSetVersion,
         encounterIds: Array.isArray(currentEncounterIds) ? [...currentEncounterIds] : null,
         unlockedFloors: { ...unlockedFloors },
@@ -400,6 +401,8 @@ export function createDungeonController(
       const savedDungeonId = data.dungeonId ?? DEFAULT_DUNGEON_ID;
       if (!Object.hasOwn(DUNGEON_DEFINITIONS, savedDungeonId)) return false;
       const version = data.encounterSetVersion ?? 1;
+      const contentVersion = data.dungeonContentVersion ?? 1;
+      if (![1, 2].includes(contentVersion)) return false;
       if (!Number.isSafeInteger(data.floor) || data.floor < 1 ||
           !Number.isSafeInteger(data.enemyIndex) || data.enemyIndex < 0 ||
           ![1, 2, 3, 4, CURRENT_ENCOUNTER_SET_VERSION].includes(version) ||
@@ -520,6 +523,13 @@ export function createDungeonController(
       ) ?? initialCompletedDungeons();
       unlockedDungeons = normalizedUnlockedDungeons(data.unlockedDungeons) ??
         initialUnlockedDungeons();
+      // Before version 2 the cave ended at floor 5. Continue cleared legacy
+      // saves from the first newly-added floor instead of marking it complete.
+      if ((data.dungeonContentVersion ?? 1) < 2 &&
+          completedDungeons["frozen-cavern"] === true) {
+        unlockedFloors["frozen-cavern"] = Math.max(unlockedFloors["frozen-cavern"], 6);
+        completedDungeons["frozen-cavern"] = false;
+      }
       refreshDungeonUnlocks();
       if (started && encounterSetVersion !== CURRENT_ENCOUNTER_SET_VERSION &&
           floor <= getFloorCount(dungeonId)) {
