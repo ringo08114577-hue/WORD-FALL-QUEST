@@ -186,6 +186,31 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "aurora-antler": 8, "aurora-guardian-heart": 2, "eternal-frost-crown": 1 }),
     gold: 1800,
   }),
+  "frostwing-twinblades": Object.freeze({
+    itemId: "frostwing-twinblades", category: "frozen-cavern",
+    materials: Object.freeze({ "ice-bat-wing": 8, "ice-bat-crystal": 2, "ice-wolf-fang": 4 }),
+    gold: 240,
+  }),
+  "snowlight-talisman": Object.freeze({
+    itemId: "snowlight-talisman", category: "frozen-cavern",
+    materials: Object.freeze({ "snow-wisp-dust": 6, "ice-bat-crystal": 1, "ice-crystal": 5 }),
+    gold: 420,
+  }),
+  "frosttail-cloak": Object.freeze({
+    itemId: "frosttail-cloak", category: "frozen-cavern",
+    materials: Object.freeze({ "frost-fox-pelt": 8, "ice-bat-wing": 5, "ice-wolf-fur": 4 }),
+    gold: 375,
+  }),
+  "frost-prism-staff": Object.freeze({
+    itemId: "frost-prism-staff", category: "frozen-cavern",
+    materials: Object.freeze({ "aurora-antler": 8, "aurora-guardian-heart": 3, "ancient-frost-heart": 1, "eternal-frost-heart": 1 }),
+    gold: 2400,
+  }),
+  "glacier-titan-aegis": Object.freeze({
+    itemId: "glacier-titan-aegis", category: "frozen-cavern",
+    materials: Object.freeze({ "glacier-titan-shard": 6, "glacier-troll-core": 6, "ancient-frost-scale": 4, "eternal-frost-heart": 1 }),
+    gold: 2100,
+  }),
 
   "thornfang-greatblade": Object.freeze({
     itemId: "thornfang-greatblade", category: "deep-forest",
