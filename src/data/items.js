@@ -673,6 +673,92 @@ export const ITEM_DEFINITIONS = Object.freeze({
     description: "氷河の巨神と極光の守護者の力を宿す大盾。高い防御力と水属性耐性を備える。",
   }),
 
+
+  "roc-tempest-edge": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["attack", "combo"]),
+    id: "roc-tempest-edge", name: "氷嵐の連閃刃", type: "weapon", slot: "weapon",
+    attackBonus: 136, attackElement: "wind",
+    elementalAttackBonus: Object.freeze({ wind: 0.10 }),
+    specialAbility: Object.freeze({
+      id: "roc-tempest", name: "氷嵐の連閃",
+      description: "常時与ダメージ+8%。単語を連続で完成させるほど与ダメージが上がり、1語につき+2.5%、最大+20%。",
+    }),
+    description: "吹雪ハーピーと氷嵐の大鷲の風羽を重ねた双刃。攻撃力136と風属性攻撃を高め、連続正解で威力が伸びる。",
+  }),
+  "ice-bison-counter-shield": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["defense", "attack"]),
+    id: "ice-bison-counter-shield", name: "氷角の反衝盾", type: "shield", slot: "shield",
+    defenseBonus: 108, maxHpBonus: 360,
+    elementalResistance: Object.freeze({ water: 0.08 }),
+    specialAbility: Object.freeze({
+      id: "bison-counter", name: "氷角の反衝",
+      description: "敵の攻撃を受けたとき18%の確率で、敵の攻撃力の70%を反撃する。",
+    }),
+    description: "氷鎧バイソンの角と凍原マンモスの牙で鍛えた盾。防御力を確保しながら反撃を狙える。",
+  }),
+  "azure-crystal-wall": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["defense"]),
+    id: "azure-crystal-wall", name: "蒼晶の守壁", type: "shield", slot: "shield",
+    defenseBonus: 112, maxHpBonus: 400,
+    elementalResistance: Object.freeze({ water: 0.30, fire: -0.08 }),
+    specialAbility: Object.freeze({
+      id: "azure-ward", name: "蒼晶の障壁",
+      description: "受けるダメージを6%軽減する。水属性への高い耐性を持つ。",
+    }),
+    description: "蒼晶ゴーレムと晶壁の巨兵の核を組み込んだ盾。水属性に強い一方、炎属性には少し弱い。",
+  }),
+  "rime-ghost-robe": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["combo", "defense"]),
+    id: "rime-ghost-robe", name: "霧氷の幻衣", type: "armor", slot: "armor",
+    defenseBonus: 96, maxHpBonus: 430,
+    elementalResistance: Object.freeze({ water: 0.08 }),
+    specialAbility: Object.freeze({
+      id: "rime-step", name: "霧氷の身かわし",
+      description: "回避率+16%。回避に成功したとき、受けるダメージを40%に抑える。",
+    }),
+    description: "霧氷ゴーストの薄衣と吹雪ハーピーの風羽を織り込んだ軽鎧。回避を軸に戦うビルド向け。",
+  }),
+  "frozen-mammoth-armor": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["defense", "sustain"]),
+    id: "frozen-mammoth-armor", name: "凍原巨獣の重鎧", type: "armor", slot: "armor",
+    defenseBonus: 118, maxHpBonus: 620,
+    elementalResistance: Object.freeze({ water: 0.15 }),
+    specialAbility: Object.freeze({
+      id: "mammoth-guard", name: "永久凍土の堅守",
+      description: "受けるダメージを14%軽減。HP40%以下ではさらに4%軽減する。",
+    }),
+    description: "凍原マンモスの牙と氷鎧バイソンの角、蒼晶ゴーレムの核で補強した重鎧。高い防御力と最大HPを持つ。",
+  }),
+  "crystal-colossus-orb": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["magic", "attack"]),
+    id: "crystal-colossus-orb", name: "晶壁の魔核珠", type: "accessory", slot: "accessory",
+    attackBonus: 20, magicBonus: 70, defenseBonus: 18, maxHpBonus: 180,
+    elementalAttackBonus: Object.freeze({ water: 0.12 }),
+    specialAbility: Object.freeze({
+      id: "crystal-arcana", name: "晶壁の魔導",
+      description: "属性攻撃ダメージ+15%。弱点属性へのダメージはさらに+16%。",
+    }),
+    description: "晶壁の巨兵と蒼晶ゴーレムの核を磨き上げた魔核珠。魔力と弱点属性への攻撃を強化する。",
+  }),
+  "frost-hermit-prayer-ring": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3,
+    equipmentBuilds: Object.freeze(["magic", "sustain"]),
+    id: "frost-hermit-prayer-ring", name: "雪甲の祈り輪", type: "accessory", slot: "accessory",
+    magicBonus: 52, defenseBonus: 28, maxHpBonus: 250,
+    elementalResistance: Object.freeze({ water: 0.12 }),
+    specialAbility: Object.freeze({
+      id: "frost-recovery", name: "雪甲の祈り",
+      description: "回復効果+18%。単語を完成させるたび最大HPの1.8%を回復する。",
+    }),
+    description: "雪甲ヤドカリの氷殻と霧氷ゴーストの薄衣に雪明かりの粉を封じた指輪。魔力と継続回復を高める。",
+  }),
+
   "thornfang-greatblade": Object.freeze({
     id: "thornfang-greatblade", name: "茨牙の断罪大剣", type: "weapon", slot: "weapon",
     equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["attack"]),
