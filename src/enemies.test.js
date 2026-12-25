@@ -214,6 +214,36 @@ test("氷結の洞窟は15階に拡張され、5・10・15階に大ボスが登�
   assert.throws(() => getFloorEnemyIds(16, "frozen-cavern"), RangeError);
 });
 
+test("氷の中ボスはT素材の進行順に出現帯が分かれ、後半素材を序盤で先取りできない", () => {
+  for (const floor of [1, 2, 3, 4]) {
+    assert.equal(
+      getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0 }).at(-1),
+      "frost-witch",
+      floor + "階は霜魔女だけが中ボス候補",
+    );
+  }
+
+  for (const floor of [6, 7, 8, 9]) {
+    const earlyChoice = getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0 }).at(-1);
+    const lateChoice = getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0.99 }).at(-1);
+    assert.equal(earlyChoice, "glacier-titan");
+    assert.equal(lateChoice, "ice-storm-roc");
+  }
+
+  for (const floor of [11, 12, 13, 14]) {
+    const earlyChoice = getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0 }).at(-1);
+    const lateChoice = getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0.99 }).at(-1);
+    assert.equal(earlyChoice, "aurora-guardian");
+    assert.equal(lateChoice, "crystal-colossus");
+  }
+
+  for (const floor of [5, 10, 15]) {
+    assert.equal(ENEMY_DEFINITIONS[
+      getFloorEnemyIds(floor, "frozen-cavern", { random: () => 0 }).at(-1)
+    ].rank, "boss");
+  }
+});
+
 test("敵の能力IDから戦闘効果を集計し、通常敵と氷の中ボスの属性も生成される", () => {
   assert.deepEqual(getEnemyAbilityEffects(createEnemy("bat")), {
     counterAttackBonus: 10, damageReduction: 0, defensePiercing: 0,
