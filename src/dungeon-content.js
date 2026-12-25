@@ -30,6 +30,10 @@ export const DEFAULT_DUNGEON_CONTENT_CATALOGS = Object.freeze({
 const isRecord = (value) =>
   Boolean(value && typeof value === "object" && !Array.isArray(value));
 
+function getEncounterWeight(rule, floor) {
+  return rule?.weightsByFloor?.[floor] ?? rule?.weight ?? 1;
+}
+
 function addEnemySource(enemyDungeonIds, enemyId, dungeonId) {
   if (!enemyDungeonIds.has(enemyId)) enemyDungeonIds.set(enemyId, new Set());
   enemyDungeonIds.get(enemyId).add(dungeonId);
@@ -350,6 +354,8 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
           const rule = enemy.encounter;
           const ruleType = type === "featuredNormal" ? "normal" : type;
           if (rule?.type !== ruleType || !rule.dungeonIds?.includes(dungeonId)) return false;
+          const weight = getEncounterWeight(rule, floor);
+          if (!Number.isFinite(weight) || weight <= 0) return false;
           if (type === "normal" && rule.featured === true) return false;
           if (type === "featuredNormal" && rule.featured !== true) return false;
           if (type === "normal" || type === "featuredNormal") {
@@ -362,7 +368,7 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
             ? rule.floors.includes(floor)
             : Number.isSafeInteger(rule.minFloor) && floor >= rule.minFloor &&
               (rule.maxFloor === undefined || floor <= rule.maxFloor);
-          return floorMatches && Number.isFinite(rule.weight ?? 1) && (rule.weight ?? 1) > 0;
+          return floorMatches;
         });
         const isMajorBossFloor = floor % plan.majorBossEveryFloors === 0;
         const normalCandidates = eligible("normal").length;
@@ -395,6 +401,22 @@ export function validateDungeonContentCatalogs(catalogs = DEFAULT_DUNGEON_CONTEN
     for (const dungeonId of rule.dungeonIds ?? []) {
       if (!dungeonIds.has(dungeonId)) {
         errors.push(enemyId + ": 未登録ダンジョン " + dungeonId + " を参照しています");
+      }
+    }
+    if (rule.weightsByFloor !== undefined) {
+      if (!isRecord(rule.weightsByFloor)) {
+        errors.push(enemyId + ": weightsByFloorは階層別の数値オブジェクトにしてください");
+      } else {
+        for (const [floorText, weight] of Object.entries(rule.weightsByFloor)) {
+          const floor = Number(floorText);
+          const floorIsValid = Number.isSafeInteger(floor) && floor >= 1 &&
+            (rule.dungeonIds ?? []).every((id) =>
+              Number.isSafeInteger(dungeons[id]?.floorCount) &&
+              floor <= dungeons[id].floorCount);
+          if (!floorIsValid || !Number.isFinite(weight) || weight <= 0) {
+            errors.push(enemyId + ": weightsByFloorの設定が不正です");
+          }
+        }
       }
     }
   }
