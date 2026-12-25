@@ -10,32 +10,47 @@ import {
   CHARACTER_IMAGE_CATALOG, DEFAULT_CHARACTER_IMAGE, getCharacterImagePath, getCharacterImageFrame,
 } from "./character-images.js";
 
-test("森の通常敵14体・中ボス12体・大ボス3体がキャラクターカタログに登録されている", () => {
+test("森は通常敵26体・大ボス3体、氷結の洞窟は通常敵15体・中ボス5体・大ボス3体", () => {
   const forestNormalIds = ["slime", "plain-slime", "goblin", "bat",
     "poison-mushroom", "forest-spider", "orc", "moss-golem",
-    "leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther"];
-  const miniBossIds = ["grandvel", "morgal", "loggar", "volgrif",
-    "elder-ent", "thorn-queen", "moon-stag", "shadow-wolf",
-    "crystal-mantis", "mist-serpent", "root-tortoise", "spirit-guardian"];
+    "leaf-wolf", "thorn-boar", "amber-scorpion", "glow-fairy", "emerald-lizard", "black-panther",
+    "grandvel", "morgal", "loggar", "volgrif", "elder-ent", "thorn-queen",
+    "moon-stag", "shadow-wolf", "crystal-mantis", "mist-serpent", "root-tortoise", "spirit-guardian"];
+  const caveNormalIds = ["ice-wolf", "ice-golem", "ice-bat", "snow-wisp", "frost-fox",
+    "glacier-troll", "crystal-serpent", "frost-knight", "aurora-stag",
+    "frost-hermit", "blizzard-harpy", "ice-bison", "rime-ghost", "azure-golem", "frozen-mammoth"];
+  const caveMiniBossIds = ["frost-witch", "ice-storm-roc", "glacier-titan", "crystal-colossus", "aurora-guardian"];
   for (const id of forestNormalIds) {
     assert.equal(ENEMY_DEFINITIONS[id].rank, "normal", id);
     assert.equal(ENEMY_DEFINITIONS[id].encounter.type, "normal", id);
+    if (["grandvel", "morgal", "loggar", "volgrif", "elder-ent", "thorn-queen",
+      "moon-stag", "shadow-wolf", "crystal-mantis", "mist-serpent", "root-tortoise", "spirit-guardian"].includes(id)) {
+      assert.equal(ENEMY_DEFINITIONS[id].encounter.featured, true, id);
+      assert.equal(ENEMY_DEFINITIONS[id].isMiniBoss, undefined, id);
+    }
   }
-  for (const id of miniBossIds) {
+  for (const id of caveNormalIds) {
+    assert.equal(ENEMY_DEFINITIONS[id].rank, "normal", id);
+    assert.equal(ENEMY_DEFINITIONS[id].encounter.type, "normal", id);
+  }
+  for (const id of caveMiniBossIds) {
     assert.equal(ENEMY_DEFINITIONS[id].rank, "miniBoss", id);
     assert.equal(ENEMY_DEFINITIONS[id].isMiniBoss, true, id);
     assert.equal(ENEMY_DEFINITIONS[id].encounter.type, "miniBoss", id);
   }
-  for (const id of ["forest-dragon", "forest-overlord", "worldtree-guardian"]) {
+  for (const id of ["forest-dragon", "forest-overlord", "worldtree-guardian",
+    "ice-dragon", "ancient-frost-dragon", "eternal-frost-king"]) {
     assert.equal(ENEMY_DEFINITIONS[id].rank, "boss", id);
     assert.equal(ENEMY_DEFINITIONS[id].isBoss, true, id);
   }
+  assert.equal(forestNormalIds.length, 26);
+  assert.equal(caveNormalIds.length, 15);
+  assert.equal(caveMiniBossIds.length, 5);
   assert.equal(Object.isFrozen(ENEMY_DEFINITIONS), true);
   for (const id of Object.keys(ENEMY_DEFINITIONS)) {
     assert.ok(Object.hasOwn(CHARACTER_IMAGE_CATALOG, id), id + " の画像登録枠がありません");
   }
 });
-
 test("キャラクター画像は共通カタログで管理され、未登録キャラは仮画像になる", () => {
   const expected = {
     slime: ["グリーンスライム", "assets/art/character-enemy-atlas.jpg"],
@@ -91,6 +106,14 @@ test("キャラクター画像は共通カタログで管理され、未登録�
     "aurora-guardian": "assets/enemies/aurora-guardian.svg",
     "ancient-frost-dragon": "assets/enemies/ancient-frost-dragon.svg",
     "eternal-frost-king": "assets/enemies/eternal-frost-king.svg",
+    "frost-hermit": "assets/enemies/frost-hermit.svg",
+    "blizzard-harpy": "assets/enemies/blizzard-harpy.svg",
+    "ice-bison": "assets/enemies/ice-bison.svg",
+    "rime-ghost": "assets/enemies/rime-ghost.svg",
+    "azure-golem": "assets/enemies/azure-golem.svg",
+    "frozen-mammoth": "assets/enemies/frozen-mammoth.svg",
+    "ice-storm-roc": "assets/enemies/ice-storm-roc.svg",
+    "crystal-colossus": "assets/enemies/crystal-colossus.svg",
   };
   assert.equal(getCharacterImageFrame("thorn-queen"), 3);
   assert.equal(getCharacterImageFrame("forest-dragon"), 12);
@@ -109,7 +132,7 @@ test("キャラクター画像は共通カタログで管理され、未登録�
 test("共通カタログに登録した専用画像がすべて実在し、形式も正しい", () => {
   const imageEntries = Object.entries(CHARACTER_IMAGE_CATALOG)
     .filter(([, definition]) => definition.image);
-  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 30);
+  assert.equal(imageEntries.filter(([, definition]) => !Number.isInteger(definition.spriteIndex)).length, 38);
   for (const [id, definition] of imageEntries.filter(([, item]) => !Number.isInteger(item.spriteIndex))) {
     const path = new URL("../" + definition.image, import.meta.url);
     assert.ok(existsSync(path), id + " の画像ファイルがありません: " + definition.image);
@@ -130,8 +153,8 @@ test("共通カタログに登録した専用画像がすべて実在し、形�
   assert.match(readFileSync(placeholderPath, "utf8"), /<svg\s/);
 });
 
-test("各階は通常敵4体と特別敵1体、5・10・15階は大ボスになる", () => {
-  const expectedSpecials = [
+test("森の各階は通常敵4体と通常ランクの強敵1体、5・10・15階は大ボス", () => {
+  const expectedFeatured = [
     "grandvel", "morgal", "loggar", "volgrif", "forest-dragon",
     "elder-ent", "thorn-queen", "crystal-mantis", "mist-serpent", "forest-overlord",
     "moon-stag", "shadow-wolf", "root-tortoise", "spirit-guardian", "worldtree-guardian",
@@ -141,14 +164,21 @@ test("各階は通常敵4体と特別敵1体、5・10・15階は大ボスにな�
     assert.equal(ids.length, 5);
     assert.equal(new Set(ids.slice(0, 4)).size, 4);
     assert.ok(ids.slice(0, 4).every((id) =>
-      ENEMY_DEFINITIONS[id].encounter.type === "normal"));
-    assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank,
-      floor % 5 === 0 ? "boss" : "miniBoss");
-    assert.equal(ids.at(-1), expectedSpecials[floor - 1]);
+      ENEMY_DEFINITIONS[id].encounter.type === "normal" &&
+      ENEMY_DEFINITIONS[id].encounter.featured !== true));
+    const finalEnemy = ENEMY_DEFINITIONS[ids.at(-1)];
+    if (floor % 5 === 0) {
+      assert.equal(finalEnemy.rank, "boss");
+      assert.equal(finalEnemy.isBoss, true);
+    } else {
+      assert.equal(finalEnemy.rank, "normal");
+      assert.equal(finalEnemy.isMiniBoss, undefined);
+      assert.equal(finalEnemy.encounter.featured, true);
+    }
+    assert.equal(ids.at(-1), expectedFeatured[floor - 1]);
     assert.equal(isValidFloorEncounterIds(floor, "forest-ruins", ids), true);
   }
 });
-
 test("通常敵は階層ごとの出現条件・重みで抽選され、同じ階でも編成が変わる", () => {
   const commonBiased = getFloorEnemyIds(1, "forest-ruins", { random: () => 0 });
   const rareBiased = getFloorEnemyIds(1, "forest-ruins", { random: () => 0.99 });
@@ -172,7 +202,7 @@ test("氷結の洞窟は15階に拡張され、5階ごとに大ボスが登場�
   assert.throws(() => getFloorEnemyIds(16, "frozen-cavern"), RangeError);
 });
 
-test("敵の能力IDから戦闘効果を集計し、中ボスの属性も生成される", () => {
+test("敵の能力IDから戦闘効果を集計し、通常敵と氷の中ボスの属性も生成される", () => {
   assert.deepEqual(getEnemyAbilityEffects(createEnemy("bat")), {
     counterAttackBonus: 10, damageReduction: 0, defensePiercing: 0,
   });
@@ -182,12 +212,17 @@ test("敵の能力IDから戦闘効果を集計し、中ボスの属性も生成
   assert.deepEqual(getEnemyAbilityEffects(createEnemy("forest-dragon")), {
     counterAttackBonus: 10, damageReduction: 10, defensePiercing: 10,
   });
-  const miniBoss = createEnemy("grandvel", { floor: 2 });
+  const featuredNormal = createEnemy("grandvel", { floor: 2 });
+  assert.equal(featuredNormal.isMiniBoss, undefined);
+  assert.equal(featuredNormal.isBoss, false);
+  assert.equal(featuredNormal.attackElement, "earth");
+  assert.equal(featuredNormal.elementalWeakness, "fire");
+  assert.equal(featuredNormal.elementalResistance, "earth");
+  const miniBoss = createEnemy("ice-storm-roc", { floor: 3, dungeonId: "frozen-cavern" });
   assert.equal(miniBoss.isMiniBoss, true);
   assert.equal(miniBoss.isBoss, false);
-  assert.equal(miniBoss.attackElement, "earth");
+  assert.equal(miniBoss.attackElement, "wind");
   assert.equal(miniBoss.elementalWeakness, "fire");
-  assert.equal(miniBoss.elementalResistance, "earth");
   assert.equal(createEnemy("forest-dragon").isBoss, true);
 });
 
@@ -262,10 +297,10 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     "forest-spider": [240, 22],
     orc: [310, 32],
     "moss-golem": [400, 28],
-    grandvel: [620, 30],
-    morgal: [520, 40],
-    loggar: [760, 30],
-    volgrif: [470, 46],
+    grandvel: [360, 28],
+    morgal: [320, 34],
+    loggar: [440, 32],
+    volgrif: [300, 38],
     "forest-dragon": [820, 55],
     "leaf-wolf": [320, 24],
     "thorn-boar": [430, 27],
@@ -273,14 +308,14 @@ test("森の敵は役割に合わせたHP・攻撃力を持つ", () => {
     "glow-fairy": [280, 36],
     "emerald-lizard": [480, 28],
     "black-panther": [370, 39],
-    "elder-ent": [880, 40],
-    "thorn-queen": [760, 48],
-    "moon-stag": [1250, 55],
-    "shadow-wolf": [1100, 65],
-    "crystal-mantis": [980, 62],
-    "mist-serpent": [1080, 58],
-    "root-tortoise": [1520, 52],
-    "spirit-guardian": [1420, 72],
+    "elder-ent": [620, 42],
+    "thorn-queen": [560, 48],
+    "moon-stag": [780, 52],
+    "shadow-wolf": [740, 58],
+    "crystal-mantis": [640, 54],
+    "mist-serpent": [700, 52],
+    "root-tortoise": [900, 50],
+    "spirit-guardian": [850, 64],
     "forest-overlord": [1800, 90],
     "worldtree-guardian": [2500, 110],
   };
