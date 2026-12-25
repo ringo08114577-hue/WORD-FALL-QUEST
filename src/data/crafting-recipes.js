@@ -193,7 +193,7 @@ export const CRAFTING_RECIPES = Object.freeze({
   }),
   "snowlight-talisman": Object.freeze({
     itemId: "snowlight-talisman", category: "frozen-cavern",
-    materials: Object.freeze({ "snow-wisp-dust": 6, "ice-bat-crystal": 1, "ice-crystal": 5 }),
+    materials: Object.freeze({ "snow-wisp-dust": 6, "ice-bat-crystal": 1, "ice-crystal": 5, "frost-witch-orb": 1 }),
     gold: 420,
   }),
   "frosttail-cloak": Object.freeze({
