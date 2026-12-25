@@ -200,8 +200,8 @@ test("氷装備を組み合わせると氷狼・雪明かり・絶冬の共鳴�
     weapon: "frost-prism-staff",
   });
   assert.ok(snow.activeSynergies.includes("雪明かりの共鳴"));
-  assert.equal(snow.elementalDamageBonus, 0.23);
-  assert.equal(snow.wordHealRatio, 0.025);
+  assert.ok(Math.abs(snow.elementalDamageBonus - 0.23) < 1e-9);
+  assert.ok(Math.abs(snow.wordHealRatio - 0.025) < 1e-9);
 
   const winter = getEquipmentSpecialEffects({
     weapon: "glacier-edge",
@@ -209,7 +209,7 @@ test("氷装備を組み合わせると氷狼・雪明かり・絶冬の共鳴�
     accessory: "aurora-crown-charm",
   });
   assert.ok(winter.activeSynergies.includes("絶冬三宝の共鳴"));
-  assert.equal(winter.damageMultiplier, 1.17);
-  assert.equal(winter.elementalDamageBonus, 0.30);
+  assert.ok(Math.abs(winter.damageMultiplier - 1.17) < 1e-9);
+  assert.ok(Math.abs(winter.elementalDamageBonus - 0.30) < 1e-9);
   assert.equal(winter.damageReduction, 0.12);
 });
