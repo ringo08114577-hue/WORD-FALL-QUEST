@@ -19,6 +19,11 @@ function getDungeon(dungeonId) {
     : null;
 }
 
+function getEncounterWeight(definition, floor) {
+  const rule = definition?.encounter;
+  return rule?.weightsByFloor?.[floor] ?? rule?.weight ?? 1;
+}
+
 function validateFloor(floor) {
   if (!Number.isSafeInteger(floor) || floor < 1) {
     throw new TypeError("floorは1以上の整数にしてください。");
@@ -29,6 +34,8 @@ function isEligible(definition, type, floor, dungeonId) {
   const rule = definition?.encounter;
   const ruleType = type === "featuredNormal" ? "normal" : type;
   if (!rule || rule.type !== ruleType || !rule.dungeonIds?.includes(dungeonId)) return false;
+  const weight = getEncounterWeight(definition, floor);
+  if (!Number.isFinite(weight) || weight <= 0) return false;
   if (type === "normal" && rule.featured === true) return false;
   if (type === "featuredNormal" && rule.featured !== true) return false;
   if (type === "normal" || type === "featuredNormal") {
@@ -51,13 +58,13 @@ function randomValue(random) {
   return value;
 }
 
-function chooseWeighted(entries, random) {
+function chooseWeighted(entries, random, floor) {
   if (entries.length === 0) return null;
   const totalWeight = entries.reduce((sum, [, definition]) =>
-    sum + (definition.encounter.weight ?? 1), 0);
+    sum + getEncounterWeight(definition, floor), 0);
   let target = randomValue(random) * totalWeight;
   for (const entry of entries) {
-    target -= entry[1].encounter.weight ?? 1;
+    target -= getEncounterWeight(entry[1], floor);
     if (target < 0) return entry;
   }
   return entries.at(-1);
@@ -118,7 +125,7 @@ export function getFloorEnemyIds(floor, dungeonId = DEFAULT_DUNGEON_ID, { random
   const normalIds = [];
   const remaining = [...normalPool];
   while (normalIds.length < normalCount) {
-    const selected = chooseWeighted(remaining, random);
+    const selected = chooseWeighted(remaining, random, floor);
     if (!selected) throw new Error("通常敵を抽選できません: " + dungeonId + " / " + floor);
     normalIds.push(selected[0]);
     remaining.splice(remaining.findIndex(([id]) => id === selected[0]), 1);
@@ -126,7 +133,7 @@ export function getFloorEnemyIds(floor, dungeonId = DEFAULT_DUNGEON_ID, { random
 
   if (specialType === null) return normalIds;
   const specialPool = getEligibleEntries(specialType, floor, dungeonId);
-  const special = chooseWeighted(specialPool, random);
+  const special = chooseWeighted(specialPool, random, floor);
   if (!special) {
     const label = specialType === "boss" ? "大ボス" :
       specialType === "miniBoss" ? "中ボス" : "通常の強敵";
