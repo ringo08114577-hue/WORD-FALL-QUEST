@@ -1,11 +1,17 @@
 /**
- * Seven-stage equipment progression and the five supported build directions.
- * Add three item IDs for every slot when a new tier is introduced.
+ * Shared T-rank equipment progression.
+ *
+ * T is a power rank, not a dungeon/location label. Every equipment item is
+ * catalogued by its own equipmentTier, so multiple dungeon routes can share
+ * the same T rank without competing for a fixed three-item slot.
  */
 import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./items.js";
+import { CRAFTING_RECIPES } from "./data/crafting-recipes.js";
 import { EQUIPMENT_ABILITY_EFFECTS } from "./data/equipment-abilities.js";
 
-export const EQUIPMENT_STAGE_COUNT = 7;
+export const EQUIPMENT_TIER_COUNT = 7;
+// Backwards-compatible export names used by older screens/tests.
+export const EQUIPMENT_STAGE_COUNT = EQUIPMENT_TIER_COUNT;
 
 export const EQUIPMENT_BUILD_DEFINITIONS = Object.freeze({
   attack: Object.freeze({ id: "attack", name: "攻撃・会心型", description: "攻撃力や会心性能を伸ばして大ダメージを狙う。" }),
@@ -15,64 +21,71 @@ export const EQUIPMENT_BUILD_DEFINITIONS = Object.freeze({
   combo: Object.freeze({ id: "combo", name: "コンボ・連続正解型", description: "正解を重ねて攻撃を伸ばす。" }),
 });
 
-export const EQUIPMENT_STAGE_CATALOG = Object.freeze({
-  1: Object.freeze({
-    weapon: Object.freeze(["traveler-short-sword", "apprentice-staff", "orc-fang-blade"]),
-    shield: Object.freeze(["traveler-round-shield", "slime-buckler", "grandvel-shield"]),
-    armor: Object.freeze(["traveler-light-armor", "bat-cloak", "moss-guardian-armor"]),
-    accessory: Object.freeze(["traveler-charm", "copper-charm", "woodland-mana-charm"]),
-  }),
-  2: Object.freeze({
-    weapon: Object.freeze(["forest-dragon-sword", "wolf-fang-sword", "ice-arcana-staff"]),
-    shield: Object.freeze(["frostwolf-shield", "crystal-ward-shield", "ice-dragon-aegis"]),
-    armor: Object.freeze(["ice-dragon-armor", "snowveil-robe", "wolfstep-mantle"]),
-    accessory: Object.freeze(["volgrif-charm", "ice-crystal-charm", "snowmelt-pendant"]),
-  }),
-  3: Object.freeze({
-    weapon: Object.freeze(["crystal-mantis-blade", "thornfang-greatblade", "elder-ent-spellstaff"]),
-    shield: Object.freeze(["thorn-queen-aegis", "crystal-mantis-ward", "elder-ent-rootwall"]),
-    armor: Object.freeze(["elder-ent-robe", "thornwood-barkplate", "mistweave-robe"]),
-    accessory: Object.freeze(["mist-serpent-charm", "prism-heart-orb", "moonroot-talisman"]),
-  }),
-  4: Object.freeze({
-    weapon: Object.freeze(["overlord-edge", "moonfire-brand", "astral-seed-staff"]),
-    shield: Object.freeze(["overlord-aegis", "spirit-counter-shield", "moonveil-guard"]),
-    armor: Object.freeze(["forest-overlord-armor", "worldroot-plate", "spirit-cadence-robe"]),
-    accessory: Object.freeze(["overlord-core-pendant", "spirit-guardian-sigil", "endless-combo-ring"]),
-  }),
-  5: Object.freeze({
-    weapon: Object.freeze(["shadow-wolf-edge", "moonflare-lance", "spirit-star-staff"]),
-    shield: Object.freeze(["root-tortoise-wall", "shadowfang-aegis", "spirit-lumen-buckler"]),
-    armor: Object.freeze(["spirit-guardian-armor", "worldroot-bastion", "moonlight-shroud"]),
-    accessory: Object.freeze(["moon-stag-talisman", "shadow-hunt-seal", "spirit-crest-diadem"]),
-  }),
-  6: Object.freeze({
-    weapon: Object.freeze(["worldtree-cleaver", "worldtree-oracle-staff", "worldtree-tempest-glaive"]),
-    shield: Object.freeze(["worldtree-aegis", "soulguard-mirror", "worldtree-mirage-ward"]),
-    armor: Object.freeze(["eternal-root-mail", "worldtree-regalia", "astral-bloom-robe"]),
-    accessory: Object.freeze(["worldtree-guardian-charm", "worldtree-soul-circlet", "eternal-grove-emblem"]),
-  }),
-  7: Object.freeze({
-    weapon: Object.freeze(["origin-worldtree-blade", "eternal-canopy-staff", "endless-worldtree-glaive"]),
-    shield: Object.freeze(["genesis-root-aegis", "primordial-counter-shield", "eternal-leaf-mirror"]),
-    armor: Object.freeze(["eternal-worldtree-armor", "life-blossom-robe", "astral-origin-mail"]),
-    accessory: Object.freeze(["origin-core-diadem", "infinite-world-seal", "primordial-worldtree-sigil"]),
-  }),
-});
+/**
+ * Comparison score used only to sort and validate the relative strength of
+ * equipment in the same slot. It does not alter in-battle damage formulas.
+ */
+export function getEquipmentPowerScore(item) {
+  if (!item || typeof item !== "object") return 0;
+  return (Number(item.attackBonus) || 0) * 2 +
+    (Number(item.magicBonus) || 0) * 2 +
+    (Number(item.defenseBonus) || 0) * 1.5 +
+    (Number(item.maxHpBonus) || 0) * 0.15;
+}
 
-export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
+function buildEquipmentTierCatalog(items) {
+  const catalog = {};
+  for (let tier = 1; tier <= EQUIPMENT_TIER_COUNT; tier += 1) {
+    const slots = {};
+    for (const slot of EQUIPMENT_SLOTS) {
+      const itemIds = Object.entries(items)
+        .filter(([, item]) => item?.slot === slot && item.equipmentTier === tier)
+        .sort(([leftId, left], [rightId, right]) =>
+          getEquipmentPowerScore(left) - getEquipmentPowerScore(right) ||
+          leftId.localeCompare(rightId)
+        )
+        .map(([itemId]) => itemId);
+      slots[slot] = Object.freeze(itemIds);
+    }
+    catalog[tier] = Object.freeze(slots);
+  }
+  return Object.freeze(catalog);
+}
+
+/**
+ * Canonical, automatically complete T catalogue. Item counts may differ by
+ * tier and slot; a T rank is not limited to three choices per equipment slot.
+ */
+export const EQUIPMENT_TIER_CATALOG = buildEquipmentTierCatalog(ITEM_DEFINITIONS);
+
+/**
+ * Compatibility alias. Existing modules can keep using the old export while
+ * the displayed/player-facing concept is now T rank.
+ */
+export const EQUIPMENT_STAGE_CATALOG = EQUIPMENT_TIER_CATALOG;
+
+export function validateEquipmentStageCatalog(
+  items = ITEM_DEFINITIONS,
+  recipes = CRAFTING_RECIPES,
+) {
   const errors = [];
   const seenItems = new Set();
   const buildIds = new Set(Object.keys(EQUIPMENT_BUILD_DEFINITIONS));
+  const expectedTiers = Array.from({ length: EQUIPMENT_TIER_COUNT }, (_, index) => index + 1);
+  const actualTiers = Object.keys(EQUIPMENT_TIER_CATALOG).map(Number).sort((a, b) => a - b);
 
-  for (const [stageText, slots] of Object.entries(EQUIPMENT_STAGE_CATALOG)) {
-    const stage = Number(stageText);
+  if (JSON.stringify(actualTiers) !== JSON.stringify(expectedTiers)) {
+    errors.push("T1〜T7の装備カタログがそろっていません。");
+  }
+
+  for (const [tierText, slots] of Object.entries(EQUIPMENT_TIER_CATALOG)) {
+    const tier = Number(tierText);
     const coveredBuilds = new Set();
 
     for (const slot of EQUIPMENT_SLOTS) {
       const itemIds = slots?.[slot];
-      if (!Array.isArray(itemIds) || itemIds.length !== 3) {
-        errors.push("第" + stage + "段階の" + slot + "は3種類必要です。");
+      if (!Array.isArray(itemIds) || itemIds.length === 0) {
+        errors.push("T" + tier + "の" + slot + "に装備がありません。");
         continue;
       }
 
@@ -86,24 +99,55 @@ export function validateEquipmentStageCatalog(items = ITEM_DEFINITIONS) {
           continue;
         }
         if (item.slot !== slot) errors.push(itemId + "の装備枠が一致しません。");
-        if (item.equipmentTier !== stage) errors.push(itemId + "のequipmentTierが一致しません。");
+        if (item.equipmentTier !== tier) errors.push(itemId + "のequipmentTierが一致しません。");
+        if (item.equipmentRank !== undefined && item.equipmentRank !== tier) {
+          errors.push(itemId + "のequipmentRankとequipmentTierが一致しません。");
+        }
 
         if (item.specialAbility?.id && !Object.hasOwn(EQUIPMENT_ABILITY_EFFECTS, item.specialAbility.id)) {
           errors.push(itemId + "の特殊能力が未登録です: " + item.specialAbility.id);
         }
-        if (!Array.isArray(item.equipmentBuilds) || item.equipmentBuilds.length === 0) {
-          errors.push(itemId + "にequipmentBuildsがありません。");
-        } else {
-          for (const buildId of item.equipmentBuilds) {
-            if (!buildIds.has(buildId)) errors.push(itemId + "のビルドIDが不明です: " + buildId);
-            else coveredBuilds.add(buildId);
+        if (item.equipmentBuilds !== undefined) {
+          if (!Array.isArray(item.equipmentBuilds) || item.equipmentBuilds.length === 0) {
+            errors.push(itemId + "のequipmentBuildsが不正です。");
+          } else {
+            for (const buildId of item.equipmentBuilds) {
+              if (!buildIds.has(buildId)) errors.push(itemId + "のビルドIDが不明です: " + buildId);
+              else coveredBuilds.add(buildId);
+            }
           }
+        }
+
+        const recipe = recipes?.[itemId];
+        if (recipe && recipe.itemId !== itemId) {
+          errors.push(itemId + "のレシピitemIdが一致しません。");
         }
       }
     }
 
     for (const buildId of buildIds) {
-      if (!coveredBuilds.has(buildId)) errors.push("第" + stage + "段階に" + buildId + "型の装備がありません。");
+      if (!coveredBuilds.has(buildId)) {
+        errors.push("T" + tier + "に" + buildId + "型の装備がありません。");
+      }
+    }
+  }
+
+  for (const [itemId, item] of Object.entries(items ?? {})) {
+    if (!EQUIPMENT_SLOTS.includes(item?.slot)) continue;
+    if (!Number.isSafeInteger(item.equipmentTier) ||
+        item.equipmentTier < 1 || item.equipmentTier > EQUIPMENT_TIER_COUNT) {
+      errors.push(itemId + "のTランクが不正です。");
+    } else if (!seenItems.has(itemId)) {
+      errors.push("Tランクカタログに登録されていません: " + itemId);
+    }
+  }
+
+  for (const [itemId, recipe] of Object.entries(recipes ?? {})) {
+    if (items?.[itemId]?.slot && !seenItems.has(itemId)) {
+      errors.push("鍛冶レシピの装備がTランクカタログにありません: " + itemId);
+    }
+    if (recipe?.itemId && recipe.itemId !== itemId) {
+      errors.push(itemId + "のレシピIDが一致しません。");
     }
   }
 
