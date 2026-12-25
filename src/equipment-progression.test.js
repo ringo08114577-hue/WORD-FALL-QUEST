@@ -4,20 +4,85 @@ import {
   EQUIPMENT_BUILD_DEFINITIONS,
   EQUIPMENT_STAGE_CATALOG,
   EQUIPMENT_STAGE_COUNT,
+  EQUIPMENT_TIER_CATALOG,
+  EQUIPMENT_TIER_COUNT,
+  getEquipmentPowerScore,
   validateEquipmentStageCatalog,
 } from "./equipment-progression.js";
+import { EQUIPMENT_SLOTS, ITEM_DEFINITIONS } from "./items.js";
+import { CRAFTING_RECIPES } from "./data/crafting-recipes.js";
+import { ENEMY_DEFINITIONS } from "./data/enemies.js";
+import { ENEMY_DROP_TABLES } from "./data/enemy-drops.js";
 
-test("装備進行は7段階で、第1段階に各部位3種類ずつ登録されている", () => {
-  assert.equal(EQUIPMENT_STAGE_COUNT, 7);
-  const tier = EQUIPMENT_STAGE_CATALOG[1];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
+const EXPECTED_SLOT_COUNTS = Object.freeze({
+  1: Object.freeze({ weapon: 6, shield: 4, armor: 5, accessory: 3 }),
+  2: Object.freeze({ weapon: 4, shield: 3, armor: 4, accessory: 4 }),
+  3: Object.freeze({ weapon: 6, shield: 6, armor: 6, accessory: 6 }),
+  4: Object.freeze({ weapon: 3, shield: 3, armor: 3, accessory: 3 }),
+  5: Object.freeze({ weapon: 3, shield: 3, armor: 3, accessory: 3 }),
+  6: Object.freeze({ weapon: 3, shield: 3, armor: 3, accessory: 3 }),
+  7: Object.freeze({ weapon: 3, shield: 3, armor: 3, accessory: 3 }),
 });
 
-test("第1段階の装備ID・部位・5ビルドの割り当てがすべて有効", () => {
+function getExclusiveBossMaterials() {
+  const ranksByMaterial = new Map();
+
+  for (const [enemyId, drops] of Object.entries(ENEMY_DROP_TABLES)) {
+    const rank = ENEMY_DEFINITIONS[enemyId]?.rank ?? "normal";
+    for (const entry of drops) {
+      const ranks = ranksByMaterial.get(entry.itemId) ?? new Set();
+      ranks.add(rank);
+      ranksByMaterial.set(entry.itemId, ranks);
+    }
+  }
+
+  return new Set(
+    [...ranksByMaterial.entries()]
+      .filter(([, ranks]) =>
+        [...ranks].some(rank => rank === "miniBoss" || rank === "boss") &&
+        ![...ranks].some(rank => rank !== "miniBoss" && rank !== "boss")
+      )
+      .map(([materialId]) => materialId)
+  );
+}
+
+const EXCLUSIVE_BOSS_MATERIALS = getExclusiveBossMaterials();
+
+function recipeRequiresExclusiveBossMaterial(itemId) {
+  return Object.keys(CRAFTING_RECIPES[itemId]?.materials ?? {})
+    .some(materialId => EXCLUSIVE_BOSS_MATERIALS.has(materialId));
+}
+
+test("T1〜T7の全装備が共通Tランクカタログに登録されている", () => {
+  assert.equal(EQUIPMENT_TIER_COUNT, 7);
+  assert.equal(EQUIPMENT_STAGE_COUNT, EQUIPMENT_TIER_COUNT);
+  assert.strictEqual(EQUIPMENT_STAGE_CATALOG, EQUIPMENT_TIER_CATALOG);
+
+  const allIds = [];
+  for (let tier = 1; tier <= EQUIPMENT_TIER_COUNT; tier += 1) {
+    const slots = EQUIPMENT_TIER_CATALOG[tier];
+    assert.ok(slots, "T" + tier + "のカタログがありません");
+
+    const counts = Object.fromEntries(
+      EQUIPMENT_SLOTS.map(slot => [slot, slots[slot].length])
+    );
+    assert.deepEqual(counts, EXPECTED_SLOT_COUNTS[tier]);
+    allIds.push(...Object.values(slots).flat());
+
+    for (const slot of EQUIPMENT_SLOTS) {
+      const scores = slots[slot].map(itemId =>
+        getEquipmentPowerScore(ITEM_DEFINITIONS[itemId])
+      );
+      assert.deepEqual(scores, [...scores].sort((a, b) => a - b),
+        "T" + tier + "の" + slot + "が性能順に並んでいません");
+    }
+  }
+
+  assert.equal(allIds.length, 105);
+  assert.equal(new Set(allIds).size, allIds.length);
+});
+
+test("装備カタログのID・部位・Tランク・特殊能力・5ビルドが有効", () => {
   const result = validateEquipmentStageCatalog();
   assert.equal(result.valid, true, result.errors.join("\n"));
   assert.deepEqual(result.errors, []);
@@ -27,55 +92,97 @@ test("第1段階の装備ID・部位・5ビルドの割り当てがすべて有�
   );
 });
 
-test("序盤ボス装備は段階1相当の性能と周回量に調整されている", async () => {
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
+test("すべてのTランクで、同じ装備枠なら前のTより基礎性能が高い", () => {
+  for (let tier = 2; tier <= EQUIPMENT_TIER_COUNT; tier += 1) {
+    for (const slot of EQUIPMENT_SLOTS) {
+      const previousScores = EQUIPMENT_TIER_CATALOG[tier - 1][slot]
+        .map(itemId => getEquipmentPowerScore(ITEM_DEFINITIONS[itemId]));
+      const currentScores = EQUIPMENT_TIER_CATALOG[tier][slot]
+        .map(itemId => getEquipmentPowerScore(ITEM_DEFINITIONS[itemId]));
+      const previousMax = Math.max(...previousScores);
+      const currentMin = Math.min(...currentScores);
 
-  assert.equal(ITEM_DEFINITIONS["grandvel-shield"].defenseBonus, 20);
-  assert.equal(ITEM_DEFINITIONS["grandvel-shield"].maxHpBonus, 50);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.damageReduction, 0.05);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.grandvel.lowHpDamageReduction, 0.03);
-
-  assert.equal(ITEM_DEFINITIONS["morgal-blade"].attackBonus, 30);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.morgal.damageBonus, 0.06);
-
-  assert.equal(ITEM_DEFINITIONS["loggar-armor"].defenseBonus, 26);
-  assert.equal(ITEM_DEFINITIONS["loggar-armor"].maxHpBonus, 160);
-  assert.equal(EQUIPMENT_ABILITY_EFFECTS.loggar.healBonus, 0.08);
-
-  assert.deepEqual(CRAFTING_RECIPES["forest-dragon-sword"].materials, {
-    "forest-dragon-scale": 6,
-    "forest-dragon-heart": 1,
-  });
-  assert.equal(CRAFTING_RECIPES["forest-dragon-sword"].gold, 350);
-  for (const itemId of ["grandvel-shield", "morgal-blade", "loggar-armor", "volgrif-charm"]) {
-    assert.ok(CRAFTING_RECIPES[itemId], itemId + "のレシピがありません");
-    const totalMaterials = Object.values(CRAFTING_RECIPES[itemId].materials)
-      .reduce((sum, quantity) => sum + quantity, 0);
-    assert.ok(totalMaterials <= 20, itemId + "の素材必要数が多すぎます");
+      assert.ok(
+        currentMin > previousMax,
+        "T" + tier + "の" + slot + "はT" + (tier - 1) + "より強くしてください。" +
+        " (T" + tier + "最小 " + currentMin + " / 前T最大 " + previousMax + ")"
+      );
+    }
   }
 });
 
-test("第2段階も各装備部位3種類、合計12種類で5ビルドを網羅する", () => {
-  const tier = EQUIPMENT_STAGE_CATALOG[2];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
-  const result = validateEquipmentStageCatalog();
-  assert.equal(result.valid, true, result.errors.join("\\n"));
-  assert.deepEqual(result.errors, []);
+test("中ボス・大ボス限定素材を使う装備は、同じT・同じ部位の通常素材装備より強い", () => {
+  assert.ok(EXCLUSIVE_BOSS_MATERIALS.has("frost-witch-orb"));
+  assert.ok(EXCLUSIVE_BOSS_MATERIALS.has("ice-dragon-heart"));
+  assert.ok(EXCLUSIVE_BOSS_MATERIALS.has("forest-overlord-heart"));
+  assert.ok(EXCLUSIVE_BOSS_MATERIALS.has("worldtree-heart"));
+
+  for (let tier = 1; tier <= EQUIPMENT_TIER_COUNT; tier += 1) {
+    for (const slot of EQUIPMENT_SLOTS) {
+      const ids = EQUIPMENT_TIER_CATALOG[tier][slot]
+        .filter(itemId => CRAFTING_RECIPES[itemId]);
+      const bossItems = ids.filter(recipeRequiresExclusiveBossMaterial);
+      const ordinaryItems = ids.filter(itemId => !recipeRequiresExclusiveBossMaterial(itemId));
+      if (bossItems.length === 0 || ordinaryItems.length === 0) continue;
+
+      const weakestBossItem = Math.min(...bossItems.map(itemId =>
+        getEquipmentPowerScore(ITEM_DEFINITIONS[itemId])
+      ));
+      const strongestOrdinaryItem = Math.max(...ordinaryItems.map(itemId =>
+        getEquipmentPowerScore(ITEM_DEFINITIONS[itemId])
+      ));
+
+      assert.ok(
+        weakestBossItem > strongestOrdinaryItem,
+        "T" + tier + "の" + slot + "でボス素材装備が通常素材装備を上回っていません。" +
+        " (ボス素材最小 " + weakestBossItem + " / 通常素材最大 " + strongestOrdinaryItem + ")"
+      );
+    }
+  }
 });
 
-test("第2段階の装備はすべて作成レシピと有効な素材を持つ", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[2]).flat()) {
-    const recipe = CRAFTING_RECIPES[itemId];
-    assert.ok(recipe, itemId + "のレシピがありません");
+test("T4以上の全装備レシピに中ボス・大ボス限定素材が必要", () => {
+  for (let tier = 4; tier <= EQUIPMENT_TIER_COUNT; tier += 1) {
+    for (const itemId of Object.values(EQUIPMENT_TIER_CATALOG[tier]).flat()) {
+      const recipe = CRAFTING_RECIPES[itemId];
+      assert.ok(recipe, itemId + "のレシピがありません");
+      assert.ok(
+        recipeRequiresExclusiveBossMaterial(itemId),
+        itemId + "は中ボス・大ボス限定素材を必要にしてください"
+      );
+    }
+  }
+});
+
+test("鍛冶レシピの素材定義が有効で、作成可能な全装備がTランク登録済み", () => {
+  const catalogIds = new Set(
+    Object.values(EQUIPMENT_TIER_CATALOG)
+      .flatMap(slots => Object.values(slots).flat())
+  );
+  const equipmentIds = Object.entries(ITEM_DEFINITIONS)
+    .filter(([, item]) => EQUIPMENT_SLOTS.includes(item?.slot))
+    .map(([itemId]) => itemId);
+  const nonCraftableStarterIds = new Set([
+    "wooden-sword",
+    "apprentice-staff",
+    "wooden-shield",
+    "iron-sword",
+    "leather-armor",
+    "copper-charm",
+  ]);
+
+  for (const itemId of equipmentIds) {
+    assert.ok(catalogIds.has(itemId), itemId + "がTランクカタログにありません");
+    if (!nonCraftableStarterIds.has(itemId)) {
+      assert.ok(CRAFTING_RECIPES[itemId], itemId + "の鍛冶レシピがありません");
+    }
+  }
+
+  for (const [itemId, recipe] of Object.entries(CRAFTING_RECIPES)) {
+    assert.ok(ITEM_DEFINITIONS[itemId]?.slot, itemId + "の装備定義がありません");
     assert.equal(recipe.itemId, itemId);
+    assert.ok(Number.isSafeInteger(recipe.gold) && recipe.gold >= 0);
+    assert.ok(Object.keys(recipe.materials).length > 0);
     for (const [materialId, quantity] of Object.entries(recipe.materials)) {
       assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
       assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
@@ -83,173 +190,38 @@ test("第2段階の装備はすべて作成レシピと有効な素材を持つ"
   }
 });
 
-test("第3段階も各装備部位3種類、合計12種類で5ビルドを網羅する", () => {
-  const tier = EQUIPMENT_STAGE_CATALOG[3];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
-  const result = validateEquipmentStageCatalog();
-  assert.equal(result.valid, true, result.errors.join("\\n"));
-  assert.deepEqual(result.errors, []);
+test("T2の雪明かりの護符は霜魔女の素材を必須にする", () => {
+  assert.equal(CRAFTING_RECIPES["snowlight-talisman"].materials["frost-witch-orb"], 1);
+  assert.equal(ENEMY_DEFINITIONS["frost-witch"]?.rank, "miniBoss");
+  assert.ok(ENEMY_DROP_TABLES["frost-witch"].some(drop =>
+    drop.itemId === "frost-witch-orb"
+  ));
 });
 
-test("第3段階装備はすべてレシピ付きで、素材と特殊能力が登録済み", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
-  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[3]).flat()) {
-    const item = ITEM_DEFINITIONS[itemId];
+test("T5の装備素材数と制作費は高位周回に見合う", () => {
+  for (const itemId of Object.values(EQUIPMENT_TIER_CATALOG[5]).flat()) {
     const recipe = CRAFTING_RECIPES[itemId];
-    assert.ok(recipe, itemId + "のレシピがありません");
-    assert.equal(recipe.itemId, itemId);
-    if (item.specialAbility?.id) {
-      assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
-    }
-    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
-      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
-      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
-    }
-  }
-});
-
-test("第4段階は各装備部位3種類・合計12種類で5ビルドに対応する", () => {
-  const tier = EQUIPMENT_STAGE_CATALOG[4];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
-  const result = validateEquipmentStageCatalog();
-  assert.equal(result.valid, true, result.errors.join("\\n"));
-  assert.deepEqual(result.errors, []);
-});
-
-test("第4段階装備には素材レシピと登録済み特殊能力がある", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
-  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[4]).flat()) {
-    const item = ITEM_DEFINITIONS[itemId];
-    const recipe = CRAFTING_RECIPES[itemId];
-    assert.ok(recipe, itemId + "のレシピがありません");
-    assert.equal(recipe.itemId, itemId);
-    if (item.specialAbility?.id) {
-      assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
-    }
-    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
-      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
-      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
-    }
-  }
-});
-
-test("第5段階も各装備部位3種類・合計12種類で5ビルドを網羅する", () => {
-  const tier = EQUIPMENT_STAGE_CATALOG[5];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
-  const result = validateEquipmentStageCatalog();
-  assert.equal(result.valid, true, result.errors.join("\\n"));
-  assert.deepEqual(result.errors, []);
-});
-
-test("第5段階装備はすべて高位素材のレシピと登録済み特殊能力を持つ", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
-  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[5]).flat()) {
-    const item = ITEM_DEFINITIONS[itemId];
-    const recipe = CRAFTING_RECIPES[itemId];
-    assert.ok(recipe, itemId + "のレシピがありません");
-    assert.equal(recipe.itemId, itemId);
-    if (item.specialAbility?.id) {
-      assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
-    }
-    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
-      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
-      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
-    }
     assert.ok(recipe.gold >= 6000 && recipe.gold <= 7500,
-      itemId + "の第5段階レシピ費用は6,000〜7,500Gにしてください");
+      itemId + "のT5レシピ費用は6,000〜7,500Gにしてください");
   }
 });
 
-test("第6段階は各装備部位3種類・合計12種類で5ビルドを網羅する", () => {
-  const tier = EQUIPMENT_STAGE_CATALOG[6];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
-  const result = validateEquipmentStageCatalog();
-  assert.equal(result.valid, true, result.errors.join("\\n"));
-  assert.deepEqual(result.errors, []);
-});
-
-test("第6段階装備はすべて世界樹の心核・精魂を使う最高難度レシピを持つ", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
-  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[6]).flat()) {
-    const item = ITEM_DEFINITIONS[itemId];
+test("T6・T7装備は世界樹の心核と精魂を必要とする", () => {
+  for (const itemId of Object.values(EQUIPMENT_TIER_CATALOG[6]).flat()) {
     const recipe = CRAFTING_RECIPES[itemId];
-    assert.ok(recipe, itemId + "のレシピがありません");
-    assert.equal(recipe.itemId, itemId);
     assert.ok(recipe.materials["worldtree-heart"] >= 16, itemId + "の心核が少なすぎます");
     assert.ok(recipe.materials["worldtree-soul"] >= 3, itemId + "の精魂が少なすぎます");
     assert.ok(recipe.gold >= 30000, itemId + "の制作費が低すぎます");
-    if (item.specialAbility?.id) {
-      assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
-    }
-    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
-      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
-      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
-    }
   }
-});
-
-test("第7段階は各装備部位3種類・合計12種類で5ビルドを網羅する", () => {
-  const tier = EQUIPMENT_STAGE_CATALOG[7];
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
-  const result = validateEquipmentStageCatalog();
-  assert.equal(result.valid, true, result.errors.join("\\n"));
-  assert.deepEqual(result.errors, []);
-});
-
-test("第7段階の全装備は世界樹の心核と希少な精魂を大量に使う最終レシピを持つ", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { EQUIPMENT_ABILITY_EFFECTS } = await import("./data/equipment-abilities.js");
-  for (const itemId of Object.values(EQUIPMENT_STAGE_CATALOG[7]).flat()) {
-    const item = ITEM_DEFINITIONS[itemId];
+  for (const itemId of Object.values(EQUIPMENT_TIER_CATALOG[7]).flat()) {
     const recipe = CRAFTING_RECIPES[itemId];
-    assert.ok(recipe, itemId + "のレシピがありません");
-    assert.equal(recipe.itemId, itemId);
     assert.ok(recipe.materials["worldtree-heart"] >= 26, itemId + "の心核が少なすぎます");
     assert.ok(recipe.materials["worldtree-soul"] >= 5, itemId + "の精魂が少なすぎます");
     assert.ok(recipe.gold >= 42000, itemId + "の制作費が低すぎます");
-    if (item.specialAbility?.id) {
-      assert.ok(EQUIPMENT_ABILITY_EFFECTS[item.specialAbility.id], itemId + "の特殊能力がありません");
-    }
-    for (const [materialId, quantity] of Object.entries(recipe.materials)) {
-      assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
-      assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
-    }
   }
 });
 
-
-test("段階2〜4の装備素材は中盤の周回負担を抑え、段階5以降の素材量は維持する", async () => {
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-
+test("中盤装備の素材量を維持し、過度な周回量に戻していない", () => {
   assert.equal(CRAFTING_RECIPES["wolfstep-mantle"].materials["ice-wolf-fur"], 12);
   assert.equal(CRAFTING_RECIPES["wolfstep-mantle"].materials["frozen-ore"], 6);
   assert.equal(CRAFTING_RECIPES["ice-dragon-aegis"].materials["ice-wolf-fur"], 10);
@@ -268,34 +240,21 @@ test("段階2〜4の装備素材は中盤の周回負担を抑え、段階5以�
   assert.equal(CRAFTING_RECIPES["spirit-star-staff"].materials["spirit-guardian-cloth"], 50);
 });
 
-
-test("氷結の洞窟T3も各装備部位3種類ずつ、合計12種類のレシピを持つ", async () => {
-  const { ITEM_DEFINITIONS } = await import("./items.js");
-  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
-  const tier = {
+test("氷結の洞窟T3装備12種類はそれぞれ正しい枠・ビルド・レシピを持つ", () => {
+  const frozenTier3 = {
     weapon: ["glacier-edge", "frost-prism-staff", "roc-tempest-edge"],
     shield: ["glacier-titan-aegis", "ice-bison-counter-shield", "azure-crystal-wall"],
     armor: ["eternal-frost-armor", "rime-ghost-robe", "frozen-mammoth-armor"],
     accessory: ["aurora-crown-charm", "crystal-colossus-orb", "frost-hermit-prayer-ring"],
   };
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
-    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
-  );
-  assert.equal(Object.values(tier).flat().length, 12);
 
-  for (const [slot, ids] of Object.entries(tier)) {
+  for (const [slot, ids] of Object.entries(frozenTier3)) {
     for (const itemId of ids) {
       const item = ITEM_DEFINITIONS[itemId];
-      const recipe = CRAFTING_RECIPES[itemId];
       assert.equal(item?.equipmentTier, 3, itemId);
       assert.equal(item?.slot, slot, itemId);
       assert.ok(item.equipmentBuilds?.length, itemId + "のビルドがありません");
-      assert.ok(recipe, itemId + "の鍛冶レシピがありません");
-      for (const [materialId, quantity] of Object.entries(recipe.materials)) {
-        assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
-        assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
-      }
+      assert.ok(CRAFTING_RECIPES[itemId], itemId + "の鍛冶レシピがありません");
     }
   }
 
