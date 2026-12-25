@@ -267,3 +267,45 @@ test("段階2〜4の装備素材は中盤の周回負担を抑え、段階5以�
   assert.equal(CRAFTING_RECIPES["root-tortoise-wall"].materials["root-tortoise-shell"], 45);
   assert.equal(CRAFTING_RECIPES["spirit-star-staff"].materials["spirit-guardian-cloth"], 50);
 });
+
+
+test("氷結の洞窟T3も各装備部位3種類ずつ、合計12種類のレシピを持つ", async () => {
+  const { ITEM_DEFINITIONS } = await import("./items.js");
+  const { CRAFTING_RECIPES } = await import("./data/crafting-recipes.js");
+  const tier = {
+    weapon: ["glacier-edge", "frost-prism-staff", "roc-tempest-edge"],
+    shield: ["glacier-titan-aegis", "ice-bison-counter-shield", "azure-crystal-wall"],
+    armor: ["eternal-frost-armor", "rime-ghost-robe", "frozen-mammoth-armor"],
+    accessory: ["aurora-crown-charm", "crystal-colossus-orb", "frost-hermit-prayer-ring"],
+  };
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(tier).map(([slot, ids]) => [slot, ids.length])),
+    { weapon: 3, shield: 3, armor: 3, accessory: 3 },
+  );
+  assert.equal(Object.values(tier).flat().length, 12);
+
+  for (const [slot, ids] of Object.entries(tier)) {
+    for (const itemId of ids) {
+      const item = ITEM_DEFINITIONS[itemId];
+      const recipe = CRAFTING_RECIPES[itemId];
+      assert.equal(item?.equipmentTier, 3, itemId);
+      assert.equal(item?.slot, slot, itemId);
+      assert.ok(item.equipmentBuilds?.length, itemId + "のビルドがありません");
+      assert.ok(recipe, itemId + "の鍛冶レシピがありません");
+      for (const [materialId, quantity] of Object.entries(recipe.materials)) {
+        assert.equal(ITEM_DEFINITIONS[materialId]?.type, "material", itemId + " -> " + materialId);
+        assert.ok(Number.isSafeInteger(quantity) && quantity > 0);
+      }
+    }
+  }
+
+  const newMaterials = [
+    "frost-hermit-shell", "blizzard-harpy-feather", "ice-bison-horn", "rime-ghost-veil",
+    "azure-golem-core", "frozen-mammoth-tusk", "ice-storm-roc-feather", "crystal-colossus-heart",
+  ];
+  for (const materialId of newMaterials) {
+    assert.ok(Object.values(CRAFTING_RECIPES).some(recipe =>
+      Object.hasOwn(recipe.materials, materialId)
+    ), materialId + "がどのレシピにも使われていません");
+  }
+});
