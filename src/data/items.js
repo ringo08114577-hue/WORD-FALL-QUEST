@@ -249,6 +249,21 @@ export const ITEM_DEFINITIONS = Object.freeze({
     id: "ice-dragon-heart", name: "氷竜の心核", type: "material", sellPrice: 100,
     description: "氷結のドラゴンからまれに手に入る、極めて希少な素材。",
   }),
+  "ice-bat-wing": Object.freeze({ id: "ice-bat-wing", name: "氷晶コウモリの翼", type: "material", sellPrice: 24, description: "結晶の膜で覆われた、冷気を帯びる翼。" }),
+  "ice-bat-crystal": Object.freeze({ id: "ice-bat-crystal", name: "氷晶コウモリの核晶", type: "material", sellPrice: 46, description: "氷晶コウモリからまれに手に入る小さな核晶。" }),
+  "snow-wisp-dust": Object.freeze({ id: "snow-wisp-dust", name: "雪明かりの粉", type: "material", sellPrice: 28, description: "雪明かりの精霊が残す、淡く光る粉。" }),
+  "frost-fox-pelt": Object.freeze({ id: "frost-fox-pelt", name: "霜尾ギツネの毛皮", type: "material", sellPrice: 36, description: "冷気を閉じ込める、霜尾ギツネの毛皮。" }),
+  "glacier-troll-core": Object.freeze({ id: "glacier-troll-core", name: "氷河トロルの核", type: "material", sellPrice: 58, description: "氷河トロルの体内に宿る、重い氷の核。" }),
+  "crystal-serpent-scale": Object.freeze({ id: "crystal-serpent-scale", name: "晶氷蛇の結晶鱗", type: "material", sellPrice: 54, description: "晶氷蛇の背を覆っていた、硬い結晶鱗。" }),
+  "frost-knight-plate": Object.freeze({ id: "frost-knight-plate", name: "凍鉄騎士の装甲板", type: "material", sellPrice: 70, description: "凍鉄騎士の鎧から採れる、冷気に強い装甲板。" }),
+  "aurora-antler": Object.freeze({ id: "aurora-antler", name: "極光角の聖角", type: "material", sellPrice: 82, description: "極光角の聖獣が持つ、魔力を宿した角。" }),
+  "frost-witch-orb": Object.freeze({ id: "frost-witch-orb", name: "霜魔女の氷晶珠", type: "material", sellPrice: 92, description: "霜魔女の杖に埋め込まれていた氷晶珠。" }),
+  "glacier-titan-shard": Object.freeze({ id: "glacier-titan-shard", name: "氷河巨神の破片", type: "material", sellPrice: 115, description: "氷河の巨神から得られる、強い魔力を持つ破片。" }),
+  "aurora-guardian-heart": Object.freeze({ id: "aurora-guardian-heart", name: "極光守護者の心核", type: "material", sellPrice: 145, description: "極光の守護者の胸に宿る、輝く心核。" }),
+  "ancient-frost-scale": Object.freeze({ id: "ancient-frost-scale", name: "氷獄古竜の鱗", type: "material", sellPrice: 170, description: "10階の氷獄の古竜から得られる、古代の鱗。" }),
+  "ancient-frost-heart": Object.freeze({ id: "ancient-frost-heart", name: "氷獄古竜の心核", type: "material", sellPrice: 260, description: "氷獄の古竜の魔力を封じた希少な心核。" }),
+  "eternal-frost-crown": Object.freeze({ id: "eternal-frost-crown", name: "絶氷王の冠片", type: "material", sellPrice: 240, description: "15階の絶氷王がまとう、永遠の冬の冠片。" }),
+  "eternal-frost-heart": Object.freeze({ id: "eternal-frost-heart", name: "絶氷王の王核", type: "material", sellPrice: 420, description: "絶氷王からまれに得られる、強大な氷の王核。" }),
   // Additional character-specific materials. Keep sell values modest: crafting is the main use.
   "green-slime-moss-mucus": Object.freeze({
     id: "green-slime-moss-mucus", name: "グリーンスライムの苔粘液", type: "material", sellPrice: 7,
@@ -590,6 +605,25 @@ export const ITEM_DEFINITIONS = Object.freeze({
     attackBonus: 14, magicBonus: 35, defenseBonus: 12, maxHpBonus: 140,
     elementalResistance: Object.freeze({ water: 0.08 }),
     description: "雪解け水の魔力を閉じ込めた飾り。魔力と耐久力をバランスよく高める。",
+  }),
+  "glacier-edge": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["attack"]),
+    id: "glacier-edge", name: "氷河断ち", type: "weapon", slot: "weapon",
+    attackBonus: 130, attackElement: "water", elementalAttackBonus: Object.freeze({ water: 0.10 }),
+    description: "氷河トロルと晶氷蛇の素材を鍛えた大剣。攻撃力が130上がり、水属性攻撃も強化する。",
+  }),
+  "eternal-frost-armor": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["defense", "sustain"]),
+    id: "eternal-frost-armor", name: "永冬の重鎧", type: "armor", slot: "armor",
+    defenseBonus: 100, maxHpBonus: 500, elementalResistance: Object.freeze({ water: 0.22 }),
+    description: "凍鉄騎士と氷獄古竜の素材で鍛えた重鎧。防御力が100、最大HPが500上がり、水属性ダメージを軽減する。",
+  }),
+  "aurora-crown-charm": Object.freeze({
+    equipmentTier: 3, equipmentRank: 3, equipmentBuilds: Object.freeze(["magic", "sustain"]),
+    id: "aurora-crown-charm", name: "極光王冠の護符", type: "accessory", slot: "accessory",
+    attackBonus: 30, magicBonus: 45, defenseBonus: 20, maxHpBonus: 180,
+    elementalAttackBonus: Object.freeze({ water: 0.12 }),
+    description: "極光の守護者と絶氷王の素材を合わせた護符。魔力と耐久力を高め、水属性攻撃を強化する。",
   }),
 
   "thornfang-greatblade": Object.freeze({

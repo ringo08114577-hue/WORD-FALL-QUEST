@@ -228,23 +228,28 @@ function unlockIceThroughForest(store, dungeon) {
   store.dispatch({ type: GAME_ACTION.RETURN_TO_TOWN });
 }
 
-test("氷結の洞窟は専用の敵と最深部ボスを登場させる", () => {
+test("氷結の洞窟は15階構成で、5・10・15階に大ボスが登場する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
   unlockIceThroughForest(store, dungeon);
   assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
+  assert.equal(dungeon.getProgress().maxFloors, 15);
   dungeon.start();
   assert.equal(store.getState().enemy.id, "ice-wolf");
-  for (let floor = 1; floor <= 5; floor += 1) {
-    for (let index = 0; index < 3; index += 1) {
+  const bosses = { 5: "ice-dragon", 10: "ancient-frost-dragon", 15: "eternal-frost-king" };
+  for (let floor = 1; floor <= 15; floor += 1) {
+    const count = dungeon.getProgress().enemiesPerFloor;
+    for (let index = 0; index < count; index += 1) {
+      const current = store.getState().enemy;
       winCurrentEnemy(store);
-      if (index < 2) dungeon.advance();
+      if (index < count - 1) dungeon.advance();
+      else {
+        if (bosses[floor]) assert.equal(current.id, bosses[floor]);
+        assert.equal(dungeon.claimFloorReward().claimed, true);
+        if (floor < 15) dungeon.advance();
+      }
     }
-    dungeon.claimFloorReward();
-    if (floor < 5) dungeon.advance();
   }
-  assert.equal(store.getState().enemy.id, "ice-dragon");
-  assert.equal(store.getState().enemy.isBoss, true);
   assert.equal(dungeon.getProgress().dungeonCleared, true);
 });
 
@@ -379,6 +384,26 @@ test("はじまりの森15階を初回制覇した時だけ特別素材と追加
   assert.equal(store.getState().inventory.gold, 1770);
 });
 
+test("5階で制覇済みの旧氷結の洞窟セーブは6階解放状態へ移行する", () => {
+  const store = createGameStore();
+  const dungeon = createDungeonController(store);
+  const legacySave = {
+    dungeonId: "frozen-cavern",
+    floor: 5,
+    enemyIndex: 0,
+    started: false,
+    rewardClaimed: false,
+    encounterSetVersion: 5,
+    unlockedFloors: { "forest-ruins": 1, "frozen-cavern": 5 },
+    completedDungeons: { "forest-ruins": false, "frozen-cavern": true },
+    unlockedDungeons: { "forest-ruins": true, "frozen-cavern": true },
+  };
+  assert.equal(dungeon.restoreSaveData(legacySave), true);
+  assert.equal(dungeon.getUnlockedFloor("frozen-cavern"), 6);
+  assert.equal(dungeon.isDungeonCleared("frozen-cavern"), false);
+  assert.equal(dungeon.getSaveData().dungeonContentVersion, 2);
+});
+
 test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得する", () => {
   const store = createGameStore();
   const dungeon = createTestDungeon(store);
@@ -386,10 +411,12 @@ test("氷結の洞窟の初回制覇では専用の氷竜の結晶を獲得す�
   assert.equal(dungeon.selectDungeon("frozen-cavern").selected, true);
   dungeon.start();
 
-  for (let floor = 1; floor <= 5; floor += 1) {
+  for (let floor = 1; floor <= 15; floor += 1) {
     const reward = clearCurrentFloor(store, dungeon);
-    if (floor < 5) dungeon.advance();
-    else {
+    if (floor < 15) {
+      assert.equal(reward.firstClearReward, null);
+      dungeon.advance();
+    } else {
       assert.deepEqual(reward.firstClearReward, {
         itemId: "ice-dragon-core",
         quantity: 1,

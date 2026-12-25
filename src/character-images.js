@@ -54,6 +54,18 @@ export const CHARACTER_IMAGE_CATALOG = Object.freeze({
   "ice-wolf": Object.freeze({ image: "assets/enemies/ice-wolf.webp" }),
   "ice-golem": Object.freeze({ image: "assets/enemies/ice-golem.webp" }),
   "ice-dragon": Object.freeze({ image: "assets/enemies/ice-dragon.webp" }),
+  "ice-bat": Object.freeze({ image: "assets/enemies/ice-bat.svg" }),
+  "snow-wisp": Object.freeze({ image: "assets/enemies/snow-wisp.svg" }),
+  "frost-fox": Object.freeze({ image: "assets/enemies/frost-fox.svg" }),
+  "glacier-troll": Object.freeze({ image: "assets/enemies/glacier-troll.svg" }),
+  "crystal-serpent": Object.freeze({ image: "assets/enemies/crystal-serpent.svg" }),
+  "frost-knight": Object.freeze({ image: "assets/enemies/frost-knight.svg" }),
+  "aurora-stag": Object.freeze({ image: "assets/enemies/aurora-stag.svg" }),
+  "frost-witch": Object.freeze({ image: "assets/enemies/frost-witch.svg" }),
+  "glacier-titan": Object.freeze({ image: "assets/enemies/glacier-titan.svg" }),
+  "aurora-guardian": Object.freeze({ image: "assets/enemies/aurora-guardian.svg" }),
+  "ancient-frost-dragon": Object.freeze({ image: "assets/enemies/ancient-frost-dragon.svg" }),
+  "eternal-frost-king": Object.freeze({ image: "assets/enemies/eternal-frost-king.svg" }),
 });
 
 export function getCharacterImagePath(characterId) {

@@ -171,6 +171,21 @@ export const CRAFTING_RECIPES = Object.freeze({
     materials: Object.freeze({ "ice-crystal": 12, "frozen-ore": 6, "ice-dragon-heart": 1 }),
     gold: 475,
   }),
+  "glacier-edge": Object.freeze({
+    itemId: "glacier-edge", category: "frozen-cavern",
+    materials: Object.freeze({ "glacier-troll-core": 8, "crystal-serpent-scale": 6, "frost-witch-orb": 2 }),
+    gold: 1000,
+  }),
+  "eternal-frost-armor": Object.freeze({
+    itemId: "eternal-frost-armor", category: "frozen-cavern",
+    materials: Object.freeze({ "frost-knight-plate": 10, "glacier-titan-shard": 3, "ancient-frost-scale": 5 }),
+    gold: 1400,
+  }),
+  "aurora-crown-charm": Object.freeze({
+    itemId: "aurora-crown-charm", category: "frozen-cavern",
+    materials: Object.freeze({ "aurora-antler": 8, "aurora-guardian-heart": 2, "eternal-frost-crown": 1 }),
+    gold: 1800,
+  }),
 
   "thornfang-greatblade": Object.freeze({
     itemId: "thornfang-greatblade", category: "deep-forest",
