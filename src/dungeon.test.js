@@ -66,7 +66,7 @@ test("森の各階は通常敵4体と通常ランクの強敵または大ボス�
   assert.equal(roster.length, 5);
   assert.equal(roster.at(-1), "grandvel");
   assert.equal(ENEMY_DEFINITIONS[store.getState().enemy.id].rank, "normal");
-  assert.equal(store.getState().enemy.isMiniBoss, undefined);
+  assert.equal(store.getState().enemy.isMiniBoss, false);
   assert.equal(store.getState().enemy.isBoss, false);
   assert.equal(getEnemyImagePath(store.getState().enemy), "assets/enemies/grandvel.webp");
 });
@@ -204,7 +204,7 @@ test("森の5・10・15階だけ大ボスが登場し、それ以外は通常ラ
     assert.equal(dungeon.getProgress().floorCleared, true);
     if (floor % 5 !== 0) {
       assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "normal");
-      assert.equal(store.getState().enemy.isMiniBoss, undefined);
+      assert.equal(store.getState().enemy.isMiniBoss, false);
       assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].encounter.featured, true);
     } else {
       assert.equal(ENEMY_DEFINITIONS[ids.at(-1)].rank, "boss");
