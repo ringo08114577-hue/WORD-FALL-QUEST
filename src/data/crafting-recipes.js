@@ -174,17 +174,17 @@ export const CRAFTING_RECIPES = Object.freeze({
   "glacier-edge": Object.freeze({
     itemId: "glacier-edge", category: "frozen-cavern",
     materials: Object.freeze({ "glacier-troll-core": 8, "crystal-serpent-scale": 6, "frost-witch-orb": 2 }),
-    gold: 1000,
+    gold: 900,
   }),
   "eternal-frost-armor": Object.freeze({
     itemId: "eternal-frost-armor", category: "frozen-cavern",
     materials: Object.freeze({ "frost-knight-plate": 10, "glacier-titan-shard": 3, "ancient-frost-scale": 5 }),
-    gold: 1400,
+    gold: 1300,
   }),
   "aurora-crown-charm": Object.freeze({
     itemId: "aurora-crown-charm", category: "frozen-cavern",
     materials: Object.freeze({ "aurora-antler": 8, "aurora-guardian-heart": 2, "eternal-frost-crown": 1 }),
-    gold: 1800,
+    gold: 1450,
   }),
   "frostwing-twinblades": Object.freeze({
     itemId: "frostwing-twinblades", category: "frozen-cavern",
@@ -204,49 +204,49 @@ export const CRAFTING_RECIPES = Object.freeze({
   "frost-prism-staff": Object.freeze({
     itemId: "frost-prism-staff", category: "frozen-cavern",
     materials: Object.freeze({ "aurora-antler": 8, "aurora-guardian-heart": 3, "ancient-frost-heart": 1, "eternal-frost-heart": 1 }),
-    gold: 2400,
+    gold: 1800,
   }),
   "glacier-titan-aegis": Object.freeze({
     itemId: "glacier-titan-aegis", category: "frozen-cavern",
     materials: Object.freeze({ "glacier-titan-shard": 6, "glacier-troll-core": 6, "ancient-frost-scale": 4, "eternal-frost-heart": 1 }),
-    gold: 2100,
+    gold: 1650,
   }),
 
 
   "roc-tempest-edge": Object.freeze({
     itemId: "roc-tempest-edge", category: "frozen-cavern",
     materials: Object.freeze({ "blizzard-harpy-feather": 10, "ice-storm-roc-feather": 3, "frozen-mammoth-tusk": 4 }),
-    gold: 1450,
+    gold: 1250,
   }),
   "ice-bison-counter-shield": Object.freeze({
     itemId: "ice-bison-counter-shield", category: "frozen-cavern",
     materials: Object.freeze({ "ice-bison-horn": 8, "frozen-mammoth-tusk": 6, "frost-hermit-shell": 6 }),
-    gold: 1550,
+    gold: 1300,
   }),
   "azure-crystal-wall": Object.freeze({
     itemId: "azure-crystal-wall", category: "frozen-cavern",
     materials: Object.freeze({ "azure-golem-core": 6, "crystal-colossus-heart": 2, "frost-hermit-shell": 6 }),
-    gold: 1800,
+    gold: 1550,
   }),
   "rime-ghost-robe": Object.freeze({
     itemId: "rime-ghost-robe", category: "frozen-cavern",
     materials: Object.freeze({ "rime-ghost-veil": 8, "blizzard-harpy-feather": 6, "ice-storm-roc-feather": 2 }),
-    gold: 1450,
+    gold: 1250,
   }),
   "frozen-mammoth-armor": Object.freeze({
     itemId: "frozen-mammoth-armor", category: "frozen-cavern",
     materials: Object.freeze({ "frozen-mammoth-tusk": 10, "ice-bison-horn": 8, "azure-golem-core": 4 }),
-    gold: 1800,
+    gold: 1500,
   }),
   "crystal-colossus-orb": Object.freeze({
     itemId: "crystal-colossus-orb", category: "frozen-cavern",
     materials: Object.freeze({ "crystal-colossus-heart": 3, "azure-golem-core": 5, "blizzard-harpy-feather": 4, "snow-wisp-dust": 8 }),
-    gold: 1900,
+    gold: 1600,
   }),
   "frost-hermit-prayer-ring": Object.freeze({
     itemId: "frost-hermit-prayer-ring", category: "frozen-cavern",
     materials: Object.freeze({ "frost-hermit-shell": 8, "ice-storm-roc-feather": 3, "rime-ghost-veil": 6, "snow-wisp-dust": 8 }),
-    gold: 1750,
+    gold: 1400,
   }),
 
   "thornfang-greatblade": Object.freeze({
