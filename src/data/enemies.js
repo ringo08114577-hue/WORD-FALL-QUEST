@@ -378,14 +378,14 @@ export const ENEMY_DEFINITIONS = Object.freeze({
     maxHp: 1320, attackPower: 82, experienceReward: 275,
     isMiniBoss: true, attackElement: "wind", elementalWeakness: "fire", elementalResistance: "wind",
     abilities: ids("swift", "piercing"), description: "吹雪を翼にまとい、氷壁の上空を支配する大鷲。",
-    encounter: encounter("miniBoss", ["frozen-cavern"], { minFloor: 3, maxFloor: 7, weight: 1 }),
+    encounter: encounter("miniBoss", ["frozen-cavern"], { minFloor: 6, maxFloor: 9, weight: 1 }),
   }),
   "crystal-colossus": Object.freeze({
     id: "crystal-colossus", name: "晶壁の巨兵", rank: "miniBoss",
     maxHp: 1680, attackPower: 90, experienceReward: 350,
     isMiniBoss: true, attackElement: "earth", elementalWeakness: "fire", elementalResistance: "earth",
     abilities: ids("guard", "crushing"), description: "洞窟の結晶壁から生まれた、巨大な氷晶の守護兵。",
-    encounter: encounter("miniBoss", ["frozen-cavern"], { minFloor: 8, maxFloor: 14, weight: 1 }),
+    encounter: encounter("miniBoss", ["frozen-cavern"], { minFloor: 11, maxFloor: 14, weight: 1 }),
   }),
   "ancient-frost-dragon": Object.freeze({
     id: "ancient-frost-dragon", name: "氷獄の古竜", rank: "boss", maxHp: 1800, attackPower: 90, experienceReward: 440,
