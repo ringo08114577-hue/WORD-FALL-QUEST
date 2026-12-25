@@ -2,7 +2,8 @@
  * Enemy content catalog.
  *
  * Add a character here, then register its spawn rule in `encounter`.
- * Normal enemies use minFloor/maxFloor/weight. Featured normal enemies may
+ * Normal enemies use minFloor/maxFloor/weight, with optional weightsByFloor
+ * overrides. Featured normal enemies may
  * occupy a dungeon's final non-boss slot. Mini-bosses and bosses use floor ranges or exact floors.
  */
 const ids = (...values) => Object.freeze(values);
@@ -42,13 +43,19 @@ export const ENEMY_DEFINITIONS = Object.freeze({
     id: "slime", name: "グリーンスライム", rank: "normal",
     maxHp: 165, attackPower: 18, experienceReward: 30, abilities: ids(),
     description: "森の浅い場所に現れる、緑色の小さなスライム。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 1, maxFloor: 2, weight: 12 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 1, maxFloor: 2, weight: 12,
+      weightsByFloor: Object.freeze({ 1: 14, 2: 10 }),
+    }),
   }),
   "plain-slime": Object.freeze({
     id: "plain-slime", name: "スライム", rank: "normal",
     maxHp: 130, attackPower: 15, experienceReward: 25, abilities: ids(),
     description: "森の浅い場所に現れる、最も一般的なスライム。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 1, maxFloor: 2, weight: 10 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 1, maxFloor: 2, weight: 10,
+      weightsByFloor: Object.freeze({ 1: 12, 2: 9 }),
+    }),
   }),
   "orange-slime": Object.freeze({
     id: "orange-slime", name: "オレンジスライム", rank: "normal",
@@ -61,40 +68,58 @@ export const ENEMY_DEFINITIONS = Object.freeze({
     maxHp: 150, attackPower: 18, experienceReward: 30, attackElement: "wind",
     abilities: ids("swift"),
     description: "暗い木々の間を飛び回る、すばやいコウモリ。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 1, maxFloor: 5, weight: 8 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 1, maxFloor: 5, weight: 8,
+      weightsByFloor: Object.freeze({ 1: 8, 2: 8, 3: 7, 4: 6, 5: 5 }),
+    }),
   }),
   goblin: Object.freeze({
     id: "goblin", name: "ゴブリン", rank: "normal",
     maxHp: 220, attackPower: 18, experienceReward: 35, abilities: ids("guard"),
     description: "森に住みついた小柄な魔物。身を守るのが得意。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 1, maxFloor: 5, weight: 8 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 1, maxFloor: 5, weight: 8,
+      weightsByFloor: Object.freeze({ 1: 7, 2: 8, 3: 8, 4: 7, 5: 6 }),
+    }),
   }),
   "poison-mushroom": Object.freeze({
     id: "poison-mushroom", name: "毒キノコ", rank: "normal",
     maxHp: 205, attackPower: 24, experienceReward: 35, attackElement: "earth",
     abilities: ids(),
     description: "胞子を飛ばして攻撃する、毒を持ったキノコ。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 1, maxFloor: 5, weight: 5 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 1, maxFloor: 5, weight: 5,
+      weightsByFloor: Object.freeze({ 1: 2, 2: 4, 3: 6, 4: 7, 5: 8 }),
+    }),
   }),
   "forest-spider": Object.freeze({
     id: "forest-spider", name: "森の大グモ", rank: "normal",
     maxHp: 240, attackPower: 22, experienceReward: 40, attackElement: "wind",
     abilities: ids("swift"),
     description: "木々の間に巣を張る、大型の森グモ。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 1, maxFloor: 5, weight: 4 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 1, maxFloor: 5, weight: 4,
+      weightsByFloor: Object.freeze({ 1: 2, 2: 3, 3: 5, 4: 7, 5: 8 }),
+    }),
   }),
   orc: Object.freeze({
     id: "orc", name: "オーク", rank: "normal",
     maxHp: 310, attackPower: 32, experienceReward: 45, abilities: ids("piercing"),
     description: "森の奥に住む、力の強い戦士。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 3, maxFloor: 5, weight: 6 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 3, maxFloor: 5, weight: 6,
+      weightsByFloor: Object.freeze({ 3: 5, 4: 8, 5: 10 }),
+    }),
   }),
   "moss-golem": Object.freeze({
     id: "moss-golem", name: "苔ゴーレム", rank: "normal",
     maxHp: 400, attackPower: 28, experienceReward: 60, attackElement: "earth",
     abilities: ids("guard", "crushing"),
     description: "苔むした岩でできた、森の奥の大型魔物。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 3, maxFloor: 5, weight: 4 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 3, maxFloor: 5, weight: 4,
+      weightsByFloor: Object.freeze({ 3: 3, 4: 5, 5: 8 }),
+    }),
   }),
   grandvel: Object.freeze({
     id: "grandvel", name: "深緑の守護獣 グランヴェル", rank: "normal",
@@ -139,45 +164,63 @@ export const ENEMY_DEFINITIONS = Object.freeze({
   }),
   "leaf-wolf": Object.freeze({
     id: "leaf-wolf", name: "葉影の狼", rank: "normal",
-    maxHp: 320, attackPower: 24, experienceReward: 55, attackElement: "wind",
+    maxHp: 350, attackPower: 27, experienceReward: 55, attackElement: "wind",
     abilities: ids("swift"),
     description: "木漏れ日の中を駆ける、葉の模様を持つ森狼。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 6, maxFloor: 15, weight: 7 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 6, maxFloor: 15, weight: 7,
+      weightsByFloor: Object.freeze({ 6: 8, 7: 8, 8: 7, 9: 6, 10: 6, 11: 5, 12: 5, 13: 4, 14: 4, 15: 4 }),
+    }),
   }),
   "thorn-boar": Object.freeze({
     id: "thorn-boar", name: "棘甲の大猪", rank: "normal",
-    maxHp: 430, attackPower: 27, experienceReward: 60, attackElement: "earth",
+    maxHp: 455, attackPower: 30, experienceReward: 60, attackElement: "earth",
     abilities: ids("guard"),
     description: "硬い棘の甲羅で身を守る、森奥の大猪。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 6, maxFloor: 15, weight: 6 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 6, maxFloor: 15, weight: 6,
+      weightsByFloor: Object.freeze({ 6: 7, 7: 7, 8: 7, 9: 7, 10: 7, 11: 7, 12: 6, 13: 6, 14: 6, 15: 6 }),
+    }),
   }),
   "amber-scorpion": Object.freeze({
     id: "amber-scorpion", name: "琥珀サソリ", rank: "normal",
-    maxHp: 390, attackPower: 32, experienceReward: 62, attackElement: "earth",
+    maxHp: 420, attackPower: 35, experienceReward: 62, attackElement: "earth",
     abilities: ids("piercing"),
     description: "琥珀色の殻と鋭い尾を持つ、深森のサソリ。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 6, maxFloor: 15, weight: 5 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 6, maxFloor: 15, weight: 5,
+      weightsByFloor: Object.freeze({ 6: 6, 7: 6, 8: 6, 9: 6, 10: 6, 11: 6, 12: 6, 13: 6, 14: 6, 15: 6 }),
+    }),
   }),
   "glow-fairy": Object.freeze({
     id: "glow-fairy", name: "森灯りの妖精", rank: "normal",
-    maxHp: 280, attackPower: 36, experienceReward: 65, attackElement: "thunder",
+    maxHp: 305, attackPower: 39, experienceReward: 65, attackElement: "thunder",
     abilities: ids("swift"),
     description: "淡い光をまとい、森の奥を漂う小さな妖精。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 6, maxFloor: 15, weight: 4 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 6, maxFloor: 15, weight: 4,
+      weightsByFloor: Object.freeze({ 6: 5, 7: 5, 8: 5, 9: 5, 10: 5, 11: 6, 12: 6, 13: 6, 14: 7, 15: 7 }),
+    }),
   }),
   "emerald-lizard": Object.freeze({
     id: "emerald-lizard", name: "翠鱗トカゲ", rank: "normal",
-    maxHp: 480, attackPower: 28, experienceReward: 68, attackElement: "water",
+    maxHp: 510, attackPower: 31, experienceReward: 68, attackElement: "water",
     abilities: ids("guard"),
     description: "深緑の鱗に水の魔力を宿す大型トカゲ。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 6, maxFloor: 15, weight: 4 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 6, maxFloor: 15, weight: 4,
+      weightsByFloor: Object.freeze({ 6: 4, 7: 4, 8: 5, 9: 6, 10: 6, 11: 7, 12: 7, 13: 8, 14: 8, 15: 8 }),
+    }),
   }),
   "black-panther": Object.freeze({
     id: "black-panther", name: "深森の黒豹", rank: "normal",
-    maxHp: 370, attackPower: 39, experienceReward: 72, attackElement: "wind",
+    maxHp: 395, attackPower: 42, experienceReward: 72, attackElement: "wind",
     abilities: ids("swift", "piercing"),
     description: "影のように静かに近づく、深森に棲む黒豹。",
-    encounter: encounter("normal", ["forest-ruins"], { minFloor: 6, maxFloor: 15, weight: 3 }),
+    encounter: encounter("normal", ["forest-ruins"], {
+      minFloor: 6, maxFloor: 15, weight: 3,
+      weightsByFloor: Object.freeze({ 6: 3, 7: 3, 8: 4, 9: 5, 10: 5, 11: 6, 12: 7, 13: 8, 14: 9, 15: 9 }),
+    }),
   }),
   "elder-ent": Object.freeze({
     id: "elder-ent", name: "古樹の守り人 エルダーント", rank: "normal",
