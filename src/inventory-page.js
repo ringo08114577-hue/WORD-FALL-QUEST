@@ -42,7 +42,7 @@ function getItemEffects(item) {
     effects.push("魔力 +" + item.magicBonus);
   }
   if (item.equipmentRank) {
-    effects.push("装備ランク " + ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"][item.equipmentRank]);
+    effects.push("装備ランク T" + item.equipmentRank);
   }
   if (item.specialAbility) {
     effects.push("特殊能力「" + item.specialAbility.name + "」：" + item.specialAbility.description);
@@ -201,7 +201,7 @@ function createItemCard(item, inventory) {
   const tags = node("div", "item-tags");
   tags.append(node("span", "item-tag", getItemTypeLabel(item)));
   if (Number.isSafeInteger(item.equipmentTier) && item.equipmentTier > 0) {
-    tags.append(node("span", "item-tag", "第" + item.equipmentTier + "段階"));
+    tags.append(node("span", "item-tag", "T" + item.equipmentTier));
   }
   card.append(tags);
 
@@ -324,7 +324,7 @@ function render(state = store.getState()) {
   }
 
   const noteByCategory = {
-    weapon: "装備タブには、武器・盾・鎧・アクセサリーをまとめて表示するよ。第1段階から第7段階の順に並んでいるよ。",
+    weapon: "装備タブには、武器・盾・鎧・アクセサリーをまとめて表示するよ。T1からT7の順に並んでいるよ。",
     tool: "回復薬など、使うことができる道具を表示するよ。",
     other: "アイテムをタップすると、売却するか選べるよ。鍛冶素材に使うものは残しておこう。",
   };
