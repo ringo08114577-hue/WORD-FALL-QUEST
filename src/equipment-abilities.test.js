@@ -183,8 +183,8 @@ test("氷結の洞窟の新装備は会心・回避・回復・属性の各効�
   assert.equal(sustain.wordHealRatio, 0.015);
 
   const magic = getEquipmentSpecialEffects({ weapon: "frost-prism-staff" });
-  assert.equal(magic.elementalDamageBonus, 0.18);
-  assert.equal(magic.weaknessDamageBonus, 0.12);
+  assert.equal(magic.elementalDamageBonus, 0.09);
+  assert.equal(magic.weaknessDamageBonus, 0.07);
 });
 
 test("氷装備を組み合わせると氷狼・雪明かり・絶冬の共鳴が発動する", () => {
@@ -200,7 +200,7 @@ test("氷装備を組み合わせると氷狼・雪明かり・絶冬の共鳴�
     weapon: "frost-prism-staff",
   });
   assert.ok(snow.activeSynergies.includes("雪明かりの共鳴"));
-  assert.ok(Math.abs(snow.elementalDamageBonus - 0.23) < 1e-9);
+  assert.ok(Math.abs(snow.elementalDamageBonus - 0.14) < 1e-9);
   assert.ok(Math.abs(snow.wordHealRatio - 0.025) < 1e-9);
 
   const winter = getEquipmentSpecialEffects({
@@ -209,7 +209,32 @@ test("氷装備を組み合わせると氷狼・雪明かり・絶冬の共鳴�
     accessory: "aurora-crown-charm",
   });
   assert.ok(winter.activeSynergies.includes("絶冬三宝の共鳴"));
-  assert.ok(Math.abs(winter.damageMultiplier - 1.17) < 1e-9);
-  assert.ok(Math.abs(winter.elementalDamageBonus - 0.30) < 1e-9);
-  assert.equal(winter.damageReduction, 0.12);
+  assert.ok(Math.abs(winter.damageMultiplier - 1.14) < 1e-9);
+  assert.ok(Math.abs(winter.elementalDamageBonus - 0.22) < 1e-9);
+  assert.equal(winter.damageReduction, 0.10);
+});
+
+
+test("氷結の洞窟T3装備は森T3と同程度の固有効果に調整されている", () => {
+  const combo = getEquipmentSpecialEffects({ weapon: "roc-tempest-edge" }, { wordStreak: 8 });
+  assert.equal(combo.damageMultiplier, 1.20);
+
+  const counter = getEquipmentSpecialEffects({ shield: "ice-bison-counter-shield" });
+  assert.equal(counter.counterChance, 0.16);
+  assert.equal(counter.counterDamageRatio, 0.60);
+
+  const evade = getEquipmentSpecialEffects({ armor: "rime-ghost-robe" });
+  assert.equal(evade.evadeChance, 0.12);
+  assert.equal(evade.evadeDamageMultiplier, 0.45);
+
+  const guard = getEquipmentSpecialEffects({ armor: "frozen-mammoth-armor" });
+  assert.equal(guard.damageReduction, 0.12);
+
+  const healing = getEquipmentSpecialEffects({ accessory: "frost-hermit-prayer-ring" });
+  assert.equal(healing.healMultiplier, 1.12);
+  assert.equal(healing.wordHealRatio, 0.012);
+
+  const magicOrb = getEquipmentSpecialEffects({ accessory: "crystal-colossus-orb" });
+  assert.equal(magicOrb.elementalDamageBonus, 0.10);
+  assert.equal(magicOrb.weaknessDamageBonus, 0.08);
 });
