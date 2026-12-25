@@ -35,9 +35,11 @@ test("その他一覧は1列のコンパクトなタップ行で表示する", (
 });
 
 
-test("装備タブは第1段階から第7段階の順で表示する", () => {
+test("装備タブはT1からT7の共通Tランク順で表示する", () => {
   const script = read("./inventory-page.js");
   assert.match(script, /sortCraftingRecipesByTier/);
   assert.match(script, /activeCategory === "weapon"/);
-  assert.match(script, /第" \+ item\.equipmentTier \+ "段階/);
+  assert.match(script, /"T" \+ item\.equipmentTier/);
+  assert.match(script, /"装備ランク T" \+ item\.equipmentRank/);
+  assert.doesNotMatch(script, /第" \+ item\.equipmentTier \+ "段階/);
 });
